@@ -1,5 +1,10 @@
 # To-do
 
+## Next up (2026-11-25)
+
+- [x] **Hosted test server for Matt** (decision 0067, built 2026-11-25).
+- [ ] **Resend SMTP for the test server**, so Matt can try invitations and password resets with a real address. Needs a sender domain and DNS records from the owner.
+
 ## Next up (2026-11-24)
 
 - [ ] **Owner's manual UI checks** for decisions 0059 to 0066 (each record has a checklist).

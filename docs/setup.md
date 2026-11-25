@@ -64,8 +64,8 @@ The training source lives in `scripts/seed/`. Run `pnpm seed:programs` after edi
 
 | Variable | Where | Purpose |
 |---|---|---|
-| `VITE_SUPABASE_URL` | `.env.local` / Pages build env | Supabase API URL (browser-safe) |
-| `VITE_SUPABASE_PUBLISHABLE_KEY` | `.env.local` / Pages build env | Publishable/anon key (browser-safe; RLS enforces access) |
+| `VITE_SUPABASE_URL` | `.env.local` / shell at build time | Supabase API URL (browser-safe) |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | `.env.local` / shell at build time | Publishable/anon key (browser-safe; RLS enforces access) |
 | `APP_ORIGINS` | Edge Function secret | Comma-separated allowed app origins for CORS and invitation redirects. Defaults to local 5173 origins. |
 | `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | Edge Function runtime | Injected by Supabase. Never put them in `VITE_*` or the repo. |
 | `SUPABASE_TEST_URL`, `SUPABASE_TEST_PUBLISHABLE_KEY` | optional, `pnpm test:api` | Override the auto-detected local stack |
@@ -81,13 +81,14 @@ pnpm spike:import    # importer spike on a local samples/ folder (not committed)
 
 `test:api` modifies Client A's status during the run and restores it. Run `pnpm db:reset` first for a known state.
 
-## Hosted environments (not done; needs authorization)
+## Hosted environments
 
-Before any hosted deployment, someone with Matt's authorization needs to:
+**Test server** (decision 0067): https://mps-test.mps-app.workers.dev, using the Supabase project `mps-test` in `ca-central-1` and the Worker `mps-test` in the Modern Physique Systems Cloudflare account. The decision record has the redeploy commands. Email (Resend SMTP) isn't set up yet.
 
-1. Create separate test and production Supabase projects. Matt chooses the region (PRD §15.7).
-2. Run `supabase link` and `supabase db push`, then deploy `invite-client` and set `APP_ORIGINS`.
+Before production, someone with Matt's authorization needs to:
+
+1. Create the production Supabase project in the region Matt chooses (PRD §15.7).
+2. Run `supabase link` and `supabase db push`, then deploy `invite-client` and set `APP_ORIGINS`. Add a `[remotes.<name>]` block to `supabase/config.toml` and run `supabase config push` for the site URL, redirect URLs and the other auth settings.
 3. Configure Resend as custom SMTP in each project (Auth → SMTP). Verify the sender domain DNS.
-4. Set Site URL and redirect URLs to `<app origin>/auth/callback`. Keep sign-up disabled.
-5. Create the first admin. Invite the account from the Supabase dashboard, then run `insert into staff_roles (auth_user_id, role) values ('<id>', 'admin');`.
-6. Create the Cloudflare Pages project with build command `pnpm build`, output `dist`, and the two `VITE_*` variables. `public/_redirects` already provides the SPA deep-link fallback.
+4. Create the first admin. Invite the account from the Supabase dashboard, then run `insert into staff_roles (auth_user_id, role) values ('<id>', 'admin');`.
+5. Deploy the site as Workers static assets like the test server: `wrangler.jsonc`, built with that project's two `VITE_*` variables.

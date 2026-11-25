@@ -1,6 +1,6 @@
 # Status
 
-Started 2026-11-16 · Last updated 2026-11-21 · Open work: `docs/todo.md`
+Started 2026-11-16 · Last updated 2026-11-25 · Open work: `docs/todo.md`
 
 ## Repository assessment (M0)
 
@@ -809,3 +809,10 @@ Decision 0055, "Owner follow-ups".
   - `ComboboxField` shows the picked option's label, not its value (the calendar's client picker showed ids; time zones now read without underscores).
   - Conflict cards fit three to a row from `xl`.
 - **Verification.** `pnpm verify` passes (472 tests). The owner approved screenshots for the demo fixes, taken headless with a temporary `playwright-core` in the scratchpad (nothing added to the repo).
+
+## Hosted test server (2026-11-25)
+
+- Decision 0067. https://mps-test.mps-app.workers.dev runs against the Supabase project `mps-test` (`ca-central-1`) with all migrations and no seed. Accounts: Matt (admin) and three active clients, one per service, created by `scripts/provision-test.ts`.
+- The site is served as Workers static assets (`wrangler.jsonc`). SPA mode replaces `public/_redirects`, which was removed.
+- Auth settings come from `[remotes.test]` in `supabase/config.toml`. Email isn't set up yet (Resend is next).
+- **Verification.** `pnpm verify` passes. Each account signed in over HTTP with the publishable key and saw only its own clients and services. Public sign-up is refused. No browser checks.

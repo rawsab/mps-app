@@ -1,0 +1,14 @@
+// Hosted test server: the built SPA served as Workers static assets (decision 0067).
+// Build with the test project's VITE_* values in the shell, then `pnpm dlx wrangler deploy`.
+{
+  "$schema": "https://unpkg.com/wrangler@4.168.0/config-schema.json",
+  "name": "mps-test",
+  "account_id": "af5f1b8f34f40d11b5c96089f6af963d",
+  "compatibility_date": "2026-11-23",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}
