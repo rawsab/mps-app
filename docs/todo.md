@@ -1,5 +1,46 @@
 # To-do
 
+## Owner requests, 2026-12-03 (Matt's list: app requests, bugs)
+
+Triaged against the code on 2026-12-03. Matt is non-technical: questions back to him go in plain words. Order agreed: quick fixes, then the live-session view, then PT client recording and preview, then the import (0068) and the rest.
+
+**Already there or partly there (tell Matt, small fix where noted)**
+- [ ] Repeating meetings with no end already work (leave **Ends on** blank), but only the next 12 weeks are generated (`pt_horizon_days`, topped up hourly), so the calendar looks like it stops. Show patterns further ahead.
+- [ ] 5-minute times: the meeting and pattern dialogs already allow them. Calendar click and drag (`SNAP_MINUTES`) and working hours (`step={900}`) still snap to 15.
+- [ ] Copy a program for another client: duplicate exists for the same client only (0061); Templates is a placeholder.
+- [ ] Google Calendar (0064): reword its seven open questions in plain terms for Matt.
+
+**Bug**
+- [x] (built 2026-12-03, decision 0069) Supersets don't show in the spreadsheet view and can't be set there (only the list view shows them). Matt also wants supersets and straight sets told apart (gridlines or colour).
+
+**Small**
+- [ ] Programs first on the coach's client page (now third, after Recent updates and Meetings).
+- [ ] Comma as well as slash for per-set values.
+- [ ] Spreadsheet column order: Day/Focus, #, Exercise, Sets, Reps/time, Load, Per side, Load mode, Unit, RPE, RIR, Notes (his list leaves out Section).
+- [ ] Gold border around the program; larger text in the spreadsheet.
+- [ ] Optional meeting title ("Nutrition Check-In").
+- [ ] Client's last sign-in.
+- [ ] "Stack" load mode (machine pin number).
+- [ ] Highlight the week's average weight in the nutrition spreadsheet.
+
+**Medium**
+- [ ] "?" for reps or weight (to be found on the day); a distinct value, not null.
+- [ ] Collapse or hide columns (Per side, Load mode, Unit), per program and in the client view.
+- [ ] Sections per day (today `useSections` is per week).
+- [ ] Preview as client.
+- [ ] Hide open times from clients; admin sees trainers' hours.
+- [ ] Zoom (100% to 75%).
+- [ ] Nutrition: dated notes that accumulate; a calorie goal per week.
+- [ ] **Nutrition documents.** Matt writes a document for each client and sometimes updates it during the program (owner's assumption, 2026-12-03, Matt to confirm). Upload a file to the nutrition program; keep every version with its date; the client sees the latest first and can open earlier ones. Reuse the meeting resources pattern (private bucket, signed URLs). A sample is in `samples/` (MPS IP; never commit or quote it).
+
+**Large**
+- [ ] Vertical, Word-style view for live sessions (his "single biggest improvement"), with zoom and collapsed columns.
+- [ ] PT clients record what they did; clients can swap an exercise. The coach's prescription stays unchanged.
+- [ ] Repeating program as an alternative to adding weeks.
+- [ ] Nutrition measures: meals, protein, carbs, fat, body fat, waist, steps, progress photos; optional for publishing. Overlaps the top of his nutrition document.
+
+**Questions for Matt** (plain words): what should change about warm-ups; where copy and paste didn't work for him; what the client sees and does with "?"; whether clients recording results and swapping exercises (his program unchanged) is what he means; what a repeating program is; whether clients should never pick times; daily or weekly nutrition measures, and chosen per client; a calorie goal for each week from any week; and confirm the nutrition document assumption above.
+
 ## Next up (2026-11-27): Word/Excel import (decision 0068, M7)
 
 **Start here next session:**

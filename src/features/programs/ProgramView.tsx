@@ -26,6 +26,7 @@ import { useEditor } from './useDraftEditor';
 import { weekMuscles } from '@/domain/programs/muscles';
 import { planGridRowMove, type GridRowDrop } from '@/domain/programs/gridRowMoves';
 import { InfoTip } from '@/components/Tooltip';
+import { supersetMarks } from '@/domain/programs/supersets';
 import { EditableText } from '@/components/EditableText';
 
 /**
@@ -303,7 +304,7 @@ function DayEditor({ day, weekId, index, count, rows, onRemove, useSections, can
         <NodeActions id={day.id} index={index} count={count} parentId={weekId} what={dayHeading(day, index)} onRemove={onRemove} />
       </div>
       {!useSections ? <ol className="exercise-section-rail relative mt-4 divide-y divide-line pl-8">
-        {day.sections.flatMap((section) => section.exercises.map((exercise, exerciseIndex) => <ExerciseEditor key={exercise.id} exercise={exercise} row={rows.get(exercise.id)!} previous={section.exercises[exerciseIndex - 1] ?? null} groupLabel={undefined} sectionId={section.id} index={exerciseIndex} count={section.exercises.length} onRemove={onRemove} canDrag={canDrag} draggedExercise={draggedExercise} onExerciseDragStart={onExerciseDragStart} onExerciseDrop={onExerciseDrop} onExerciseDragEnd={onExerciseDragEnd} />))}
+        {day.sections.flatMap((section) => { const marks = supersetMarks(section.exercises.map((exercise) => rows.get(exercise.id)!)); return section.exercises.map((exercise, exerciseIndex) => <ExerciseEditor key={exercise.id} exercise={exercise} row={rows.get(exercise.id)!} previous={section.exercises[exerciseIndex - 1] ?? null} groupLabel={marks[exerciseIndex]?.label} sectionId={section.id} index={exerciseIndex} count={section.exercises.length} onRemove={onRemove} canDrag={canDrag} draggedExercise={draggedExercise} onExerciseDragStart={onExerciseDragStart} onExerciseDrop={onExerciseDrop} onExerciseDragEnd={onExerciseDragEnd} />); })}
       </ol> : <div className="grid gap-3">
         {day.sections.map((section, i) => (
           <SectionEditor key={section.id} section={section} parentId={day.id} index={i} count={day.sections.length} rows={rows} onRemove={onRemove} canDrag={canDrag} draggedExercise={draggedExercise} onExerciseDragStart={onExerciseDragStart} onExerciseDrop={onExerciseDrop} onExerciseDragEnd={onExerciseDragEnd} />
@@ -347,14 +348,8 @@ function SectionEditor({
 } & ExerciseDragProps) {
   const commit = useCommandCommit();
   const name = section.title.trim() || 'Unnamed section';
-  const groups = new Map<string, { name: string; count: number }>();
-  const groupLabels = section.exercises.map((exercise) => {
-    if (!exercise.groupId) return undefined;
-    const group = groups.get(exercise.groupId) ?? { name: groups.size < 26 ? String.fromCharCode(65 + groups.size) : `Group ${groups.size + 1} · `, count: 0 };
-    group.count += 1;
-    groups.set(exercise.groupId, group);
-    return `${group.name}${group.count}`;
-  });
+  // Same A1/A2 labels as the spreadsheet; a lone group id isn't a superset.
+  const groupLabels = supersetMarks(section.exercises.map((exercise) => rows.get(exercise.id)!)).map((mark) => mark?.label);
   return (
     <details open className="group/section min-w-0 border-t border-line pt-3" onDragOver={(event) => { if (draggedExercise) event.preventDefault(); }} onDrop={(event) => onExerciseDrop(event, { kind: 'section', sectionId: section.id })}>
       <DisclosureSummary onMouseDown={(event) => event.preventDefault()} onClick={(event) => event.currentTarget.focus()} className="flex min-h-11 cursor-pointer list-none items-center gap-2 py-2 [&::-webkit-details-marker]:hidden">
@@ -504,7 +499,7 @@ function ExerciseEditor({
       const rect = event.currentTarget.getBoundingClientRect();
       onExerciseDrop(event, { kind: 'exercise', exerciseId: exercise.id, edge: event.clientY < rect.top + rect.height / 2 ? 'before' : 'after' });
     }}>
-      {exercise.groupId ? <p className="mb-2 text-xs font-medium text-gold-fg">Superset {groupLabel}</p> : null}
+      {groupLabel ? <p className="mb-2 text-xs font-medium text-gold-fg">Superset {groupLabel}</p> : null}
       <details open className="group/exercise">
         <DisclosureSummary draggable={canDrag} onDragStart={(event) => onExerciseDragStart(event, exercise.id)} onDragEnd={onExerciseDragEnd} onMouseDown={(event) => event.preventDefault()} onClick={(event) => event.currentTarget.focus()} className="relative flex min-h-11 cursor-grab list-none items-center gap-2 py-2 [&::-webkit-details-marker]:hidden">
           <span aria-hidden className="pointer-events-none absolute -left-8 top-1/2 flex size-5 -translate-y-1/2 items-center justify-center rounded-full bg-gold text-on-gold-icon [&>svg]:size-3">

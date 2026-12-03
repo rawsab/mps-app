@@ -27,6 +27,8 @@ import { weekMuscles } from '@/domain/programs/muscles';
 import { planGridStructureMove, type GridDragSource } from '@/domain/programs/gridRowMoves';
 import { useGridRowDrag, type GridRowDrag } from './useGridRowDrag';
 import { selectedProgramItem } from './programNavigation';
+import { planSuperset, supersetMarks } from '@/domain/programs/supersets';
+import { SupersetMarker } from './SupersetMarker';
 
 type Point = { exerciseId: string; column: number };
 type Editing = Point & { text: string; selectOnFocus: boolean };
@@ -154,6 +156,7 @@ function WeekGrid({ rows, weekId, label, readOnly, addedId, onAdded, onMove, onA
   const columns = gridColumns(editor.draft.service).filter((column) => useSections || column.key !== 'section');
   const nameColumn = columns.findIndex((column) => column.key === 'name');
   const spans = useMemo(() => gridRowSpans(rows), [rows]);
+  const marks = useMemo(() => supersetMarks(rows), [rows]);
   const rejectKey = (row: GridRow, column: GridColumnKey) => column === 'day' && row.dayId ? `${row.dayId}:label` : column === 'section' ? `${row.sectionId}:title` : cellKey(row.exerciseId, column);
   const canEdit = (row: GridRow, column: (typeof columns)[number]) => column.editable || column.key === 'section' || (column.key === 'day' && row.dayId !== null);
   const [active, setActive] = useState<Point | null>(null);
@@ -302,6 +305,7 @@ function WeekGrid({ rows, weekId, label, readOnly, addedId, onAdded, onMove, onA
     setCellMenu(null);
   };
   const menuRow = cellMenu ? rows.find((row) => row.exerciseId === cellMenu.point.exerciseId) : null;
+  const menuIndex = menuRow ? rows.indexOf(menuRow) : -1;
   const runCellAction = (action: GridCellAction) => {
     if (readOnly || !menuRow) return;
     if (action === 'insertAbove' || action === 'insertBelow') {
@@ -330,6 +334,14 @@ function WeekGrid({ rows, weekId, label, readOnly, addedId, onAdded, onMove, onA
       if (neighbour) requestAnimationFrame(() => focus({ exerciseId: neighbour.exerciseId, column: nameColumn }));
       else { setActive(null); setAnchor(null); }
       announceEdit(`${menuRow.exercise.name || 'Unnamed exercise'} deleted from the draft.`);
+      return;
+    }
+    if (action === 'joinSuperset' || action === 'leaveSuperset') {
+      closeCellMenu(true);
+      const plan = planSuperset(editor.draft, menuRow.exerciseId, action === 'joinSuperset');
+      const error = plan.error ?? editor.dispatch(plan.commands)?.message;
+      if (error) setMessage(error);
+      else announceEdit(action === 'joinSuperset' ? 'Superset with the row above.' : 'Taken out of the superset.');
       return;
     }
     if (action === 'moveExercise') {
@@ -429,7 +441,7 @@ function WeekGrid({ rows, weekId, label, readOnly, addedId, onAdded, onMove, onA
                   return <td key={column.key} role="gridcell" rowSpan={span.length} aria-rowspan={span.length > 1 ? span.length : undefined} aria-colindex={c + 1}
                     data-grid-section={column.key === 'section' ? row.sectionId : undefined} title={rejected?.message} aria-describedby={rejected ? `${row.exerciseId}-${column.key}-error` : undefined} data-grid-day={column.key === 'day' ? row.dayId ?? undefined : undefined}
                     data-grid-column={column.key} data-grid-column-index={c} tabIndex={isCurrent ? 0 : -1} aria-selected={selected && focused} aria-readonly={readOnly || !canEdit(row, column)} aria-invalid={rejected ? true : undefined}
-                    aria-label={column.key === 'day' ? `${row.dayLabel}, Focus: ${row.focus || 'not set'}` : column.key === 'section' ? `${row.dayLabel}, section: ${row.sectionLabel}` : `${row.dayLabel}, ${row.exercise.name}, ${column.label}`}
+                    aria-label={column.key === 'day' ? `${row.dayLabel}, Focus: ${row.focus || 'not set'}` : column.key === 'section' ? `${row.dayLabel}, section: ${row.sectionLabel}` : `${row.dayLabel}, ${row.exercise.name}, ${column.label}${column.key === 'order' && marks[r] ? `, superset ${marks[r].label}` : ''}`}
                     className={`${widths[column.key]} relative scroll-mt-24 border-b border-r border-line ${dayBoundary ? 'border-t border-t-line' : ''} p-0 align-top focus:z-[1] focus:outline-2 focus:-outline-offset-2 focus:outline-gold ${selected && focused ? 'bg-gold/10' : ''} ${canEdit(row, column) ? '' : 'text-muted'} ${rejected ? 'bg-danger/10 ring-1 ring-inset ring-danger/50' : ''} ${!readOnly && (c > 0 || row.dayId) ? 'cursor-grab' : ''} ${c >= dragColumn && isDragged ? 'opacity-40' : ''} ${dropEdge === 'before' ? 'shadow-[inset_0_2px_0_var(--color-gold)]' : dropEdge === 'after' ? 'shadow-[inset_0_-2px_0_var(--color-gold)]' : ''}`}
                     onPointerDown={(event) => {
                       const source: GridDragSource | null = column.key === 'day' ? row.dayId ? { kind: 'day', id: row.dayId } : null : column.key === 'section' ? { kind: 'section', id: row.sectionId } : { kind: 'exercise', id: row.exerciseId };
@@ -524,7 +536,7 @@ function WeekGrid({ rows, weekId, label, readOnly, addedId, onAdded, onMove, onA
                       onBlur={() => finishEdit()}
                       className="min-h-11 w-full select-text bg-ink px-3 text-base text-text outline-2 -outline-offset-2 outline-gold sm:text-sm" />
                       : <>
-                        <span className={`block min-h-11 whitespace-pre-wrap break-words px-3 py-3 ${options ? 'pr-9' : ''} ${column.key === 'name' ? 'font-medium' : column.key === 'day' && row.dayId ? 'text-muted' : ''}`}>{(options?.find((option) => option.value === value)?.label ?? value) || (column.key === 'day' && row.dayId ? 'Add focus' : '\u00a0')}</span>
+                        <span className={`block min-h-11 ${column.key === 'order' ? 'whitespace-nowrap' : 'whitespace-pre-wrap break-words'} px-3 py-3 ${options ? 'pr-9' : ''} ${column.key === 'name' ? 'font-medium' : column.key === 'day' && row.dayId ? 'text-muted' : ''}`}>{(options?.find((option) => option.value === value)?.label ?? value) || (column.key === 'day' && row.dayId ? 'Add focus' : '\u00a0')}{column.key === 'order' && marks[r] ? <SupersetMarker mark={marks[r]} /> : null}</span>
                         {options && !readOnly ? <button type="button" tabIndex={-1} aria-label={`Choose ${column.label} for ${row.exercise.name}`}
                           onPointerDown={(event) => event.stopPropagation()}
                           onClick={(event) => { event.stopPropagation(); if (event.shiftKey) focus(point, true); else beginEdit(point); }}
@@ -553,6 +565,8 @@ function WeekGrid({ rows, weekId, label, readOnly, addedId, onAdded, onMove, onA
       </GridTableFrame>
       {cellMenu && menuRow && !readOnly ? <GridCellMenu key={`${cellMenu.point.exerciseId}:${cellMenu.point.column}:${cellMenu.x}:${cellMenu.y}`}
         x={cellMenu.x} y={cellMenu.y} label={menuRow.dayLabel} hasDay={!!menuRow.dayId} hasWeek={!!menuRow.weekId} canInsert={cellMenu.point.column !== 0 || !!menuRow.dayId}
+        canJoinSuperset={menuIndex > 0 && rows[menuIndex - 1]!.sectionId === menuRow.sectionId && !(marks[menuIndex] && !marks[menuIndex].first)}
+        inSuperset={!!marks[menuIndex]}
         onAction={runCellAction} onClose={closeCellMenu} /> : null}
       {removal ? <Dialog title={`Remove ${removal.label}?`} description="This removes the item and all its exercises from this draft. Published programs and client history are kept."
         onClose={() => setRemoval(null)} footer={<>

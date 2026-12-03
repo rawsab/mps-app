@@ -831,3 +831,9 @@ Decision 0055, "Owner follow-ups".
 
 - Decision 0068, a plan only (roadmap M7). A dialog to pick and parse the file, then a full-page review, resolve and save. Every import creates a new program: Current (takes over when first published), Another, or Past (published and archived, visible under Archived programs). Past weights and reps are imported, with lb preselected. Source files aren't kept; only the checksum, file details and decisions are.
 - Two PRD discrepancies recorded in the decision: Past program publishes at commit (FR-16), and no source-file storage (FR-12, FR-17).
+
+## Supersets in the spreadsheet (2026-12-03)
+
+- Bug from Matt's 2026-12-03 list. The coach Spreadsheet and the client's spreadsheet now show supersets: a gold bar in the # column with A1, A2 labels. The cell menu gains **Superset with row above** and **Remove from superset**. The list view uses the same labels. Decision 0069; the shared editor Help text is updated.
+- Matt's whole list is triaged at the top of `docs/todo.md`.
+- **Verification.** `pnpm verify` passes (479 tests, 7 new in `tests/domain/supersets.test.ts`). No browser checks.

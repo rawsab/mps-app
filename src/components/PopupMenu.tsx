@@ -36,7 +36,7 @@ export function PopupMenu<T extends string>({ x, y, label, id, items, trigger, o
   return createPortal(
     <div ref={root} role="menu" id={id} aria-label={label} tabIndex={-1}
       style={{ left: position.x, top: position.y }}
-      className="fixed z-50 max-h-[calc(100dvh-1rem)] w-52 max-w-[calc(100vw-1rem)] overflow-y-auto rounded-card border border-line bg-surface p-1 shadow-xl focus:outline-none"
+      className="fixed z-50 max-h-[calc(100dvh-1rem)] w-60 max-w-[calc(100vw-1rem)] overflow-y-auto rounded-card border border-line bg-surface p-1 shadow-xl focus:outline-none"
       onContextMenu={(e) => e.preventDefault()}
       onKeyDown={(e) => {
         e.stopPropagation();

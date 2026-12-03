@@ -3,6 +3,8 @@ import { SpreadsheetViewport } from '@/components/SpreadsheetViewport';
 import { cellText, gridColumns, gridSheets, type GridRow } from '@/domain/programs/grid';
 import type { ProgramDraft, ServiceKind } from '@/domain/programs/contract';
 import { GRID_COLUMN_WIDTHS, gridRowSpans } from '@/features/programs/gridTableLayout';
+import { supersetMarks } from '@/domain/programs/supersets';
+import { SupersetMarker } from '@/features/programs/SupersetMarker';
 
 /**
  * Read-only spreadsheet of the published program for clients who want to inspect a whole week at once.
@@ -28,6 +30,7 @@ export function ProgramSpreadsheet({ program, service, weekId }: { program: Prog
 function SheetTable({ rows, label, service, useSections }: { rows: GridRow[]; label: string; service: ServiceKind; useSections: boolean }) {
   const columns = gridColumns(service).filter((column) => useSections || column.key !== 'section');
   const spans = useMemo(() => gridRowSpans(rows), [rows]);
+  const marks = useMemo(() => supersetMarks(rows), [rows]);
   return (
     <div className="min-w-0 overflow-hidden rounded-card border border-line bg-surface">
       <SpreadsheetViewport>
@@ -46,10 +49,11 @@ function SheetTable({ rows, label, service, useSections }: { rows: GridRow[]; la
                   const Cell = column.key === 'day' || column.key === 'name' ? 'th' : 'td';
                   return (
                     <Cell key={column.key} scope={Cell === 'th' ? (column.key === 'day' ? 'rowgroup' : 'row') : undefined} rowSpan={span.length}
-                      className={`${GRID_COLUMN_WIDTHS[column.key]} whitespace-pre-wrap break-words border-b border-r border-line px-3 py-3 text-left align-top font-normal last:border-r-0 ${column.key === 'name' ? 'font-medium' : ''} ${column.key === 'order' ? 'text-muted tabular-nums' : ''}`}>
+                      className={`${GRID_COLUMN_WIDTHS[column.key]} ${column.key === 'order' ? 'whitespace-nowrap' : 'whitespace-pre-wrap break-words'} border-b border-r border-line px-3 py-3 text-left align-top font-normal last:border-r-0 ${column.key === 'name' ? 'font-medium' : ''} ${column.key === 'order' ? 'relative text-muted tabular-nums' : ''}`}>
                       {column.key === 'day' && row.dayId
                         ? <><span className="block font-medium">{row.dayLabel}</span>{row.focus ? <span className="block text-muted">{row.focus}</span> : null}</>
                         : cellText(row, column.key)}
+                      {column.key === 'order' && marks[r] ? <SupersetMarker mark={marks[r]} /> : null}
                     </Cell>
                   );
                 })}

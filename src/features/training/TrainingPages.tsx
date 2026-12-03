@@ -314,7 +314,7 @@ function Block({ block, shared, log, start = 1 }: { block: DayBlock; shared?: bo
         {block.groups.map((g, i) => g.superset ? (
           <li key={g.key} className={`relative rounded-card border bg-surface p-3 ${boxBorder(g.exercises, log)}`}>
             <OrderMarker n={start + i} />
-            <p className="mb-2 text-xs font-medium uppercase tracking-wide text-gold-fg">Superset · do these back to back</p>
+            <p className="mb-2 text-xs font-medium text-gold-fg"><span className="uppercase tracking-wide">Superset</span><span className="text-gold-fg/70"> · Do these back to back</span></p>
             <ol className="grid divide-y divide-line">{g.exercises.map((e) => <li key={e.id} className="py-2 first:pt-0 last:pb-0"><ExerciseItem exercise={e} log={log} /></li>)}</ol>
           </li>
         ) : (

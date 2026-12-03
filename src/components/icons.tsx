@@ -150,6 +150,10 @@ export const MoveIcon = () => <Icon className="size-4 shrink-0"><path d="M4 12h1
 export const CautionIcon = () => <Icon className="size-4 shrink-0"><path d="m12 3 10 18H2L12 3ZM12 9v5M12 17h.01" /></Icon>;
 export const PauseIcon = () => <Icon className="size-4 shrink-0"><path d="M8 5v14M16 5v14" /></Icon>;
 export const StopIcon = () => <Icon className="size-4 shrink-0"><rect x="5" y="5" width="14" height="14" rx="2" /></Icon>;
+/** Two chain links: join a superset. */
+export const LinkIcon = () => <Icon className="size-4 shrink-0"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></Icon>;
+/** A broken chain: leave a superset. */
+export const UnlinkIcon = () => <Icon className="size-4 shrink-0"><path d="m13 6.3 1-1a4 4 0 0 1 5.7 5.7l-1 1M11 17.7l-1 1a4 4 0 0 1-5.7-5.7l1-1M8 3v3M3 8h3M16 21v-3M21 16h-3" /></Icon>;
 export const PlayIcon = () => <Icon className="size-4 shrink-0"><path d="m8 4 12 8-12 8V4Z" /></Icon>;
 export const PencilIcon = () => <Icon className="size-4 shrink-0"><path d="m15 4 5 5M4 20l5-1L21 7a2 2 0 0 0-5-5L4 14z" /></Icon>;
 export const DayIcon = () => <Icon><rect x="4" y="5" width="16" height="16" rx="2" /><path d="M8 3v4M16 3v4M4 11h16" /></Icon>;
