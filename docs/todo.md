@@ -6,7 +6,7 @@ Triaged against the code on 2026-12-03. Matt is non-technical: questions back to
 
 **Already there or partly there (tell Matt, small fix where noted)**
 - [ ] Repeating meetings with no end already work (leave **Ends on** blank), but only the next 12 weeks are generated (`pt_horizon_days`, topped up hourly), so the calendar looks like it stops. Show patterns further ahead.
-- [ ] 5-minute times: the meeting and pattern dialogs already allow them. Calendar click and drag (`SNAP_MINUTES`) and working hours (`step={900}`) still snap to 15.
+- [x] (built 2026-12-03, decision 0070; calendar click and drag kept at 15) 5-minute times: the meeting and pattern dialogs already allow them. Calendar click and drag (`SNAP_MINUTES`) and working hours (`step={900}`) still snap to 15.
 - [ ] Copy a program for another client: duplicate exists for the same client only (0061); Templates is a placeholder.
 - [ ] Google Calendar (0064): reword its seven open questions in plain terms for Matt.
 
@@ -14,14 +14,14 @@ Triaged against the code on 2026-12-03. Matt is non-technical: questions back to
 - [x] (built 2026-12-03, decision 0069) Supersets don't show in the spreadsheet view and can't be set there (only the list view shows them). Matt also wants supersets and straight sets told apart (gridlines or colour).
 
 **Small**
-- [ ] Programs first on the coach's client page (now third, after Recent updates and Meetings).
-- [ ] Comma as well as slash for per-set values.
-- [ ] Spreadsheet column order: Day/Focus, #, Exercise, Sets, Reps/time, Load, Per side, Load mode, Unit, RPE, RIR, Notes (his list leaves out Section).
-- [ ] Gold border around the program; larger text in the spreadsheet.
+- [x] (built 2026-12-03, decision 0070) Programs first on the coach's client page (now third, after Recent updates and Meetings).
+- [x] (built 2026-12-03, decision 0070) Comma as well as slash for per-set values.
+- [x] (built 2026-12-03, decision 0070) Spreadsheet column order: Day/Focus, #, Exercise, Sets, Reps/time, Load, Per side, Load mode, Unit, RPE, RIR, Notes (his list leaves out Section).
+- [x] (built 2026-12-03, decision 0070) Gold border around the program; larger text in the spreadsheet.
 - [ ] Optional meeting title ("Nutrition Check-In").
 - [ ] Client's last sign-in.
 - [ ] "Stack" load mode (machine pin number).
-- [ ] Highlight the week's average weight in the nutrition spreadsheet.
+- [x] (built 2026-12-03, decision 0070) Highlight the week's average weight in the nutrition spreadsheet.
 
 **Medium**
 - [ ] "?" for reps or weight (to be found on the day); a distinct value, not null.

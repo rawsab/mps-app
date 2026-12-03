@@ -107,7 +107,7 @@ describe('grid rows and cell text', () => {
     ]);
     const squat = rows[1]!;
     expect(GRID_COLUMNS.map((c) => cellText(squat, c.key))).toEqual([
-      'Legs', 'Main', '1', 'Squat', '', '3', '8-12', '', 'Weight', '100', 'lb', '1-2', '', '',
+      'Legs', 'Main', '1', 'Squat', '', '3', '8-12', '100', '', 'Weight', 'lb', '', '1-2', '',
     ]);
     expect(cellText(rows[2]!, 'effort')).toBe('8-12 / 6-8');
     expect(cellText(rows[2]!, 'load')).toBe('100');
@@ -155,6 +155,14 @@ describe('planEdits', () => {
     // Changing sets and the list together is one consistent row.
     const { draft: both } = applied(draft(), [edit('press', 'sets', '4'), edit('press', 'rpe', '6 / 7 / 8 / 9')]);
     expect(exerciseIn(both, 'press').prescription.targets.map((t) => t.rpe?.min)).toEqual([6, 7, 8, 9]);
+  });
+
+  it('accepts commas between per-set numbers, but keeps a band label with a comma whole', () => {
+    const { draft: d } = applied(draft(), [edit('squat', 'effort', '10, 8, 6'), edit('squat', 'rir', '2,1,0')]);
+    expect(cellText(row(d, 'squat'), 'effort')).toBe('10 / 8 / 6');
+    expect(cellText(row(d, 'squat'), 'rir')).toBe('2 / 1 / 0');
+    const { draft: band } = applied(draft(), [edit('squat', 'loadMode', 'Band'), edit('squat', 'load', 'red, light')]);
+    expect(cellText(row(band, 'squat'), 'load')).toBe('red, light');
   });
 
   it('builds loads from mode, value and unit without guessing a unit', () => {

@@ -43,9 +43,9 @@ describe('program backup spreadsheet (decision 0062)', () => {
       ['Bracing', 'https://example.test/brace', 'Breathe in'],
     ]);
     const week = sheets[2]!;
-    expect(week.rows[0]).toEqual(['Day', 'Section', '#', 'Exercise', 'Sets', 'Reps / time', 'Per side', 'Load mode', 'Load', 'Unit', 'RIR', 'RPE', 'Notes', 'Alternatives', 'Demo link']);
+    expect(week.rows[0]).toEqual(['Day', 'Section', '#', 'Exercise', 'Sets', 'Reps / time', 'Load', 'Per side', 'Load mode', 'Unit', 'RPE', 'RIR', 'Notes', 'Alternatives', 'Demo link']);
     expect(week.rows[1]!.slice(0, 6)).toEqual(['Day 1 · Legs', 'Main', '1', 'Squat', '3', '8-10']);
-    expect(week.rows[1]![10]).toBe('1-2');
+    expect(week.rows[1]![11]).toBe('1-2');
     expect(week.rows[1]!.slice(12)).toEqual(['=SUM(A1)', 'Leg press', 'https://example.test/squat']);
     expect(week.rows[2]).toEqual(['Day 2']);
   });

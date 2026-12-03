@@ -85,10 +85,12 @@ function WeeklySheet({ week, snapshot, onDirty }: {
                 const missing = !rejected && nutritionGridMissing(point, snapshot.today, value);
                 const record=column==='weight'?row.weight:column==='intake'||column==='output'?row.entry:null;
                 const coachEdited=nutritionGridCoachEdited(week,point);
+                // The last day's 7-day average is the week's average weight (Matt, 2026-12-03).
+                const weekAverage=column==='average'&&r===week.rows.length-1&&value!=='';
                 const title=[coachEdited?'Edited by coach':'',c>=2&&c<=3?`Calories for ${formatDate(row.activityDate)}`:'',c>=4?'Calculated automatically':'',c===0?'Date follows the program Start Date':'',c>=1&&c<=3&&row.date>snapshot.today?'Future dates are read-only':'',record&&!coachEdited?`Saved ${formatDateTime(record.updated_at)}`:''].filter(Boolean).join(' · ');
                 return <td key={column} role="gridcell" aria-colindex={c+1} aria-selected={selected} aria-readonly={!editable} aria-invalid={rejected||undefined} aria-describedby={rejected?`${id}-error`:undefined}
-                  aria-label={`${labels[c]}, ${formatDate(row.date)}${coachEdited?', Edited by coach':''}${missing ? ', Missing entry' : ''}`} title={title} data-grid-column={column} data-grid-column-index={c} tabIndex={current?0:-1}
-                  className={`relative scroll-mt-24 border-b border-r border-line p-0 align-top focus:z-[1] focus:outline-2 focus:-outline-offset-2 focus:outline-gold ${selected || missing ? 'bg-gold/10' : coachEdited ? 'bg-gold/5' : ''} ${!nutritionGridEditable(point,snapshot.today)?'text-muted':''} ${rejected?'bg-danger/10 ring-1 ring-inset ring-danger/50':''}`}
+                  aria-label={`${weekAverage?'Week average weight':labels[c]}, ${formatDate(row.date)}${coachEdited?', Edited by coach':''}${missing ? ', Missing entry' : ''}`} title={title} data-grid-column={column} data-grid-column-index={c} tabIndex={current?0:-1}
+                  className={`relative scroll-mt-24 border-b border-r border-line p-0 align-top focus:z-[1] focus:outline-2 focus:-outline-offset-2 focus:outline-gold ${weekAverage ? 'bg-gold font-semibold text-on-gold' : selected || missing ? 'bg-gold/10' : coachEdited ? 'bg-gold/5' : ''} ${!weekAverage && !nutritionGridEditable(point,snapshot.today)?'text-muted':''} ${rejected?'bg-danger/10 ring-1 ring-inset ring-danger/50':''}`}
                   onPointerDown={(e)=>grid.drag.start(e,point,e.shiftKey?grid.anchor:point)}
                   onClick={(e)=>{if(!edit)grid.focus(point,e.shiftKey);}}
                   onDoubleClick={()=>grid.beginEdit(point)} onKeyDown={(e)=>grid.keyDown(e,point)}

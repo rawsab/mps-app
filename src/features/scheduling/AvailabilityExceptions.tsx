@@ -175,8 +175,8 @@ function ExceptionDialog({ exception, initialKind, timeZone, onClose, onSaved }:
         ) : (
           <div className="grid gap-4 sm:grid-cols-3">
             <TextField label="Date" type="date" value={fields.fromDate} onChange={(event) => set({ fromDate: event.target.value, toDate: event.target.value })} />
-            <TextField label="From" type="time" step={900} value={fields.startTime} onChange={(event) => set({ startTime: event.target.value })} />
-            <TextField label="To" type="time" step={900} value={fields.endTime} onChange={(event) => set({ endTime: event.target.value })} />
+            <TextField label="From" type="time" step={300} value={fields.startTime} onChange={(event) => set({ startTime: event.target.value })} />
+            <TextField label="To" type="time" step={300} value={fields.endTime} onChange={(event) => set({ endTime: event.target.value })} />
           </div>
         )}
         <Alert visible={!!problem}>{problem}</Alert>

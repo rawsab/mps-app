@@ -95,7 +95,7 @@ function AvailabilityForm({ availability }: { availability: Availability }) {
                     const errorId = `hours-${weekday}-${index}-error`;
                     const update = (patch: Partial<DayRange>) => setDay(weekday, ranges.map((r, i) => (i === index ? { ...r, ...patch } : r)));
                     const timeInput = (field: 'startTime' | 'endTime', label: string) => (
-                      <input type="time" step={900} aria-label={`${day} ${label}`} value={range[field]}
+                      <input type="time" step={300} aria-label={`${day} ${label}`} value={range[field]}
                         aria-invalid={problem ? true : undefined} aria-describedby={problem ? errorId : undefined}
                         onChange={(event) => update({ [field]: event.target.value })}
                         className={`min-h-11 min-w-0 flex-1 px-3 sm:w-32 sm:flex-none ${problem ? 'border-danger' : 'border-line'} ${controlClass}`} />

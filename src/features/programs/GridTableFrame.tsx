@@ -15,7 +15,7 @@ export function GridTableFrame({ children, onAdd, readOnly }: { children: ReactN
     if (restoreFocus) trigger.current?.focus();
   }, []);
   return (
-    <div className="min-w-0 overflow-hidden rounded-card border border-line bg-surface">
+    <div className="min-w-0 overflow-hidden rounded-card border border-line bg-surface transition-colors duration-150 focus-within:border-gold motion-reduce:transition-none">
       <SpreadsheetViewport>{children}</SpreadsheetViewport>
       <button ref={trigger} type="button" aria-label="Add to spreadsheet" title="Add exercise, section or day" disabled={readOnly}
         aria-haspopup="menu" aria-expanded={menu !== null && !readOnly} aria-controls={menu ? menuId : undefined}

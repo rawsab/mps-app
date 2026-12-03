@@ -67,12 +67,12 @@ export function ClientDetailPage() {
       <PageHeader leading={<Avatar url={photo.data} name={c.full_name} className="size-14 sm:size-16" />} title={c.full_name} subtitle={<span className="break-all">{c.email}</span>} actions={statusBadge(c.status)} />
       <div className="grid min-w-0 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="grid min-w-0 gap-8">
+          <ProgramsCard clientId={c.id} clientName={c.full_name} enrollments={c.service_enrollments} />
           <RecentUpdatesCard client={c} />
           {focusSession || c.service_enrollments.some((e) => !e.archived_at) ? (
             <MeetingsCard clientId={c.id} heading={<span className="flex items-center gap-2"><SectionTitle icon={<CalendarIcon />}>Meetings</SectionTitle></span>}
               focusMeetingId={focusSession} onFocusClosed={() => setParams((p) => { p.delete('session'); return p; }, { replace: true })} />
           ) : null}
-          <ProgramsCard clientId={c.id} clientName={c.full_name} enrollments={c.service_enrollments} />
           <ClientBillingPanel clientId={c.id} clientName={c.full_name} heading={<span className="flex items-center gap-2"><SectionTitle icon={<BillingIcon />}>Billing</SectionTitle></span>} />
         </div>
         <div className="grid min-w-0 gap-8 lg:border-l lg:border-line lg:pl-6">

@@ -837,3 +837,10 @@ Decision 0055, "Owner follow-ups".
 - Bug from Matt's 2026-12-03 list. The coach Spreadsheet and the client's spreadsheet now show supersets: a gold bar in the # column with A1, A2 labels. The cell menu gains **Superset with row above** and **Remove from superset**. The list view uses the same labels. Decision 0069; the shared editor Help text is updated.
 - Matt's whole list is triaged at the top of `docs/todo.md`.
 - **Verification.** `pnpm verify` passes (479 tests, 7 new in `tests/domain/supersets.test.ts`). No browser checks.
+
+## Quick fixes from Matt's list (2026-12-03)
+
+- Decision 0070: Programs first on the client page; Matt's spreadsheet column order (mesocycles keep RIR goal and Muscles after Exercise); commas between per-set numbers; gold border and larger text on program spreadsheets; 5-minute working hours and time off; the week's average weight highlighted in the nutrition spreadsheet. Help pages updated.
+- Calendar click and drag still snap to 15 minutes (reason in the decision).
+- Owner follow-ups the same day: the gold border shows only while the coach spreadsheet has focus; the week average is a gold fill with dark text; one **+ New** menu replaces the New … Program buttons; a Supersets Help section with an example.
+- **Verification.** `pnpm verify` passes (480 tests). No browser checks.

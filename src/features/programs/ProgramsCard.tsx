@@ -2,7 +2,7 @@ import { NutritionIcon, PlusIcon, ProgramIcon, ProgressIcon, TrainingIcon } from
 import { useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Chip } from '@/components/controls';
-import { Alert, Badge, Button, SectionHeading } from '@/components/ui';
+import { Alert, Badge, SectionHeading } from '@/components/ui';
 import { LoadingRegion, SkeletonRows } from '@/components/Skeleton';
 import type { EnrollmentRow } from '@/features/clients/api';
 import { formatDate } from '@/lib/format';
@@ -57,6 +57,8 @@ export function ProgramsCard({ clientId, clientName, enrollments }: { clientId: 
   // Archived programs come back only into a live service (decision 0045).
   const restorable = (p: ProgramRow) => { const e = enrollmentOf(p); return !!e && e.status !== 'ended' && !e.archived_at; };
   const creating = create.isPending || createNutrition.isPending;
+  // One "+ New" menu lists a program type for each live service, following the type filter.
+  const offered = active.filter((e) => filter === 'all' || filter === e.service);
   const visiblePrograms = useMemo(() => (programs.data?.filter((program) => filter === 'all' || program.service === filter) ?? [])
     .sort((a, b) => programLastEditedAt(b) - programLastEditedAt(a)), [programs.data, filter]);
 
@@ -112,21 +114,15 @@ export function ProgramsCard({ clientId, clientName, enrollments }: { clientId: 
       {active.length === 0 ? (
         <p className="text-sm text-muted">Add a service to create a program.</p>
       ) : (
-        <div className="flex flex-wrap gap-2">
-          {active.filter((e) => filter === 'all' || filter === e.service).map((e) => (
-            <Button
-              key={e.id}
-              variant="secondary"
-              busy={e.service === 'nutrition' ? createNutrition.isPending : create.isPending && create.variables === e.id}
-              disabled={creating}
-              onClick={() => e.service === 'nutrition'
-                ? createNutrition.mutate({ enrollmentId: e.id, programId: nutritionCreateIds.current[e.id] ?? (nutritionCreateIds.current[e.id] = crypto.randomUUID()) }, { onSuccess: (id) => { delete nutritionCreateIds.current[e.id]; navigate(`/coach/clients/${clientId}/nutrition/${id}`); } })
-                : create.mutate(e.id, { onSuccess: (id) => navigate(`/coach/clients/${clientId}/programs/${id}`) })}
-            >
-              <PlusIcon /> {e.service === 'mesocycle' ? 'New Mesocycle Program' : e.service === 'nutrition' ? 'New Nutritional Program' : 'New Personal Training Program'}
-            </Button>
+        <ActionsMenu label="New program" button={{ content: <><PlusIcon /> New</>, busy: creating, disabled: offered.length === 0 }}>
+          {offered.map((e) => (
+            <ActionItem key={e.id} onClick={() => e.service === 'nutrition'
+              ? createNutrition.mutate({ enrollmentId: e.id, programId: nutritionCreateIds.current[e.id] ?? (nutritionCreateIds.current[e.id] = crypto.randomUUID()) }, { onSuccess: (id) => { delete nutritionCreateIds.current[e.id]; navigate(`/coach/clients/${clientId}/nutrition/${id}`); } })
+              : create.mutate(e.id, { onSuccess: (id) => navigate(`/coach/clients/${clientId}/programs/${id}`) })}>
+              {e.service === 'mesocycle' ? 'Mesocycle program' : e.service === 'nutrition' ? 'Nutritional program' : 'Personal training program'}
+            </ActionItem>
           ))}
-        </div>
+        </ActionsMenu>
       )}
       <Alert visible={!!create.error} className="mt-3" title="Program not created">{programErrorMessage(create.error)}</Alert>
       <Alert visible={!!createNutrition.error} className="mt-3" title="Program not created">{programErrorMessage(createNutrition.error)}</Alert>

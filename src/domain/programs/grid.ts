@@ -23,12 +23,12 @@ export const GRID_COLUMNS = [
   { key: 'muscles', label: 'Muscles', editable: true },
   { key: 'sets', label: 'Sets', editable: true },
   { key: 'effort', label: 'Reps / time', editable: true },
+  { key: 'load', label: 'Load', editable: true },
   { key: 'perSide', label: 'Per side', editable: true },
   { key: 'loadMode', label: 'Load mode', editable: true },
-  { key: 'load', label: 'Load', editable: true },
   { key: 'unit', label: 'Unit', editable: true },
-  { key: 'rir', label: 'RIR', editable: true },
   { key: 'rpe', label: 'RPE', editable: true },
+  { key: 'rir', label: 'RIR', editable: true },
   { key: 'notes', label: 'Notes', editable: true },
 ] as const;
 
@@ -38,7 +38,7 @@ export type GridColumn = { key: GridColumnKey; label: string; editable: boolean 
 const MESOCYCLE_COLUMNS: readonly GridColumn[] = GRID_COLUMNS.flatMap<GridColumn>((column) =>
   column.key === 'rir' || column.key === 'muscles' ? [] : column.key === 'name'
     ? [column, { key: 'rir', label: 'RIR goal', editable: true }, { key: 'muscles', label: 'Muscles', editable: true }] : [column]);
-// Personal training has no set totals, so it keeps its original columns.
+// Personal training has no set totals. Column order is Matt's (2026-12-03): Load before Per side, RPE before RIR.
 const PERSONAL_TRAINING_COLUMNS: readonly GridColumn[] = GRID_COLUMNS.filter((column) => column.key !== 'muscles');
 export const gridColumns = (service: ServiceKind): readonly GridColumn[] => service === 'mesocycle' ? MESOCYCLE_COLUMNS : PERSONAL_TRAINING_COLUMNS;
 
@@ -497,7 +497,7 @@ function planRow(exercise: Exercise, cells: Map<GridColumnKey, string>, knownMus
 
   const targetCells = [...cells].filter((entry): entry is [TargetColumn, string] => isTargetColumn(entry[0]));
   if (targetCells.length > 0) {
-    const parts = new Map(targetCells.map(([column, text]) => [column, splitPerSet(text)]));
+    const parts = new Map(targetCells.map(([column, text]) => [column, splitPerSet(column, text)]));
     const listLength = Math.max(...[...parts.values()].map((p) => p.length));
     if (targets.length === 0 && targetCells.some(([, text]) => text.trim() !== '')) targets = [EMPTY_TARGET];
     if (listLength > 1 && targets.length !== listLength) {
@@ -541,8 +541,17 @@ function dedupe(errors: CellError[]): CellError[] {
   });
 }
 
-function splitPerSet(text: string): string[] {
-  return text.includes('/') ? text.split('/').map((p) => p.trim()) : [text.trim()];
+const COMMA_LISTS: readonly TargetColumn[] = ['effort', 'load', 'rir', 'rpe'];
+
+/**
+ * "10 / 8 / 6" is one value per set. In number columns "10, 8, 6" is too, but only when every
+ * part has a digit, so a band label such as "red, light" stays one label.
+ */
+function splitPerSet(column: TargetColumn, text: string): string[] {
+  if (text.includes('/')) return text.split('/').map((p) => p.trim());
+  const commaParts = text.split(',').map((p) => p.trim());
+  if (commaParts.length > 1 && COMMA_LISTS.includes(column) && commaParts.every((p) => /\d/.test(p))) return commaParts;
+  return [text.trim()];
 }
 
 function parseSetCount(text: string): NumericRange | null | string {

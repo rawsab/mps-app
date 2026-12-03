@@ -1,9 +1,15 @@
 import { useEffect, useId, useRef, useState, type ComponentPropsWithRef, type ReactNode } from 'react';
 import { IconButton } from './controls';
 import { MoreIcon } from './icons';
+import { Button } from './ui';
 
-/** A disclosure of ordinary buttons: Tab navigates actions; Escape returns to the trigger. `sm` for a ⋯ inside a dense list row. */
-export function ActionsMenu({ label, size = 'md', children }: { label: string; size?: 'sm' | 'md'; children: ReactNode }) {
+/**
+ * A disclosure of ordinary buttons: Tab navigates actions; Escape returns to the trigger. `sm` for a ⋯ inside a dense list row.
+ * With `button`, the trigger is a secondary text button (such as "+ New") and the list opens below its left edge.
+ */
+export function ActionsMenu({ label, size = 'md', button, children }: {
+  label: string; size?: 'sm' | 'md'; button?: { content: ReactNode; busy?: boolean; disabled?: boolean }; children: ReactNode;
+}) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -27,12 +33,16 @@ export function ActionsMenu({ label, size = 'md', children }: { label: string; s
     }} onBlur={(event) => {
       if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
     }}>
-      <IconButton ref={trigger} label={label} title={label} size={size} aria-expanded={open} aria-controls={id}
+      {button ? <Button ref={trigger} variant="secondary" busy={button.busy} disabled={button.disabled} aria-expanded={open} aria-controls={id}
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={(event) => { event.currentTarget.focus(); setOpen((value) => !value); }}>
+        {button.content}<svg aria-hidden viewBox="0 0 16 16" className={`-mr-1 size-4 transition-transform duration-150 motion-reduce:transition-none ${open ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" strokeWidth="1.6"><path d="m4 6 4 4 4-4" /></svg>
+      </Button> : <IconButton ref={trigger} label={label} title={label} size={size} aria-expanded={open} aria-controls={id}
         onMouseDown={(event) => event.preventDefault()}
         onClick={(event) => { event.currentTarget.focus(); setOpen((value) => !value); }}>
         <MoreIcon />
-      </IconButton>
-      {open ? <div id={id} aria-label={label} className="absolute right-0 top-full z-30 grid w-52 max-w-[calc(100vw-2rem)] rounded-card border border-line bg-surface p-1 shadow-lg"
+      </IconButton>}
+      {open ? <div id={id} aria-label={label} className={`absolute ${button ? 'left-0 mt-1' : 'right-0'} top-full z-30 grid w-52 max-w-[calc(100vw-2rem)] rounded-card border border-line bg-surface p-1 shadow-lg`}
         onClick={(event) => {
           if ((event.target as HTMLElement).closest('button')) {
             // Return focus before an action can open a dialog, so its opener remains mounted.

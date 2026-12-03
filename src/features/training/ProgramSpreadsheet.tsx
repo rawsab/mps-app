@@ -34,10 +34,10 @@ function SheetTable({ rows, label, service, useSections }: { rows: GridRow[]; la
   return (
     <div className="min-w-0 overflow-hidden rounded-card border border-line bg-surface">
       <SpreadsheetViewport>
-        <table className="w-full border-separate border-spacing-0 text-sm">
+        <table className="w-full border-separate border-spacing-0 text-base">
           <caption className="sr-only">{label} targets</caption>
           <thead className="sticky top-0 z-10 bg-surface-raised"><tr>
-            {columns.map((column) => <th key={column.key} scope="col" className={`${GRID_COLUMN_WIDTHS[column.key]} border-b border-r border-line px-3 py-2 text-left text-xs font-medium text-muted last:border-r-0`}>{column.label}</th>)}
+            {columns.map((column) => <th key={column.key} scope="col" className={`${GRID_COLUMN_WIDTHS[column.key]} border-b border-r border-line px-3 py-2 text-left text-sm font-medium text-muted last:border-r-0`}>{column.label}</th>)}
           </tr></thead>
           <tbody>
             {rows.map((row, r) => (

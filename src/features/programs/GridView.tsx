@@ -399,7 +399,7 @@ function WeekGrid({ rows, weekId, label, readOnly, addedId, onAdded, onMove, onA
         onAdded(plan.exerciseId);
       }}>
           <table ref={table} role="grid" aria-label={`${label} targets`} aria-multiselectable="true" aria-rowcount={rows.length + 1} aria-colcount={columns.length}
-            className="w-full select-none border-separate border-spacing-0 text-sm"
+            className="w-full select-none border-separate border-spacing-0 text-base"
             onPointerDownCapture={dragSelection.resetClick}
             onPointerMove={dragSelection.move}
             onPointerUp={dragSelection.finish}
@@ -421,7 +421,7 @@ function WeekGrid({ rows, weekId, label, readOnly, addedId, onAdded, onMove, onA
               setPaste({ start: { exerciseId: rows[top]!.exerciseId, column: left }, text: e.clipboardData.getData('text/plain') });
             }}>
             <thead className="sticky top-0 z-10 bg-surface-raised"><tr role="row">
-              {columns.map((column) => <th key={column.key} role="columnheader" scope="col" className={`${widths[column.key]} border-b border-r border-line px-3 py-2 text-left text-xs font-medium text-muted`}>{column.label}</th>)}
+              {columns.map((column) => <th key={column.key} role="columnheader" scope="col" className={`${widths[column.key]} border-b border-r border-line px-3 py-2 text-left text-sm font-medium text-muted`}>{column.label}</th>)}
             </tr></thead>
             <tbody>
               {rows.map((row, r) => <tr key={row.exerciseId} role="row" aria-rowindex={r + 2} data-grid-exercise={row.exerciseId} data-grid-day-id={row.dayId ?? undefined} data-grid-section-id={row.sectionId}>
@@ -519,7 +519,7 @@ function WeekGrid({ rows, weekId, label, readOnly, addedId, onAdded, onMove, onA
                         setEditing(null);
                         focus(point);
                       }}
-                      className="min-h-11 w-full cursor-pointer bg-transparent px-2 py-3 text-sm text-text focus:outline-2 focus:-outline-offset-2 focus:outline-gold disabled:cursor-default">
+                      className="min-h-11 w-full cursor-pointer bg-transparent px-2 py-3 text-base text-text focus:outline-2 focus:-outline-offset-2 focus:outline-gold disabled:cursor-default">
                       {!options.some((option) => option.value === value) ? <option value={value} disabled>{value.includes('/') ? `Per set: ${value}` : value}</option> : null}
                       {options.map((option) => <option key={option.value} value={option.value} className="bg-surface text-text">{option.label}</option>)}
                     </select> : edit && column.key === 'muscles' ? <MuscleCellInput label={`Edit muscles for ${row.exercise.name}`} known={weekMuscles(editor.draft, row.weekId)}
@@ -534,7 +534,7 @@ function WeekGrid({ rows, weekId, label, readOnly, addedId, onAdded, onMove, onA
                       }}
                       onChange={(e) => { const next = { ...edit, text: e.target.value }; editRef.current = next; setEditing(next); }}
                       onBlur={() => finishEdit()}
-                      className="min-h-11 w-full select-text bg-ink px-3 text-base text-text outline-2 -outline-offset-2 outline-gold sm:text-sm" />
+                      className="min-h-11 w-full select-text bg-ink px-3 text-base text-text outline-2 -outline-offset-2 outline-gold" />
                       : <>
                         <span className={`block min-h-11 ${column.key === 'order' ? 'whitespace-nowrap' : 'whitespace-pre-wrap break-words'} px-3 py-3 ${options ? 'pr-9' : ''} ${column.key === 'name' ? 'font-medium' : column.key === 'day' && row.dayId ? 'text-muted' : ''}`}>{(options?.find((option) => option.value === value)?.label ?? value) || (column.key === 'day' && row.dayId ? 'Add focus' : '\u00a0')}{column.key === 'order' && marks[r] ? <SupersetMarker mark={marks[r]} /> : null}</span>
                         {options && !readOnly ? <button type="button" tabIndex={-1} aria-label={`Choose ${column.label} for ${row.exercise.name}`}
@@ -624,7 +624,7 @@ function MuscleCellInput({ label, known, text, selectOnFocus, invalid, described
         onKeyDown={(e) => { suggestions.onKeyDown(e); }}
         onChange={(e) => { suggestions.onTextChange(); onText(e.target.value); }}
         onBlur={onBlur}
-        className="min-h-11 w-full select-text bg-ink px-3 text-base text-text outline-2 -outline-offset-2 outline-gold sm:text-sm" />
+        className="min-h-11 w-full select-text bg-ink px-3 text-base text-text outline-2 -outline-offset-2 outline-gold" />
       {suggestions.list}
     </div>
   );
