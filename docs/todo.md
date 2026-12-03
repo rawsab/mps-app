@@ -1,5 +1,18 @@
 # To-do
 
+## Next up (2026-11-27): Word/Excel import (decision 0068, M7)
+
+**Start here next session:**
+
+1. Commit the uncommitted work (Services headings, Home to-dos first, decision 0068, fixtures.md, this file).
+2. Re-read decision 0068, then start Phase A. In order: reader drift fixes (Program Theme to `programTheme`, `muscles`, `useSections`, PT week names) and reading file properties, with synthetic fixtures for varying row, day and week counts. Then the worker wrapper (cancel, 30-second stop). Then the `import_batches` migration with RLS, grants and pgTAP tests. Then the dialog, and last the review page.
+3. Keep in mind: every import creates a new program; source files are never uploaded or kept; lb is preselected but the coach can choose kg.
+
+- [ ] **Phase A.** Import dialog, worker with cancel and timeout, full-page review and resolve, save as draft (mesocycle and PT, program only), `import_batches`, duplicate warning, load unit choice (lb preselected), reader drift fixes and file properties.
+- [ ] **Phase B.** Current / Another / Past program placement, program dates, replaced-program link (also closes 0061's follow-up).
+- [ ] **Phase C.** Past mesocycle results: pending history released at first publish, or in the commit for Past program.
+- [ ] **Phase D.** Nutrition import with weigh-ins and calorie logs; restore from backup .xlsx and .json; multi-file queue.
+
 ## Next up (2026-11-25)
 
 - [x] **Hosted test server for Matt** (decision 0067, built 2026-11-25).

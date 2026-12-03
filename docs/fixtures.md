@@ -15,8 +15,10 @@ The sample files are MPS intellectual property and carry a notice that restricts
 
 ## Corpus still needed (PRD §15.2, roadmap M0.4)
 
-For each family, at least one anonymized **altered-layout** real file:
-- **Mesocycle:** a multi-week workbook (Week 2+ on separate sheets or stacked), inserted or renamed columns, reordered days, merged heading cells, an RIR column holding typed ranges.
-- **Nutrition:** a workbook where Matt changed the calorie goal mid-program, missing days, a kg variant if any clients use kg.
-- **Personal training:** a Google Docs export, a document with more than two days, freeform paragraphs between tables.
-- **Invalid inputs:** a password-protected file, an older .xls or .doc, and a file with real formulas that reference other sheets.
+The owner confirmed on 2026-11-27 that every client file follows the same MPS templates (decision 0068). Altered-layout real files are no longer needed. What varies is the amount of content, so the variations come from synthetic fixtures built by `tests/imports/fixtures/build.ts`:
+- **Mesocycle:** more and fewer exercises per day, more or fewer days, several week sheets, blank rows between blocks, logged weights and reps on some sets only.
+- **Nutrition:** programs of different lengths, missing days, a changed calorie goal partway through.
+- **Personal training:** more than two days, more or fewer rows per table, extra notes between tables.
+- **Invalid inputs:** a password-protected file, an older .xls or .doc, and a file with formulas that reference other sheets.
+
+Before the M7 exit check, Matt imports one real file per service on his own machine. Those files stay local and are never committed.

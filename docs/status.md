@@ -816,3 +816,18 @@ Decision 0055, "Owner follow-ups".
 - The site is served as Workers static assets (`wrangler.jsonc`). SPA mode replaces `public/_redirects`, which was removed.
 - Auth settings come from `[remotes.test]` in `supabase/config.toml`. Email isn't set up yet (Resend is next).
 - **Verification.** `pnpm verify` passes. Each account signed in over HTTP with the publishable key and saw only its own clients and services. Public sign-up is refused. No browser checks.
+
+## Services page: headings are the links (2026-11-27)
+
+- Each service heading on the client Services page is now a link to the service's page, with an up-right arrow after the name. The separate **Open** buttons are gone, so long names no longer wrap beside a button on a phone. Decision 0058 updated.
+- **Verification.** `pnpm verify` passes. No browser checks.
+
+## Client Home: to-dos first (2026-11-27)
+
+- On the client's Home page, **Your to-dos** now comes first, above billing, the next meeting and service links. Decision 0042 and the "What clients see" Help page updated.
+- **Verification.** `pnpm verify` passes. No browser checks.
+
+## Word/Excel import plan (2026-11-27)
+
+- Decision 0068, a plan only (roadmap M7). A dialog to pick and parse the file, then a full-page review, resolve and save. Every import creates a new program: Current (takes over when first published), Another, or Past (published and archived, visible under Archived programs). Past weights and reps are imported, with lb preselected. Source files aren't kept; only the checksum, file details and decisions are.
+- Two PRD discrepancies recorded in the decision: Past program publishes at commit (FR-16), and no source-file storage (FR-12, FR-17).

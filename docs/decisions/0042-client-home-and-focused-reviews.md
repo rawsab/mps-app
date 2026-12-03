@@ -4,7 +4,8 @@ Date: 2026-11-17 · Status: implemented (owner request), manual UI verification 
 
 ## Client Home (FR-03)
 
-- **Top row:** "Upcoming meeting" beside "Your services", two columns from `md` with a vertical divider (a top rule when stacked, as on the coach Meetings page). Section headings carry icons, as on the coach's client page.
+- **Order:** to-dos first (the client's actions for today), then billing, then the meeting and services row, then progress.
+- **Meeting and services row:** "Upcoming meeting" beside "Your services", two columns from `md` with a vertical divider (a top rule when stacked, as on the coach Meetings page). Section headings carry icons, as on the coach's client page.
   - **Upcoming meeting** is the client's next scheduled meeting that hasn't ended, from `list_meetings` over the next 60 days (RLS limits it to their own). The card shows the coach's picture and name, then the day, time, length, services, repeating/one-off, linked programs and any pending request, laid out like the coach's next-meeting card. "Join call" opens the coach's link. It's the gold primary button from 15 minutes before the start until the end, and an outline button the rest of the time.
   - **Your services** has no card around it. Each service is a button with ↗ that opens its current program (decision 0039), or the service's list when there is none, including Personal training. "Request a new service" shows while any service is missing and not already requested; requested services show as dashed "Requested" rows.
 - **Your to-dos:** only for enrolled services.
