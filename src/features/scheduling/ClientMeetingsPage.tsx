@@ -222,7 +222,7 @@ function YourSchedule({ clientId, timeZone, now, onOpen }: { clientId: string | 
   return (
     <section aria-labelledby="meetings-schedule" className="min-w-0">
       <SectionHeading id="meetings-schedule" icon={<HistoryIcon />} className="mb-3">Your schedule</SectionHeading>
-      <div className={`grid gap-x-8 gap-y-6 ${split ? 'lg:grid-cols-2' : ''}`}>
+      <div className={`grid gap-x-5 gap-y-4 ${split ? 'lg:grid-cols-2' : ''}`}>
         <div className="min-w-0">
           {split ? <h3 className="mb-2 text-sm font-medium text-muted">Repeating</h3> : null}
           {schedules.isPending ? <LoadingRegion label="Loading repeating meetings"><Skeleton className="h-20" /></LoadingRegion> : null}
