@@ -13,7 +13,7 @@ import { AuthCallbackPage, ForgotPasswordPage, SignInPage } from '@/features/aut
 import { ClientActivityPage, ReviewsPage } from '@/features/activity/ActivityViews';
 import { ClientDetailPage } from '@/features/clients/ClientDetailPage';
 import { ClientsPage } from '@/features/clients/ClientsPage';
-import { ProgramEditorPage } from '@/features/programs/ProgramEditorPage';
+import { ProgramEditorPage, SessionWindowPage } from '@/features/programs/ProgramEditorPage';
 import { ClientHomePage, CoachPlaceholderPage } from '@/features/home/ClientPages';
 import { ServicesPage } from '@/features/home/ServicesPage';
 import { CoachTrainingLogPage, LegacyTrainingRedirect, ProgramListPage, TrainingProgramPage } from '@/features/training/TrainingPages';
@@ -73,6 +73,8 @@ export const router = createBrowserRouter([
       {
         element: <RequireStaff />,
         children: [
+          // Session view in its own small window, without the coach sidebar (decision 0072).
+          { path: '/coach/clients/:clientId/programs/:programId/session', element: <SessionWindowPage /> },
           {
             element: <CoachLayout />,
             children: [

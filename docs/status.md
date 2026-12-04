@@ -849,3 +849,8 @@ Decision 0055, "Owner follow-ups".
 
 - Decision 0071, migrations 00058 to 00062. Optional meeting titles that clients see (patterns pass theirs to their meetings); repeating meetings generated 365 days ahead instead of 84; a Last sign-in column and client page line; and the Stack load mode (a pin number, never a weight), prescribed, logged and imported.
 - **Verification.** `pnpm verify` passes (483 tests). After `pnpm db:reset`, `pnpm test:db` runs 1109 checks with one failure: `038_coach_availability` test 28, which depends on the time of day (it fails in the evening, Toronto time) and isn't touched by this work. `pnpm test:api` passes (27). No browser checks.
+
+## Session view, zoom and Compact load (2026-12-03)
+
+- Decision 0072. A third editor tab, **Session**: one day, top to bottom, editable, with Load in one cell ("135 lb", "Pin 7") and per side on the reps, sized for a window beside a video call. It can open in its own window without the sidebar. **Zoom** (75/90/100%) for Session and the Spreadsheet, and **Compact load** in the Spreadsheet, both remembered per browser. Help's editor page has a Session section.
+- **Verification.** `pnpm verify` passes (490 tests, 7 new in `tests/domain/session.test.ts`). No database changes. No browser checks.

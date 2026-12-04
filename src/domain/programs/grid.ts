@@ -441,7 +441,9 @@ export function planRenameGridSection(draft: ProgramDraft, exerciseId: string, t
  * A rectangular paste anchored at (`rowIndex`, `columnIndex`) of `rows`. Cells that fall outside the
  * grid are errors, never dropped, so a paste either lands whole or not at all.
  */
-export function planPaste(draft: ProgramDraft, rows: GridRow[], rowIndex: number, columnIndex: number, matrix: string[][], columns: readonly GridColumn[] = GRID_COLUMNS): GridPlan {
+export function planPaste(draft: ProgramDraft, rows: GridRow[], rowIndex: number, columnIndex: number, matrix: string[][], columns: readonly GridColumn[] = GRID_COLUMNS,
+  /** Turns one pasted cell into the edits it stands for, such as a compact Load cell into mode, load and unit. */
+  expand?: (row: GridRow, edit: CellEdit) => CellEdit[]): GridPlan {
   const edits: CellEdit[] = [];
   const errors: CellError[] = [];
   matrix.forEach((line, r) =>
@@ -449,7 +451,8 @@ export function planPaste(draft: ProgramDraft, rows: GridRow[], rowIndex: number
       const row = rows[rowIndex + r];
       const column = columns[columnIndex + c];
       if (!row || !column) return;
-      edits.push({ exerciseId: row.exerciseId, column: column.key, text });
+      const edit: CellEdit = { exerciseId: row.exerciseId, column: column.key, text };
+      edits.push(...(expand ? expand(row, edit) : [edit]));
     }),
   );
   const width = Math.max(0, ...matrix.map((l) => l.length));
@@ -464,7 +467,9 @@ export function planPaste(draft: ProgramDraft, rows: GridRow[], rowIndex: number
   return errors.length > 0 ? { commands: [], errors: [...errors, ...plan.errors], changes: [] } : plan;
 }
 
-export const columnLabel = (column: GridColumnKey, columns: readonly GridColumn[] = GRID_COLUMNS) => columns.find((c) => c.key === column)!.label;
+// A column hidden from `columns` (Compact load) still has its usual label.
+export const columnLabel = (column: GridColumnKey, columns: readonly GridColumn[] = GRID_COLUMNS) =>
+  (columns.find((c) => c.key === column) ?? GRID_COLUMNS.find((c) => c.key === column))!.label;
 
 type RowResult = { commands: DraftCommand[] } | { errors: CellError[] };
 

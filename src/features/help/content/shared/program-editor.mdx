@@ -39,13 +39,13 @@ Publishing again later replaces what the client sees with your new version. Anyt
 If Publish is refused, you may not have permission to publish for this client. Ask an administrator.
 </Callout>
 
-## Two views
+## Three views
 
-<Example caption="Switch between the two views at the top of the editor." interactive width="sm">
-  <SegmentedControl label="Editor view example" value="grid" onChange={() => {}} options={[{ value: 'grid', label: 'Spreadsheet' }, { value: 'program', label: 'List View' }]} />
+<Example caption="Switch between the views at the top of the editor." interactive width="sm">
+  <SegmentedControl label="Editor view example" value="grid" onChange={() => {}} options={[{ value: 'grid', label: 'Spreadsheet' }, { value: 'program', label: 'List View' }, { value: 'session', label: 'Session' }]} />
 </Example>
 
-Both views edit the same draft, so you can switch at any time. Anything you change in one shows in the other.
+All three views edit the same draft, so you can switch at any time. Anything you change in one shows in the others.
 
 ### Spreadsheet
 
@@ -63,6 +63,28 @@ List View shows one workout at a time, with an outline of weeks and days on the 
 - **Program details**: the program's name, notes for the client and resources.
 - **Every-workout prep**: warm-ups or mobility the client does before every workout.
 - Each exercise's alternatives, demo link, annotations and supersets.
+
+### Session
+
+Session shows one day at a time, from top to bottom, so it fits in a narrow window beside a video call.
+
+- The columns are #, Exercise, Sets, Reps / time, Load, and the RPE or RIR the day uses.
+- **Load** is one cell for the weight, unit and load mode. Type `135 lb`, `bw`, `bw +10 lb`, `red band`, `pin 7`, `assisted 40 lb` or `none`. A number on its own keeps the exercise's unit. The app never guesses one.
+- **Per side** shows on the reps, such as "12 per side". Type it the same way.
+- Notes show under the exercise. Supersets have the same gold bar and A1, A2 labels as the Spreadsheet.
+- To change a value, select it and type, or press Enter. Enter saves and moves down the column. Escape cancels.
+- Right-click a row to insert an exercise below, add a note, make or remove a superset, or delete the exercise. **+ Add exercise** adds one at the end.
+- Move between days with the arrows, the day list, or the **[** and **]** keys.
+
+Select the arrow button beside the day to **open Session in its own window**. The window has no sidebar, so you can place it beside your video call. Edit in one window at a time. Changes made in the separate window show in the main editor after you reload it.
+
+### Zoom and Compact load
+
+**Zoom** above the Spreadsheet and Session makes everything smaller, at 90% or 75%, so more fits on screen.
+
+**Compact load** in the Spreadsheet hides the Per side, Load mode and Unit columns. Their values show in Reps / time and Load instead, written the same way as in Session. Copying and pasting works the same way. Select it again to show the full columns.
+
+Zoom and Compact load are remembered in this browser.
 
 ## Building the program
 

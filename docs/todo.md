@@ -25,16 +25,16 @@ Triaged against the code on 2026-12-03. Matt is non-technical: questions back to
 
 **Medium**
 - [ ] "?" for reps or weight (to be found on the day); a distinct value, not null.
-- [ ] Collapse or hide columns (Per side, Load mode, Unit), per program and in the client view.
+- [x] (coach side built 2026-12-03, decision 0072: Compact load) Collapse or hide columns (Per side, Load mode, Unit). **Next:** hiding them from a client, per program (owner: its own step).
 - [ ] Sections per day (today `useSections` is per week).
 - [ ] Preview as client.
 - [ ] Hide open times from clients; admin sees trainers' hours.
-- [ ] Zoom (100% to 75%).
+- [x] (built 2026-12-03, decision 0072) Zoom (100% to 75%).
 - [ ] Nutrition: dated notes that accumulate; a calorie goal per week.
 - [ ] **Nutrition documents.** Matt writes a document for each client and sometimes updates it during the program (owner's assumption, 2026-12-03, Matt to confirm). Upload a file to the nutrition program; keep every version with its date; the client sees the latest first and can open earlier ones. Reuse the meeting resources pattern (private bucket, signed URLs). A sample is in `samples/` (MPS IP; never commit or quote it).
 
 **Large**
-- [ ] Vertical, Word-style view for live sessions (his "single biggest improvement"), with zoom and collapsed columns.
+- [x] (built 2026-12-03, decision 0072: Session view and its own window) Vertical, Word-style view for live sessions (his "single biggest improvement"), with zoom and collapsed columns.
 - [ ] PT clients record what they did; clients can swap an exercise. The coach's prescription stays unchanged.
 - [ ] Repeating program as an alternative to adding weeks.
 - [ ] Nutrition measures: meals, protein, carbs, fat, body fat, waist, steps, progress photos; optional for publishing. Overlaps the top of his nutrition document.

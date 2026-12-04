@@ -2,10 +2,10 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useBlocker, useParams, useSearchParams } from 'react-router';
 import { DismissibleNotice } from '@/components/DismissibleNotice';
 import { DraftSaveIndicator as SaveIndicator } from '@/components/DraftSaveIndicator';
-import { CautionIcon, CopyIcon, SectionIcon, SpreadsheetIcon } from '@/components/icons';
+import { ArrowUpRightIcon, CautionIcon, CopyIcon, DayIcon, SectionIcon, SpreadsheetIcon } from '@/components/icons';
 import { scrollBehavior } from './useWeekMotion';
 import { Dialog } from '@/components/Dialog';
-import { Tabs } from '@/components/controls';
+import { IconButton, Tabs } from '@/components/controls';
 import { Alert, Badge, Button, EmptyState, PageHeader } from '@/components/ui';
 import { EditableText } from '@/components/EditableText';
 import { DuplicateProgramDialog } from './DuplicateProgramDialog';
@@ -24,9 +24,11 @@ import { useProgram } from './api';
 import { GridView } from './GridView';
 import { publishDestination, rejectedDestination } from './programNavigation';
 import { ProgramDetailsFields, ProgramView } from './ProgramView';
+import { SessionView } from './SessionView';
+import { useProgramZoom, ZoomControl } from './ProgramZoom';
 import { DraftEditorContext, useDraftEditor, type DraftEditor } from './useDraftEditor';
 
-type View = 'program' | 'grid';
+type View = 'program' | 'grid' | 'session';
 
 export function ProgramEditorPage() {
   const { clientId, programId } = useParams();
@@ -71,11 +73,13 @@ function BackLink({ to, label }: { to: string; label: string }) {
 function Editor({ program, clientName }: { program: NonNullable<ReturnType<typeof useProgram>['data']>; clientName: string }) {
   const editor = useDraftEditor({ id: program.id, service: program.service });
   const [params, setParams] = useSearchParams();
-  // Spreadsheet is the default; List View is opt-in via ?view=program.
-  const view: View = params.get('view') === 'program' ? 'program' : 'grid';
+  // Spreadsheet is the default; List View and Session are opt-in via ?view=program or ?view=session.
+  const view: View = params.get('view') === 'program' ? 'program' : params.get('view') === 'session' ? 'session' : 'grid';
   const { state } = editor;
   const [reviewing, setReviewing] = useState(false);
   const [duplicating, setDuplicating] = useState(false);
+  const [sessionWindow, setSessionWindow] = useState(false);
+  const zoom = useProgramZoom();
   const queryClient = useQueryClient();
   // What the client sees now, so Publish waits for a real change (undoing every edit counts as none).
   const published = usePublishedProgram(program.current_revision_id ? program.id : undefined);
@@ -210,23 +214,35 @@ function Editor({ program, clientName }: { program: NonNullable<ReturnType<typeo
 
         <Banners editor={editor} archived={archived} rejectedCount={rejectedCount} />
 
+        <div className="flex flex-wrap items-end justify-between gap-2">
         <Tabs label="Editor view" idPrefix="editor-tab" panelId="editor-panel" value={view}
-          options={[{ value: 'grid', label: 'Spreadsheet', icon: <SpreadsheetIcon /> }, { value: 'program', label: 'List View', icon: <SectionIcon /> }]}
+          options={[{ value: 'grid', label: 'Spreadsheet', icon: <SpreadsheetIcon /> }, { value: 'program', label: 'List View', icon: <SectionIcon /> },
+            { value: 'session', label: 'Session', icon: <DayIcon /> }]}
           onChange={(next) => setParams((previous) => {
             const params = new URLSearchParams(previous);
             params.set('view', next);
             params.delete('focus');
             return params;
           }, { replace: true })} />
+          {view !== 'program' ? <ZoomControl zoom={zoom.zoom} onChange={zoom.setZoom} /> : null}
+        </div>
 
         <div id="editor-panel" role="tabpanel" aria-labelledby={`editor-tab-${view}`} className="min-w-0" tabIndex={0}>
-          {view === 'program' ? <ProgramView readOnly={archived} /> : <>
+          {view === 'program' ? <ProgramView readOnly={archived} /> : view === 'session' ? <div className="grid max-w-2xl gap-3" style={zoom.style}>
+            {sessionWindow ? <Alert tone="info" title="Session is open in its own window">Edit in one window at a time. Changes made there show here after you reload this page.</Alert> : null}
+            <SessionView readOnly={archived} header={
+              <IconButton label="Open in its own window" title="Open in its own window, to put beside a video call" onClick={() => {
+                const url = `/coach/clients/${program.client_id}/programs/${program.id}/session${params.get('day') ? `?day=${params.get('day')}` : ''}`;
+                if (window.open(url, `mps-session-${program.id}`, 'popup,width=520,height=900')) setSessionWindow(true);
+              }}><ArrowUpRightIcon /></IconButton>
+            } />
+          </div> : <>
             {/* Same fields as List View's Program details panel, so either view can edit them. */}
             <section aria-labelledby="grid-program-details" className="mb-6 min-w-0 border-b border-line pb-6">
               <h2 id="grid-program-details" className="mb-3 text-xl font-semibold">Program details</h2>
               <fieldset disabled={archived} className="min-w-0"><ProgramDetailsFields /></fieldset>
             </section>
-            <GridView readOnly={archived} />
+            <div style={zoom.style}><GridView readOnly={archived} /></div>
           </>}
         </div>
 
@@ -358,5 +374,65 @@ function ReadinessPanel({ problems, fromServer, onNavigate }: { problems: { path
         </>
       )}
     </section>
+  );
+}
+
+/**
+ * Session view on its own, for a small window beside a video call (decision 0072): no sidebar, just
+ * the day, undo, the save state and the banners that matter while editing. Same draft and save path.
+ */
+export function SessionWindowPage() {
+  const { clientId, programId } = useParams();
+  const program = useProgram(programId);
+  if (program.isPending) return <div className="p-3"><EditorSkeleton label="Loading program" /></div>;
+  if (program.error) return <div className="p-3"><Alert title="Could not load program">{friendlyError(program.error)}</Alert></div>;
+  if (!program.data || program.data.client_id !== clientId) {
+    return <div className="p-3"><EmptyState title="Program not found">The program does not exist or its client is not assigned to you.</EmptyState></div>;
+  }
+  return <SessionWindow key={program.data.id} program={program.data} clientName={program.data.clients?.full_name ?? 'Client'} />;
+}
+
+function SessionWindow({ program, clientName }: { program: NonNullable<ReturnType<typeof useProgram>['data']>; clientName: string }) {
+  const editor = useDraftEditor({ id: program.id, service: program.service });
+  const { state } = editor;
+  const zoom = useProgramZoom();
+  useEffect(() => {
+    document.title = `${clientName} · Session`;
+  }, [clientName]);
+  useEffect(() => {
+    if (!editor.hasUnsavedWork) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [editor.hasUnsavedWork]);
+
+  if (state.saveState === 'loading') return <div className="p-3"><EditorSkeleton label="Loading draft" /></div>;
+  if (!state.draft) return <div className="p-3"><Alert title="Could not load the draft">{state.error}</Alert></div>;
+  const archived = program.archived_at !== null;
+  return (
+    <DraftEditorContext.Provider value={editor}>
+      <div className="grid gap-3 p-3" onKeyDown={(e) => {
+        if (archived || !(e.ctrlKey || e.metaKey) || e.altKey) return;
+        if ((e.target as HTMLElement).closest('input, textarea, select')) return;
+        const key = e.key.toLowerCase();
+        if (key === 'z' || (key === 'y' && e.ctrlKey)) {
+          e.preventDefault();
+          if (e.shiftKey || key === 'y') editor.redo();
+          else editor.undo();
+        }
+      }}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="min-w-0 truncate text-sm"><span className="font-semibold">{clientName}</span><span className="text-muted"> · {state.draft.title.trim() || 'Untitled program'}</span></p>
+          <div className="flex items-center gap-1">
+            <Button variant="ghost" disabled={archived || !editor.canUndo} title="Undo (Ctrl/Cmd+Z)" onClick={() => editor.undo()}>Undo</Button>
+            <Button variant="ghost" disabled={archived || !editor.canRedo} title="Redo (Ctrl/Cmd+Shift+Z)" onClick={() => editor.redo()}>Redo</Button>
+            <SaveIndicator state={state.saveState} onRetry={() => void editor.save()} />
+            <ZoomControl zoom={zoom.zoom} onChange={zoom.setZoom} />
+          </div>
+        </div>
+        <Banners editor={editor} archived={archived} rejectedCount={Object.keys(state.rejected).length} />
+        <div style={zoom.style}><SessionView readOnly={archived} /></div>
+      </div>
+    </DraftEditorContext.Provider>
   );
 }

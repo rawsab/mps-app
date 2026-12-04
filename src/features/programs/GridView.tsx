@@ -1,8 +1,8 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Button } from '@/components/ui';
 import {
-  cellText, gridColumns, gridSheets, LOAD_MODE_OPTIONS, parseClipboard, planAddSheetRow, planAddGridStructure, planClear, planSetDayFocus, planRenameGridSection,
-  planPaste, toClipboard, type GridColumnKey, type GridRow,
+  cellText, gridColumns, gridSheets, LOAD_MODE_OPTIONS, parseClipboard, planAddSheetRow, planAddGridStructure, planClear, planEdits, planSetDayFocus, planRenameGridSection,
+  planPaste, toClipboard, type CellEdit, type GridColumnKey, type GridRow,
 } from '@/domain/programs/grid';
 import { PlusIcon } from '@/components/icons';
 import { dayHeading, dayName, weekTitle } from '@/domain/programs/labels';
@@ -27,6 +27,9 @@ import { weekMuscles } from '@/domain/programs/muscles';
 import { planGridStructureMove, type GridDragSource } from '@/domain/programs/gridRowMoves';
 import { useGridRowDrag, type GridRowDrag } from './useGridRowDrag';
 import { selectedProgramItem } from './programNavigation';
+import { compactEffortEdits, compactEffortText, compactLoadEdits, compactLoadText } from '@/domain/programs/session';
+import { useCompactLoad } from './ProgramZoom';
+import { ToggleButton } from '@/components/controls';
 import { planSuperset, supersetMarks } from '@/domain/programs/supersets';
 import { SupersetMarker } from './SupersetMarker';
 
@@ -41,6 +44,7 @@ const choices: Partial<Record<GridColumnKey, { value: string; label: string }[]>
 /** FR-06: separate sheets share one canonical draft, command history and save path. */
 export function GridView({ readOnly = false }: { readOnly?: boolean }) {
   const editor = useEditor();
+  const compact = useCompactLoad();
   const [adding, setAdding] = useState<{ row?: GridRow; weekId?: string | null; kind?: 'day' | 'section' } | null>(null);
   const [addedId, setAddedId] = useState<string | null>(null);
   const [moving, setMoving] = useState<GridMoveTarget | null>(null);
@@ -100,14 +104,18 @@ export function GridView({ readOnly = false }: { readOnly?: boolean }) {
     onPointerCancel={rowDrag.stop} onLostPointerCapture={rowDrag.stop} onClickCapture={rowDrag.click}>
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h2 className="text-lg font-semibold">Training spreadsheets</h2>
-      <p className="text-xs text-muted">Drag Day, Section or Exercise to reorder them. Shift-drag or Shift-click to select cells.</p>
+      <div className="flex flex-wrap items-center gap-3">
+        <p className="text-xs text-muted">Drag Day, Section or Exercise to reorder them. Shift-drag or Shift-click to select cells.</p>
+        <ToggleButton pressed={compact.on} onClick={() => compact.set(!compact.on)} className="px-3"
+          title="Fold Per side, Load mode and Unit into Reps / time and Load">Compact load</ToggleButton>
+      </div>
     </div>
     {dragMessage ? <p role="status" className="text-sm text-muted">{dragMessage}</p> : null}
     {weekError ? <p role="alert" className="text-sm text-danger">{weekError}</p> : null}
     {sheets.length === 0 ? <p className="text-sm text-muted">Add a week to start its spreadsheet.</p> : null}
     {sheets.map((sheet, index) => <section key={sheet.weekId ?? 'shared'} aria-label={`${sheet.label} spreadsheet`} data-week-sheet={sheet.weekId ?? undefined} className={`grid min-w-0 scroll-mt-24 gap-4 ${rowDrag.preview?.target?.kind === 'week' && rowDrag.preview.target.weekId === sheet.weekId ? 'outline-2 outline-gold/60' : ''}`}>
       {index > 0 ? <hr className="border-0 border-t border-line" /> : null}
-      <WeekGrid rows={sheet.rows} weekId={sheet.weekId} label={sheet.label} readOnly={readOnly}
+      <WeekGrid rows={sheet.rows} weekId={sheet.weekId} label={sheet.label} readOnly={readOnly} compact={compact.on}
         useSections={sheet.weekId ? editor.draft.weeks.find((week) => week.id === sheet.weekId)!.useSections : true}
         headerActions={sheet.weekId ? <WeekGridMenu sectionsEnabled={editor.draft.weeks.find((week) => week.id === sheet.weekId)!.useSections} label={sheet.label} first={editor.draft.weeks[0]?.id === sheet.weekId}
           last={editor.draft.weeks.at(-1)?.id === sheet.weekId} disabled={readOnly || removing} onAction={(action) => weekAction(sheet.weekId!, action)} /> : null}
@@ -142,18 +150,23 @@ export function GridView({ readOnly = false }: { readOnly?: boolean }) {
   </div>;
 }
 
-function WeekGrid({ rows, weekId, label, readOnly, addedId, onAdded, onMove, onAddStructure, headerActions, onWeekAction, onRename, rowDrag, useSections, dayNumberChanges, movedItem, onMoved }: {
+function WeekGrid({ rows, weekId, label, readOnly, compact, addedId, onAdded, onMove, onAddStructure, headerActions, onWeekAction, onRename, rowDrag, useSections, dayNumberChanges, movedItem, onMoved }: {
   useSections: boolean; rowDrag: GridRowDrag; dayNumberChanges: Record<string, string>; movedItem: GridDragSource | null; onMoved: (item: GridDragSource | null) => void;
   headerActions: ReactNode; onWeekAction: (id: string, action: WeekAction) => void;
   /** Set when the week can be renamed (personal training). */
   onRename?: (name: string) => void;
-  rows: GridRow[]; weekId: string | null; label: string; readOnly: boolean;
+  rows: GridRow[]; weekId: string | null; label: string; readOnly: boolean; compact: boolean;
   addedId: string | null; onAdded: (id: string | null) => void;
   onMove: (target: GridMoveTarget) => void; onAddStructure: (row?: GridRow, kind?: 'day' | 'section') => void;
 }) {
   const editor = useEditor();
   const commitCell = useCellCommit();
-  const columns = gridColumns(editor.draft.service).filter((column) => useSections || column.key !== 'section');
+  // Compact load (decision 0072) folds Per side, Load mode and Unit into Reps / time and Load.
+  const columns = gridColumns(editor.draft.service).filter((column) => (useSections || column.key !== 'section')
+    && !(compact && (column.key === 'perSide' || column.key === 'loadMode' || column.key === 'unit')));
+  const text = (row: GridRow, key: GridColumnKey) => compact && key === 'load' ? compactLoadText(row) : compact && key === 'effort' ? compactEffortText(row) : cellText(row, key);
+  const compactEdits = (row: GridRow, edit: CellEdit) => compact && edit.column === 'load' ? compactLoadEdits(row, edit.text)
+    : compact && edit.column === 'effort' ? compactEffortEdits(row, edit.text) : [edit];
   const nameColumn = columns.findIndex((column) => column.key === 'name');
   const spans = useMemo(() => gridRowSpans(rows), [rows]);
   const marks = useMemo(() => supersetMarks(rows), [rows]);
@@ -251,7 +264,8 @@ function WeekGrid({ rows, weekId, label, readOnly, addedId, onAdded, onMove, onA
     if (!row) return;
     const key = rejectKey(row, column);
     if (discard) { editor.setRejected(key, null); return; }
-    const plan = column === 'day' ? planSetDayFocus(editor.draft, edit.exerciseId, edit.text) : column === 'section' ? planRenameGridSection(editor.draft, edit.exerciseId, edit.text) : null;
+    const plan = column === 'day' ? planSetDayFocus(editor.draft, edit.exerciseId, edit.text) : column === 'section' ? planRenameGridSection(editor.draft, edit.exerciseId, edit.text)
+      : compact && (column === 'load' || column === 'effort') ? planEdits(editor.draft, compactEdits(row, { exerciseId: row.exerciseId, column, text: edit.text })) : null;
     const error = plan ? plan.errors[0]?.message ?? editor.dispatch(plan.commands)?.message : commitCell(edit.exerciseId, column, edit.text);
     editor.setRejected(key, error ? { text: edit.text, message: error } : null);
   };
@@ -261,8 +275,8 @@ function WeekGrid({ rows, weekId, label, readOnly, addedId, onAdded, onMove, onA
     const row = rows[owner];
     if (readOnly || !row || !canEdit(row, column)) return;
     point = { exerciseId: row.exerciseId, column: point.column };
-    const text = replacement ?? editor.state.rejected[rejectKey(row, column.key)]?.text ?? cellText(row, column.key);
-    const edit = { ...point, text, selectOnFocus: replacement === undefined };
+    const initial = replacement ?? editor.state.rejected[rejectKey(row, column.key)]?.text ?? text(row, column.key);
+    const edit = { ...point, text: initial, selectOnFocus: replacement === undefined };
     setActive(point); setAnchor(point);
     editRef.current = edit;
     setEditing(edit);
@@ -374,7 +388,7 @@ function WeekGrid({ rows, weekId, label, readOnly, addedId, onAdded, onMove, onA
   const edge = drop && 'edge' in drop ? drop.edge ?? 'after' : 'after';
   const dragColumn = columns.findIndex((column) => column.key === (dragSource?.kind === 'day' ? 'day' : dragSource?.kind === 'section' ? 'section' : 'order'));
   const pasteRow = paste ? rows.findIndex((r) => r.exerciseId === paste.start.exerciseId) : -1;
-  const pastePlan = paste && pasteRow >= 0 ? planPaste(editor.draft, rows, pasteRow, paste.start.column, parseClipboard(paste.text), columns) : null;
+  const pastePlan = paste && pasteRow >= 0 ? planPaste(editor.draft, rows, pasteRow, paste.start.column, parseClipboard(paste.text), columns, compactEdits) : null;
 
   return (
     <div className="grid min-w-0 gap-3">
@@ -411,7 +425,7 @@ function WeekGrid({ rows, weekId, label, readOnly, addedId, onAdded, onMove, onA
             onCopy={(e) => {
               if (editRef.current) return;
               e.preventDefault();
-              e.clipboardData.setData('text/plain', toClipboard(rows.slice(top, bottom + 1).map((row) => columns.slice(left, right + 1).map((c) => cellText(row, c.key)))));
+              e.clipboardData.setData('text/plain', toClipboard(rows.slice(top, bottom + 1).map((row) => columns.slice(left, right + 1).map((c) => text(row, c.key)))));
               setMessage(`Copied ${bottom - top + 1} × ${right - left + 1} cells.`);
             }}
             onPaste={(e) => {
@@ -434,7 +448,7 @@ function WeekGrid({ rows, weekId, label, readOnly, addedId, onAdded, onMove, onA
                   const edit = editing?.column === c && editingRow >= r && editingRow < r + span.length ? editing : null;
                   const rejected = editor.state.rejected[rejectKey(row, column.key)];
                   const options = choices[column.key];
-                  const value = rejected?.text ?? cellText(row, column.key);
+                  const value = rejected?.text ?? text(row, column.key);
                   const dropEdge = dropSpan && c >= dragColumn && (edge === 'before' ? r === dropSpan.start : r + span.length === dropSpan.start + dropSpan.length) ? edge : null;
                   const isDragged = dragSource?.kind === 'day' ? row.dayId === dragSource.id : dragSource?.kind === 'section' ? row.sectionId === dragSource.id : dragSource?.id === row.exerciseId;
                   const dayBoundary = r > 0 && spans[r]!.day.start === r;
