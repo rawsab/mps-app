@@ -8,7 +8,7 @@ Triaged against the code on 2026-12-03. Matt is non-technical: questions back to
 - [x] (built 2026-12-03, decision 0071) Repeating meetings with no end already work (leave **Ends on** blank), but only the next 12 weeks are generated (`pt_horizon_days`, topped up hourly), so the calendar looks like it stops. Show patterns further ahead.
 - [x] (built 2026-12-03, decision 0070; calendar click and drag kept at 15) 5-minute times: the meeting and pattern dialogs already allow them. Calendar click and drag (`SNAP_MINUTES`) and working hours (`step={900}`) still snap to 15.
 - [ ] Copy a program for another client: duplicate exists for the same client only (0061); Templates is a placeholder.
-- [ ] Google Calendar (0064): reword its seven open questions in plain terms for Matt.
+- [x] (2026-12-04) Google Calendar (0064): seven questions reworded in the "Questions for Matt" doc.
 
 **Sections in panels (decision 0073)**
 - [x] (pilot built 2026-12-03) `Panel` component; the coach's client page in panels.
@@ -19,7 +19,7 @@ Triaged against the code on 2026-12-03. Matt is non-technical: questions back to
 - [x] (built 2026-12-04 on branch `client-home-widgets`) This week percentage and day columns, Training, Calories and Body weight cards, From your coach, date tile on the next meeting.
 - [x] (built 2026-12-04, decision 0075) Mesocycle dashboard with the same widgets; the logo links home.
 - [x] (built 2026-12-04, decision 0076) Client Meetings page: next and after that, calendar with past meetings, repeating and one-off meetings.
-- [ ] Owner review in the browser, then merge to `main`.
+- [x] Owner review in the browser, then merge to `main` (merged 2026-12-04).
 - [ ] Later: protein, carbs and fat (after Nutrition measures); a per-week calorie goal for the ring.
 
 **Bug**
@@ -39,7 +39,7 @@ Triaged against the code on 2026-12-03. Matt is non-technical: questions back to
 - [ ] "?" for reps or weight (to be found on the day); a distinct value, not null.
 - [x] (coach side built 2026-12-03, decision 0072: Compact load) Collapse or hide columns (Per side, Load mode, Unit). **Next:** hiding them from a client, per program (owner: its own step).
 - [ ] Sections per day (today `useSections` is per week).
-- [ ] Preview as client.
+- [x] (built 2026-12-04, decision 0077) Preview as client: a Client preview tab in the editor.
 - [ ] Hide open times from clients; admin sees trainers' hours.
 - [x] (built 2026-12-03, decision 0072) Zoom (100% to 75%).
 - [ ] Nutrition: dated notes that accumulate; a calorie goal per week.

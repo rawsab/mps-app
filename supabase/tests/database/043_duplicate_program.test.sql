@@ -2,7 +2,7 @@
 -- Run with: pnpm test:db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(17);
+select plan(22);
 
 create function pg_temp.act_as(uid uuid) returns void language plpgsql as $$
 begin
@@ -94,12 +94,35 @@ select lives_ok(format('select public.duplicate_program(%L, pg_temp.doc(%L))', :
 -- Replace archives, so it needs publish rights; this coach has none for client A.
 select throws_ok(format('select public.duplicate_program(%L, pg_temp.doc(%L), true)', :live, 'x'), '42501', null, 'replace needs publish rights');
 
--- Replace: the original is archived and the copy becomes current, together.
+-- Replace: the original stays live and current until the copy is first published (migration 00063).
+select pg_temp.reset_role();
+update public.service_enrollments set current_program_id = :live where id = (select enrollment_id from public.programs where id = :live);
 select pg_temp.act_as('00000000-0000-4000-a000-000000000001');
 insert into copies values ('replace', public.duplicate_program(:live, pg_temp.doc('Next session'), true));
-select isnt((select archived_at from public.programs where id = :live), null, 'replace archives the original');
-select is((select current_program_id from public.service_enrollments where id = (select enrollment_id from public.programs where id = :live)), (select id from copies where name = 'replace'), 'replace makes the copy current');
+select is((select replaces_program_id from public.programs where id = (select id from copies where name = 'replace')), :live::uuid, 'the copy records what it replaces');
+select is((select archived_at from public.programs where id = :live), null, 'the original stays live while the copy is a draft');
+select is((select current_program_id from public.service_enrollments where id = (select enrollment_id from public.programs where id = :live)), :live::uuid, 'and stays current');
+
+-- The copy's first publish archives the original and makes the copy current.
+select public.save_draft((select id from copies where name = 'replace'),
+  (select lock_version from public.program_revisions where program_id = (select id from copies where name = 'replace') and status = 'draft'),
+  pg_temp.doc('Next session') || jsonb_build_object('weeks', jsonb_build_array(jsonb_build_object('id', gen_random_uuid(), 'index', 1, 'label', '', 'startDate', null, 'days', '[]'::jsonb))));
+select public.publish_revision((select id from copies where name = 'replace'),
+  (select lock_version from public.program_revisions where program_id = (select id from copies where name = 'replace') and status = 'draft'));
+select isnt((select archived_at from public.programs where id = :live), null, 'publishing the copy archives the original');
+select is((select current_program_id from public.service_enrollments where id = (select enrollment_id from public.programs where id = :live)), (select id from copies where name = 'replace'), 'and makes the copy current');
 select is((select archived_at from public.programs where id = (select id from copies where name = 'replace')), null, 'the replacing copy is live');
+
+-- A later publish of the copy changes nothing else.
+select public.save_draft((select id from copies where name = 'replace'), null,
+  pg_temp.doc('Next session v2') || jsonb_build_object('weeks', jsonb_build_array(jsonb_build_object('id', gen_random_uuid(), 'index', 1, 'label', '', 'startDate', null, 'days', '[]'::jsonb))));
+select pg_temp.reset_role();
+update public.service_enrollments set current_program_id = :hidden where id = (select enrollment_id from public.programs where id = :live);
+select pg_temp.act_as('00000000-0000-4000-a000-000000000001');
+select public.publish_revision((select id from copies where name = 'replace'),
+  (select lock_version from public.program_revisions where program_id = (select id from copies where name = 'replace') and status = 'draft'));
+select is((select current_program_id from public.service_enrollments where id = (select enrollment_id from public.programs where id = :live)), :hidden::uuid, 'only the first publish takes over');
+select is((select replaces_program_id from public.programs where id = :hidden), null, 'programs made without replace link to nothing');
 
 -- An invalid document is refused.
 select throws_ok(format('select public.duplicate_program(%L, %L::jsonb, true)', (select id from copies where name = 'replace'), '{"schemaVersion":2}'), null, null, 'an invalid document is refused');

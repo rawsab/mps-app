@@ -33,7 +33,7 @@ export function DuplicateProgramDialog({ clientId, programId, title, canReplace,
       </>}>
       <DialogBody className="grid gap-3 text-sm">
         {canReplace ? <>
-          <p><span className="font-medium">Archive this one, use the copy:</span> this program is archived and the copy becomes the current program. The client can still open this one under Archived programs.</p>
+          <p><span className="font-medium">Archive this one, use the copy:</span> when you first publish the copy, this program is archived and the copy becomes the current program. Until then the client keeps this one. They can still open it later under Archived programs.</p>
           <p><span className="font-medium">Keep both:</span> this program stays as it is, and the copy is added beside it.</p>
         </> : null}
         <Alert visible={!!duplicate.error} title="Program not duplicated">{programErrorMessage(duplicate.error)}</Alert>

@@ -892,3 +892,10 @@ Decision 0055, "Owner follow-ups".
 
 - Decision 0076. Next meeting beside Upcoming (the next 4), laid out like the coach's Meetings page, a read-only calendar of past and upcoming meetings (Month, Week, Day) built on the coach's grids (now shared in `CalendarGrids.tsx`), then Your schedule: repeating patterns and one-off meetings. Every meeting opens its details; past ones show attendance and shared notes. No migration; 3 new pgTAP checks that clients read their own patterns but not pattern notes. Help updated.
 - **Verification.** `pnpm verify` passes (506 tests). `026_meetings.test.sql` passes (41). No browser checks.
+
+## Items without Matt's input (2026-12-04)
+
+- Decision 0077: Client preview tab in the program editor (FR-05), the draft read-only as the client sees it.
+- Decision 0066 follow-up: the calendar's New meeting dialog warns about time off and times outside availability.
+- Decision 0061 follow-up (migration 00063): duplicate with replace archives the original on the copy's first publish, not at once. pgTAP `043` passes (22).
+- **Verification.** `pnpm verify` passes. No browser checks. Still open: restoring a program from its .json (0062), sections per day, Word/Excel import Phase A.
