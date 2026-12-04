@@ -54,36 +54,39 @@ export function ProgramTimeline({ weeks, dayPath }: { weeks: MapWeek[]; dayPath:
   const hovered = hover ? weeks[hover.week]!.days[hover.day]! : null;
   return (
     <div ref={trackRef} className="relative -mx-1 overflow-x-auto px-1 pb-1" onPointerLeave={() => setHover(null)}>
-      <ol className="flex min-w-full gap-3 pt-10">
+      <ol className="flex min-w-full pt-10">
         {weeks.map((week, w) => {
           const done = week.days.filter((d) => d.state === 'completed').length;
           const opens = week.days.find((d) => d.state !== 'completed') ?? week.days[0];
           const here = marker?.weekIndex === w ? marker : null;
           return (
-            <li key={week.id} ref={week.current ? currentRef : undefined} className="relative min-w-0"
-              style={{ flex: `${Math.max(week.days.length, 1)} 1 0`, minWidth: week.days.length * (MIN_SEGMENT_PX + 4) }}>
-              {here ? (
-                <span aria-hidden className={`absolute bottom-full mb-1 flex flex-col whitespace-nowrap text-xs ${markerAlign((here.dayIndex + 0.5) / week.days.length)}`}
-                  style={{ left: `${((here.dayIndex + 0.5) / week.days.length) * 100}%` }}>
-                  <span><span className="font-medium text-gold-fg">You are here</span><span className="text-muted"> · {here.label}</span></span>
-                </span>
-              ) : null}
-              <ul className="flex gap-1">
-                {week.days.map((day, d) => (
-                  <li key={day.id} className="min-w-0 flex-1"
-                    onPointerEnter={(event) => {
-                      const box = trackRef.current!.getBoundingClientRect(), cell = event.currentTarget.getBoundingClientRect();
-                      setHover({ week: w, day: d, x: cell.left - box.left + trackRef.current!.scrollLeft + cell.width / 2 });
-                    }}>
-                    <Link to={dayPath(week.id, day.id)} aria-label={`${week.title} · ${day.label}: ${DAY_STATE_LABELS[day.state]}${here?.dayIndex === d ? ' (you are here)' : ''}`}
-                      className="group block rounded-[4px] py-1.5">
-                      <span className={`relative block h-4 rounded-[4px] transition-[filter] group-hover:brightness-125 ${DAY_SEGMENT_STYLES[day.state]}`}>
-                        {here?.dayIndex === d ? <span aria-hidden className="absolute -top-2 left-1/2 size-0 -translate-x-1/2 border-x-4 border-t-[5px] border-x-transparent border-t-gold" /> : null}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+            // Weeks are split by a divider in a wide gap (owner).
+            <li key={week.id} ref={week.current ? currentRef : undefined} className="relative min-w-0 border-l border-line px-3 first:border-l-0 first:pl-0 last:pr-0 sm:px-4"
+              style={{ flex: `${Math.max(week.days.length, 1)} 1 0`, minWidth: week.days.length * (MIN_SEGMENT_PX + 4) + 24 }}>
+              <div className="relative">
+                {here ? (
+                  <span aria-hidden className={`absolute bottom-full mb-1 flex flex-col whitespace-nowrap text-xs ${markerAlign((here.dayIndex + 0.5) / week.days.length)}`}
+                    style={{ left: `${((here.dayIndex + 0.5) / week.days.length) * 100}%` }}>
+                    <span><span className="font-medium text-gold-fg">You are here</span><span className="text-muted"> · {here.label}</span></span>
+                  </span>
+                ) : null}
+                <ul className="flex gap-1">
+                  {week.days.map((day, d) => (
+                    <li key={day.id} className="min-w-0 flex-1"
+                      onPointerEnter={(event) => {
+                        const box = trackRef.current!.getBoundingClientRect(), cell = event.currentTarget.getBoundingClientRect();
+                        setHover({ week: w, day: d, x: cell.left - box.left + trackRef.current!.scrollLeft + cell.width / 2 });
+                      }}>
+                      <Link to={dayPath(week.id, day.id)} aria-label={`${week.title} · ${day.label}: ${DAY_STATE_LABELS[day.state]}${here?.dayIndex === d ? ' (you are here)' : ''}`}
+                        className="group block rounded-[4px] py-1.5">
+                        <span className={`relative block h-4 rounded-[4px] transition-[filter] group-hover:brightness-125 ${DAY_SEGMENT_STYLES[day.state]}`}>
+                          {here?.dayIndex === d ? <span aria-hidden className="absolute -top-2 left-1/2 size-0 -translate-x-1/2 border-x-4 border-t-[5px] border-x-transparent border-t-gold" /> : null}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
               {/* On phones a day is too thin to tap, so the whole week opens its first unfinished day. */}
               {opens ? <Link to={dayPath(week.id, opens.id)} aria-hidden tabIndex={-1} className="absolute inset-x-0 top-0 h-7 sm:hidden" /> : null}
               <p className={`mt-1 flex items-baseline justify-between gap-1 whitespace-nowrap text-xs ${week.current ? 'font-semibold text-gold-fg' : 'text-muted'}`}>
