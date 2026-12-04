@@ -91,13 +91,13 @@ function MeetingCard({ meeting, timeZone, now, dateTile, onSent }: { meeting: Me
   );
 }
 
-/** Join call, gold from shortly before the start; a note while the coach hasn't added a link. */
+/** Join call: gold text until shortly before the start, then a gold fill; a note while the coach hasn't added a link. */
 export function JoinCall({ meeting, now }: { meeting: Meeting; now: number }) {
   if (!meeting.meetingUrl) return <p className="text-sm text-muted">Your coach will share the call link.</p>;
   const joinable = Date.parse(meeting.startsAt) - JOIN_EARLY_MS <= now;
   return (
     <a href={meeting.meetingUrl} target="_blank" rel="noreferrer"
-      className={`btn-motion inline-flex min-h-11 items-center gap-1.5 rounded-card px-4 text-sm font-medium ${joinable ? 'bg-gold font-semibold text-on-gold hover:bg-gold-hover' : 'border border-line bg-surface-raised hover:border-muted/70'}`}>
+      className={`btn-motion inline-flex min-h-11 items-center gap-1.5 rounded-card px-4 text-sm font-medium ${joinable ? 'bg-gold font-semibold text-on-gold hover:bg-gold-hover' : 'border border-line bg-surface-raised text-gold-fg hover:border-muted/70'}`}>
       Join call<ArrowUpRightIcon />
     </a>
   );
