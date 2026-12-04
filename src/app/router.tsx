@@ -14,6 +14,7 @@ import { ClientActivityPage, ReviewsPage } from '@/features/activity/ActivityVie
 import { ClientDetailPage } from '@/features/clients/ClientDetailPage';
 import { ClientsPage } from '@/features/clients/ClientsPage';
 import { ProgramEditorPage, SessionWindowPage } from '@/features/programs/ProgramEditorPage';
+import { ClientProgramsPage } from '@/features/programs/ClientProgramsPage';
 import { ClientHomePage, CoachPlaceholderPage } from '@/features/home/ClientPages';
 import { ServicesPage } from '@/features/home/ServicesPage';
 import { CoachTrainingLogPage, LegacyTrainingRedirect, ProgramListPage, TrainingProgramPage } from '@/features/training/TrainingPages';
@@ -88,6 +89,7 @@ export const router = createBrowserRouter([
               { path: '/coach/clients/:clientId/nutrition', element: <NutritionPage coach /> },
               { path: '/coach/clients/:clientId/nutrition/:programId', element: <NutritionProgramPage coach /> },
               { path: '/coach/clients/:clientId/nutrition/:programId/log', element: <NutritionProgramPage coach published /> },
+              { path: '/coach/clients/:clientId/programs', element: <ClientProgramsPage /> },
               { path: '/coach/clients/:clientId/programs/:programId', element: <ProgramEditorPage />, handle: wideRoute },
               { path: '/coach/clients/:clientId/programs/:programId/log', element: <CoachTrainingLogPage /> },
               { path: '/coach/templates', element: <CoachPlaceholderPage title="Templates" body="Reusable program templates arrive with the program model in M3." /> },

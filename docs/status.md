@@ -854,3 +854,8 @@ Decision 0055, "Owner follow-ups".
 
 - Decision 0072. A third editor tab, **Session**: one day, top to bottom, editable, with Load in one cell ("135 lb", "Pin 7") and per side on the reps, sized for a window beside a video call. It can open in its own window without the sidebar. **Zoom** (75/90/100%) for Session and the Spreadsheet, and **Compact load** in the Spreadsheet, both remembered per browser. Help's editor page has a Session section.
 - **Verification.** `pnpm verify` passes (490 tests, 7 new in `tests/domain/session.test.ts`). No database changes. No browser checks.
+
+## Programs card without archived; client Programs page (2026-12-03)
+
+- Owner request. The Programs card shows current programs and drafts only, with **Show archived (N) →** opening a new client Programs page: every program, not archived first then archived, newest first, with search and type and status filters. Recorded in decision 0070. Help updated.
+- **Verification.** `pnpm verify` passes. No browser checks.

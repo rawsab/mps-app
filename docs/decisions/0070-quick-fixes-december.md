@@ -21,3 +21,11 @@ Date: 2026-12-03 · Status: accepted (owner request, 2026-12-03 list; suggestion
 6. A nutrition week with at least three weigh-ins: the last Average Weight cell is gold with dark text in both themes.
 7. Programs card: **+ New** opens a menu with one item per live service; choosing one creates the program. Escape closes the menu.
 8. Help → Personal training → Supersets: the example shows the bar and pills.
+
+## Programs card and the client's Programs page (owner request, 2026-12-03)
+
+- The client page's Programs card lists only programs that aren't archived. Under the list, **Show archived (N) →** appears when there are archived programs (counting the type filter) and opens `/coach/clients/:clientId/programs`, keeping the type filter.
+- That page lists every program: not archived first (most recently edited first), then archived (most recently archived first), under "Current and drafts" and "Archived". Search matches title or theme; chips filter by type; All / Not archived / Archived filters by status. Filters live in the URL. Rows and their ⋯ actions are the card's own (`ProgramList`), so make current, duplicate, download, archive, restore and delete behave the same.
+- Archived rows also show their archive date.
+
+Manual checks: the card hides archived programs and shows the link only when some exist; the link keeps the type filter; on the page, search, type and status filters combine, the order is as above, Restore from the page moves a program back to the card, and the back link returns to the client.
