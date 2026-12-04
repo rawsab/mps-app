@@ -110,8 +110,9 @@ function weekLabelFor(sheet: Sheet, row: number): Cell | undefined {
 }
 
 /** Recovers RIR from a cell. Date-converted values become a review issue with a proposal, never a silent fix. */
-function readRir(cell: Cell, wb: Workbook, acc: ImportAccumulator, exerciseName: string): NumericRange | null {
+function readRir(cell: Cell, wb: Workbook, acc: ImportAccumulator, exerciseName: string, exerciseId: string): NumericRange | null {
   const id = cellId(cell);
+  const target = { exerciseId, column: 'rir' as const };
   if (cell.isDate) {
     const iso = serialToIsoDate(Number(cell.value), wb.date1904);
     const [, mo, d] = (iso ?? '').split('-').map(Number);
@@ -122,6 +123,7 @@ function readRir(cell: Cell, wb: Workbook, acc: ImportAccumulator, exerciseName:
       `RIR for "${exerciseName}" is stored as a date (serial ${cell.value}, shown as "${cell.displayText ?? iso}"). Spreadsheet software likely converted a range.`,
       [id],
       plausible ? `RIR range ${mo}-${d}` : null,
+      target,
     );
     acc.setRole(id, 'prescription');
     return null;
@@ -130,11 +132,11 @@ function readRir(cell: Cell, wb: Workbook, acc: ImportAccumulator, exerciseName:
   if (parsed.ok && parsed.range.min >= 0) {
     acc.map(id, 'prescription', 'target.rir');
     if (parsed.range.max > RIR_REVIEW_CEILING) {
-      acc.issue('RANGE_UNRECOGNIZED', 'warning', `RIR ${cellText(cell)} for "${exerciseName}" is unusually high.`, [id]);
+      acc.issue('RANGE_UNRECOGNIZED', 'warning', `RIR ${cellText(cell)} for "${exerciseName}" is unusually high.`, [id], null, target);
     }
     return parsed.range;
   }
-  acc.issue('RANGE_UNRECOGNIZED', 'blocking', `RIR "${cellText(cell)}" for "${exerciseName}" is not a number or range.`, [id]);
+  acc.issue('RANGE_UNRECOGNIZED', 'blocking', `RIR "${cellText(cell)}" for "${exerciseName}" is not a number or range.`, [id], null, target);
   return null;
 }
 
@@ -146,6 +148,7 @@ export function parseMesocycle(wb: Workbook, acc: ImportAccumulator): MesocycleR
     schemaVersion: 1,
     service: 'mesocycle',
     title: meta.programStyle ? metadataValue(meta.programStyle) : '',
+    programTheme: '',
     sharedSections: [],
     weeks: [],
     resources: [],
@@ -153,8 +156,16 @@ export function parseMesocycle(wb: Workbook, acc: ImportAccumulator): MesocycleR
   };
   if (meta.programStyle) acc.map(cellId(meta.programStyle), 'metadata', 'program.title');
   if (meta.programTheme) {
-    program.coachNotes = `Program theme: ${metadataValue(meta.programTheme)}`;
-    acc.map(cellId(meta.programTheme), 'metadata', 'program.coachNotes');
+    // Program Theme is its own field (decision 0010); a theme too long for it stays in the notes.
+    const theme = metadataValue(meta.programTheme);
+    if (theme.length <= 240) {
+      program.programTheme = theme;
+      acc.map(cellId(meta.programTheme), 'metadata', 'program.programTheme');
+    } else {
+      program.coachNotes = `Program theme: ${theme}`;
+      acc.map(cellId(meta.programTheme), 'metadata', 'program.coachNotes');
+      acc.issue('UNRECOGNIZED_CONTENT', 'warning', 'The Program Theme is longer than 240 characters, so it was put in the program notes.', [cellId(meta.programTheme)]);
+    }
   }
 
   const sessions: HistoricalSession[] = [];
@@ -280,16 +291,18 @@ export function parseMesocycle(wb: Workbook, acc: ImportAccumulator): MesocycleR
             `"${cellText(pendingAlternative.cell)}" continues onto "${rawName}". Decide whether these are alternatives for one slot or two separate exercises. Both rows contain logged sets.`,
             [cellId(pendingAlternative.cell), cellId(nameCell)],
             `One slot: "${pendingAlternative.exercise.name}" with alternative "${name}"`,
+            { exerciseId: pendingAlternative.exercise.id, column: 'name' },
           );
           pendingAlternative = null;
         }
         if (shape === 'continues_next') pendingAlternative = { exercise, cell: nameCell };
         if (shape === 'inline') {
-          acc.issue('EXERCISE_ALTERNATIVE', 'warning', `"${rawName}" names a choice of exercises.`, [cellId(nameCell)]);
+          acc.issue('EXERCISE_ALTERNATIVE', 'warning', `"${rawName}" names a choice of exercises.`, [cellId(nameCell)],
+            `Alternatives: ${rawName.split(/,\s*|\s+or\s+/i).join(' | ')}`, { exerciseId: exercise.id, column: 'name' });
         }
 
         const rirCell = at(sheet, nameCell.row, block.rirCol);
-        if (rirCell) exercise.prescription.targets[0]!.rir = readRir(rirCell, wb, acc, name);
+        if (rirCell) exercise.prescription.targets[0]!.rir = readRir(rirCell, wb, acc, name, exercise.id);
 
         const loggedSets: HistoricalSession['exercises'][number]['sets'] = [];
         for (const pair of block.pairs) {

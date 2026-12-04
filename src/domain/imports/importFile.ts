@@ -3,6 +3,7 @@ import { ImportAccumulator } from './builder';
 import { NormalizedImport, NORMALIZED_IMPORT_SCHEMA_VERSION } from './contract';
 import { readDocument } from './docx';
 import { IMPORT_LIMITS, type ImportLimits } from './limits';
+import { readDocumentProperties } from './properties';
 import { PARSER, registerWorkbook } from './profiles/common';
 import { looksLikeMesocycle, MESOCYCLE_PROFILE, parseMesocycle } from './profiles/mesocycle';
 import { looksLikeNutrition, NUTRITION_PROFILE, parseNutrition } from './profiles/nutrition';
@@ -26,6 +27,7 @@ export async function importFile(bytes: Uint8Array, fileName: string, limits: Im
     schemaVersion: NORMALIZED_IMPORT_SCHEMA_VERSION,
     source: { fileName, sha256: await sha256Hex(bytes), sizeBytes: bytes.byteLength, kind: archive.kind },
     parser: { ...PARSER },
+    document: readDocumentProperties(archive, acc),
   };
   const emptyHistory = { sessions: [], bodyweights: [], nutritionLogs: [] };
 
@@ -72,7 +74,7 @@ export async function importFile(bytes: Uint8Array, fileName: string, limits: Im
   return NormalizedImport.parse(result);
 }
 
-function unsupported(base: Pick<NormalizedImport, 'schemaVersion' | 'source' | 'parser'>, acc: ImportAccumulator): Omit<NormalizedImport, 'sourceItems' | 'issues'> {
+function unsupported(base: Pick<NormalizedImport, 'schemaVersion' | 'source' | 'parser' | 'document'>, acc: ImportAccumulator): Omit<NormalizedImport, 'sourceItems' | 'issues'> {
   acc.issue(
     'UNSUPPORTED_LAYOUT',
     'blocking',

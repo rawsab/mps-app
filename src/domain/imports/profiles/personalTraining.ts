@@ -2,6 +2,7 @@ import type { ImportAccumulator } from '../builder';
 import type { DocTable, WordDocument } from '../docx';
 import { alternativeShape, parseEffort, parseLabelledFields, parseLoad, parseTimedSets, slug } from '../notation';
 import { parseRangeText, type NumericRange } from '../../measurements/range';
+import type { IssueTarget } from '../contract';
 import type { Exercise, ProgramDraft, Section, SetTarget } from '../../programs/contract';
 
 export const PERSONAL_TRAINING_PROFILE = { id: 'mps-personal-training', version: '0.1.0' } as const;
@@ -106,15 +107,18 @@ export function parsePersonalTraining(doc: WordDocument, acc: ImportAccumulator)
           : `"${rawName}" offers a choice of exercises. It stays one slot until alternatives are split in review.`,
         [nameId],
         shape === 'inline' ? `Alternatives: ${rawName.split(/,\s*|\s+or\s+/i).join(' | ')}` : null,
+        { exerciseId: exercise.id, column: 'name' },
       );
     }
     return { exercise, path };
   };
 
-  const applyLoad = (target: SetTarget, text: string, id: string, exerciseName: string) => {
+  const applyLoad = (target: SetTarget, text: string, id: string, exercise: Exercise) => {
+    const exerciseName = exercise.name;
+    const field: IssueTarget = { exerciseId: exercise.id, column: 'load' };
     const parsed = parseLoad(text);
     if (!parsed.recognized) {
-      acc.issue('LOAD_UNRECOGNIZED', 'blocking', `Load "${text}" for ${exerciseName} is not recognized.`, [id]);
+      acc.issue('LOAD_UNRECOGNIZED', 'blocking', `Load "${text}" for ${exerciseName} is not recognized.`, [id], null, field);
       return;
     }
     target.load = parsed.load;
@@ -123,17 +127,17 @@ export function parsePersonalTraining(doc: WordDocument, acc: ImportAccumulator)
     }
     if (parsed.annotation) {
       target.annotations.push(parsed.annotation);
-      acc.issue('LOAD_ANNOTATION', 'blocking', `Load "${text}" for ${exerciseName} has an unexplained annotation "${parsed.annotation}".`, [id]);
+      acc.issue('LOAD_ANNOTATION', 'blocking', `Load "${text}" for ${exerciseName} has an unexplained annotation "${parsed.annotation}".`, [id], null, field);
     }
     if (parsed.unitUnknown) unitUnknown.push(id);
   };
 
-  const applyRange = (text: string, id: string, label: string): NumericRange | null => {
+  const applyRange = (text: string, id: string, label: string, field: IssueTarget): NumericRange | null => {
     const t = text.trim();
     if (t === '' || /^-+$/.test(t)) return null;
     const r = parseRangeText(t);
     if (r.ok) return r.range;
-    acc.issue('RANGE_UNRECOGNIZED', 'blocking', `${label} "${t}" is not a number or range.`, [id]);
+    acc.issue('RANGE_UNRECOGNIZED', 'blocking', `${label} "${t}" is not a number or range.`, [id], null, field);
     return null;
   };
 
@@ -198,10 +202,11 @@ export function parsePersonalTraining(doc: WordDocument, acc: ImportAccumulator)
         mapIfPresent(columns.rpe, 'rpe');
         mapIfPresent(columns.rir, 'rir');
 
-        exercise.prescription.setCount = applyRange(text(columns.sets), id(columns.sets), `Sets for ${exercise.name}`);
+        const field = (column: IssueTarget['column']): IssueTarget => ({ exerciseId: exercise.id, column });
+        exercise.prescription.setCount = applyRange(text(columns.sets), id(columns.sets), `Sets for ${exercise.name}`, field('sets'));
         const effort = parseEffort(text(columns.reps));
         if (!effort.recognized) {
-          acc.issue('RANGE_UNRECOGNIZED', 'blocking', `Reps "${text(columns.reps)}" for ${exercise.name} are not recognized.`, [id(columns.reps)]);
+          acc.issue('RANGE_UNRECOGNIZED', 'blocking', `Reps "${text(columns.reps)}" for ${exercise.name} are not recognized.`, [id(columns.reps)], null, field('effort'));
         } else if (effort.perSetReps) {
           // "20, 18": per-set targets or recorded results? Ask rather than guess (FR-15).
           acc.issue(
@@ -210,21 +215,22 @@ export function parsePersonalTraining(doc: WordDocument, acc: ImportAccumulator)
             `Reps "${text(columns.reps)}" for ${exercise.name} list a value per set. Confirm whether these are per-set targets or recorded results.`,
             [id(columns.reps)],
             `Per-set targets: ${effort.perSetReps.map((n, k) => `set ${k + 1} = ${n}`).join(', ')}`,
+            field('effort'),
           );
         } else {
           target.effort = effort.effort;
         }
-        if (columns.weight !== undefined && text(columns.weight)) applyLoad(target, text(columns.weight), id(columns.weight), exercise.name);
-        if (columns.rpe !== undefined) target.rpe = applyRange(text(columns.rpe), id(columns.rpe), `RPE for ${exercise.name}`);
-        if (columns.rir !== undefined) target.rir = applyRange(text(columns.rir), id(columns.rir), `RIR for ${exercise.name}`);
+        if (columns.weight !== undefined && text(columns.weight)) applyLoad(target, text(columns.weight), id(columns.weight), exercise);
+        if (columns.rpe !== undefined) target.rpe = applyRange(text(columns.rpe), id(columns.rpe), `RPE for ${exercise.name}`, field('rpe'));
+        if (columns.rir !== undefined) target.rir = applyRange(text(columns.rir), id(columns.rir), `RIR for ${exercise.name}`, field('rir'));
         if (target.rpe && target.rpe.max > 10) {
-          acc.issue('RANGE_UNRECOGNIZED', 'blocking', `RPE for ${exercise.name} exceeds 10.`, [id(columns.rpe)]);
+          acc.issue('RANGE_UNRECOGNIZED', 'blocking', `RPE for ${exercise.name} exceeds 10.`, [id(columns.rpe)], null, field('rpe'));
           target.rpe = null;
         }
 
         const sets = exercise.prescription.setCount;
         if (sets && sets.max === 0 && (effort.effort || effort.perSetReps)) {
-          acc.issue('SET_COUNT_CONFLICT', 'blocking', `${exercise.name} has 0 sets but a rep target "${text(columns.reps)}".`, [id(columns.sets), id(columns.reps)]);
+          acc.issue('SET_COUNT_CONFLICT', 'blocking', `${exercise.name} has 0 sets but a rep target "${text(columns.reps)}".`, [id(columns.sets), id(columns.reps)], null, field('sets'));
         }
       });
       continue;
@@ -247,6 +253,7 @@ export function parsePersonalTraining(doc: WordDocument, acc: ImportAccumulator)
       const detailId = cellKey(table, r, 1);
       const { exercise } = addExercise(current, cellKey(table, r, 0), name);
       const target = exercise.prescription.targets[0]!;
+      const field = (column: IssueTarget['column']): IssueTarget => ({ exerciseId: exercise.id, column });
       acc.map(detailId, 'prescription', `${exercise.id}.prescription`);
 
       const timed = parseTimedSets(detail);
@@ -255,18 +262,18 @@ export function parsePersonalTraining(doc: WordDocument, acc: ImportAccumulator)
         target.effort = timed.effort;
         exercise.prescription.setCount = timed.sets;
       } else if (fields) {
-        if (fields.sets) exercise.prescription.setCount = applyRange(fields.sets, detailId, `Sets for ${exercise.name}`);
+        if (fields.sets) exercise.prescription.setCount = applyRange(fields.sets, detailId, `Sets for ${exercise.name}`, field('sets'));
         if (fields.reps) {
           const effort = parseEffort(fields.reps);
           if (effort.effort) target.effort = effort.effort;
-          else acc.issue('RANGE_UNRECOGNIZED', 'blocking', `Reps "${fields.reps}" for ${exercise.name} are not recognized.`, [detailId]);
+          else acc.issue('RANGE_UNRECOGNIZED', 'blocking', `Reps "${fields.reps}" for ${exercise.name} are not recognized.`, [detailId], null, field('effort'));
         }
-        if (fields.weight) applyLoad(target, fields.weight, detailId, exercise.name);
+        if (fields.weight) applyLoad(target, fields.weight, detailId, exercise);
         if (fields._leading) {
-          acc.issue('UNRECOGNIZED_CONTENT', 'blocking', `Unlabelled text "${fields._leading}" in ${exercise.name}'s prescription.`, [detailId]);
+          acc.issue('UNRECOGNIZED_CONTENT', 'blocking', `Unlabelled text "${fields._leading}" in ${exercise.name}'s prescription.`, [detailId], `Keep "${fields._leading}" as exercise notes`, field('notes'));
         }
       } else {
-        acc.issue('UNRECOGNIZED_CONTENT', 'blocking', `Prescription "${detail}" for ${exercise.name} is not in a recognized format.`, [detailId], 'Keep as exercise notes');
+        acc.issue('UNRECOGNIZED_CONTENT', 'blocking', `Prescription "${detail}" for ${exercise.name} is not in a recognized format.`, [detailId], 'Keep as exercise notes', field('notes'));
       }
     });
   }

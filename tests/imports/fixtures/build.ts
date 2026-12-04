@@ -59,7 +59,7 @@ export function buildXlsx(sheets: XSheet[], options: { date1904?: boolean; extra
 
 export type DocBlock = { p: string } | { table: string[][] };
 
-export function buildDocx(blocks: DocBlock[], header?: string): Uint8Array {
+export function buildDocx(blocks: DocBlock[], header?: string, extraParts: Record<string, string> = {}): Uint8Array {
   const para = (t: string) => `<w:p><w:r><w:t xml:space="preserve">${esc(t)}</w:t></w:r></w:p>`;
   const body = blocks
     .map((b) =>
@@ -74,6 +74,7 @@ export function buildDocx(blocks: DocBlock[], header?: string): Uint8Array {
     'word/document.xml': strToU8(`<?xml version="1.0"?><w:document ${ns}><w:body>${body}</w:body></w:document>`),
   };
   if (header) files['word/header1.xml'] = strToU8(`<?xml version="1.0"?><w:hdr ${ns}>${para(header)}</w:hdr>`);
+  for (const [path, xml] of Object.entries(extraParts)) files[path] = strToU8(xml);
   return zipSync(files);
 }
 
@@ -113,4 +114,13 @@ export function mesocycleDay(opts: {
   cells[`${col(1)}${r + 1}`] = { n: 0.75, style: 'time' };
   cells[`${col(2)}${r + 1}`] = { n: 0.8, style: 'time' };
   return cells;
+}
+
+/** `docProps/core.xml` and `docProps/app.xml` with the given properties (decision 0083). */
+export function fileProperties(props: { title?: string; creator?: string; lastModifiedBy?: string; modified?: string; application?: string }): Record<string, string> {
+  const el = (tag: string, value: string | undefined, attrs = '') => (value === undefined ? '' : `<${tag}${attrs}>${esc(value)}</${tag}>`);
+  return {
+    'docProps/core.xml': `<?xml version="1.0"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">${el('dc:title', props.title)}${el('dc:creator', props.creator)}${el('cp:lastModifiedBy', props.lastModifiedBy)}${el('dcterms:modified', props.modified, ' xsi:type="dcterms:W3CDTF"')}</cp:coreProperties>`,
+    'docProps/app.xml': `<?xml version="1.0"?><Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties">${el('Application', props.application)}</Properties>`,
+  };
 }

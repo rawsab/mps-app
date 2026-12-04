@@ -2,6 +2,7 @@ import type {
   Disposition,
   ImportIssue,
   IssueCode,
+  IssueTarget,
   RawValue,
   SourceItem,
   SourceItemRole,
@@ -59,9 +60,9 @@ export class ImportAccumulator {
   }
 
   /** Raises an issue. Blocking issues also mark their items unresolved. */
-  issue(code: IssueCode, severity: ImportIssue['severity'], message: string, sourceItemIds: string[], proposal: string | null = null): string {
+  issue(code: IssueCode, severity: ImportIssue['severity'], message: string, sourceItemIds: string[], proposal: string | null = null, target: IssueTarget | null = null): string {
     const id = `issue-${this.issues.length + 1}`;
-    this.issues.push({ id, code, severity, message, sourceItemIds, proposal });
+    this.issues.push({ id, code, severity, message, sourceItemIds, proposal, target });
     if (severity === 'blocking') {
       for (const itemId of sourceItemIds) {
         const item = this.items.get(itemId);

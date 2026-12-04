@@ -15,6 +15,8 @@ export const SourceLocation = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('docx_table_cell'), table: z.number().int(), row: z.number().int(), cell: z.number().int() }),
   z.object({ kind: z.literal('docx_paragraph'), paragraph: z.number().int() }),
   z.object({ kind: z.literal('docx_header_footer'), part: z.string(), paragraph: z.number().int() }),
+  /** A file property such as `dc:title` in `docProps/core.xml` (decision 0083). */
+  z.object({ kind: z.literal('file_property'), part: z.string(), name: z.string() }),
 ]);
 export type SourceLocation = z.infer<typeof SourceLocation>;
 
@@ -85,6 +87,13 @@ export const IssueCode = z.enum([
 ]);
 export type IssueCode = z.infer<typeof IssueCode>;
 
+/** The exercise field an issue is about, so Review can offer to type the value (decision 0083). */
+export const IssueTarget = z.object({
+  exerciseId: z.string(),
+  column: z.enum(['name', 'sets', 'effort', 'load', 'rir', 'rpe', 'notes']),
+});
+export type IssueTarget = z.infer<typeof IssueTarget>;
+
 export const ImportIssue = z.object({
   id: z.string(),
   code: IssueCode,
@@ -94,6 +103,7 @@ export const ImportIssue = z.object({
   sourceItemIds: z.array(z.string()),
   /** A proposed interpretation, clearly marked as a proposal, never applied silently. */
   proposal: z.string().nullable(),
+  target: IssueTarget.nullable().optional(),
 });
 export type ImportIssue = z.infer<typeof ImportIssue>;
 
@@ -149,6 +159,18 @@ export const ProposedNutritionTarget = Provenance.extend({
 
 export const ProfileStatus = z.enum(['recognized', 'needs_review', 'unsupported']);
 
+/** The file's own properties (docProps). Staff-only hints for the title and dates; never identity. */
+export const DocumentProperties = z.object({
+  title: z.string().nullable(),
+  subject: z.string().nullable(),
+  creator: z.string().nullable(),
+  lastModifiedBy: z.string().nullable(),
+  created: z.string().nullable(),
+  modified: z.string().nullable(),
+  application: z.string().nullable(),
+});
+export type DocumentProperties = z.infer<typeof DocumentProperties>;
+
 export const NormalizedImport = z.object({
   schemaVersion: z.literal(NORMALIZED_IMPORT_SCHEMA_VERSION),
   source: z.object({
@@ -158,6 +180,7 @@ export const NormalizedImport = z.object({
     kind: z.enum(['xlsx', 'docx']),
   }),
   parser: z.object({ name: z.string(), version: z.string() }),
+  document: DocumentProperties.nullable().default(null),
   profile: z.object({ id: z.string(), version: z.string(), status: ProfileStatus, service: ServiceKind.nullable() }),
   program: ProgramDraft.nullable(),
   history: z.object({
