@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { ActionItem, ActionsMenu } from '@/components/ActionsMenu';
 import { ConfirmDialog } from '@/components/Dialog';
 import { UndoIcon } from '@/components/icons';
+import { DisclosureSummary } from '@/components/DisclosureSummary';
 import { EditableText } from '@/components/EditableText';
 import { Checkbox, IconButton, SegmentedControl, Tabs } from '@/components/controls';
 import { LoadingRegion, SkeletonHeader, SkeletonRows } from '@/components/Skeleton';
@@ -138,8 +139,8 @@ function ImportReviewWorkspace({ batch, result, clientName }: { batch: ImportBat
         </Panel> : null}
         {reviewed.open === 0 ? <Alert tone="success" title="Nothing left to decide">Everything that needs a choice has one.</Alert> : null}
         <IssueList title="Needs a choice" issues={reviewed.issues.filter((i) => i.state === 'open')} items={result.sourceItems} onDecide={decide} />
-        <IssueList title="Decided" issues={reviewed.issues.filter((i) => i.state === 'resolved')} items={result.sourceItems} onDecide={decide} />
-        <IssueList title="For your information" issues={reviewed.issues.filter((i) => i.state === 'note')} items={result.sourceItems} onDecide={decide} />
+        <IssueList title="Decided" issues={reviewed.issues.filter((i) => i.state === 'resolved')} items={result.sourceItems} onDecide={decide} collapsed />
+        <IssueList title="For your information" issues={reviewed.issues.filter((i) => i.state === 'note')} items={result.sourceItems} onDecide={decide} collapsed />
         <IssueList title="Set aside" issues={reviewed.issues.filter((i) => i.state === 'not_needed')} items={result.sourceItems} onDecide={decide} collapsed />
         <div><Button onClick={() => setStep('save')}>Next: Save</Button></div>
       </> : null}
@@ -324,7 +325,7 @@ function IssueList({ title, issues, items, onDecide, collapsed = false }: {
   if (!issues.length) return null;
   const list = <ul className="grid gap-3">{issues.map((i) => <li key={i.issue.id}><IssueCard reviewed={i} items={items} onDecide={onDecide} /></li>)}</ul>;
   return collapsed
-    ? <details className="grid gap-3"><summary className="cursor-pointer font-medium">{title} ({issues.length})</summary><div className="mt-3">{list}</div></details>
+    ? <details><DisclosureSummary className="cursor-pointer list-none text-lg font-semibold">{title} <span className="text-muted">({issues.length})</span></DisclosureSummary><div className="mt-3">{list}</div></details>
     : <section className="grid gap-3"><h2 className="text-lg font-semibold">{title} <span className="text-muted">({issues.length})</span></h2>{list}</section>;
 }
 
