@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { ConfirmDialog } from '@/components/Dialog';
+import { EditableText } from '@/components/EditableText';
 import { SegmentedControl, Tabs } from '@/components/controls';
 import { LoadingRegion, SkeletonHeader, SkeletonRows } from '@/components/Skeleton';
 import { Alert, Badge, Button, Card, PageHeader, Panel, TextField } from '@/components/ui';
@@ -72,7 +73,10 @@ function ImportReviewWorkspace({ batch, result, clientName }: { batch: ImportBat
 
   return <div className="grid min-w-0 gap-5">
     <Link to={`/coach/clients/${batch.client_id}`} className="-my-3 inline-flex min-h-11 w-fit items-center gap-1.5 text-sm text-muted hover:text-text"><span aria-hidden>←</span>{clientName}</Link>
-    <PageHeader title={`Import ${batch.file_name}`} subtitle={`${clientName} · ${batch.service === 'mesocycle' ? 'Mesocycle' : 'Personal training'} program`}
+    <PageHeader
+      title={<EditableText value={review.title.trim() || (batch.service === 'mesocycle' ? 'Untitled program style' : 'Untitled program')} initial={review.title}
+        label={batch.service === 'mesocycle' ? 'program style' : 'program name'} onSave={(text) => setReview((r) => ({ ...r, title: text.trim().slice(0, 160) }))} />}
+      subtitle={`Importing ${batch.file_name} · ${clientName} · ${batch.service === 'mesocycle' ? 'Mesocycle' : 'Personal training'} program`}
       actions={<div className="flex flex-wrap items-center gap-3">
         <span className="text-sm text-muted" role="status">{saveState === 'saving' ? 'Saving choices…' : saveState === 'error' ? 'Choices not saved' : 'Choices saved'}</span>
         <Button variant="secondary" onClick={() => setCancelling(true)}>Cancel import</Button>
