@@ -110,7 +110,7 @@ function ImportReviewWorkspace({ batch, result, clientName }: { batch: ImportBat
           {/* Every-workout sections show once, with the first week. */}
           {reviewed.program.weeks.map((week, index) => <ProgramSpreadsheet key={week.id} program={{ ...reviewed.program!, sharedSections: index === 0 ? reviewed.program!.sharedSections : [] }} service={batch.service} weekId={week.id} />)}
         </Panel> : null}
-        <div><Button onClick={() => setStep('resolve')}>Next: resolve</Button></div>
+        <div><Button onClick={() => setStep('resolve')}>Next: Resolve</Button></div>
       </> : null}
 
       {step === 'resolve' ? <>
@@ -124,7 +124,7 @@ function ImportReviewWorkspace({ batch, result, clientName }: { batch: ImportBat
         <IssueList title="Decided" issues={reviewed.issues.filter((i) => i.state === 'resolved')} items={result.sourceItems} onDecide={decide} />
         <IssueList title="For your information" issues={reviewed.issues.filter((i) => i.state === 'note')} items={result.sourceItems} onDecide={decide} />
         <IssueList title="Set aside" issues={reviewed.issues.filter((i) => i.state === 'not_needed')} items={result.sourceItems} onDecide={decide} collapsed />
-        <div><Button onClick={() => setStep('save')}>Next: save</Button></div>
+        <div><Button onClick={() => setStep('save')}>Next: Save</Button></div>
       </> : null}
 
       {step === 'save' ? <Panel className="grid gap-4">
