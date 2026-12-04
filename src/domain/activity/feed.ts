@@ -167,6 +167,16 @@ export function relativeTime(at: string, now: Date, formatDate: (value: string) 
   return formatDate(at);
 }
 
+/** The Clients preview shows elapsed time for today or the past 24 hours. */
+export function reviewPreviewTime(at: string, now: Date, formatDate: (value: string) => string): string {
+  const then = new Date(at);
+  const minutes = Math.floor((now.getTime() - then.getTime()) / 60_000);
+  if (minutes >= 24 * 60 && localDay(then) !== localDay(now)) return formatDate(at);
+  if (minutes < 1) return 'just now';
+  const elapsed = minutes < 60 ? plural(minutes, 'minute') : plural(Math.floor(minutes / 60), 'hour');
+  return `${elapsed} ago`;
+}
+
 /** Groups newest-first items by the viewer's local day, keeping their order. */
 export function groupByDay<T extends { activityAt: string }>(items: T[], now: Date, formatDate: (value: string) => string): { label: string; items: T[] }[] {
   const groups: { key: string; label: string; items: T[] }[] = [];

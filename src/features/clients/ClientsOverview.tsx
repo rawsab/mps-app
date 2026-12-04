@@ -46,6 +46,7 @@ const UPCOMING_LIMIT = 3;
 function ToReviewPanel() {
   const unread = useUnreadCount();
   const latest = useLatestUnread(LATEST_REVIEWS);
+  const now = new Date(useNow(60_000));
   const from = { backTo: '/coach/clients', backLabel: 'Clients' };
   const count = unread.data;
 
@@ -82,7 +83,7 @@ function ToReviewPanel() {
           </LoadingRegion>
         ) : latest.data?.length ? (
           <ul className="min-w-0 flex-1 basis-56 divide-y divide-line">
-            {latest.data.map((item) => <ActivityRow key={item.id} clientId={item.clientId} item={item} from={from} review={item} compact />)}
+            {latest.data.map((item) => <ActivityRow key={item.id} clientId={item.clientId} item={item} from={from} review={item} previewNow={now} />)}
           </ul>
         ) : null}
       </div>

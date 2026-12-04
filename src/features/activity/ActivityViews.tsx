@@ -5,7 +5,7 @@ import { Chip } from '@/components/controls';
 import { Alert, Badge, Button, EmptyState, PageHeader, Panel, SectionHeading, TextLink, type BadgeTone } from '@/components/ui';
 import { LoadingRegion, Skeleton, SkeletonText, SkeletonHeader } from '@/components/Skeleton';
 import { DoubleCheckIcon, HistoryIcon } from '@/components/icons';
-import { activityDetails, activityFacts, activityTitle, activityWhere, groupByDay, relativeTime, type ActivityItem, type RequestActivity, type ReviewItem, type SessionActivity } from '@/domain/activity/feed';
+import { activityDetails, activityFacts, activityTitle, activityWhere, groupByDay, relativeTime, reviewPreviewTime, type ActivityItem, type RequestActivity, type ReviewItem, type SessionActivity } from '@/domain/activity/feed';
 import { friendlyError, useClient, useClientPhoto, type ClientRow } from '@/features/clients/api';
 import { formatDate, formatDateTime, formatTime } from '@/lib/format';
 import { ActivityTrends } from './ActivityTrends';
@@ -68,10 +68,14 @@ function ActivityAvatar({ clientId, name }: { clientId: string; name?: string })
 }
 
 /**
- * Opening an item marks it seen in Reviews, wherever it was opened from. `compact` is the clients
- * page summary: client and date, then what happened.
+ * Opening an item marks it seen in Reviews. The Clients preview supplies a clock for its
+ * compact rows and relative timestamps.
  */
-export function ActivityRow({ clientId, item, from, review, leaving = false, compact = false }: { clientId: string; item: ActivityItem; from: { backTo: string; backLabel: string }; review?: Review; leaving?: boolean; compact?: boolean }) {
+export function ActivityRow({ clientId, item, from, review, leaving = false, previewNow }: {
+  clientId: string; item: ActivityItem; from: { backTo: string; backLabel: string };
+  review?: Review; leaving?: boolean; previewNow?: Date;
+}) {
+  const compact = previewNow !== undefined;
   const markRead = useMarkActivityRead();
   const details = activityDetails(item);
   const badge = itemBadge(item);
@@ -101,8 +105,12 @@ export function ActivityRow({ clientId, item, from, review, leaving = false, com
             <UnreadDot unread={review.unread} />
             <span className="min-w-0">
               {review.clientName}
-              {compact ? <span className="font-normal text-muted"> · {formatDate(performedOn ?? item.activityAt)}</span>
-                : <span className="font-normal text-text/50"> · <time dateTime={item.activityAt} title={formatDateTime(item.activityAt)}>{formatTime(item.activityAt)}</time></span>}
+              <span className={`font-normal ${compact ? 'text-muted' : 'text-text/50'}`}>
+                {' · '}
+                <time dateTime={item.activityAt} title={formatDateTime(item.activityAt)}>
+                  {previewNow ? reviewPreviewTime(item.activityAt, previewNow, formatDate) : formatTime(item.activityAt)}
+                </time>
+              </span>
             </span>
             {review.unread ? <span className="sr-only">(unread)</span> : null}
             {inline ? trailing : null}

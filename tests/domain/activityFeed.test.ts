@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { activityDetails, activityFacts, activityKind, activityTitle, activityWhere, groupByDay, relativeTime, type SessionActivity, type NutritionActivity, type RequestActivity, type ServiceRequestActivity, type PaymentNoticeActivity } from '@/domain/activity/feed';
+import { activityDetails, activityFacts, activityKind, activityTitle, activityWhere, groupByDay, relativeTime, reviewPreviewTime, type SessionActivity, type NutritionActivity, type RequestActivity, type ServiceRequestActivity, type PaymentNoticeActivity } from '@/domain/activity/feed';
 import { activityLink, ReviewSchema } from '@/features/activity/api';
 
 const item = (overrides: Partial<SessionActivity> = {}): SessionActivity => ({
@@ -8,6 +8,22 @@ const item = (overrides: Partial<SessionActivity> = {}): SessionActivity => ({
   setCount: 0, feedbackCount: 0, activityAt: '', staffEdited: false, ...overrides,
 });
 const date = (value: string) => `date:${value}`;
+
+describe('Clients review preview time', () => {
+  const now = new Date(2026, 0, 17, 2);
+
+  it('uses elapsed time even when a recent notification was yesterday', () => {
+    expect(reviewPreviewTime(new Date(2026, 0, 17, 1, 59, 30).toISOString(), now, date)).toBe('just now');
+    expect(reviewPreviewTime(new Date(2026, 0, 17, 1, 59).toISOString(), now, date)).toBe('1 minute ago');
+    expect(reviewPreviewTime(new Date(2026, 0, 16, 22).toISOString(), now, date)).toBe('4 hours ago');
+  });
+
+  it('shows a date at the 24-hour boundary on an earlier calendar day', () => {
+    const previousDay = new Date(2026, 0, 16, 2).toISOString();
+    expect(reviewPreviewTime(new Date(2026, 0, 16, 2, 1).toISOString(), now, date)).toBe('23 hours ago');
+    expect(reviewPreviewTime(previousDay, now, date)).toBe(`date:${previousDay}`);
+  });
+});
 
 describe('activity wording', () => {
   it('represents daily nutrition without workout fields, preserving zero calories and linking to the right day', () => {
