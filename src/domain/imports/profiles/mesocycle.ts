@@ -3,6 +3,7 @@ import type { ImportAccumulator } from '../builder';
 import { fractionToLocalTime, serialToIsoDate } from '../excel';
 import { alternativeShape, parseEffort, parseLoad, slug } from '../notation';
 import { cellText, norm, type Cell, type Sheet, type Workbook } from '../xlsx';
+import { sheetToResourceText } from '../resourceLayout';
 import { parseRangeText, RIR_REVIEW_CEILING, type NumericRange } from '../../measurements/range';
 import type { Exercise, ProgramDraft, ProgramWeek, WorkoutDay } from '../../programs/contract';
 import { at, cellId, claimOwnershipAndMetadata, excludeLegacyFormulas, metadataValue, numeric, rowCells } from './common';
@@ -461,7 +462,8 @@ export function parseMesocycle(wb: Workbook, acc: ImportAccumulator): MesocycleR
     program.resources.push({
       id: `r${resourceIdx + 1}`,
       title: sheet.name,
-      body: cells.map((c) => cellText(c)).join('\n'),
+      // The sheet's own layout: side-by-side areas, tables and headings, as clients see resources.
+      body: sheetToResourceText(cells.map((c) => ({ row: c.row, col: c.col, text: cellText(c) }))),
       url: null,
     });
     cells.forEach((c) => acc.map(cellId(c), 'resource', `program.resources.${resourceIdx}`));

@@ -19,6 +19,9 @@ Date: 2026-12-04 · Status: implemented, manual UI checks pending · Roadmap M7;
 - Merged alternatives: an exercise turned into an alternative passes its logged sets to the exercise that keeps the slot, numbered after its own.
 - Imported sections are named "Main" (blank names blocked publishing).
 
+- **Reference sheets keep their layout** (follow-up, 2026-12-04). A sheet without training blocks, such as "Additional Resources", becomes resource text the client's Resources section draws (`resourceLayout.ts`): side-by-side areas are read one after the other, rows with several cells become tables, short title-case lines become headings, and a label over a table's value columns becomes its column axis, so a soreness/performance grid shows as the coloured matrix. Before, every cell was one line, in row order across both areas.
+- **Past workouts are visible before saving and publishing.** Each past workout in Save opens to its weights and reps. The editor notes how many imported workouts and sets wait for the first publish.
+
 ## Choices made here
 
 - **Workouts release on first publish, not on save**, because sessions must point at a published revision (decision 0016) and drafts stay staff-only. A past program publishes in the commit, so its workouts are in the log at once.
