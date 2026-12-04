@@ -1,10 +1,9 @@
-import { Link } from 'react-router';
 import { useRef, useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useViewer, type Viewer } from '@/app/auth';
 import { Avatar } from '@/components/Avatar';
 import { ComboboxField } from '@/components/ComboboxField';
-import { Alert, Button, PageHeader, Panel, TextField } from '@/components/ui';
+import { Alert, Button, PageHeader, Panel, TextField, TextLink } from '@/components/ui';
 import { LoadingRegion, Skeleton, SkeletonHeader } from '@/components/Skeleton';
 import { saveEtransferEmail } from '@/features/billing/api';
 import { AvailabilityCard } from '@/features/scheduling/AvailabilityCard';
@@ -208,7 +207,7 @@ function ProfileForm({ viewer }: { viewer: Viewer }) {
           <Panel>
             <h2 id="profile-billing" className="mb-2 text-base font-semibold text-text">Billing</h2>
             <p className="mb-3 text-sm text-muted">Your balance, charges, prices and payments.</p>
-            <Link to="/billing" className="-my-2 inline-flex min-h-11 items-center text-sm text-gold-fg"><span className="link">View billing</span></Link>
+            <TextLink to="/billing" className="-my-2">View billing</TextLink>
           </Panel>
         ) : null}
         {viewer.staffRole ? (

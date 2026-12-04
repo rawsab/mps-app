@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router';
-import { Alert, Button, EmptyState, PageHeader } from '@/components/ui';
+import { Alert, Button, EmptyState, PageHeader, TextLink } from '@/components/ui';
 import { LoadingRegion, SkeletonHeader } from '@/components/Skeleton';
 import { MeetingListSkeleton } from './MeetingSkeletons';
 import { friendlyError, useClient } from '@/features/clients/api';
@@ -26,7 +26,7 @@ export function MeetingHistoryPage() {
   if (client.isPending || context.isPending) return <div>{back}<LoadingRegion label="Loading meetings"><SkeletonHeader titleWidth="w-52" subtitle /><MeetingListSkeleton count={6} /></LoadingRegion></div>;
   if (client.error) return <div>{back}<Alert title="Could not load client">{friendlyError(client.error)}</Alert></div>;
   if (!client.data) {
-    return <EmptyState title="Client not found" action={<Link className="inline-flex min-h-11 items-center text-sm text-gold-fg" to="/coach/clients"><span className="link">Back to clients</span></Link>}>
+    return <EmptyState title="Client not found" action={<TextLink to="/coach/clients">Back to clients</TextLink>}>
       The client does not exist or is not assigned to you.
     </EmptyState>;
   }

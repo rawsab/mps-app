@@ -1,11 +1,10 @@
 import { useState, type ReactNode } from 'react';
-import { Link } from 'react-router';
 import { useViewer } from '@/app/auth';
 import { AllClear, AllClearMark } from '@/components/AllClear';
 import { Dialog, DialogBody } from '@/components/Dialog';
 import { BillingIcon, CheckIcon, CopyIcon } from '@/components/icons';
-import { Alert, Button, EmptyState, PageHeader, Panel, SectionHeading, TextAreaField, TextField } from '@/components/ui';
-import { LoadingRegion, Skeleton } from '@/components/Skeleton';
+import { Alert, Button, EmptyState, PageHeader, Panel, SectionHeading, TextAreaField, TextField, TextLink } from '@/components/ui';
+import { LoadingRegion, Skeleton, SkeletonRows, SkeletonText } from '@/components/Skeleton';
 import { paymentMethodLabel, type ClientBilling } from '@/domain/billing/billing';
 import { balanceHeadline, clientPrices } from '@/domain/billing/client';
 import { centsToInput, formatCents, parseDollars } from '@/domain/billing/money';
@@ -26,7 +25,7 @@ export function HomeBalanceCard({ clientId }: { clientId: string }) {
   if (!data || (data.charges.length === 0 && data.payments.length === 0)) return null;
   const headline = balanceHeadline(data.summary, data.currentPeriod);
   const notices = details.data?.pendingNotices ?? [];
-  const viewLink = <Link to="/billing" className="-my-3 inline-flex min-h-11 items-center text-sm text-gold-fg"><span className="link">View billing</span></Link>;
+  const viewLink = <TextLink to="/billing" className="-my-3">View billing</TextLink>;
 
   if (headline.kind !== 'owing') {
     return (
@@ -86,7 +85,13 @@ export function ClientBillingPage() {
   return (
     <div className="grid gap-5">
       <PageHeader title="Billing" />
-      {billing.isPending ? <LoadingRegion label="Loading billing" className="grid gap-4"><Skeleton className="h-24" /><Skeleton className="h-40" /></LoadingRegion> : null}
+      {billing.isPending ? (
+        // Balance, then Statements, in their boxes.
+        <LoadingRegion label="Loading billing" className="grid gap-5">
+          <Panel><SkeletonText size="xs" width="w-14" /><SkeletonText size="xl" width="w-32" className="mt-1" /></Panel>
+          <Panel><SkeletonText size="lg" width="w-28" className="mb-2" /><SkeletonRows count={2} detail={false} divided /></Panel>
+        </LoadingRegion>
+      ) : null}
       <Alert visible={!!billing.error} title="Could not load billing">{billingError(billing.error)}</Alert>
       {billing.data && billing.data.charges.length === 0 && billing.data.payments.length === 0 ? (
         <EmptyState title="Nothing to pay yet">Your charges and payments will show here once your coach starts billing.</EmptyState>

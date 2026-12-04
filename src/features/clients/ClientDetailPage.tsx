@@ -6,7 +6,7 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { AnimatedDisclosure } from '@/components/AnimatedDisclosure';
 import { useViewer } from '@/app/auth';
-import { Alert, Badge, Button, EmptyState, PageHeader, Panel, SectionHeading, SectionTitle, SelectField, Spinner, TextAreaField, TextField } from '@/components/ui';
+import { Alert, Badge, Button, EmptyState, PageHeader, Panel, SectionHeading, SectionTitle, SelectField, Spinner, TextAreaField, TextField, TextLink } from '@/components/ui';
 import { IconButton } from '@/components/controls';
 import { LoadingRegion, Skeleton, SkeletonText, SkeletonHeader, SkeletonRows } from '@/components/Skeleton';
 import type { ServiceKind } from '@/domain/programs/contract';
@@ -57,7 +57,7 @@ export function ClientDetailPage() {
   if (client.error) return <Alert title="Could not load client">{friendlyError(client.error)}</Alert>;
   if (!client.data) {
     return (
-      <EmptyState title="Client not found" action={<Link className="inline-flex min-h-11 items-center text-sm text-gold-fg" to="/coach/clients"><span className="link">Back to clients</span></Link>}>
+      <EmptyState title="Client not found" action={<TextLink to="/coach/clients">Back to clients</TextLink>}>
         The client does not exist or is not assigned to you.
       </EmptyState>
     );

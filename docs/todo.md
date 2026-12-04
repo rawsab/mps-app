@@ -13,7 +13,7 @@ Triaged against the code on 2026-12-03. Matt is non-technical: questions back to
 **Sections in panels (decision 0073)**
 - [x] (pilot built 2026-12-03) `Panel` component; the coach's client page in panels.
 - [x] (built 2026-12-04) Roll out: Clients, Meetings, Activity, client Home, Services, Personal Training, Training, Nutrition, Billing (coach and client; one box per stat tile), Profile settings.
-- [ ] Owner review: the outlined blocks kept inside boxes (strip cards, conflict cards, repeating patterns, billing summary and statements).
+- [ ] Owner review: the outlined blocks kept inside boxes (repeating patterns, billing summary and statements).
 
 **Bug**
 - [x] (built 2026-12-03, decision 0069) Supersets don't show in the spreadsheet view and can't be set there (only the list view shows them). Matt also wants supersets and straight sets told apart (gridlines or colour).

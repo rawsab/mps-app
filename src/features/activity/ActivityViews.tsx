@@ -2,7 +2,7 @@ import { Fragment } from 'react';
 import { Avatar } from '@/components/Avatar';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { Chip } from '@/components/controls';
-import { Alert, Badge, Button, EmptyState, PageHeader, Panel, SectionHeading, type BadgeTone } from '@/components/ui';
+import { Alert, Badge, Button, EmptyState, PageHeader, Panel, SectionHeading, TextLink, type BadgeTone } from '@/components/ui';
 import { LoadingRegion, Skeleton, SkeletonText, SkeletonHeader } from '@/components/Skeleton';
 import { DoubleCheckIcon, HistoryIcon } from '@/components/icons';
 import { activityDetails, activityFacts, activityTitle, activityWhere, groupByDay, relativeTime, type ActivityItem, type RequestActivity, type ReviewItem, type SessionActivity } from '@/domain/activity/feed';
@@ -183,7 +183,7 @@ export function RecentUpdatesCard({ client }: { client: ClientRow }) {
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
         <SectionHeading id="client-recent-updates" icon={<HistoryIcon />}>Recent updates</SectionHeading>
         {recent.data?.length ? (
-          <Link to={`/coach/clients/${client.id}/activity`} className="-my-3 inline-flex min-h-11 items-center text-sm text-gold-fg"><span className="link">View full history</span></Link>
+          <TextLink to={`/coach/clients/${client.id}/activity`} className="-my-3">View full history</TextLink>
         ) : null}
       </div>
       {recent.isPending ? <LoadingRegion label="Loading recent updates"><ActivityRowsSkeleton count={3} /></LoadingRegion> : null}
@@ -213,7 +213,7 @@ export function ClientActivityPage() {
   if (client.isPending) return <div>{back}<LoadingRegion label="Loading client"><SkeletonHeader titleWidth="w-56" subtitle /><ActivityFeedSkeleton /></LoadingRegion></div>;
   if (client.error) return <div>{back}<Alert title="Could not load client">{friendlyError(client.error)}</Alert></div>;
   if (!client.data) {
-    return <EmptyState title="Client not found" action={<Link className="inline-flex min-h-11 items-center text-sm text-gold-fg" to="/coach/clients"><span className="link">Back to clients</span></Link>}>
+    return <EmptyState title="Client not found" action={<TextLink to="/coach/clients">Back to clients</TextLink>}>
       The client does not exist or is not assigned to you.
     </EmptyState>;
   }

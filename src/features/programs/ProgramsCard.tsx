@@ -2,7 +2,7 @@ import { NutritionIcon, PlusIcon, ProgramIcon, ProgressIcon, TrainingIcon } from
 import { useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Chip } from '@/components/controls';
-import { Alert, Badge, SectionHeading } from '@/components/ui';
+import { Alert, Badge, SectionHeading, TextLink } from '@/components/ui';
 import { LoadingRegion, SkeletonRows } from '@/components/Skeleton';
 import type { EnrollmentRow } from '@/features/clients/api';
 import { formatDate } from '@/lib/format';
@@ -60,10 +60,7 @@ export function ProgramsCard({ clientId, clientName, enrollments }: { clientId: 
       {/* Show archived on the left, + New on the right; they wrap onto two lines when there's no room. */}
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         {archivedCount > 0 ? (
-          <Link to={`/coach/clients/${clientId}/programs${filter === 'all' ? '' : `?type=${filter}`}`} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-gold-fg">
-            {/* The underline sits on the text, not the bottom of the 44px target. */}
-            <span className="link">Show archived ({archivedCount})</span> <span aria-hidden>→</span>
-          </Link>
+          <TextLink to={`/coach/clients/${clientId}/programs${filter === 'all' ? '' : `?type=${filter}`}`} arrow>Show archived ({archivedCount})</TextLink>
         ) : null}
         {active.length === 0 ? (
           <p className="text-sm text-muted">Add a service to create a program.</p>

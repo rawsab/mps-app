@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import { Avatar } from '@/components/Avatar';
 import { ArrowUpRightIcon, CalendarIcon } from '@/components/icons';
-import { Alert, Badge, SectionHeading } from '@/components/ui';
+import { Alert, Badge, SectionHeading, TextLink } from '@/components/ui';
 import { MeetingCardSkeleton } from '@/features/scheduling/MeetingSkeletons';
 import { LoadingRegion } from '@/components/Skeleton';
 import type { ServiceKind } from '@/domain/programs/contract';
@@ -33,7 +33,7 @@ export function UpcomingMeeting({ timeZone, now, service, title = 'Upcoming meet
       <div className="mb-3 flex items-center justify-between gap-3">
         <SectionHeading id="home-meeting" icon={<CalendarIcon />}>{title}</SectionHeading>
         {/* Every upcoming meeting, across services (decision 0050, phase C). The PT page lists its own. */}
-        {service ? null : <Link to="/meetings" className="-my-3 inline-flex min-h-11 shrink-0 items-center text-sm text-gold-fg"><span className="link">All meetings</span></Link>}
+        {service ? null : <TextLink to="/meetings" className="-my-3 shrink-0">All meetings</TextLink>}
       </div>
       {toast.element}
       <Alert visible={!!outcome && outcome.request.id !== dismissed} tone={outcome?.request.status === 'accepted' ? 'success' : 'note'} className="mb-3"

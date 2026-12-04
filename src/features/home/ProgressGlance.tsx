@@ -1,6 +1,5 @@
-import { Link } from 'react-router';
 import { ProgressIcon } from '@/components/icons';
-import { Alert, SectionHeading } from '@/components/ui';
+import { Alert, SectionHeading, TextLink } from '@/components/ui';
 import { LoadingRegion, Skeleton, SkeletonText } from '@/components/Skeleton';
 import { activeNutritionProgram } from '@/domain/clientHome';
 import { nutritionWeeks } from '@/domain/nutritionProgram';
@@ -17,7 +16,7 @@ export function ProgressGlance({ clientId, nutrition, mesocycle, today }: { clie
     <section aria-labelledby="home-progress" className="min-w-0">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
         <SectionHeading id="home-progress" icon={<ProgressIcon />}>Progress</SectionHeading>
-        <Link to="/progress" className="-my-3 inline-flex min-h-11 items-center text-sm text-gold-fg"><span className="link">View all progress</span></Link>
+        <TextLink to="/progress" className="-my-3">View all progress</TextLink>
       </div>
       <div className="grid gap-6">
         {mesocycle ? <MesocycleProgress today={today} /> : null}

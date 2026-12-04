@@ -1,6 +1,6 @@
 import { Link, useParams, useSearchParams } from 'react-router';
 import { Chip, SegmentedControl } from '@/components/controls';
-import { Alert, EmptyState, PageHeader, TextField } from '@/components/ui';
+import { Alert, EmptyState, PageHeader, TextField, TextLink } from '@/components/ui';
 import { LoadingRegion, SkeletonHeader, SkeletonRows } from '@/components/Skeleton';
 import { friendlyError, useClient } from '@/features/clients/api';
 import { programErrorMessage, useClientPrograms, type ProgramRow } from './api';
@@ -41,7 +41,7 @@ export function ClientProgramsPage() {
   if (client.isPending || programs.isPending) return <div>{back}<LoadingRegion label="Loading programs"><SkeletonHeader titleWidth="w-40" subtitle /><SkeletonRows count={5} leading="avatar" divided /></LoadingRegion></div>;
   if (client.error) return <div>{back}<Alert title="Could not load client">{friendlyError(client.error)}</Alert></div>;
   if (!client.data) {
-    return <EmptyState title="Client not found" action={<Link className="inline-flex min-h-11 items-center text-sm text-gold-fg" to="/coach/clients"><span className="link">Back to clients</span></Link>}>
+    return <EmptyState title="Client not found" action={<TextLink to="/coach/clients">Back to clients</TextLink>}>
       The client does not exist or is not assigned to you.
     </EmptyState>;
   }

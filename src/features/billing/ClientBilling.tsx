@@ -1,8 +1,7 @@
 import { useState, type ReactNode } from 'react';
-import { Link } from 'react-router';
 import { ActionItem, ActionsMenu } from '@/components/ActionsMenu';
 import { ChevronIcon, DoubleCheckIcon, PlusIcon } from '@/components/icons';
-import { Alert, Badge, Button, type BadgeTone } from '@/components/ui';
+import { Alert, Badge, Button, TextLink, type BadgeTone } from '@/components/ui';
 import { LoadingRegion, Skeleton, SkeletonText } from '@/components/Skeleton';
 import {
   chargeStatusLabel, isOverdue, paymentMethodLabel, periodLabel, statementShown, statements, unpaidCharges,
@@ -141,9 +140,7 @@ function BillingBody({ billing, allStatements, onOpen, onNotice }: {
           </p>
         ) : null}
         {!allStatements && hiddenCount > 0 ? (
-          <Link to={`/coach/clients/${billing.clientId}/billing`} className="-my-2 inline-flex min-h-11 items-center text-sm text-gold-fg">
-            <span className="link">See statements for previous months</span>
-          </Link>
+          <TextLink to={`/coach/clients/${billing.clientId}/billing`} className="-my-2">See statements for previous months</TextLink>
         ) : null}
       </section>
 
@@ -353,7 +350,7 @@ function Payments({ payments: all, historyTo, onOpen, onRestored }: {
         </ul>
       ) : <p className="text-sm text-muted">No payments recorded yet.</p>}
       {more > 0 && historyTo ? (
-        <Link to={historyTo} className="-my-2 inline-flex min-h-11 items-center text-sm text-gold-fg"><span className="link">See all payments</span></Link>
+        <TextLink to={historyTo} className="-my-2">See all payments</TextLink>
       ) : null}
       {more > 0 && !historyTo ? (
         <div><Button variant="secondary" onClick={() => setExpanded(true)}>Show all payments</Button></div>

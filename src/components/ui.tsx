@@ -19,6 +19,19 @@ const BUTTON_STYLES: Record<ButtonVariant, string> = {
 };
 const buttonBase = 'btn-motion inline-flex min-h-11 items-center justify-center gap-2 rounded-card px-4 text-sm font-medium';
 
+/**
+ * A gold text link to another page in the app, 44px tall for touch, with the underline on the text
+ * rather than the bottom of the target. `arrow` adds a → and medium weight, for a link that leads on
+ * ("Show archived →"). `className` adds layout only, such as `-my-3` to keep a header row's height.
+ */
+export function TextLink({ arrow = false, className = '', children, ...rest }: ComponentPropsWithRef<typeof Link> & { arrow?: boolean; children: ReactNode }) {
+  return (
+    <Link className={`inline-flex min-h-11 items-center text-sm text-gold-fg ${arrow ? 'gap-1.5 font-medium' : ''} ${className}`} {...rest}>
+      <span className="link">{children}</span>{arrow ? <span aria-hidden>→</span> : null}
+    </Link>
+  );
+}
+
 /** A link that goes somewhere in the app, drawn as a Button. */
 export function ButtonLink({ variant = 'secondary', className = '', ...rest }: ComponentPropsWithRef<typeof Link> & { variant?: ButtonVariant }) {
   return <Link className={`${buttonBase} ${BUTTON_STYLES[variant]} ${className}`} {...rest} />;

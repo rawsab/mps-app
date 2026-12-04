@@ -4,7 +4,7 @@ import { useViewer } from '@/app/auth';
 import { Dialog } from '@/components/Dialog';
 import { PencilIcon, PlusIcon, StopIcon } from '@/components/icons';
 import { Checkbox, SegmentedControl } from '@/components/controls';
-import { Alert, Badge, Button, TextAreaField, TextField, type BadgeTone } from '@/components/ui';
+import { Alert, Badge, Button, TextAreaField, TextField, TextLink, type BadgeTone } from '@/components/ui';
 import { LoadingRegion, Skeleton, SkeletonText } from '@/components/Skeleton';
 import type { ServiceKind } from '@/domain/programs/contract';
 import { describePattern } from '@/domain/scheduling/pattern';
@@ -204,9 +204,7 @@ function PastMeetings({ clientId, timeZone, onOpen }: { clientId: string; timeZo
         </ul>
       ) : null}
       {rows.length > PAST_LIMIT ? (
-        <Link to={`/coach/clients/${clientId}/meetings`} className="mt-1 inline-flex min-h-11 items-center px-2 text-sm text-gold-fg">
-          <span className="link">View all past meetings</span>
-        </Link>
+        <TextLink to={`/coach/clients/${clientId}/meetings`} className="mt-1 ml-2">View all past meetings</TextLink>
       ) : null}
     </>
   );

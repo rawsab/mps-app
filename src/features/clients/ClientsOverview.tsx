@@ -4,7 +4,7 @@ import { AllClear } from '@/components/AllClear';
 import { Dialog } from '@/components/Dialog';
 import { ScrollStripButtons, useScrollStrip } from '@/components/ScrollStrip';
 import { CheckIcon, CopyIcon, InboxIcon, SendIcon } from '@/components/icons';
-import { Alert, Button, Panel } from '@/components/ui';
+import { Alert, Button, Panel, TextLink } from '@/components/ui';
 import { LoadingRegion, SkeletonRows } from '@/components/Skeleton';
 import { MeetingRowsSkeleton } from '@/features/scheduling/MeetingSkeletons';
 import { ActivityRow } from '@/features/activity/ActivityViews';
@@ -79,7 +79,7 @@ function ToReviewPanel() {
           To review
           {count > 0 ? <Link to="/coach/reviews?filter=unread" className="ml-2 text-gold-fg"><span className="link">{count} unread</span></Link> : null}
         </h2>
-        <Link to="/coach/reviews" className="-my-3 inline-flex min-h-11 items-center text-sm text-gold-fg"><span className="link">View all</span></Link>
+        <TextLink to="/coach/reviews" className="-my-3">View all</TextLink>
       </div>
       <Alert visible={!!(unread.error || latest.error)} title="Could not load activity">{friendlyError(unread.error ?? latest.error)}</Alert>
       {latest.isPending ? <LoadingRegion label="Loading activity"><SkeletonRows count={LATEST_REVIEWS} leading="avatar" divided /></LoadingRegion> : null}
@@ -106,7 +106,7 @@ function UpcomingSessionsPanel() {
     <section aria-labelledby="clients-upcoming" className="min-w-0">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <h2 id="clients-upcoming" className="text-xs font-medium text-muted">Upcoming today</h2>
-        <Link to="/coach/meetings" className="-my-3 inline-flex min-h-11 items-center text-sm text-gold-fg"><span className="link">View calendar</span></Link>
+        <TextLink to="/coach/meetings" className="-my-3">View calendar</TextLink>
       </div>
       {meetings.isPending ? <LoadingRegion label="Loading meetings"><MeetingRowsSkeleton count={UPCOMING_LIMIT} dayColumn={false} /></LoadingRegion> : null}
       <Alert visible={!!meetings.error} title="Could not load meetings">{schedulingError(meetings.error)}</Alert>

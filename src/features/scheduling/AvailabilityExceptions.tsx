@@ -3,7 +3,7 @@ import { ActionItem, ActionsMenu } from '@/components/ActionsMenu';
 import { Checkbox, SegmentedControl } from '@/components/controls';
 import { ConfirmDialog, Dialog, DialogBody } from '@/components/Dialog';
 import { CalendarIcon, ExtraHoursIcon, PlusIcon, TimeOffIcon } from '@/components/icons';
-import { Alert, Button, Panel, SectionHeading, TextAreaField, TextField } from '@/components/ui';
+import { Alert, Button, Card, SectionHeading, TextAreaField, TextField } from '@/components/ui';
 import { LoadingRegion, Skeleton, SkeletonText } from '@/components/Skeleton';
 import { exceptionFields, exceptionInstants, type ExceptionFields } from '@/domain/scheduling/availability';
 import {
@@ -40,48 +40,51 @@ export function AvailabilityExceptions({ timeZone, onSaved }: { timeZone: string
 
   return (
     <section aria-labelledby="availability-exceptions" className="min-w-0">
-      <SectionHeading id="availability-exceptions" icon={<CalendarIcon />} className="mb-3">Time off &amp; extra hours</SectionHeading>
+      <SectionHeading id="availability-exceptions" icon={<CalendarIcon />} className="mb-1">Time off &amp; extra hours</SectionHeading>
       {availability.isPending ? (
-        <LoadingRegion label="Loading time off" className="grid gap-5 lg:grid-cols-2">
-          {['w-14', 'w-20'].map((width) => (
-            <Panel key={width}>
-              <div className="mb-2 flex min-h-11 items-center"><SkeletonText size="xs" width={width} /></div>
+        <LoadingRegion label="Loading time off" className="grid lg:grid-cols-2 lg:gap-x-9">
+          {['w-14', 'w-20'].map((width, index) => (
+            <div key={width} className={`min-w-0 ${index ? 'mt-6 border-t border-line pt-4 lg:mt-0 lg:border-l lg:border-t-0 lg:pl-9 lg:pt-0' : ''}`}>
+              <div className="mb-2 flex min-h-11 items-end pb-1"><SkeletonText size="xs" width={width} /></div>
               <Skeleton className="h-12" />
-            </Panel>
+            </div>
           ))}
         </LoadingRegion>
       ) : null}
       <Alert visible={!!availability.error} title="Could not load time off">{schedulingError(availability.error)}</Alert>
       {availability.data ? (
-        // One box each, side by side on wide screens, stacked on phones (like To-dos and Record attendance).
-        <div className="grid gap-5 lg:grid-cols-2">
-          {(['time_off', 'extra_hours'] as const).map((kind) => {
+        // Side by side with a divider on wide screens, stacked on phones (like To-dos and Record attendance).
+        <div className="grid lg:grid-cols-2 lg:gap-x-9">
+          {(['time_off', 'extra_hours'] as const).map((kind, index) => {
             const rows = upcoming.filter((x) => x.kind === kind);
             return (
-              <Panel key={kind}>
-                <div className="mb-2 flex items-center justify-between gap-2">
-                  <h3 className="text-xs font-medium text-muted">{KIND_LABEL[kind]}</h3>
+              <div key={kind} className={`min-w-0 ${index ? 'mt-6 border-t border-line pt-4 lg:mt-0 lg:border-l lg:border-t-0 lg:pl-9 lg:pt-0' : ''}`}>
+                {/* The label sits at the bottom of the 44px row, near its first item; the button keeps a gap above the items. */}
+                <div className="mb-2 flex items-end justify-between gap-2">
+                  <h3 className="pb-1 text-xs font-medium text-muted">{KIND_LABEL[kind]}</h3>
                   <Button variant="ghost" className="-mr-3" onClick={() => setEditing(kind)}>
                     <PlusIcon />{kind === 'time_off' ? 'Add time off' : 'Add extra hours'}
                   </Button>
                 </div>
                 {rows.length ? (
-                  <ul className="divide-y divide-line">
+                  <ul className="grid gap-2">
                     {rows.map((exception) => (
-                      <li key={exception.id} className="flex min-w-0 items-center gap-3 py-3">
-                        {/* Softened danger / success, so the kind reads at a glance without shouting. */}
-                        <span className={kind === 'time_off' ? 'text-danger/70' : 'text-success/70'}>{kind === 'time_off' ? <TimeOffIcon /> : <ExtraHoursIcon />}</span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block text-sm font-medium">{exceptionLabel(exception, timeZone)}</span>
-                          {exception.note ? <span className="mt-1 block break-words text-xs text-muted">{exception.note}</span> : null}
-                        </span>
-                        {/* Pulled into the padding so the 44px target doesn't make the row taller than its text. */}
-                        <div className="-my-2.5 -mr-2">
-                          <ActionsMenu label={`Options for ${KIND_LABEL[kind].toLowerCase()} ${exceptionLabel(exception, timeZone)}`}>
-                            <ActionItem onClick={() => setEditing(exception)}>Edit</ActionItem>
-                            <ActionItem danger onClick={() => setRemoving(exception)}>Remove</ActionItem>
-                          </ActionsMenu>
-                        </div>
+                      <li key={exception.id}>
+                        <Card as="div" padding="sm" fill="page" className="flex min-w-0 items-center gap-3">
+                          {/* Softened danger / success, so the kind reads at a glance without shouting. */}
+                          <span className={kind === 'time_off' ? 'text-danger/70' : 'text-success/70'}>{kind === 'time_off' ? <TimeOffIcon /> : <ExtraHoursIcon />}</span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-sm font-medium">{exceptionLabel(exception, timeZone)}</span>
+                            {exception.note ? <span className="mt-1 block break-words text-xs text-muted">{exception.note}</span> : null}
+                          </span>
+                          {/* Pulled into the padding so the 44px target doesn't make the card taller than its text. */}
+                          <div className="-my-2.5 -mr-2">
+                            <ActionsMenu label={`Options for ${KIND_LABEL[kind].toLowerCase()} ${exceptionLabel(exception, timeZone)}`}>
+                              <ActionItem onClick={() => setEditing(exception)}>Edit</ActionItem>
+                              <ActionItem danger onClick={() => setRemoving(exception)}>Remove</ActionItem>
+                            </ActionsMenu>
+                          </div>
+                        </Card>
                       </li>
                     ))}
                   </ul>
@@ -90,7 +93,7 @@ export function AvailabilityExceptions({ timeZone, onSaved }: { timeZone: string
                     {kind === 'time_off' ? 'No time off coming up. Add holidays or appointments here.' : 'No extra hours coming up. Add times outside your usual week.'}
                   </p>
                 )}
-              </Panel>
+              </div>
             );
           })}
         </div>

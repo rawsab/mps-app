@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Card } from './ui';
+import { Panel } from './ui';
 
 /*
  * Loading placeholders in the shape of the content (decision 0056). A skeleton stands in for data
@@ -129,16 +129,16 @@ export function SkeletonRows({ count = 3, leading = 'none', size = 'md', divided
   );
 }
 
-/** A Card with an optional heading line and some lines of text; pass `children` for anything else inside it. */
-export function SkeletonCard({ heading = true, lines = 2, padding = 'md', className = '', children }: {
-  heading?: boolean; lines?: number; padding?: 'sm' | 'md'; className?: string; children?: ReactNode;
+/** A Panel with an optional heading line and some lines of text; pass `children` for anything else inside it. */
+export function SkeletonCard({ heading = true, lines = 2, className = '', children }: {
+  heading?: boolean; lines?: number; className?: string; children?: ReactNode;
 }) {
   return (
-    <Card as="div" padding={padding} className={className}>
+    <Panel className={className}>
       {heading ? <SkeletonText size="base" width="w-36" className="mb-2" /> : null}
       {lines ? <SkeletonText lines={lines} /> : null}
       {children}
-    </Card>
+    </Panel>
   );
 }
 

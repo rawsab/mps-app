@@ -2,9 +2,9 @@ import { Link, Navigate, useLocation, useParams, useSearchParams } from 'react-r
 import { useViewer } from '@/app/auth';
 import { DisclosureSummary } from '@/components/DisclosureSummary';
 import { UseNotice } from '@/components/LegalFooter';
-import { CheckCircleIcon, SectionIcon, SpreadsheetIcon } from '@/components/icons';
+import { CheckCircleIcon, ProgramIcon, SectionIcon, SpreadsheetIcon } from '@/components/icons';
 import { Chip, Tabs } from '@/components/controls';
-import { Alert, Badge, Button, EmptyState, PageHeader, Panel } from '@/components/ui';
+import { Alert, Badge, Button, EmptyState, PageHeader, Panel, SectionHeading } from '@/components/ui';
 import { LoadingRegion, Skeleton, SkeletonHeader, SkeletonRows, SkeletonTable } from '@/components/Skeleton';
 import { dayView, locateDay, prescriptionView, weekSummaries, type DayBlock, type DayView } from '@/domain/programs/clientView';
 import type { Exercise, ProgramDraft, ServiceKind } from '@/domain/programs/contract';
@@ -32,7 +32,12 @@ export function ProgramListPage({ service }: { service: TrainingService }) {
   return (
     <div>
       <PageHeader title={SERVICE_SHORT_LABELS[service]} />
-      {programs.isPending ? <LoadingRegion label="Loading programs"><Panel><div className="-my-3"><SkeletonRows count={2} leading="avatar" size="lg" divided /></div></Panel></LoadingRegion> : null}
+      {programs.isPending ? (
+        <Panel>
+          <SectionHeading icon={<ProgramIcon />} className="mb-2">Your programs</SectionHeading>
+          <LoadingRegion label="Loading programs"><div className="-mb-3"><SkeletonRows count={2} leading="avatar" size="lg" divided /></div></LoadingRegion>
+        </Panel>
+      ) : null}
       <Alert visible={!!programs.error} title="Could not load your programs">{trainingErrorMessage(programs.error)}</Alert>
       {listed?.length === 0 ? (
         <>
@@ -42,13 +47,16 @@ export function ProgramListPage({ service }: { service: TrainingService }) {
       ) : null}
       {listed?.length ? (
         <Panel>
-          {/* No heading in this box, so the rows' own padding stands in for the box's at the top and bottom. */}
-          <div className="-my-3">
-            <ul className="divide-y divide-line">
-              {listed.map((p) => <PublishedProgramRow key={p.programId} program={p} />)}
-            </ul>
-            <ArchivedPrograms service={service} className="mt-3" />
-          </div>
+          <section aria-labelledby="program-list">
+            <SectionHeading id="program-list" icon={<ProgramIcon />} className="mb-2">Your programs</SectionHeading>
+            {/* The last row's own padding stands in for the box's at the bottom. */}
+            <div className="-mb-3">
+              <ul className="divide-y divide-line">
+                {listed.map((p) => <PublishedProgramRow key={p.programId} program={p} />)}
+              </ul>
+              <ArchivedPrograms service={service} className="mt-3" />
+            </div>
+          </section>
         </Panel>
       ) : null}
     </div>

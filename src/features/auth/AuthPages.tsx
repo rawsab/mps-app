@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { useAuth } from '@/app/auth';
 import { LegalFooter } from '@/components/LegalFooter';
 import { ThemeToggle } from '@/components/ThemeToggle';
-import { Alert, Button, Spinner, TextField } from '@/components/ui';
+import { Alert, Button, Spinner, TextField, TextLink } from '@/components/ui';
 import { envResult } from '@/lib/env';
 import { requireSupabase } from '@/lib/supabase';
 
@@ -187,9 +187,7 @@ export function AuthCallbackPage() {
     return (
       <AuthFrame title="Link expired">
         <Alert>{linkError ?? 'This invitation or reset link is invalid or has expired.'}</Alert>
-        <Link to="/forgot-password" className="mt-3 inline-flex min-h-11 items-center text-sm text-gold-fg">
-          <span className="link">Request a new link</span>
-        </Link>
+        <TextLink to="/forgot-password" className="mt-3">Request a new link</TextLink>
       </AuthFrame>
     );
   }

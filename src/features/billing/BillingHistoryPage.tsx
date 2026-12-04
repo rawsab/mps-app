@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router';
 import { Avatar } from '@/components/Avatar';
-import { Alert, EmptyState, PageHeader, Panel } from '@/components/ui';
+import { Alert, EmptyState, PageHeader, Panel, TextLink } from '@/components/ui';
 import { LoadingRegion, Skeleton, SkeletonHeader } from '@/components/Skeleton';
 import { friendlyError, useClient, useClientPhoto } from '@/features/clients/api';
 import { ClientBillingPanel } from './ClientBilling';
@@ -30,7 +30,7 @@ export function BillingHistoryPage() {
   }
   if (client.error) return <div>{back}<Alert title="Could not load client">{friendlyError(client.error)}</Alert></div>;
   if (!client.data) {
-    return <EmptyState title="Client not found" action={<Link className="inline-flex min-h-11 items-center text-sm text-gold-fg" to="/coach/clients"><span className="link">Back to clients</span></Link>}>
+    return <EmptyState title="Client not found" action={<TextLink to="/coach/clients">Back to clients</TextLink>}>
       The client does not exist or is not assigned to you.
     </EmptyState>;
   }

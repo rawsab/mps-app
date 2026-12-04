@@ -76,7 +76,18 @@ function useNow(intervalMs = 30_000) {
  */
 export function MeetingsPage() {
   const viewer = useViewer();
-  if (viewer.isPending) return <LoadingRegion label="Loading meetings"><SkeletonHeader /></LoadingRegion>;
+  if (viewer.isPending) {
+    // The header and the Next meeting and Upcoming boxes, spaced like the page.
+    return (
+      <LoadingRegion label="Loading meetings" className="grid gap-8">
+        <div className="-mb-6"><SkeletonHeader subtitle /></div>
+        <div className="grid gap-5 md:grid-cols-2">
+          <Panel><SkeletonText size="xs" width="w-24" className="mb-2" /><SkeletonText size="xl" width="w-44" className="mb-3" /><MeetingCardSkeleton actions={2} /></Panel>
+          <Panel><SkeletonText size="xs" width="w-16" className="mb-2" /><MeetingRowsSkeleton count={UPCOMING_COUNT} /></Panel>
+        </div>
+      </LoadingRegion>
+    );
+  }
   const timeZone = viewer.data?.timezone ?? 'UTC';
   return <MeetingsPageBody timeZone={timeZone} />;
 }
@@ -89,7 +100,8 @@ function MeetingsPageBody({ timeZone }: { timeZone: string }) {
   const closeMeeting = () => setParams((p) => { p.delete('meeting'); return p; }, { replace: true });
   return (
     <div className="grid gap-8">
-      <PageHeader title="Meetings" subtitle={`All your clients’ meetings. Times in ${zoneLabel(timeZone)}.`} />
+      {/* The page's 32px gap plus the header's own margin is too much; pulled back to 32px. */}
+      <div className="-mb-6"><PageHeader title="Meetings" subtitle={`All your clients’ meetings. Times in ${zoneLabel(timeZone)}.`} /></div>
       <Alert visible={!!notice} tone="success" onDismiss={() => setNotice('')} className="-mb-4">{notice}</Alert>
       {toast.element}
       {/* One grid cell, so the to-dos' spacing folds away with them. */}
@@ -221,22 +233,21 @@ function MeetingConflicts({ timeZone }: { timeZone: string }) {
   const coaches = new Set(conflicts.map((conflict) => conflict.coachId)).size;
   if (!conflicts.length) return null;
   return (
-    <Panel className="mt-5">
-      <section aria-labelledby="meeting-conflicts" className="min-w-0">
-        <h2 id="meeting-conflicts" className="mb-2 flex items-center gap-2 text-xs font-medium text-muted">
-          <span className="text-danger"><CautionIcon /></span>Conflicts
-          <span className="text-danger">{conflicts.length} {conflicts.length === 1 ? 'overlap' : 'overlaps'}</span>
-        </h2>
-        <p className="mb-3 text-xs text-muted">Meetings with the same coach at the same time, in the next 100 days. Move or cancel one to clear it.</p>
-        <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-          {conflicts.map((conflict) => (
-            <li key={conflict.meetings.map((m) => m.id).join(':')} className="min-w-0">
-              <ConflictCard conflict={conflict} timeZone={timeZone} showCoach={coaches > 1} meetingHref={meetingHref} />
-            </li>
-          ))}
-        </ul>
-      </section>
-    </Panel>
+    // Not boxed (owner choice, decision 0073).
+    <section aria-labelledby="meeting-conflicts" className="mt-8 min-w-0 border-t border-line pt-3">
+      <h2 id="meeting-conflicts" className="mb-2 flex items-center gap-2 text-xs font-medium text-muted">
+        <span className="text-danger"><CautionIcon /></span>Conflicts
+        <span className="text-danger">{conflicts.length} {conflicts.length === 1 ? 'overlap' : 'overlaps'}</span>
+      </h2>
+      <p className="mb-3 text-xs text-muted">Meetings with the same coach at the same time, in the next 100 days. Move or cancel one to clear it.</p>
+      <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        {conflicts.map((conflict) => (
+          <li key={conflict.meetings.map((m) => m.id).join(':')} className="min-w-0">
+            <ConflictCard conflict={conflict} timeZone={timeZone} showCoach={coaches > 1} meetingHref={meetingHref} />
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
