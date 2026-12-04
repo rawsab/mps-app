@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { AllClear } from '@/components/AllClear';
 import { ColumnTrend } from '@/components/ColumnTrend';
-import { Dialog } from '@/components/Dialog';
+import { Dialog, DialogBody } from '@/components/Dialog';
 import { ScrollStripButtons, useScrollStrip } from '@/components/ScrollStrip';
 import { CheckIcon, CopyIcon, SendIcon, StepIcon } from '@/components/icons';
 import { Alert, Button, Panel, TextLink } from '@/components/ui';
@@ -10,14 +10,13 @@ import { LoadingRegion, Skeleton, SkeletonRows, SkeletonText } from '@/component
 import { MeetingRowsSkeleton } from '@/features/scheduling/MeetingSkeletons';
 import { ActivityRow } from '@/features/activity/ActivityViews';
 import { useActivityStats, useLatestUnread, useUnreadCount } from '@/features/activity/api';
-import { schedulingError, useMeetingsToday } from '@/features/scheduling/api';
+import { schedulingError, useMeetingsToday, type Meeting } from '@/features/scheduling/api';
 import { meetingLabel } from '@/features/scheduling/MeetingTopic';
 import { RequestBadge } from '@/features/scheduling/RequestBadge';
 import { MeetingDialogHost } from '@/features/scheduling/MeetingDialogHost';
 import { useMeetingToast } from '@/features/scheduling/useMeetingToast';
 import { useNow } from '@/features/home/api';
 import { fillSlots, trendWindow } from '@/domain/activity/trends';
-import { upcomingByDay } from '@/domain/scheduling/upcoming';
 import { formatDate } from '@/lib/format';
 import { SERVICE_SHORT_LABELS, SERVICES } from '@/lib/services';
 import { friendlyError, useInviteClient, usePendingServiceRequests, type ClientRow } from './api';
@@ -96,10 +95,13 @@ function ToReviewPanel() {
 /** Today's next few meetings across the coach's clients (decisions 0026, 0039). Rows open the meeting here, without leaving the page. */
 function UpcomingSessionsPanel() {
   const meetings = useMeetingsToday();
+  const now = useNow(60_000);
   const [openMeeting, setOpenMeeting] = useState<string | null>(null);
+  const [showAll, setShowAll] = useState(false);
   const toast = useMeetingToast();
-  // Still to finish, never cancelled; the list refetches every minute so finished meetings drop off.
-  const today = upcomingByDay((meetings.data ?? []).filter((m) => m.status === 'scheduled'), new Date(), (d) => d.toDateString(), 1)[0]?.sessions ?? [];
+  // The API returns today's meetings in start-time order, including any that span midnight.
+  const today = (meetings.data ?? []).filter((meeting) =>
+    meeting.status === 'scheduled' && Date.parse(meeting.startsAt) + meeting.durationMinutes * 60_000 > now);
   const visible = today.slice(0, UPCOMING_LIMIT);
 
   return (
@@ -111,33 +113,55 @@ function UpcomingSessionsPanel() {
       {meetings.isPending ? <LoadingRegion label="Loading meetings"><MeetingRowsSkeleton count={UPCOMING_LIMIT} dayColumn={false} /></LoadingRegion> : null}
       <Alert visible={!!meetings.error} title="Could not load meetings">{schedulingError(meetings.error)}</Alert>
       {meetings.data && today.length === 0 ? <AllClear title="No upcoming meetings." detail="The rest of the day is clear." /> : null}
-      {visible.length ? (
-        <ul>
-          {visible.map((meeting) => (
-            <li key={meeting.id}>
-              <button type="button" onClick={() => setOpenMeeting(meeting.id)} className="row-link group flex min-h-11 w-full min-w-0 items-center gap-3 rounded-card py-2 pl-2 pr-2 text-left hover:bg-surface-raised">
-                <span aria-hidden className="w-1 shrink-0 self-stretch rounded-full bg-gold" />
-                <time dateTime={meeting.startsAt} className="w-16 shrink-0 text-sm tabular-nums text-text">{SESSION_TIME.format(new Date(meeting.startsAt))}</time>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium">{meeting.clientName}</span>
-                  <span className="block truncate text-xs text-muted">
-                    {[`${meeting.durationMinutes} min`, meetingLabel(meeting), meeting.scheduleId ? '↻ Repeating' : 'One-off'].join(' · ')}
-                  </span>
-                </span>
-                <RequestBadge request={meeting.request} />
-                <span aria-hidden className="text-xs text-muted group-hover:text-text">→</span>
-              </button>
-            </li>
-          ))}
-        </ul>
+      {visible.length ? <UpcomingMeetingList meetings={visible} onOpen={setOpenMeeting} /> : null}
+      {today.length > visible.length ? (
+        <Button variant="ghost-gold" size="compact" className="mt-1" aria-haspopup="dialog" onClick={() => setShowAll(true)}>
+          +{today.length - visible.length} more today
+        </Button>
       ) : null}
-      {today.length > visible.length ? <p className="mt-2 text-xs text-muted">+{today.length - visible.length} more today</p> : null}
+      {showAll ? (
+        <Dialog title="Upcoming today" onClose={() => setShowAll(false)}>
+          <DialogBody>
+            {today.length ? <UpcomingMeetingList meetings={today} onOpen={setOpenMeeting} />
+              : <AllClear title="No upcoming meetings." detail="The rest of the day is clear." />}
+          </DialogBody>
+        </Dialog>
+      ) : null}
       {openMeeting ? (
         <MeetingDialogHost key={openMeeting} meetingId={openMeeting} onClose={() => setOpenMeeting(null)}
-          onSaved={(message, options) => { setOpenMeeting(null); toast.show(message, options); }} />
+          onSaved={(message, options) => {
+            setOpenMeeting(null);
+            // The confirmation and its Undo action need to be available outside the modal.
+            setShowAll(false);
+            toast.show(message, options);
+          }} />
       ) : null}
       {toast.element}
     </section>
+  );
+}
+
+function UpcomingMeetingList({ meetings, onOpen }: { meetings: readonly Meeting[]; onOpen: (id: string) => void }) {
+  return (
+    <ul>
+      {meetings.map((meeting) => (
+        <li key={meeting.id}>
+          <button type="button" aria-haspopup="dialog" onClick={() => onOpen(meeting.id)}
+            className="row-link group flex min-h-11 w-full min-w-0 items-center gap-3 rounded-card px-2 py-2 text-left hover:bg-surface-raised">
+            <span aria-hidden className="w-1 shrink-0 self-stretch rounded-full bg-gold" />
+            <time dateTime={meeting.startsAt} className="w-16 shrink-0 text-sm tabular-nums text-text">{SESSION_TIME.format(new Date(meeting.startsAt))}</time>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-medium">{meeting.clientName}</span>
+              <span className="block truncate text-xs text-muted">
+                {[`${meeting.durationMinutes} min`, meetingLabel(meeting), meeting.scheduleId ? '↻ Repeating' : 'One-off'].join(' · ')}
+              </span>
+            </span>
+            <RequestBadge request={meeting.request} />
+            <span aria-hidden className="text-xs text-muted group-hover:text-text">→</span>
+          </button>
+        </li>
+      ))}
+    </ul>
   );
 }
 

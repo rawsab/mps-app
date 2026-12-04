@@ -9,6 +9,7 @@
 - [x] Align both rows of the Clients overview to one desktop grid.
 - [x] Tighten To review rows and use filled labels in the preview.
 - [x] Move Invitations into the smaller slot and add the seven-day Client activity chart.
+- [x] Make the Upcoming today overflow count open the full list for today.
 - [ ] Owner visual review of the Clients pilot before using the card and roster treatments elsewhere.
 
 ## Owner requests, 2026-12-03 (Matt's list: app requests, bugs)

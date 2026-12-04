@@ -961,3 +961,4 @@ Decision 0055, "Owner follow-ups".
 - The large numbers in the Clients overview use tighter letter spacing.
 - The To review preview shows elapsed time for notifications from today or the past 24 hours, with an exact timestamp available on hover.
 - Invitations moved to the smaller New this month slot. Client activity fills the wider card with the last seven days of Activity feed items. `pnpm verify` passed (565 unit tests).
+- The Upcoming today overflow button opens a dialog with every remaining meeting today. Rows open the same meeting details as the widget.

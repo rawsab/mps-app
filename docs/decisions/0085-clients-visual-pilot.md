@@ -8,6 +8,7 @@ Date: 2026-12-04 · Status: implemented on `feat/mps-workspace-redesign`, owner 
 - The Clients header has a padded **Coach workspace / Clients** breadcrumb pill. The roster toolbar uses 34px desktop controls with larger touch targets. The scroll area sits inside the rounded roster frame.
 - The owner kept review and meeting previews above the roster and kept Name and Email in separate columns. The account-status spotlight moved from invitations to unread activity. The cards share a 12px gap. The app uses Geist, 12px card corners, and pill-shaped text buttons. New client uses a filled circle with a plus cutout. The coach sidebar and drawer use a solid surface slightly lighter than the page canvas.
 - On wide screens, both overview rows share four equal columns. To review, Upcoming today, and Client activity each span two columns. Services and Invitations share the two columns above Client activity. The loading layout uses the same grid.
+- The Upcoming today overflow button opens all scheduled meetings that overlap the local day and have yet to end. A row opens the existing meeting details dialog. Closing details returns to the list, and saving closes both dialogs so the confirmation and Undo action are available.
 
 ## Client activity chart
 
