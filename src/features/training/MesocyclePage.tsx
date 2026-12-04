@@ -1,25 +1,25 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { useViewer } from '@/app/auth';
 import { Dialog, DialogBody } from '@/components/Dialog';
 import { CheckIcon, HistoryIcon, MesocycleIcon, ProgramIcon, ProgressIcon, SpreadsheetIcon } from '@/components/icons';
 import { Alert, Button, ButtonLink, PageHeader, Panel, SectionHeading } from '@/components/ui';
 import { LoadingRegion, Skeleton, SkeletonRows, SkeletonText } from '@/components/Skeleton';
-import { Meter } from '@/components/widgets';
+import { ChangeLabel, Meter, Ring, StatCard } from '@/components/widgets';
 import { nextWorkout, trainingProgress, weekPlan } from '@/domain/clientHome';
 import { monday } from '@/domain/nutrition';
 import type { ProgramDraft } from '@/domain/programs/contract';
-import { programMap, recentWorkouts, setsByWeek, weekMuscleVolume } from '@/domain/training/dashboard';
+import { programMap, recentWorkouts, weeklySets, weekMuscleVolume, workoutExercises } from '@/domain/training/dashboard';
 import type { MuscleVolume, TrainingSession } from '@/domain/training/volume';
 import { useCurrentMesocycle } from '@/features/home/api';
 import { todayIn } from '@/features/scheduling/time';
 import { clientProgramPath } from '@/lib/services';
 import { trainingErrorMessage, usePublishedPrograms } from './api';
-import { DAY_STATE_LABELS, DaySegment, DaySegmentKey } from './DaySegments';
+import { DAY_SEGMENT_STYLES, DAY_STATE_LABELS, DaySegmentKey, ProgramTimeline } from './DaySegments';
 import { ProgramListPage, ProgramsPanel } from './TrainingPages';
 
-// The client's Mesocycle dashboard (decision 0075): the next workout with this week's numbers, the
-// program week by week, sets per muscle and recent workouts, then their programs. Without a current
+// The client's Mesocycle dashboard (decision 0075): the next workout, this week's figures, the
+// program as a timeline, sets per muscle and recent workouts, then their programs. Without a current
 // mesocycle it's the program list, as before.
 
 const plural = (n: number, one: string) => `${n.toLocaleString()} ${one}${n === 1 ? '' : 's'}`;
@@ -27,6 +27,8 @@ const shortDate = (date: string) => new Intl.DateTimeFormat(undefined, { weekday
 const dayPath = (programId: string, weekId: string, dayId: string) => `${clientProgramPath('mesocycle', programId)}?${new URLSearchParams({ week: weekId, day: dayId })}`;
 /** Muscles shown before "Show all" (owner, 2026-12-04). */
 const TOP_MUSCLES = 6;
+/** Exercises listed beside the next workout before "+N more". */
+const TOP_EXERCISES = 5;
 
 export function MesocyclePage() {
   const viewer = useViewer().data!;
@@ -48,7 +50,8 @@ export function MesocyclePage() {
   return (
     <div className="grid gap-5">
       <PageHeader title="Mesocycle" subtitle={[program.title.trim() || 'Your program', theme].filter(Boolean).join(' · ')} />
-      <Panel><Hero programId={id} program={program} sessions={sessions} today={today} /></Panel>
+      <Panel><NextWorkout programId={id} program={program} sessions={sessions} today={today} /></Panel>
+      <WeekFigures program={program} sessions={sessions} today={today} />
       <Panel><ProgramWeeks programId={id} program={program} sessions={sessions} today={today} /></Panel>
       <div className="grid gap-5 md:grid-cols-2">
         <Panel><MuscleSets program={program} sessions={sessions} today={today} /></Panel>
@@ -77,76 +80,97 @@ function DashboardSkeleton() {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Next workout and this week's numbers, in one box
+// Next workout and this week's figures
 
-function Hero({ programId, program, sessions, today }: { programId: string; program: ProgramDraft; sessions: readonly TrainingSession[]; today: string }) {
-  return (
-    <div className="grid gap-x-8 gap-y-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] lg:items-center">
-      <NextWorkout programId={programId} program={program} sessions={sessions} today={today} />
-      <WeekNumbers program={program} sessions={sessions} today={today} />
-    </div>
-  );
-}
-
-/** The to-do's next workout, with a button straight into it. */
+/** The to-do's next workout with a button straight into it; beside it from `lg`, that workout's exercises. */
 function NextWorkout({ programId, program, sessions, today }: { programId: string; program: ProgramDraft; sessions: readonly TrainingSession[]; today: string }) {
   const next = nextWorkout(program, sessions, today);
+  const exercises = next && next.state !== 'complete' ? workoutExercises(program, sessions, next.dayId) : [];
   return (
-    <section aria-labelledby="meso-next" className="min-w-0">
-      <SectionHeading id="meso-next" icon={<MesocycleIcon />} className="mb-2">{next?.state === 'complete' ? 'Program complete' : 'Next workout'}</SectionHeading>
-      {!next ? <p className="text-sm text-muted">This program has no workouts yet.</p>
-        : next.state === 'complete' ? <>
-          <p className="text-sm text-muted">Every workout is logged. Your coach will set up what comes next.</p>
-          <ButtonLink to={clientProgramPath('mesocycle', programId)} className="mt-4">Open program</ButtonLink>
-        </> : <>
-          <p className="break-words text-xl font-semibold leading-snug">{next.label}</p>
-          <p className="mt-0.5 text-sm text-muted">
-            {next.state === 'done_today' ? 'Completed today'
-              : next.logged === 0 ? `${plural(next.exercises, 'exercise')} · Not started`
-              : `${next.logged} of ${plural(next.exercises, 'exercise')} logged`}
-          </p>
-          {next.state === 'in_progress' ? <Meter value={next.logged} max={next.exercises} label="Exercises logged" className="mt-2.5 max-w-xs" /> : null}
-          <div className="mt-4 flex flex-wrap items-center gap-2">
-            <ButtonLink to={dayPath(programId, next.weekId, next.dayId)} variant={next.state === 'done_today' ? 'secondary' : 'primary'} className="flex-1 sm:flex-none">
-              {next.state === 'in_progress' ? 'Continue workout' : next.state === 'done_today' ? 'View workout' : 'Start workout'}
-            </ButtonLink>
-            <ButtonLink to={`${clientProgramPath('mesocycle', programId)}?view=sheet`} variant="ghost"><SpreadsheetIcon />Spreadsheet</ButtonLink>
-          </div>
-        </>}
+    <section aria-labelledby="meso-next" className="grid min-w-0 gap-x-8 gap-y-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="min-w-0">
+        <SectionHeading id="meso-next" icon={<MesocycleIcon />} className="mb-2">{next?.state === 'complete' ? 'Program complete' : 'Next workout'}</SectionHeading>
+        {!next ? <p className="text-sm text-muted">This program has no workouts yet.</p>
+          : next.state === 'complete' ? <>
+            <p className="text-sm text-muted">Every workout is logged. Your coach will set up what comes next.</p>
+            <ButtonLink to={clientProgramPath('mesocycle', programId)} className="mt-4">Open program</ButtonLink>
+          </> : <>
+            <p className="break-words text-xl font-semibold leading-snug">{next.label}</p>
+            <p className="mt-0.5 text-sm text-muted">
+              {next.state === 'done_today' ? 'Completed today'
+                : next.logged === 0 ? `${plural(next.exercises, 'exercise')} · Not started`
+                : `${next.logged} of ${plural(next.exercises, 'exercise')} logged`}
+            </p>
+            {next.state === 'in_progress' ? <Meter value={next.logged} max={next.exercises} label="Exercises logged" className="mt-2.5 max-w-xs" /> : null}
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <ButtonLink to={dayPath(programId, next.weekId, next.dayId)} variant={next.state === 'done_today' ? 'secondary' : 'primary'} className="flex-1 sm:flex-none">
+                {next.state === 'in_progress' ? 'Continue workout' : next.state === 'done_today' ? 'View workout' : 'Start workout'}
+              </ButtonLink>
+              <ButtonLink to={`${clientProgramPath('mesocycle', programId)}?view=sheet`} variant="ghost"><SpreadsheetIcon />Spreadsheet</ButtonLink>
+            </div>
+          </>}
+      </div>
+      {exercises.length ? (
+        <div className="min-w-0 border-t border-line pt-4 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+          <h3 className="mb-1.5 text-xs text-muted">In this workout</h3>
+          <ul className="divide-y divide-line">
+            {exercises.slice(0, TOP_EXERCISES).map((e) => (
+              <li key={e.id} className="flex items-center gap-2.5 py-1.5 text-sm">
+                <span aria-hidden className={`grid size-4 shrink-0 place-items-center rounded-full [&>svg]:size-3 ${e.logged ? 'bg-gold text-on-gold' : 'border border-line'}`}>{e.logged ? <CheckIcon /> : null}</span>
+                <span className="min-w-0 flex-1 truncate">{e.name}{e.logged ? <span className="sr-only"> (logged)</span> : null}</span>
+                {e.sets ? <span className="shrink-0 text-xs tabular-nums text-muted">{plural(e.sets, 'set')}</span> : null}
+              </li>
+            ))}
+          </ul>
+          {exercises.length > TOP_EXERCISES ? <p className="mt-1.5 text-xs text-muted">+{exercises.length - TOP_EXERCISES} more</p> : null}
+        </div>
+      ) : null}
     </section>
   );
 }
 
-/** Three numbers side by side: the program week, workouts this week and sets this week. */
-function WeekNumbers({ program, sessions, today }: { program: ProgramDraft; sessions: readonly TrainingSession[]; today: string }) {
+const weekTick = (date: string) => new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`));
+
+/** Three small tiles, each with its own picture: a ring, the week's days and sets per week. */
+function WeekFigures({ program, sessions, today }: { program: ProgramDraft; sessions: readonly TrainingSession[]; today: string }) {
   const overall = trainingProgress(program, sessions, today);
   const week = weekPlan({ weekStart: monday(today), mesocycle: { program, sessions, today } }).workouts;
-  const sets = setsByWeek(sessions, monday(today));
+  const days = programMap(program, sessions, today)[overall.week - 1]?.days ?? [];
+  const sets = weeklySets(sessions, monday(today));
+  const thisWeek = sets.at(-1)!.sets, lastWeek = sets.at(-2)!.sets;
+  const most = Math.max(1, ...sets.map((w) => w.sets));
   return (
-    <dl className="grid grid-cols-3 divide-x divide-line border-t border-line pt-4 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
-      <Figure label="Program week" value={overall.week} of={overall.weekCount}>
-        <Meter value={overall.completed} max={overall.total} label="Workouts completed" />
-        <p className="mt-1 text-xs text-muted">{overall.completed} of {overall.total} done</p>
-      </Figure>
-      <Figure label="This week" value={week?.done ?? 0} of={week?.planned}>
-        {week ? <Meter value={week.done} max={week.planned} label="Workouts this week" /> : null}
-        <p className="mt-1 text-xs text-muted">workouts</p>
-      </Figure>
-      <Figure label="Sets this week" value={sets.thisWeek}>
-        <p className="text-xs text-muted">{sets.lastWeek.toLocaleString()} last week</p>
-      </Figure>
-    </dl>
-  );
-}
-
-function Figure({ label, value, of, children }: { label: string; value: number; of?: number | undefined; children: ReactNode }) {
-  return (
-    <div className="min-w-0 px-3 first:pl-0 last:pr-0 lg:px-4 lg:first:pl-0">
-      <dt className="truncate text-xs text-muted">{label}</dt>
-      <dd className="mt-1">
-        <p className="text-2xl font-semibold leading-none tabular-nums">{value.toLocaleString()}{of !== undefined ? <span className="text-base font-medium text-muted"> / {of}</span> : null}</p>
-        <div className="mt-2">{children}</div>
-      </dd>
+    <div className="grid gap-5 sm:grid-cols-3">
+      <StatCard id="meso-program-week" size="sm" aside icon={<ProgramIcon />} title="Program week"
+        value={overall.week} unit={`/ ${overall.weekCount}`} caption={`${overall.completed} of ${plural(overall.total, 'workout')} done`}>
+        <Ring size="sm" value={overall.completed} max={overall.total} label={`${overall.completed} of ${overall.total} workouts done`}>
+          <span className="text-xs font-semibold tabular-nums">{overall.total ? Math.round((overall.completed / overall.total) * 100) : 0}%</span>
+        </Ring>
+      </StatCard>
+      <StatCard id="meso-this-week" size="sm" aside icon={<MesocycleIcon />} title="This week"
+        value={week?.done ?? 0} unit={week ? `/ ${week.planned}` : undefined} caption="workouts">
+        {/* The program week's days, one square each, in the Week by week colours. */}
+        <ul aria-label={`Week ${overall.week}`} className="grid w-[5.5rem] grid-cols-4 gap-1.5">
+          {days.map((day) => (
+            <li key={day.id} title={`${day.label} · ${DAY_STATE_LABELS[day.state]}`} className={`size-4 rounded-[4px] ${DAY_SEGMENT_STYLES[day.state]}`}>
+              <span className="sr-only">{day.label}: {DAY_STATE_LABELS[day.state]}</span>
+            </li>
+          ))}
+        </ul>
+      </StatCard>
+      <StatCard id="meso-sets" size="sm" aside icon={<ProgressIcon />} title="Sets this week"
+        value={thisWeek.toLocaleString()}
+        caption={<span className="flex flex-wrap items-center gap-x-1.5"><ChangeLabel change={thisWeek - lastWeek} label="since last week" /><span>vs {lastWeek.toLocaleString()} last week</span></span>}>
+        {/* Sets per week for six weeks; this week in gold. */}
+        <div role="img" aria-label={`Sets per week: ${sets.map((w) => `week of ${weekTick(w.weekStart)}, ${w.sets}`).join('; ')}`}
+          className="flex h-12 w-[5.5rem] items-end gap-1 border-b border-line">
+          {sets.map((w, i) => (
+            <span key={w.weekStart} title={`Week of ${weekTick(w.weekStart)}: ${plural(w.sets, 'set')}`}
+              className={`min-w-0 flex-1 rounded-t-[3px] ${i === sets.length - 1 ? 'bg-[var(--color-chart-bar)]' : 'bg-muted/35'}`}
+              style={{ height: w.sets ? `max(2px, ${(w.sets / most) * 100}%)` : 0 }} />
+          ))}
+        </div>
+      </StatCard>
     </div>
   );
 }
@@ -154,44 +178,17 @@ function Figure({ label, value, of, children }: { label: string; value: number; 
 // ---------------------------------------------------------------------------------------------
 // The program, one bar per week
 
-/**
- * Each week as one bar split into its days, coloured by state, with "3/4" done at the end. Each
- * segment opens its day; its name gives the day and state.
- */
+/** The whole program as one timeline of workouts, grouped by week. */
 function ProgramWeeks({ programId, program, sessions, today }: { programId: string; program: ProgramDraft; sessions: readonly TrainingSession[]; today: string }) {
-  const weeks = programMap(program, sessions, today);
   const overall = trainingProgress(program, sessions, today);
   return (
     <section aria-labelledby="meso-weeks" className="min-w-0">
-      <div className="mb-2 flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <SectionHeading id="meso-weeks" icon={<ProgramIcon />}>Week by week</SectionHeading>
-        <span className="text-sm text-muted">Week {overall.week} of {overall.weekCount}</span>
+        <span className="text-sm text-muted">Week {overall.week} of {overall.weekCount} · {overall.completed} of {plural(overall.total, 'workout')}</span>
       </div>
-      <ol>
-        {weeks.map((week) => {
-          const done = week.days.filter((d) => d.state === 'completed').length;
-          return (
-            <li key={week.id} className="flex min-h-10 items-center gap-3">
-              <span className={`w-16 shrink-0 text-sm ${week.current ? 'font-semibold text-gold-fg' : 'text-muted'}`}>
-                {week.title}{week.current ? <span className="sr-only"> (current week)</span> : null}
-              </span>
-              <ul className="flex min-w-0 flex-1 gap-2 sm:gap-3">
-                {week.days.map((day) => (
-                  <li key={day.id} className="min-w-0 flex-1">
-                    <Link to={dayPath(programId, week.id, day.id)} title={`${day.label} · ${DAY_STATE_LABELS[day.state]}`}
-                      aria-label={`${week.title} · ${day.label}: ${DAY_STATE_LABELS[day.state]}`}
-                      className="group block rounded-[4px] py-3.5">
-                      <DaySegment state={day.state} className="transition-[filter] group-hover:brightness-125" />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-              <span className={`w-9 shrink-0 text-right text-sm tabular-nums ${week.current ? 'text-text' : 'text-muted'}`}>{done}/{week.days.length}</span>
-            </li>
-          );
-        })}
-      </ol>
-      <DaySegmentKey className="mt-2" />
+      <ProgramTimeline weeks={programMap(program, sessions, today)} dayPath={(weekId, dayId) => dayPath(programId, weekId, dayId)} />
+      <DaySegmentKey className="mt-3" />
     </section>
   );
 }

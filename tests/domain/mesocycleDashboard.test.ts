@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { programMap, recentWorkouts, setsByWeek, weekMuscleVolume } from '@/domain/training/dashboard';
+import { programMap, recentWorkouts, timelineMarker, weeklySets, weekMuscleVolume, workoutExercises } from '@/domain/training/dashboard';
 import { ProgramDraft, type Exercise } from '@/domain/programs/contract';
 import type { LoggedSet, SessionStatus, TrainingSession } from '@/domain/training/volume';
 
@@ -49,14 +49,38 @@ describe('sets per muscle in a week', () => {
   });
 });
 
-describe('sets by week', () => {
-  it('counts sets with reps in workouts dated this week and last week', () => {
+describe('weekly sets', () => {
+  it('counts sets with reps in workouts dated in each week, oldest first', () => {
     const sessions = [
       session('d1', 'completed', '2026-11-16', [set('press', 1, []), set('press', 2, [], null)]),
       session('d2', 'completed', '2026-11-12', [set('row', 1, []), set('row', 2, [])]),
       session('d3', 'in_progress', null, [set('press2', 1, [])]),
     ];
-    expect(setsByWeek(sessions, '2026-11-16')).toEqual({ thisWeek: 1, lastWeek: 2 });
+    expect(weeklySets(sessions, '2026-11-16', 3)).toEqual([
+      { weekStart: '2026-11-02', sets: 0 }, { weekStart: '2026-11-09', sets: 2 }, { weekStart: '2026-11-16', sets: 1 },
+    ]);
+  });
+});
+
+describe('timeline marker', () => {
+  it('points at the workout in progress before the next one', () => {
+    expect(timelineMarker(programMap(program, [session('d1', 'completed', '2026-11-16'), session('d3', 'in_progress', today)], today)))
+      .toEqual({ weekIndex: 1, dayIndex: 0, label: 'Day 1 · Push' });
+    expect(timelineMarker(programMap(program, [session('d1', 'completed', '2026-11-16')], today))).toEqual({ weekIndex: 0, dayIndex: 1, label: 'Day 2 · Pull' });
+  });
+
+  it('is null once every workout is done', () => {
+    const all = ['d1', 'd2', 'd3', 'd4'].map((id) => session(id, 'completed', '2026-11-16'));
+    expect(timelineMarker(programMap(program, all, today))).toBeNull();
+  });
+});
+
+describe('workout exercises', () => {
+  it('lists the day’s exercises with set counts and whether each is logged', () => {
+    const logged = session('d1', 'in_progress', today, [set('press', 1, []), set('press', 2, []), set('press', 3, [])]);
+    expect(workoutExercises(program, [logged], 'd1')).toEqual([{ id: 'press', name: 'press', sets: 3, logged: true }]);
+    expect(workoutExercises(program, [], 'd2')).toEqual([{ id: 'row', name: 'row', sets: 4, logged: false }]);
+    expect(workoutExercises(program, [], 'missing')).toEqual([]);
   });
 });
 

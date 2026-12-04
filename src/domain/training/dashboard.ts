@@ -2,7 +2,7 @@ import { shiftDate } from '../nutrition';
 import type { ProgramDraft } from '../programs/contract';
 import { dayHeading, weekTitle } from '../programs/labels';
 import { nextWorkout } from '../clientHome';
-import { dayVolume, isPerformed, type MuscleVolume, type TrainingSession } from './volume';
+import { dayVolume, isExerciseLogged, isPerformed, type MuscleVolume, type TrainingSession } from './volume';
 
 // The client's Mesocycle dashboard (decision 0075). Pure, so the page and tests share one rule.
 
@@ -50,12 +50,38 @@ export function weekMuscleVolume(program: ProgramDraft, sessions: readonly Train
   return [...totals.values()].sort((a, b) => b.logged - a.logged || b.planned - a.planned || a.name.localeCompare(b.name));
 }
 
-/** Sets done (with reps) in workouts dated in the week starting `weekStart`, and in the week before. */
-export function setsByWeek(sessions: readonly TrainingSession[], weekStart: string) {
-  const count = (from: string) => sessions
-    .filter((s) => s.performedOn && s.performedOn >= from && s.performedOn <= shiftDate(from, 6))
-    .reduce((n, s) => n + s.sets.filter(isPerformed).length, 0);
-  return { thisWeek: count(weekStart), lastWeek: count(shiftDate(weekStart, -7)) };
+/** Sets done (with reps) in workouts dated in each of `count` weeks, oldest first, ending with the week starting `weekStart`. */
+export function weeklySets(sessions: readonly TrainingSession[], weekStart: string, count = 6): { weekStart: string; sets: number }[] {
+  return Array.from({ length: count }, (_, i) => {
+    const from = shiftDate(weekStart, (i - count + 1) * 7);
+    const sets = sessions
+      .filter((s) => s.performedOn && s.performedOn >= from && s.performedOn <= shiftDate(from, 6))
+      .reduce((n, s) => n + s.sets.filter(isPerformed).length, 0);
+    return { weekStart: from, sets };
+  });
+}
+
+/** Where "You are here" points on the timeline: the workout in progress, else the next one; null when the program is done. */
+export function timelineMarker(weeks: readonly MapWeek[]): { weekIndex: number; dayIndex: number; label: string } | null {
+  for (const state of ['in_progress', 'next'] as const) {
+    for (const [weekIndex, week] of weeks.entries()) {
+      const dayIndex = week.days.findIndex((d) => d.state === state);
+      if (dayIndex >= 0) return { weekIndex, dayIndex, label: week.days[dayIndex]!.label };
+    }
+  }
+  return null;
+}
+
+/** A workout's own exercises (not shared warm-ups) with their set counts, from the logged snapshot once started. */
+export function workoutExercises(program: ProgramDraft, sessions: readonly TrainingSession[], dayId: string) {
+  const session = sessions.find((s) => s.dayId === dayId);
+  const day = session?.day ?? program.weeks.flatMap((w) => w.days).find((d) => d.id === dayId);
+  if (!day) return [];
+  return day.sections.flatMap((section) => section.exercises).map((exercise) => ({
+    id: exercise.id, name: exercise.name.trim() || 'Unnamed exercise',
+    sets: exercise.prescription.setCount?.max ?? null,
+    logged: isExerciseLogged(exercise, session?.sets ?? []),
+  }));
 }
 
 export type RecentWorkout = { sessionId: string; weekId: string; dayId: string; label: string; performedOn: string | null; sets: number };

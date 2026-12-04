@@ -178,7 +178,7 @@ export function TrainingCard({ today }: { today: string }) {
       caption={week ? 'workouts this week' : 'workouts completed'}>
       {current ? (
         <ul aria-label={`Week ${overall.week}`} className="flex gap-2">
-          {current.days.map((day) => <li key={day.id} aria-label={`${day.label}: ${DAY_STATE_LABELS[day.state]}`} className="min-w-0 flex-1"><DaySegment state={day.state} /></li>)}
+          {current.days.map((day) => <li key={day.id} className="min-w-0 flex-1"><DaySegment state={day.state} /><span className="sr-only">{day.label}: {DAY_STATE_LABELS[day.state]}</span></li>)}
         </ul>
       ) : null}
       <p className="mt-2 truncate text-xs text-muted">{[meso.program.title.trim(), `Week ${overall.week} of ${overall.weekCount}`].filter(Boolean).join(' · ')}</p>
