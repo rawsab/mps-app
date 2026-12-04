@@ -146,6 +146,11 @@ function readRir(cell: Cell, wb: Workbook, acc: ImportAccumulator, exerciseName:
 
 export type MesocycleResult = { program: ProgramDraft; sessions: HistoricalSession[] };
 
+/** The template's 0–3 feedback guide: both assessment tools, with soreness and performance scoring. */
+function isFeedbackGuide(text: string): boolean {
+  return [/stimulus estimation/i, /set progression/i, /soreness/i, /performance/i].every((re) => re.test(text));
+}
+
 export function parseMesocycle(wb: Workbook, acc: ImportAccumulator): MesocycleResult {
   const meta = claimOwnershipAndMetadata(wb, acc);
   const program: ProgramDraft = {
@@ -458,6 +463,13 @@ export function parseMesocycle(wb: Workbook, acc: ImportAccumulator): MesocycleR
     if (describeBlocks(sheet).length) continue;
     const cells = sheet.cells.filter((c) => !acc.isClaimed(cellId(c)) && !c.formula);
     if (!cells.length) continue;
+    // The template's feedback guide: clients already see it in Stimulus & Fatigue, so a copy
+    // would show twice (owner request, 2026-12-04).
+    if (isFeedbackGuide(cells.map((c) => cellText(c)).join('\n'))) {
+      cells.forEach((c) => acc.exclude(cellId(c), 'resource', 'The session feedback guide; the app shows its own to clients in Stimulus & Fatigue'));
+      acc.issue('DUPLICATE_RESOURCE', 'info', `The “${sheet.name}” sheet is the session feedback guide, which clients already see in Stimulus & Fatigue, so it wasn’t added as a resource.`, cells.slice(0, 1).map(cellId));
+      continue;
+    }
     const resourceIdx = program.resources.length;
     program.resources.push({
       id: `r${resourceIdx + 1}`,

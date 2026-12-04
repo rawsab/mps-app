@@ -65,3 +65,21 @@ describe('file properties', () => {
     expect(r.issues.find((i) => i.code === 'LOAD_UNIT_UNKNOWN')).toBeDefined();
   });
 });
+
+describe('reference sheets (decision 0084)', () => {
+  const training = { B5: 'Week 1', ...mesocycleDay({ originRow: 7, title: 'Day 1', rows: rows(1, 'Press') }) };
+
+  it('skips the feedback guide clients already see, and says so', async () => {
+    const guide = { B2: 'Stimulus Estimation Assessment Tool', B3: 'How hard was it?', L2: 'Set Progression Assessment Tool', L3: 'Soreness Score', M3: 'Performance Score' };
+    const r = await importFile(buildXlsx([{ name: 'Week 1', cells: training }, { name: 'Additional Resources', cells: guide }]), 'g.xlsx');
+    expect(r.program!.resources).toEqual([]);
+    expect(r.issues.find((i) => i.code === 'DUPLICATE_RESOURCE')!.severity).toBe('info');
+    expect(r.sourceItems.filter((i) => i.location.kind === 'cell' && i.location.sheet === 'Additional Resources').every((i) => i.disposition.status === 'excluded')).toBe(true);
+  });
+
+  it('still adds any other reference sheet', async () => {
+    const tips = { B2: 'Gym Etiquette Tips', B3: 'Wipe the bench after use.' };
+    const r = await importFile(buildXlsx([{ name: 'Week 1', cells: training }, { name: 'Tips', cells: tips }]), 't.xlsx');
+    expect(r.program!.resources).toEqual([{ id: 'r1', title: 'Tips', body: '## Gym Etiquette Tips\nWipe the bench after use.', url: null }]);
+  });
+});

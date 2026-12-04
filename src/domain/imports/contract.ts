@@ -85,6 +85,8 @@ export const IssueCode = z.enum([
   'TIME_WITHOUT_DATE',
   'UNRECOGNIZED_CONTENT',
   'UNSUPPORTED_LAYOUT',
+  /** A sheet the app already shows clients, such as the session feedback guide (decision 0084). */
+  'DUPLICATE_RESOURCE',
 ]);
 export type IssueCode = z.infer<typeof IssueCode>;
 

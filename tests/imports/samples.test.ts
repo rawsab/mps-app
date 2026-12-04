@@ -60,11 +60,13 @@ sampleSuite('Mesocycle Sample', 'Mesocycle Sample (Google Drive).xlsx', (r) => {
     expect(byCell(r, 'Week 1!AH16').disposition.status).toBe('unresolved');
   });
 
-  it('excludes ownership notices and legacy summaries with reasons, and maps coach notes and resources', () => {
+  it('excludes ownership notices and legacy summaries with reasons, and maps coach notes', () => {
     expect(byCell(r, 'Week 1!U3').disposition).toMatchObject({ status: 'excluded', decidedBy: 'profile_rule' });
     expect(byCell(r, 'Week 1!E101').role).toBe('calculated');
     expect(byCell(r, 'Week 1!C89').disposition).toMatchObject({ status: 'mapped', targets: ['program.coachNotes'] });
-    expect(r.program!.resources[0]!.title).toBe('Additional Resources');
+    // Its Additional Resources sheet is the feedback guide the app already shows clients.
+    expect(r.program!.resources).toEqual([]);
+    expect(r.issues.find((i) => i.code === 'DUPLICATE_RESOURCE')).toMatchObject({ severity: 'info' });
   });
 
   it('never claims a commit-ready result while blocking issues remain', () => {

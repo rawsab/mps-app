@@ -20,6 +20,7 @@ Date: 2026-12-04 · Status: implemented, manual UI checks pending · Roadmap M7;
 - Imported sections are named "Main" (blank names blocked publishing).
 
 - **Reference sheets keep their layout** (follow-up, 2026-12-04). A sheet without training blocks, such as "Additional Resources", becomes resource text the client's Resources section draws (`resourceLayout.ts`): side-by-side areas are read one after the other, rows with several cells become tables, short title-case lines become headings, and a label over a table's value columns becomes its column axis, so a soreness/performance grid shows as the coloured matrix. Before, every cell was one line, in row order across both areas.
+- **The feedback guide isn't imported twice.** A reference sheet with both assessment tools (stimulus estimation and set progression) and soreness and performance scoring is the template's session feedback guide. Clients already see the app's own in Stimulus & Fatigue, so it isn't added as a resource; its cells are left out with that reason, and Review lists it under For your information as "Already in the app" (owner request, 2026-12-04). Other reference sheets are still added.
 - **Past workouts are visible before saving and publishing.** Each past workout in Save opens to its weights and reps. The editor notes how many imported workouts and sets wait for the first publish.
 
 ## Choices made here

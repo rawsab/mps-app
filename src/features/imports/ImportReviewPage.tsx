@@ -309,6 +309,7 @@ const ISSUE_TITLES: Record<IssueCode, string> = {
   TIME_WITHOUT_DATE: 'Time without a date',
   UNRECOGNIZED_CONTENT: 'Content the template doesn’t have',
   UNSUPPORTED_LAYOUT: 'Not an MPS template',
+  DUPLICATE_RESOURCE: 'Already in the app',
 };
 
 const ACTION_LABELS: Record<ImportAction, string> = {
