@@ -23,7 +23,7 @@ export const COACH_DESTINATIONS: readonly SearchEntry[] = [
   { id: 'extra-hours', title: 'Extra hours', group: 'meetings', icon: 'extraHours', to: '/coach/meetings#availability-exceptions', trail: 'Meetings › Time off & extra hours', concepts: ['extraHours'], requires: ['scheduling'] },
 
   // Clients page sections
-  { id: 'client-invitations', title: 'Client invitations', group: 'clientsPage', icon: 'invite', to: '/coach/clients#clients-follow-up', trail: 'Clients › Follow up', concepts: ['invitations'], terms: ['follow up'], suggested: true },
+  { id: 'client-invitations', title: 'Client invitations', group: 'clientsPage', icon: 'invite', to: '/coach/clients#clients-follow-up', trail: 'Clients › Invitations', concepts: ['invitations'], terms: ['follow up'], suggested: true },
   { id: 'service-requests', title: 'Service requests', group: 'clientsPage', icon: 'services', to: '/coach/clients#clients-service-requests', trail: 'Clients › Service requests', concepts: ['serviceRequests'] },
   { id: 'to-review', title: 'To review', group: 'clientsPage', icon: 'activity', to: '/coach/clients#clients-to-review', trail: 'Clients', concepts: ['activity'] },
 

@@ -2,15 +2,14 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useViewer } from '@/app/auth';
 import { ComboboxField } from '@/components/ComboboxField';
 import { PlusIcon } from '@/components/icons';
-import { Alert, Button, Card, EmptyState, PageHeader, Panel, TextAreaField, TextField } from '@/components/ui';
+import { Alert, Button, Card, EmptyState, PageHeader, TextAreaField, TextField } from '@/components/ui';
 import type { ServiceKind } from '@/domain/programs/contract';
 import { SERVICE_LABELS, SERVICES } from '@/lib/services';
 import { deviceTimeZone, timeZoneOptions } from '@/lib/timeZones';
 import { friendlyError, NewClientInput, useClients, useCreateClient } from './api';
-import { ClientsOverview } from './ClientsOverview';
+import { ClientsOverview, ClientsOverviewSkeleton } from './ClientsOverview';
 import { ClientsTable } from './ClientsTable';
 import { LoadingRegion, Skeleton, SkeletonText, SkeletonRows } from '@/components/Skeleton';
-import { MeetingRowsSkeleton } from '@/features/scheduling/MeetingSkeletons';
 
 export function ClientsPage() {
   const viewer = useViewer();
@@ -18,8 +17,6 @@ export function ClientsPage() {
   const [creating, setCreating] = useState(false);
   // The form stays mounted while it animates closed.
   const [formMounted, setFormMounted] = useState(false);
-  // The dashboard clips its overflow only while collapsing or expanding, so chart tooltips aren't cut off.
-  const [dashboardSettled, setDashboardSettled] = useState(true);
   const newButton = useRef<HTMLButtonElement>(null);
   const wasCreating = useRef(false);
   const isAdmin = viewer.data?.staffRole === 'admin';
@@ -40,13 +37,14 @@ export function ClientsPage() {
   function openForm() {
     setFormMounted(true);
     setCreating(true);
-    setDashboardSettled(false);
   }
 
   return (
-    <div>
+    <div className="@container">
       <PageHeader
         title="Clients"
+        subtitle="Manage client access, services, and invitations."
+        spacing="roomy"
         actions={
           isAdmin && !creating ? (
             <Button ref={newButton} onClick={openForm}>
@@ -86,12 +84,9 @@ export function ClientsPage() {
             className="collapsible"
             data-collapsed={creating || undefined}
             inert={creating}
-            onTransitionEnd={(e) => {
-              if (e.target === e.currentTarget && e.propertyName === 'grid-template-rows' && !creating) setDashboardSettled(true);
-            }}
           >
-            <div className={`min-h-0 min-w-0 ${dashboardSettled ? '' : 'overflow-hidden'}`}>
-              <ClientsOverview rows={clients.data} canInvite={isAdmin} />
+            <div className="min-h-0 min-w-0 overflow-hidden">
+              <ClientsOverview rows={clients.data} canInvite={isAdmin} timeZone={viewer.data?.timezone ?? 'UTC'} />
             </div>
           </div>
           <ClientsTable rows={clients.data} isAdmin={isAdmin} />
@@ -105,35 +100,16 @@ export function ClientsPage() {
 function ClientsSkeleton() {
   return (
     <LoadingRegion label="Loading clients">
-      <div className="mb-3.5 grid min-w-0 gap-5 md:grid-cols-2">
-        <Panel>
-          <SkeletonText size="xs" width="w-16" className="mb-2" />
-          <SkeletonRows count={3} leading="avatar" divided />
-        </Panel>
-        <Panel>
-          <SkeletonText size="xs" width="w-24" className="mb-2" />
-          <MeetingRowsSkeleton count={3} dayColumn={false} />
-        </Panel>
-      </div>
-      <div className="mb-5 grid grid-cols-2 gap-x-4 gap-y-3 sm:gap-x-9 lg:grid-cols-3">
-        {['w-14', 'w-12', 'w-16'].map((width, i) => (
-          <div key={width} className={`min-w-0 py-3 ${i === 2 ? 'col-span-2 lg:col-span-1' : ''}`}>
-            <SkeletonText size="xs" width={width} className="mb-2" />
-            <Skeleton className="h-32" />
-          </div>
-        ))}
-      </div>
+      <ClientsOverviewSkeleton />
       <div className="grid gap-3">
+        <SkeletonText size="base" width="w-32" />
         <div className="flex flex-wrap items-end gap-2">
-          <div className="min-w-0 flex-1 basis-56">
-            <SkeletonText size="xs" width="w-12" className="mb-1" />
-            <Skeleton className="h-11" />
-          </div>
-          <Skeleton className="h-11 w-28" />
-          <Skeleton className="h-11 w-28" />
+          <Skeleton shape="round" className="h-11 w-48" />
+          <Skeleton shape="round" className="h-11 max-w-xs flex-1 basis-48" />
+          <Skeleton shape="round" className="h-11 w-20" />
+          <Skeleton shape="round" className="h-11 w-24" />
         </div>
-        <SkeletonText size="xs" width="w-16" />
-        <div className="rounded-card border border-line">
+        <div className="rounded-card bg-surface px-2">
           <SkeletonRows count={6} leading="avatar" divided />
         </div>
       </div>

@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { AnimatedDisclosure } from '@/components/AnimatedDisclosure';
+import { SegmentedControl } from '@/components/controls';
+import { SearchIcon } from '@/components/icons';
 import { MultiSelectFilter } from '@/components/MultiSelectFilter';
 import { Badge, Button } from '@/components/ui';
 import type { ServiceKind } from '@/domain/programs/contract';
@@ -29,10 +31,18 @@ import {
   type SortKey,
 } from './clientTable';
 
-export function statusBadge(status: ClientStatus) {
-  return <Badge tone={status === 'disabled' ? 'danger' : status === 'active' ? 'gold' : 'neutral'}>{STATUS_LABELS[status]}</Badge>;
+export function statusBadge(status: ClientStatus, appearance: 'default' | 'quiet' = 'default') {
+  const tone = appearance === 'quiet'
+    ? (status === 'active' ? 'gold-tint' : 'quiet')
+    : (status === 'disabled' ? 'danger' : status === 'active' ? 'gold' : 'neutral');
+  return <Badge tone={tone}>{STATUS_LABELS[status]}</Badge>;
 }
 
+const QUICK_STATUSES = [
+  { value: 'all', label: 'All' },
+  { value: 'active', label: 'Active' },
+  { value: 'invited', label: 'Invited' },
+] as const;
 
 const COLUMNS: { key: SortKey; label: string }[] = [
   { key: 'name', label: 'Name' },
@@ -88,13 +98,10 @@ function ResizeHandle({ label, width, min, onResize, onReset }: { label: string;
       }}
       className="group/resize absolute -right-1.5 top-0 z-[1] flex h-full w-3 cursor-col-resize touch-none justify-center focus:outline-none"
     >
-      <span aria-hidden className="h-full w-px bg-line transition-colors group-hover/resize:w-0.5 group-hover/resize:bg-gold group-focus-visible/resize:w-0.5 group-focus-visible/resize:bg-gold" />
+      <span aria-hidden className="h-full w-px bg-transparent transition-colors group-hover/resize:bg-gold group-focus-visible/resize:bg-gold" />
     </span>
   );
 }
-
-const controlClass =
-  'min-h-10 rounded-card border border-line bg-surface px-3 text-sm text-text focus:border-gold focus:outline-none';
 
 /**
  * Notion-style client database: search, filter chips, sortable columns, a right-click row menu. State lives in the URL.
@@ -113,6 +120,9 @@ export function ClientsTable({ rows, isAdmin }: { rows: ClientRow[]; isAdmin: bo
   }, [urlSearch]);
 
   const filtersActive = state.query !== '' || state.statuses.length > 0 || state.services.length > 0;
+  const [status] = state.statuses;
+  const quickStatus = state.statuses.length === 0 ? 'all'
+    : state.statuses.length === 1 && (status === 'active' || status === 'invited') ? status : null;
 
   const update = (patch: Partial<ClientTableState>) => setState((prev) => ({ ...prev, ...patch }));
   const sortBy = (key: SortKey) =>
@@ -142,21 +152,36 @@ export function ClientsTable({ rows, isAdmin }: { rows: ClientRow[]; isAdmin: bo
   const grid = { widths: columnWidths, state, sortBy, onMenu: openMenu };
 
   return (
-    <div className="grid gap-3">
-      <div className="relative flex flex-wrap items-end gap-2" role="search">
-        <label className="flex min-w-0 flex-1 basis-56 flex-col gap-1">
-          <span className="text-xs font-medium text-muted">Search</span>
+    <section aria-labelledby="client-roster" className="grid gap-3">
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <h2 id="client-roster" className="text-base font-semibold">Client roster</h2>
+        <p className="text-xs text-muted" aria-live="polite">
+          {visibleListed.length === listed.length ? `${listed.length} client${listed.length === 1 ? '' : 's'}` : `${visibleListed.length} of ${listed.length} clients`}
+        </p>
+      </div>
+      <div className="relative flex flex-wrap items-center gap-2" role="search" aria-label="Client roster">
+        <SegmentedControl
+          label="Quick status filters"
+          options={QUICK_STATUSES}
+          value={quickStatus}
+          variant="pill"
+          size="md"
+          onChange={(value) => update({ statuses: value === 'all' ? [] : [value] })}
+        />
+        <label className="flex min-h-10 min-w-0 max-w-sm flex-1 basis-48 items-center gap-2 rounded-full bg-surface px-3 text-sm text-muted focus-within:ring-2 focus-within:ring-gold pointer-coarse:min-h-11">
+          <SearchIcon className="size-4 shrink-0" />
+          <span>Search</span>
           <input
             type="search"
             value={state.query}
             onChange={(e) => update({ query: e.target.value })}
             placeholder="Name or email"
-            className={controlClass}
+            className="min-w-0 flex-1 self-stretch text-base text-text placeholder:text-muted focus-visible:outline-none sm:text-sm"
           />
         </label>
         <MultiSelectFilter
           label="Status"
-          options={LISTED_STATUSES.map((st) => ({ value: st, label: STATUS_LABELS[st], display: statusBadge(st), count: overview.statuses[st] }))}
+          options={LISTED_STATUSES.map((st) => ({ value: st, label: STATUS_LABELS[st], count: overview.statuses[st] }))}
           selected={state.statuses}
           onChange={(statuses) => update({ statuses })}
           hint="Shows any of these"
@@ -169,34 +194,31 @@ export function ClientsTable({ rows, isAdmin }: { rows: ClientRow[]; isAdmin: bo
           hint="Clients with all of these"
         />
         {filtersActive ? (
-          <Button variant="ghost" className="min-h-10" onClick={() => update({ query: DEFAULT_TABLE_STATE.query, statuses: [], services: [] })}>
+          <Button variant="ghost" onClick={() => update({ query: DEFAULT_TABLE_STATE.query, statuses: [], services: [] })}>
             Clear filters
           </Button>
         ) : null}
       </div>
 
-      <p className="text-xs text-muted" aria-live="polite">
-        {visibleListed.length === listed.length ? `${listed.length} client${listed.length === 1 ? '' : 's'}` : `${visibleListed.length} of ${listed.length} clients`}
-      </p>
-
-      <ClientGrid {...grid} rows={visibleListed}
+      <ClientGrid {...grid} rows={visibleListed} caption="Client roster"
         empty={listed.length === 0 ? 'No clients yet.' : 'No clients match these filters.'} />
       {disabled.length ? (
         <AnimatedDisclosure className="mt-3"
           label={<>Disabled accounts <span className="rounded-full bg-surface-raised px-2 py-0.5 text-xs font-medium tabular-nums text-muted">{searchActive ? `${visibleDisabled.length} of ${disabled.length}` : disabled.length}</span></>}>
           <div className="pb-1 pt-2">
-            <ClientGrid {...grid} rows={visibleDisabled} empty="No disabled accounts match these filters." />
+            <ClientGrid {...grid} rows={visibleDisabled} caption="Disabled accounts" empty="No disabled accounts match these filters." />
           </div>
         </AnimatedDisclosure>
       ) : null}
       {menu ? <ClientRowMenu key={menu.row.id + menu.x + menu.y} menu={menu} isAdmin={isAdmin} onClose={() => setMenu(null)} /> : null}
-    </div>
+    </section>
   );
 }
 
 /** One client table; the roster and the disabled section share its sort and column widths. */
-function ClientGrid({ rows, empty, widths, state, sortBy, onMenu }: {
+function ClientGrid({ rows, caption, empty, widths, state, sortBy, onMenu }: {
   rows: ClientRow[];
+  caption: string;
   empty: string;
   widths: ReturnType<typeof useColumnWidths>;
   state: ClientTableState;
@@ -207,12 +229,13 @@ function ClientGrid({ rows, empty, widths, state, sortBy, onMenu }: {
   const signIns = useClientSignIns().data;
   // The table scrolls inside its own frame on narrow screens; the page itself never overflows.
   return (
-    <div className="overflow-x-auto rounded-card border border-line bg-surface">
+    <div className="overflow-x-auto rounded-card bg-surface">
       {/* Fixed layout with pixel columns: resizing one column never reflows the others. */}
       <table className="min-w-full table-fixed border-collapse text-sm" style={{ width: COLUMNS.reduce((sum, col) => sum + widths.widths[col.key], 0) }}>
+        <caption className="sr-only">{caption}</caption>
         <colgroup>{COLUMNS.map((col) => <col key={col.key} style={{ width: widths.widths[col.key] }} />)}</colgroup>
-        <thead>
-          <tr className="border-b border-line text-left">
+        <thead className="bg-surface-raised">
+          <tr className="text-left">
             {COLUMNS.map((col) => {
               const active = state.sort === col.key;
               return (
@@ -225,7 +248,7 @@ function ClientGrid({ rows, empty, widths, state, sortBy, onMenu }: {
                   <button
                     type="button"
                     onClick={() => sortBy(col.key)}
-                    className={`flex min-h-10 w-full min-w-0 items-center gap-1 text-left hover:text-text ${active ? 'text-text' : ''}`}
+                    className={`flex min-h-10 w-full min-w-0 items-center gap-1 text-left text-xs hover:text-text focus-visible:outline-offset-[-2px] pointer-coarse:min-h-11 ${active ? 'text-text' : ''}`}
                   >
                     <span className="truncate">{col.label}</span>
                     <span aria-hidden className={`text-xs ${active ? 'text-gold-fg' : 'opacity-0'}`}>
@@ -250,11 +273,11 @@ function ClientGrid({ rows, empty, widths, state, sortBy, onMenu }: {
                 e.preventDefault();
                 onMenu(row, e);
               }}
-              className="row-link cursor-pointer border-b border-line align-top last:border-b-0 hover:bg-surface-raised"
+              className="row-link cursor-pointer border-b border-line/70 align-middle last:border-b-0 hover:bg-surface-raised focus-within:bg-surface-raised"
             >
               <td className="p-0">
-                <Link to={`/coach/clients/${row.id}`} className="block min-h-11 truncate px-3 py-2.5 font-medium text-text">
-                  <span className="link link--bare">{row.full_name}</span>
+                <Link to={`/coach/clients/${row.id}`} className="flex min-h-11 items-center px-3 py-2 font-semibold text-text focus-visible:outline-offset-[-2px]" title={row.full_name}>
+                  <span className="link link--bare truncate">{row.full_name}</span>
                 </Link>
               </td>
               <td className="truncate px-3 py-2.5 text-muted" title={row.email}>
@@ -269,7 +292,7 @@ function ClientGrid({ rows, empty, widths, state, sortBy, onMenu }: {
                   ))}
                 </div>
               </td>
-              <td className="truncate px-3 py-2.5">{statusBadge(row.status)}</td>
+              <td className="truncate px-3 py-2.5">{statusBadge(row.status, 'quiet')}</td>
               <td className="truncate px-3 py-2.5 text-muted"><LastSignIn at={signIns?.get(row.id)} loaded={!!signIns} /></td>
               <td className="truncate px-3 py-2.5 text-muted" title={formatDate(row.created_at)}>{formatDate(row.created_at)}</td>
               <td className="truncate px-3 py-2.5 text-muted">
@@ -293,7 +316,7 @@ function ClientGrid({ rows, empty, widths, state, sortBy, onMenu }: {
 function ServiceTag({ service, paused }: { service: ServiceKind; paused: boolean }) {
   return (
     <span
-      className={`inline-block max-w-full truncate whitespace-nowrap rounded px-1.5 py-0.5 align-middle text-xs ${paused ? 'bg-surface-raised text-muted' : 'bg-gold/15 text-gold-fg'}`}
+      className={`inline-block max-w-full truncate whitespace-nowrap rounded-full bg-ink/65 px-2 py-0.5 align-middle text-xs ${paused ? 'text-muted' : 'text-text'}`}
       title={paused ? `${SERVICE_SHORT_LABELS[service]} (paused)` : SERVICE_SHORT_LABELS[service]}
     >
       {SERVICE_SHORT_LABELS[service]}

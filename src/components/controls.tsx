@@ -25,14 +25,16 @@ export function IconButton({ label, size = 'md', tone = 'default', lift = false,
 type Option<T extends string> = { value: T; label: ReactNode; icon?: ReactNode };
 
 /** One-of-a-few view switch in a bordered track. Use Tabs when the options swap a whole panel. */
-export function SegmentedControl<T extends string>({ label, options, value, onChange, size = 'sm', optionClassName = '' }: {
-  label: string; options: readonly Option<T>[]; value: T; onChange: (value: T) => void; size?: 'sm' | 'md'; optionClassName?: string;
+export function SegmentedControl<T extends string>({ label, options, value, onChange, size = 'sm', variant = 'default', optionClassName = '' }: {
+  label: string; options: readonly Option<T>[]; value: T | null; onChange: (value: T) => void; size?: 'sm' | 'md';
+  variant?: 'default' | 'pill'; optionClassName?: string;
 }) {
+  const pill = variant === 'pill';
   return (
-    <div role="group" aria-label={label} className="flex rounded-card border border-line p-0.5">
+    <div role="group" aria-label={label} className={`flex p-0.5 ${pill ? 'rounded-full bg-surface' : 'rounded-card border border-line'}`}>
       {options.map((option) => (
         <button key={option.value} type="button" aria-pressed={value === option.value} onClick={() => onChange(option.value)}
-          className={`${size === 'md' ? 'min-h-10' : 'min-h-9'} rounded-inner px-3 text-sm transition-colors ${optionClassName} ${value === option.value ? 'bg-surface-raised font-medium text-text' : 'text-muted hover:text-text'}`}>
+          className={`${size === 'md' ? 'min-h-10' : 'min-h-9'} px-3 text-sm transition-colors ${pill ? 'rounded-full pointer-coarse:min-h-11' : 'rounded-inner'} ${optionClassName} ${value === option.value ? `font-medium text-text ${pill ? 'bg-surface-selected' : 'bg-surface-raised'}` : 'text-muted hover:text-text'}`}>
           {option.label}
         </button>
       ))}

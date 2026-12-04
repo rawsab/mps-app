@@ -52,23 +52,20 @@ export function MultiSelectFilter<T extends string>({ label, options, selected, 
         : `${selected.length} selected`;
 
   return (
-    // Below sm the panel anchors to the parent filter row (which must be `relative`), so it opens
-    // from the row's left edge and can never run off a narrow screen; from sm up, under its button.
-    <div ref={root} className="flex flex-col gap-1 sm:relative">
-      <span className="text-xs font-medium text-muted">{label}</span>
+    // Use the toolbar's left edge when space is tight, and the button's right edge on wide layouts.
+    <div ref={root} className="@4xl:relative">
       <button
         ref={button}
         type="button"
-        aria-haspopup="true"
         aria-expanded={open}
-        aria-controls={panelId}
+        aria-controls={open ? panelId : undefined}
         aria-label={`${label}: ${summary}`}
         onClick={() => setOpen((o) => !o)}
-        className={`btn-motion flex min-h-10 max-w-64 items-center gap-2 rounded-card border bg-surface px-3 text-sm ${
-          selected.length ? 'border-gold/60 text-text' : 'border-line text-muted'
-        } hover:border-muted/70`}
+        className={`flex min-h-10 items-center gap-2 rounded-full px-3 text-sm transition-colors hover:text-text pointer-coarse:min-h-11 ${
+          selected.length ? 'bg-surface-selected text-text' : 'bg-surface text-muted hover:bg-surface-raised'
+        }`}
       >
-        <span className="truncate">{summary}</span>
+        <span>{label}</span>
         {selected.length ? (
           <span className="rounded-full bg-gold/15 px-1.5 text-xs font-medium text-gold-fg">{selected.length}</span>
         ) : null}
@@ -82,7 +79,7 @@ export function MultiSelectFilter<T extends string>({ label, options, selected, 
           id={panelId}
           role="group"
           aria-label={label}
-          className="filter-panel absolute left-0 top-full z-20 mt-1.5 w-64 max-w-[calc(100vw-2rem)] rounded-card border border-line bg-surface p-1.5 shadow-popover"
+          className="filter-panel absolute left-0 top-full z-20 mt-1.5 w-64 max-w-full rounded-card border border-line bg-surface p-1.5 shadow-popover @4xl:right-0 @4xl:left-auto @4xl:max-w-none"
         >
           {options.map((o) => (
             <label

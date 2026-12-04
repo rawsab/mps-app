@@ -1,5 +1,10 @@
 # To-do
 
+## Clients visual pilot (2026-12-04)
+
+- [x] Build the Clients pilot and increase shared page title sizes (FR-02, NFR-06, decision 0085).
+- [ ] Owner visual review of the Clients pilot before using the card and roster treatments elsewhere.
+
 ## Owner requests, 2026-12-03 (Matt's list: app requests, bugs)
 
 Triaged against the code on 2026-12-03. Matt is non-technical: questions back to him go in plain words. Order agreed: quick fixes, then the live-session view, then PT client recording and preview, then the import (0068) and the rest.

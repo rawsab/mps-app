@@ -26,7 +26,7 @@ const TEXT_SIZES = {
   // text-2xl, leading-tight.
   xl: ['h-[1.875rem]', 'h-5'],
   // The PageHeader title.
-  title: ['h-[2.1875rem] sm:h-10', 'h-6 sm:h-7'],
+  title: ['h-[2.375rem] sm:h-12', 'h-7 sm:h-8'],
 } as const;
 
 export type SkeletonTextSize = keyof typeof TEXT_SIZES;
@@ -84,7 +84,7 @@ export function SkeletonHeader({ titleWidth = 'w-48', subtitle = false, avatar =
         {avatar ? <Skeleton shape="round" className="size-14 shrink-0 sm:size-16" /> : null}
         <div className="min-w-0 flex-1">
           <SkeletonText size="title" width={titleWidth} />
-          {subtitle ? <SkeletonText width="w-40" className="mt-1" /> : null}
+          {subtitle ? <SkeletonText width="w-40" className="mt-2" /> : null}
         </div>
       </div>
       {action ? <Skeleton className="h-11 w-28" /> : null}

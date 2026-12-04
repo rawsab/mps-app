@@ -6,23 +6,21 @@ The Clients page lists everyone you coach. You see the clients assigned to you. 
 
 ## The Clients page
 
-The top of the page shows what needs attention:
+**Overview** shows active clients, live services, new client records this month, and invitations to follow up. The month uses your time zone. Clients with more than one service count in each of their services.
 
-- **To review**: the latest unread workouts and logs. Select **View all** to open Activity.
-- **Upcoming today**: your remaining meetings today. Select one to open it, or select **View calendar**.
-- **Services** and **Status**: how many clients have each service and each status.
-- **Follow up**: clients who haven't been invited, and clients who haven't accepted their invitation yet.
-- **Service requests**: clients asking for a new service. This row only shows while there are requests waiting.
+- **To review** shows the latest unread workouts and logs. Select **View all** to open Activity.
+- **Upcoming today** shows your remaining meetings today. Select a meeting to open it, or select **View calendar**.
+- **Service requests** appears when clients are waiting for a new service.
 
-Below that is the table of clients.
+Use **All**, **Active**, and **Invited** above the **Client roster** to switch between common views. Open **Status** to include other statuses or to select more than one.
 
 ## Client statuses
 
 <Example caption="Each client has one status.">
-  {statusBadge('pending')}
-  {statusBadge('invited')}
-  {statusBadge('active')}
-  {statusBadge('disabled')}
+  {statusBadge('pending', 'quiet')}
+  {statusBadge('invited', 'quiet')}
+  {statusBadge('active', 'quiet')}
+  {statusBadge('disabled', 'quiet')}
 </Example>
 
 | Status | What it means |
@@ -39,7 +37,7 @@ Steps 1 and 2 are for administrators. Any coach assigned to the client can do th
 1. On the Clients page, select **New client**.
 2. Enter the **Full name**, **Email** and **Time zone**, and tick the client's **Services**. Add **Notes** if you like. Then select **Create client**. No email is sent yet, and the client shows as Not invited.
 3. Build their programs. Clients only see a program after you publish it.
-4. When you are ready, an administrator sends the invitation. Open **Follow up**, select the not invited line and select **Send invite**. You can also open the client's page and use **Send invitation** under **Client settings**.
+4. When you are ready, an administrator sends the invitation. In **Invitations**, select **Not invited yet** and then **Send invite**. You can also open the client's page and use **Send invitation** under **Client settings**.
 5. The client gets an email with a link. They choose a password, and their status changes to Active.
 6. Schedule their meetings from the Meetings card on the client's page.
 
@@ -47,7 +45,7 @@ The client's time zone decides which day their logs belong to. Choose the one th
 
 ### When a client hasn't signed in
 
-Clients who were invited but haven't signed in are listed under **Follow up**. Open the list and select **Resend invite** to send a fresh link. **Copy emails** copies every address in the list, so you can write to them yourself.
+In **Invitations**, choose **Awaiting acceptance** to see clients who haven't signed in yet. Select **Resend invite** to send a fresh link. **Copy emails** copies every address in the list, so you can write to them yourself.
 
 <Callout tone="note">
 Only administrators can add clients, send invitations and change services.

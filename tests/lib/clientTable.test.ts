@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ClientRow } from '@/features/clients/api';
 import {
-  clampColumnWidth, clientOverview, DEFAULT_COLUMN_WIDTHS, DEFAULT_TABLE_STATE, filterAndSortClients, lastEditedAt, MIN_COLUMN_WIDTHS, paramsFromState, parseColumnWidths, signInLabel, stateFromParams,
+  clampColumnWidth, clientAdditionsThisMonth, clientOverview, DEFAULT_COLUMN_WIDTHS, DEFAULT_TABLE_STATE, filterAndSortClients, lastEditedAt, MIN_COLUMN_WIDTHS, paramsFromState, parseColumnWidths, signInLabel, stateFromParams,
 } from '@/features/clients/clientTable';
 
 const row = (name: string, status: ClientRow['status'], services: [ClientRow['service_enrollments'][number]['service'], 'active' | 'paused' | 'ended'][], created: string): ClientRow => ({
@@ -97,6 +97,18 @@ describe('client table', () => {
 });
 
 describe('client overview', () => {
+  it('counts additions by the viewer’s calendar month across a year boundary', () => {
+    const now = new Date('2027-01-01T05:05:00Z');
+    const additions = [
+      { created_at: '2026-01-01T06:00:00Z' },
+      { created_at: '2027-01-01T04:59:59Z' },
+      { created_at: '2027-01-01T05:00:00Z' },
+      { created_at: '2027-01-01T05:10:00Z' },
+    ];
+    expect(clientAdditionsThisMonth(additions, now, 'America/Toronto').count).toBe(1);
+    expect(clientAdditionsThisMonth(additions, now, 'UTC').count).toBe(2);
+  });
+
   it('counts live services and statuses, and lists follow-ups by name', () => {
     const extra = row('Aaron Bell', 'pending', [], '2026-05-01');
     const o = clientOverview([...rows, extra]);

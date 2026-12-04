@@ -131,6 +131,17 @@ export function clientOverview(rows: ClientRow[]): ClientOverview {
   return { total: rows.length, services, statuses, notInvited: byName('pending'), inviteUnaccepted: byName('invited') };
 }
 
+/** Compare calendar months in the viewer's time zone, including both month and year. */
+export function clientAdditionsThisMonth(rows: readonly Pick<ClientRow, 'created_at'>[], now: Date, timeZone: string) {
+  const month = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric', timeZone, calendar: 'gregory' });
+  const label = month.format(now);
+  const count = rows.filter((row) => {
+    const created = Date.parse(row.created_at);
+    return created <= now.getTime() && month.format(created) === label;
+  }).length;
+  return { label, count };
+}
+
 /** "Signed in 3d ago", "Signed in yesterday", "Never signed in" (decision 0071). */
 export function signInLabel(at: string | null | undefined, now: Date, formatDate: (value: string) => string): string {
   if (!at) return 'Never signed in';

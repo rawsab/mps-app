@@ -18,6 +18,10 @@
   --color-ink: #0a0a0a;
   --color-surface: #171717;
   --color-surface-raised: #202020;
+  --color-surface-selected: #2b2b2b;
+  --color-highlight: #e9e4d8;
+  --color-on-highlight: #201d16;
+  --color-highlight-muted: #5b5448;
   --color-line: #2e2e2e;
   --color-grid-edge: color-mix(in oklab, var(--color-ink) 85%, transparent);
   --color-muted: #a3a3a3;
@@ -63,6 +67,8 @@ html[data-theme='light'] {
   --color-ink: #f6f5f1;
   --color-surface: #ffffff;
   --color-surface-raised: #f0eee8;
+  --color-surface-selected: #e9e5da;
+  --color-highlight: #e5ddc9;
   --color-line: #e0dcd2;
   --color-grid-edge: color-mix(in oklab, var(--color-text) 15%, transparent);
   --color-muted: #5c5a55;
@@ -457,23 +463,6 @@ html[data-theme='light'] .brand-logo {
 }
 .drawer[open][data-closing]::backdrop {
   animation: scrim-out 200ms ease-in both;
-}
-
-/*
- * Hatched chart bar: diagonal lines over a fill that fades out downwards, inside an outline, all in
- * --bar. The whole bar is translucent rather than each layer, so layers don't brighten where they cross.
- */
-.bar-hatched {
-  background:
-    repeating-linear-gradient(135deg, color-mix(in oklab, var(--bar) 45%, transparent) 0 0.75px, transparent 0.75px 4px),
-    linear-gradient(to bottom, color-mix(in oklab, var(--bar) 40%, transparent), color-mix(in oklab, var(--bar) 10%, transparent));
-  /* Open at the bottom: the chart baseline closes each bar. */
-  border: 1.5px solid var(--bar);
-  border-bottom: 0;
-  opacity: 0.55;
-}
-.bar-hatched[data-hover] {
-  opacity: 1;
 }
 
 /*

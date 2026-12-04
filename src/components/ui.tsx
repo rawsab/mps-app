@@ -69,10 +69,13 @@ export function Card({ children, className = '', padding = 'md', fill = 'surface
  * with a grid gap instead of divider lines. Rows inside keep their dividers, with no boxes of their own.
  * `disclosure` is for an AnimatedDisclosure, whose trigger brings its own height.
  */
-export function Panel({ children, padding = 'md', className = '' }: { children: ReactNode; padding?: 'md' | 'disclosure'; className?: string }) {
-  const space = { md: 'p-4 sm:p-5', disclosure: 'px-4 py-1 sm:px-5' }[padding];
+export function Panel({ children, padding = 'md', tone = 'default', className = '' }: {
+  children: ReactNode; padding?: 'sm' | 'md' | 'disclosure'; tone?: 'default' | 'light'; className?: string;
+}) {
+  const space = { sm: 'p-3 sm:p-4', md: 'p-4 sm:p-5', disclosure: 'px-4 py-1 sm:px-5' }[padding];
+  const surface = tone === 'light' ? 'bg-highlight text-on-highlight' : 'bg-surface';
   // No border (owner request, 2026-12-04): the full surface fill sets the section apart from the page.
-  return <div className={`min-w-0 rounded-card bg-surface ${space} ${className}`}>{children}</div>;
+  return <div className={`min-w-0 rounded-card ${surface} ${space} ${className}`}>{children}</div>;
 }
 
 /** The look shared by every text control: ink fill, gold border and ring on focus. Add height, padding and a border colour. */
@@ -230,15 +233,21 @@ export function EmptyState({ title, children, action }: { title: string; childre
   );
 }
 
-export function PageHeader({ title, subtitle, actions, leading }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode; leading?: ReactNode }) {
+export function PageTitle({ children }: { children: ReactNode }) {
+  return <h1 className="break-words text-[2.125rem] font-semibold leading-[1.125] tracking-[-0.035em] text-text sm:text-[2.625rem]">{children}</h1>;
+}
+
+export function PageHeader({ title, subtitle, actions, leading, spacing = 'default' }: {
+  title: ReactNode; subtitle?: ReactNode; actions?: ReactNode; leading?: ReactNode; spacing?: 'default' | 'roomy';
+}) {
   return (
     // min-h-11 matches a header button, so the title doesn't shift when an action hides.
-    <header className="mb-6 flex min-h-11 flex-wrap items-end justify-between gap-3">
+    <header className={`flex min-h-11 flex-wrap items-end justify-between gap-3 ${spacing === 'roomy' ? 'mb-8 sm:mb-10' : 'mb-6'}`}>
       <div className="flex min-w-0 items-center gap-4">
         {leading}
         <div className="min-w-0">
-          <h1 className="break-words text-[1.75rem] font-medium leading-tight tracking-[-0.025em] text-text sm:text-[2rem]">{title}</h1>
-          {subtitle ? <p className="mt-1 text-sm text-muted">{subtitle}</p> : null}
+          <PageTitle>{title}</PageTitle>
+          {subtitle ? <p className="mt-2 text-sm leading-normal text-muted">{subtitle}</p> : null}
         </div>
       </div>
       {actions}
@@ -256,6 +265,8 @@ const BADGE_STYLES = {
   // Filled, for kind labels on rows (Section, Exercise).
   raised: 'border-line bg-surface-raised text-muted',
   'gold-soft': 'border-gold/25 bg-gold/10 text-gold-fg',
+  quiet: 'border-transparent bg-surface-raised text-muted',
+  'gold-tint': 'border-transparent bg-gold/10 text-gold-fg',
 };
 
 export type BadgeTone = keyof typeof BADGE_STYLES;

@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { useAuth } from '@/app/auth';
 import { LegalFooter } from '@/components/LegalFooter';
 import { ThemeToggle } from '@/components/ThemeToggle';
-import { Alert, Button, Spinner, TextField, TextLink } from '@/components/ui';
+import { Alert, Button, PageTitle, Spinner, TextField, TextLink } from '@/components/ui';
 import { envResult } from '@/lib/env';
 import { requireSupabase } from '@/lib/supabase';
 
@@ -55,7 +55,7 @@ function AuthFrame({ title, lead, children }: { title: string; lead?: string; ch
         </div>
 
         <div className="page-enter my-auto w-full max-w-sm py-10 lg:py-16">
-          <h1 className="text-[2rem] font-medium leading-tight tracking-[-0.03em] sm:text-[2.5rem]">{title}</h1>
+          <PageTitle>{title}</PageTitle>
           {lead ? <p className="mt-2 text-base text-muted">{lead}</p> : null}
           <div className="mt-8">{children}</div>
         </div>
