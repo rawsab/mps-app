@@ -33,9 +33,9 @@ export function ColumnTrend({ slots, counts, noun, caption, slotHeading, size = 
   const hovered = hover === null ? undefined : columns[hover];
 
   return (
-    <div className="min-w-0">
-      <div className="flex gap-2">
-        <div ref={plotRef} className={`relative min-w-0 flex-1 ${compact ? 'h-[4.5rem]' : 'h-32'}`} onPointerLeave={() => { setHover(null); setPointer(null); }}
+    <div className={`min-w-0 ${compact ? 'flex flex-1 flex-col' : ''}`}>
+      <div className={`flex gap-2 ${compact ? 'flex-1' : ''}`}>
+        <div ref={plotRef} className={`relative min-w-0 flex-1 ${compact ? 'min-h-[4.5rem]' : 'h-32'}`} onPointerLeave={() => { setHover(null); setPointer(null); }}
           onPointerMove={(event) => {
             const box = event.currentTarget.getBoundingClientRect();
             const inset = compact ? Math.min(54, box.width / 2) : 0;

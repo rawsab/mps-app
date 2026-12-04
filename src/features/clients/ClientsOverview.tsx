@@ -178,7 +178,7 @@ function ClientActivityPanel() {
   const data = stats.isPlaceholderData ? undefined : stats.data;
 
   return (
-    <section aria-labelledby="clients-activity">
+    <section aria-labelledby="clients-activity" className="flex flex-1 flex-col">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <div className="flex flex-wrap items-baseline gap-x-2.5">
           <h3 id="clients-activity" className="text-sm font-semibold">Client activity</h3>
@@ -262,7 +262,7 @@ export function ClientsOverview({ rows, canInvite }: { rows: ClientRow[]; canInv
             </section>
           </Panel>
           <Panel className={WIDE_CARD}><UpcomingSessionsPanel /></Panel>
-          <Panel className={WIDE_CARD}><ClientActivityPanel /></Panel>
+          <Panel className={`${WIDE_CARD} flex flex-col`}><ClientActivityPanel /></Panel>
         </div>
       </section>
       {open ? <FollowUpDialog kind={open.kind} ids={open.ids} rows={rows} canInvite={canInvite} onClose={() => setOpen(null)} /> : null}
