@@ -30,8 +30,8 @@ export function programMap(program: ProgramDraft, sessions: readonly TrainingSes
 }
 
 /**
- * Planned and logged sets per muscle across one program week, most planned first. A logged day uses
- * its session's snapshot, as the day view does.
+ * Planned and logged sets per muscle across one program week, most worked first (sets logged, then
+ * planned). A logged day uses its session's snapshot, as the day view does.
  */
 export function weekMuscleVolume(program: ProgramDraft, sessions: readonly TrainingSession[], weekIndex: number): MuscleVolume[] {
   const week = program.weeks[weekIndex];
@@ -47,7 +47,7 @@ export function weekMuscleVolume(program: ProgramDraft, sessions: readonly Train
       totals.set(muscle.key, total);
     }
   }
-  return [...totals.values()].sort((a, b) => b.planned - a.planned || b.logged - a.logged || a.name.localeCompare(b.name));
+  return [...totals.values()].sort((a, b) => b.logged - a.logged || b.planned - a.planned || a.name.localeCompare(b.name));
 }
 
 /** Sets done (with reps) in workouts dated in the week starting `weekStart`, and in the week before. */

@@ -42,9 +42,9 @@ describe('program map', () => {
 });
 
 describe('sets per muscle in a week', () => {
-  it('adds planned and logged sets across the week’s days, most planned first', () => {
+  it('adds planned and logged sets across the week’s days, most worked first', () => {
     const volume = weekMuscleVolume(program, [session('d1', 'completed', '2026-11-16', [set('press', 1, ['Chest', 'Triceps']), set('press', 2, ['Chest', 'Triceps']), set('press', 3, ['Chest', 'Triceps'], null)])], 0);
-    expect(volume.map((m) => [m.name, m.planned, m.logged])).toEqual([['Back', 4, 0], ['Chest', 3, 2], ['Triceps', 3, 2]]);
+    expect(volume.map((m) => [m.name, m.planned, m.logged])).toEqual([['Chest', 3, 2], ['Triceps', 3, 2], ['Back', 4, 0]]);
     expect(weekMuscleVolume(program, [], 5)).toEqual([]);
   });
 });

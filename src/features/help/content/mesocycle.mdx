@@ -30,20 +30,23 @@ Each logged set counts once for every muscle listed. A set of leg press with "Qu
 
 The client opens **Mesocycle** in their app. With a current program, it opens on their dashboard:
 
-- **Next workout**, with **Start workout** or **Continue workout**, and a link to the spreadsheet.
-- **Program**: the week they are on and how many workouts are completed.
-- **This week**: workouts done this week, out of the days in the program week they are on.
-- **Sets this week**: sets with reps in workouts dated this week, and last week's number.
-- **Your program at a glance**: every week as a row of days, marked completed, in progress, next, skipped or not started. Each day opens that workout.
-- **Sets per muscle**: sets logged for each muscle in the week they are on, out of how many you planned.
+- **Next workout**, with **Start workout** or **Continue workout**, and a link to the spreadsheet. Beside it are three numbers:
+  - **Program week**: the week they are on, and workouts completed out of all of them.
+  - **This week**: workouts done this week, out of the days in the program week they are on.
+  - **Sets this week**: sets with reps in workouts dated this week, and last week's number.
+- **Week by week**: each week as one bar split into its days, marked completed, in progress, next, skipped or not started, with how many are done. Each part opens that workout.
+- **Sets per muscle**: the 6 muscles with the most sets logged in the week they are on, out of how many you planned. **Show all** lists every muscle.
 - **Recent workouts**: their last 5 completed workouts.
 - **Your programs**: their other programs and archived ones.
 
-<Example caption="Day marks on the dashboard, with fictional weeks.">
-  <span className="inline-flex h-10 items-center gap-1.5 rounded-card border border-gold bg-gold px-3 text-sm font-medium text-on-gold">✓ D1</span>
-  <span className="inline-flex h-10 items-center gap-1.5 rounded-card border border-gold px-3 text-sm font-medium text-gold-fg">● D2</span>
-  <span className="inline-flex h-10 items-center rounded-card border border-gold bg-gold/10 px-3 text-sm font-medium text-gold-fg">D3</span>
-  <span className="inline-flex h-10 items-center rounded-card border border-line px-3 text-sm font-medium text-muted">D4</span>
+<Example caption="One week in Week by week: two workouts completed, one in progress, one next.">
+  <div className="flex w-64 gap-2">
+    <span className="h-3 flex-1 rounded-[4px] bg-gold" />
+    <span className="h-3 flex-1 rounded-[4px] bg-gold" />
+    <span className="h-3 flex-1 rounded-[4px] bg-gold opacity-45" />
+    <span className="h-3 flex-1 rounded-[4px] border-2 border-gold" />
+    <span className="h-3 flex-1 rounded-[4px] bg-line" />
+  </div>
 </Example>
 
 In a workout they pick a week and day. They can read it as a workout or as a spreadsheet.

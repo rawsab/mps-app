@@ -17,6 +17,8 @@ import { meetingLabel } from '@/features/scheduling/MeetingTopic';
 import { sessionDay } from '@/features/scheduling/time';
 import { trainingErrorMessage } from '@/features/training/api';
 import { clientProgramPath } from '@/lib/services';
+import { programMap } from '@/domain/training/dashboard';
+import { DAY_STATE_LABELS, DaySegment } from '@/features/training/DaySegments';
 import { useCurrentMesocycle } from './api';
 import { useCoachPhoto } from './UpcomingMeeting';
 
@@ -58,7 +60,7 @@ export function ThisWeek({ clientId, nutrition, mesocycle, today, timeZone }: { 
 
   return (
     <section aria-labelledby="home-week" className="min-w-0">
-      <SectionHeading id="home-week" icon={<ProgressIcon />} className="mb-3">This week</SectionHeading>
+      <SectionHeading id="home-week" icon={<ProgressIcon />} className="mb-4">This week</SectionHeading>
       {pending ? (
         <LoadingRegion label="Loading this week" className="flex flex-wrap items-end justify-between gap-6">
           <div><Skeleton className="h-10 w-24" /><SkeletonText width="w-40" className="mt-2" /></div>
@@ -71,24 +73,32 @@ export function ThisWeek({ clientId, nutrition, mesocycle, today, timeZone }: { 
   );
 }
 
+/** The percentage, then each part of the plan with its own bar, then the day columns. */
 function WeekSummary({ plan, today }: { plan: WeekPlan; today: string }) {
-  const parts = [
-    plan.workouts ? `${plan.workouts.done} of ${plural(plan.workouts.planned, 'workout')}` : '',
-    plan.checkIns ? `${plan.checkIns.done} of ${plural(plan.checkIns.planned, 'check-in')}` : '',
-    plan.meetings ? `${plan.meetings.done} of ${plural(plan.meetings.planned, 'meeting')}` : '',
-  ].filter(Boolean);
+  if (plan.percent === null) return <p className="text-sm text-muted">Nothing is planned for this week yet.</p>;
+  const tallies = [
+    plan.workouts ? { label: 'Workouts', ...plan.workouts } : null,
+    plan.checkIns ? { label: 'Check-ins', ...plan.checkIns } : null,
+    plan.meetings ? { label: 'Meetings', ...plan.meetings } : null,
+  ].filter((t) => t !== null);
   return (
-    <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
-      <div className="min-w-0">
-        {plan.percent === null ? (
-          <p className="text-sm text-muted">Nothing is planned for this week yet.</p>
-        ) : <>
-          <p className="text-4xl font-semibold leading-none tabular-nums">{plan.percent}%</p>
-          <p className="mt-1.5 text-sm text-muted">of this week’s plan done</p>
-          <p className="mt-2 text-xs text-muted">{parts.join(' · ')}</p>
-        </>}
+    <div className="grid items-end gap-x-10 gap-y-6 md:grid-cols-[auto_minmax(0,1fr)] lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,18rem)]">
+      <div>
+        <p className="text-5xl font-semibold leading-none tabular-nums">{plan.percent}%</p>
+        <p className="mt-2 text-sm text-muted">of this week’s plan done</p>
       </div>
-      <WeekColumns days={plan.days} today={today} />
+      <dl className="grid grid-cols-3 gap-4 sm:gap-6">
+        {tallies.map((t) => (
+          <div key={t.label} className="min-w-0">
+            <dt className="truncate text-xs text-muted">{t.label}</dt>
+            <dd className="mt-1">
+              <p className="text-lg font-semibold leading-tight tabular-nums">{t.done}<span className="text-sm font-medium text-muted"> / {t.planned}</span></p>
+              <Meter value={t.done} max={t.planned} label={`${t.label}: ${t.done} of ${t.planned}`} className="mt-1.5" />
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <div className="md:col-span-2 lg:col-span-1"><WeekColumns days={plan.days} today={today} /></div>
     </div>
   );
 }
@@ -104,8 +114,8 @@ function WeekColumns({ days, today }: { days: WeekDay[]; today: string }) {
   const describe = (d: WeekDay) => [d.date > today ? '' : `${d.done} done`, d.scheduled ? plural(d.scheduled, 'meeting') + ' booked' : ''].filter(Boolean).join(' · ') || 'Nothing yet';
   const hovered = hover === null ? null : days[hover]!;
   return (
-    <div className="w-full min-w-0 sm:w-80">
-      <ul ref={plotRef} aria-hidden className="relative flex h-20 items-end gap-2" onPointerLeave={() => setHover(null)}>
+    <div className="w-full min-w-0">
+      <ul ref={plotRef} aria-hidden className="relative flex h-16 items-end gap-2" onPointerLeave={() => setHover(null)}>
         {days.map((d, i) => (
           <li key={d.date} onPointerEnter={() => setHover(i)} className="flex h-full min-w-0 flex-1 items-end">
             {d.date > today
@@ -161,11 +171,16 @@ export function TrainingCard({ today }: { today: string }) {
   if (!meso.id || !meso.program || !meso.sessions) return null;
   const week = weekPlan({ weekStart: monday(today), mesocycle: { program: meso.program, sessions: meso.sessions, today } }).workouts;
   const overall = trainingProgress(meso.program, meso.sessions, today);
+  const current = programMap(meso.program, meso.sessions, today)[overall.week - 1];
   return (
     <StatCard id="home-training" icon={<MesocycleIcon />} title="Training" to={clientProgramPath('mesocycle', meso.id)}
       value={week ? <>{week.done}<span className="text-xl text-muted"> / {week.planned}</span></> : overall.completed}
       caption={week ? 'workouts this week' : 'workouts completed'}>
-      {week ? <Meter value={week.done} max={week.planned} label="Workouts this week" /> : null}
+      {current ? (
+        <ul aria-label={`Week ${overall.week}`} className="flex gap-2">
+          {current.days.map((day) => <li key={day.id} aria-label={`${day.label}: ${DAY_STATE_LABELS[day.state]}`} className="min-w-0 flex-1"><DaySegment state={day.state} /></li>)}
+        </ul>
+      ) : null}
       <p className="mt-2 truncate text-xs text-muted">{[meso.program.title.trim(), `Week ${overall.week} of ${overall.weekCount}`].filter(Boolean).join(' · ')}</p>
     </StatCard>
   );

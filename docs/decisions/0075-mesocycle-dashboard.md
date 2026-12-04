@@ -7,13 +7,11 @@ Date: 2026-12-04 · Status: implemented on branch `client-home-widgets` (owner r
 ## Layout
 
 1. Header: Mesocycle, with the program title and theme.
-2. **Next workout**: the to-do's rule (`nextWorkout`, 0042). Start, Continue or View workout (gold except View), a Spreadsheet link, and a bar of exercises logged while in progress. A finished program says so.
-3. Stat cards (no links; they're on their page):
-   - **Program**: "Week 3 of 6", a ring of workouts completed out of all.
-   - **This week**: workouts this calendar week against the program week the client is on, the same count as Home's Training card (0074).
-   - **Sets this week**: sets with reps in workouts dated this week, with last week's count and the change in text colour.
-4. **Your program at a glance**: each week a row of day pills (D1, D2 …): completed (gold fill and ✓), in progress (gold outline and dot), next (gold tint), skipped (dashed, –), not started. The current week's row is tinted. Each pill opens that day; its name says the week, day and state. A legend follows, since colour isn't the only mark.
-5. **Sets per muscle** for the week the client is on: logged out of planned, as bars, most planned first. Logged days use their session's snapshot, as the day view's Set totals do.
+2. One box (owner redesign, 2026-12-04: the first version's separate cards left too much empty space):
+   - **Next workout**: the to-do's rule (`nextWorkout`, 0042). Start, Continue or View workout (gold except View), a Spreadsheet link, and a bar of exercises logged while in progress. A finished program says so.
+   - Beside it from `lg` (below it on phones), three numbers: **Program week** (with workouts completed out of all), **This week** (workouts this calendar week against the program week the client is on, as on Home's Training card, 0074) and **Sets this week** (sets with reps in workouts dated this week, and last week's count).
+3. **Week by week** (renamed from "Your program", too close to "Your programs"): each week one bar split into its days (owner's choice over day pills): completed (gold), in progress (faded gold), next (gold outline), skipped (dashed), not started (grey), with "3/6" done at the end and the current week's name in gold. Each segment links to its day with a 40px tall target; its name says the week, day and state. A key follows. `DaySegments.tsx` holds the marks; Home's Training card shows the current week the same way.
+4. **Sets per muscle** for the week the client is on: logged out of planned, as bars, most worked first (sets logged, then planned). The top 6 show (owner); **Show all N muscles** opens a dialog with the rest. Logged days use their session's snapshot, as the day view's Set totals do.
 6. **Recent workouts**: the last 5 completed, newest first by date, each opening its day.
 7. **Your programs**: the existing list (now `ProgramsPanel`, shared with the list page).
 
@@ -23,4 +21,4 @@ Pure functions in `src/domain/training/dashboard.ts` (`tests/domain/mesocycleDas
 
 ## Verification
 
-- `pnpm verify` passes (503 tests, 5 new). No browser checks.
+- `pnpm verify` passes (503 tests, 5 new). One round of screenshots at 1280px and 390px (owner approved) led to the redesign; the fixes after it weren't rechecked in a browser.

@@ -58,7 +58,7 @@ export function Ring({ value, max, label, children, size = 'md' }: { value: numb
   const share = max > 0 ? Math.min(1, Math.max(0, value / max)) : 0;
   const r = 44, length = 2 * Math.PI * r;
   return (
-    <div role="img" aria-label={label} className={`relative grid shrink-0 place-items-center ${size === 'lg' ? 'size-36' : 'size-28'}`}>
+    <div role="img" aria-label={label} className={`relative grid shrink-0 place-items-center ${size === 'lg' ? 'size-32' : 'size-24'}`}>
       <svg aria-hidden viewBox="0 0 100 100" className="absolute inset-0 -rotate-90">
         <circle cx="50" cy="50" r={r} fill="none" strokeWidth="6" className="stroke-line" />
         <circle cx="50" cy="50" r={r} fill="none" strokeWidth="6" strokeLinecap="round" stroke="var(--color-chart-bar)"
