@@ -56,8 +56,8 @@ describe('importing a program over HTTP', () => {
     const batchId = created.data as string;
     expect((await client.from('import_batches').select('id').eq('id', batchId)).data).toEqual([]);
 
-    const rir = result.issues.find((i) => i.code === 'RIR_DATE_CONVERTED')!;
-    const review = { ...defaultReview(result), decisions: [{ issueId: rir.id, action: 'accept' as const }] };
+    expect(result.issues.find((i) => i.code === 'RIR_DATE_CONVERTED')!.severity).toBe('info');
+    const review = { ...defaultReview(result), title: 'Imported legs' };
     expect((await coach.rpc('save_import_review', { p_batch_id: batchId, p_expected_version: 1, p_review: review })).data).toBe(2);
 
     const reviewed = reviewImport(result, review);
@@ -70,7 +70,7 @@ describe('importing a program over HTTP', () => {
 
     const draft = await coach.rpc('get_program_draft', { p_program_id: saved.data });
     expect(draft.error).toBeNull();
-    expect(draft.data.draft.title).toMatch(/^legs-/);
+    expect(draft.data.draft.title).toBe('Imported legs');
     expect(draft.data.draft.weeks[0].days[0].sections[0].exercises[0].prescription.targets[0].rir).toEqual({ min: 1, max: 2 });
     expect((await client.rpc('get_published_program', { p_program_id: saved.data })).error).not.toBeNull();
   });

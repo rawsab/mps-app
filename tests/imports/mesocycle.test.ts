@@ -26,10 +26,11 @@ describe('mesocycle profile (synthetic fixtures)', () => {
     const [legPress, hack, curl] = exercisesOf(r);
     expect(legPress!.prescription.targets[0]!.rir).toEqual({ min: 2, max: 2 });
     expect(curl!.prescription.targets[0]!.rir).toEqual({ min: 1, max: 2 });
-    // Date-converted RIR is never silently fixed; it waits for review with a proposal.
-    expect(hack!.prescription.targets[0]!.rir).toBeNull();
+    // Under an RIR heading, a date is a converted range: read back as 1-2 and noted for Review.
+    expect(hack!.prescription.targets[0]!.rir).toEqual({ min: 1, max: 2 });
     const rirIssue = r.issues.find((i) => i.code === 'RIR_DATE_CONVERTED')!;
-    expect(rirIssue.proposal).toBe('RIR range 1-2');
+    expect(rirIssue).toMatchObject({ severity: 'info', proposal: null });
+    expect(rirIssue.message).toContain('range 1-2');
     expect(r.sourceItems.find((i) => i.id === 'Week 1!C10')!.displayText).toBe('1-2');
 
     // Logged weights/reps are history, not future targets (FR-15).
@@ -97,6 +98,17 @@ describe('mesocycle profile (synthetic fixtures)', () => {
   it('decodes the 1904 date system', async () => {
     const rows = [{ name: 'Leg Press', rir: { n: 44562, style: 'date' } as XCell, sets: [[1, 1]] as [string | number, string | number][] }];
     const r = await importFile(buildXlsx([{ name: 'W', cells: mesocycleDay({ originRow: 3, title: 'Day 1', rows }) }], { date1904: true }), 'mac.xlsx');
-    expect(r.issues.find((i) => i.code === 'RIR_DATE_CONVERTED')!.proposal).toBe('RIR range 1-2');
+    expect(r.issues.find((i) => i.code === 'RIR_DATE_CONVERTED')!.message).toContain('range 1-2');
+    expect(r.program!.weeks[0]!.days[0]!.sections[0]!.exercises[0]!.prescription.targets[0]!.rir).toEqual({ min: 1, max: 2 });
+  });
+});
+
+describe('RIR stored as a date', () => {
+  it('still asks when the date cannot be an RIR range', async () => {
+    const rows = [{ name: 'Leg Press', rir: { n: 46381, style: 'date' } as XCell, sets: [[1, 1]] as [string | number, string | number][] }]; // 25 December
+    const r = await importFile(buildXlsx([{ name: 'W', cells: mesocycleDay({ originRow: 3, title: 'Day 1', rows }) }]), 'odd.xlsx');
+    const issue = r.issues.find((i) => i.code === 'RIR_DATE_CONVERTED')!;
+    expect(issue.severity).toBe('blocking');
+    expect(exercisesOf(r)[0]!.prescription.targets[0]!.rir).toBeNull();
   });
 });

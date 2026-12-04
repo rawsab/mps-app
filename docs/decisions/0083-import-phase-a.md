@@ -18,6 +18,9 @@ Date: 2026-12-04 · Status: implemented, manual UI checks pending · Roadmap M7;
 
 ## Choices made here
 
+- **RIR stored as a date is read back as a range** (owner request, 2026-12-04). Under an RIR heading, a date such as 2 January is a range a spreadsheet converted ("1-2"), so it's read as month-day and listed under For your information. A date that can't be a sensible range (month after day, or past the RIR ceiling, such as 12-25) still needs a choice. This replaces the earlier "never fix silently" proposal for this one case; it's visible in Review, not silent.
+- **Issues show the file around them.** Each item shows a small window of the sheet (column letters, row numbers, neighbouring cells) or Word table, with the cells in question outlined in gold and a fade on the right when the sheet carries on.
+
 - **The server doesn't replay the file.** It checks the recorded choices against the stored issues and validates the saved document through `save_draft`. Replaying the profiles in SQL isn't practical; an Edge Function could do it if this proves too loose.
 - **Set counts for mesocycles stay empty.** The template's logged sets are history, not targets (FR-15), so Matt fills set counts in the editor before publishing. The Save step says so.
 - **Program only.** Past results, placement (Current / Another / Past) and nutrition are phases B to D of 0068.

@@ -5,7 +5,8 @@ import { EditableText } from '@/components/EditableText';
 import { SegmentedControl, Tabs } from '@/components/controls';
 import { LoadingRegion, SkeletonHeader, SkeletonRows } from '@/components/Skeleton';
 import { Alert, Badge, Button, Card, PageHeader, Panel, TextField } from '@/components/ui';
-import { NormalizedImport, summarize, type IssueCode, type SourceItem, type SourceLocation } from '@/domain/imports/contract';
+import { NormalizedImport, summarize, type IssueCode, type SourceItem } from '@/domain/imports/contract';
+import { buildExcerpts, columnLetter, type Excerpt } from '@/domain/imports/excerpt';
 import { draftForSave, reviewForCommit, reviewImport, type ImportAction, type ImportDecision, type ImportReview, type ReviewedIssue } from '@/domain/imports/review';
 import { useClient } from '@/features/clients/api';
 import { ProgramSpreadsheet } from '@/features/training/ProgramSpreadsheet';
@@ -84,7 +85,7 @@ function ImportReviewWorkspace({ batch, result, clientName }: { batch: ImportBat
     <Alert visible={saveState === 'error'} title="Choices not saved">{saveError} <button type="button" className="link" onClick={() => window.location.reload()}>Reload</button></Alert>
     <Tabs label="Import steps" idPrefix="import-step" panelId="import-panel" value={step} onChange={setStep} options={[
       { value: 'review', label: '1. Review' },
-      { value: 'resolve', label: reviewed.open ? `2. Resolve (${reviewed.open})` : '2. Resolve' },
+      { value: 'resolve', label: <span className="inline-flex items-center gap-1.5">2. Resolve{reviewed.open ? <Badge size="sm" tone="gold-soft">{reviewed.open}</Badge> : null}</span> },
       { value: 'save', label: '3. Save' },
     ]} />
     <div id="import-panel" role="tabpanel" aria-labelledby={`import-step-${step}`} className="grid min-w-0 gap-5" tabIndex={0}>
@@ -217,14 +218,39 @@ const ACTION_LABELS: Record<ImportAction, string> = {
   exclude: 'Leave out',
 };
 
-function where(location: SourceLocation): string {
-  switch (location.kind) {
-    case 'cell': return `${location.sheet}, cell ${location.ref}`;
-    case 'docx_table_cell': return `Table ${location.table + 1}, row ${location.row + 1}, column ${location.cell + 1}`;
-    case 'docx_paragraph': return `Paragraph ${location.paragraph + 1}`;
-    case 'docx_header_footer': return 'Header or footer';
-    case 'file_property': return 'File property';
+/** The issue's cells as they sit in the file, with their neighbours; the cells in question are outlined in gold. */
+function SourceExcerpt({ excerpt }: { excerpt: Excerpt }) {
+  if (excerpt.kind === 'text') {
+    return <figure className="grid gap-1 text-sm"><figcaption className="text-xs text-muted">{excerpt.label}</figcaption>
+      <blockquote className="whitespace-pre-wrap break-words rounded-card border border-gold bg-gold/10 px-3 py-2">{excerpt.text || '(empty)'}</blockquote></figure>;
   }
+  const sheet = excerpt.kind === 'sheet';
+  const cell = 'max-w-56 truncate border-b border-r border-line px-2 py-1.5 text-left';
+  return <figure className="grid min-w-0 gap-1">
+    <figcaption className="text-xs text-muted">{sheet ? `Sheet “${excerpt.sheet}”` : `Table ${excerpt.table + 1}`}</figcaption>
+    {/* The frame ends with the cells; a fade on the right says the sheet carries on. */}
+    <div className="relative w-fit max-w-full">
+    <div className="min-w-0 overflow-x-auto rounded-card border border-line">
+      <table className="border-separate border-spacing-0 text-sm">
+        {sheet ? <thead><tr>
+          <th className="border-b border-r border-line bg-surface-raised px-2 py-1" aria-label="Row" />
+          {excerpt.columns.map((col) => <th key={col} scope="col" className="min-w-16 border-b border-r border-line bg-surface-raised px-2 py-1 text-center text-xs font-normal text-muted last:border-r-0">{columnLetter(col)}</th>)}
+        </tr></thead> : null}
+        <tbody>
+          {excerpt.rows.map(({ row, cells }) => <tr key={row}>
+            <th scope="row" className="border-b border-r border-line bg-surface-raised px-2 py-1.5 text-right text-xs font-normal tabular-nums text-muted">{sheet ? row : row + 1}</th>
+            {cells.map((c, k) => <td key={k} title={c.text || undefined}
+              className={`${cell} last:border-r-0 ${c.highlighted ? 'bg-gold/10 font-medium text-text outline outline-2 -outline-offset-2 outline-gold' : 'text-muted'} ${c.formula ? 'italic' : ''}`}>
+              {c.text}
+            </td>)}
+          </tr>)}
+        </tbody>
+      </table>
+    </div>
+      {sheet && excerpt.moreRight ? <div aria-hidden className="pointer-events-none absolute inset-y-px right-px w-12 rounded-r-card bg-gradient-to-r from-transparent to-surface" /> : null}
+    </div>
+    {excerpt.more > 0 ? <p className="text-xs text-muted">and {excerpt.more} more row{excerpt.more === 1 ? '' : 's'} below</p> : null}
+  </figure>;
 }
 
 function IssueList({ title, issues, items, onDecide, collapsed = false }: {
@@ -242,7 +268,7 @@ function IssueCard({ reviewed, items, onDecide }: { reviewed: ReviewedIssue; ite
   const [choosing, setChoosing] = useState<ImportAction | null>(null);
   const [text, setText] = useState(decision?.text ?? '');
   const [reason, setReason] = useState(decision?.reason ?? 'Not needed in the app');
-  const sources = issue.sourceItemIds.map((id) => items.find((i) => i.id === id)).filter((i): i is SourceItem => !!i).slice(0, 6);
+  const excerpts = useMemo(() => buildExcerpts(items, issue.sourceItemIds), [items, issue.sourceItemIds]);
   const choose = (action: ImportAction) => {
     if (action === 'edit' || action === 'exclude') { setChoosing(action); return; }
     onDecide({ issueId: issue.id, action }, issue.id);
@@ -255,10 +281,7 @@ function IssueCard({ reviewed, items, onDecide }: { reviewed: ReviewedIssue; ite
       </div>
       {state === 'open' ? <Badge tone="gold">Needs a choice</Badge> : state === 'resolved' ? <Badge tone="success">Done</Badge> : state === 'note' ? <Badge>Note</Badge> : <Badge tone="raised">Set aside</Badge>}
     </div>
-    {sources.length ? <ul className="grid gap-1 text-xs text-muted">
-      {sources.map((s) => <li key={s.id} className="break-words">{where(s.location)}: <span className="font-mono text-text">{s.displayText ?? s.raw.value ?? '(empty)'}</span>{s.raw.formula ? <> · formula <span className="font-mono">={s.raw.formula}</span> (not run)</> : null}</li>)}
-      {issue.sourceItemIds.length > sources.length ? <li>and {issue.sourceItemIds.length - sources.length} more</li> : null}
-    </ul> : null}
+    {excerpts.length ? <div className="grid gap-2">{excerpts.map((excerpt, k) => <SourceExcerpt key={k} excerpt={excerpt} />)}</div> : null}
     {issue.proposal && actions.includes('accept') ? <p className="text-sm"><span className="text-muted">Suggestion:</span> {issue.proposal}</p> : null}
     {outcome ? <p className="text-sm text-muted">{outcome}</p> : null}
     {error ? <p role="alert" className="text-sm text-danger">{error}</p> : null}

@@ -109,7 +109,12 @@ function weekLabelFor(sheet: Sheet, row: number): Cell | undefined {
     .sort((a, b) => b.row - a.row)[0];
 }
 
-/** Recovers RIR from a cell. Date-converted values become a review issue with a proposal, never a silent fix. */
+/**
+ * Recovers RIR from a cell. The cell sits under an RIR heading, so a date there is a range that
+ * spreadsheet software converted ("1-2" became 2 January): it is read back as month-day and listed
+ * as a note in Review (owner request, 2026-12-04, decision 0083). A date that can't be a sensible
+ * range (12-25, 3-1) still needs a choice.
+ */
 function readRir(cell: Cell, wb: Workbook, acc: ImportAccumulator, exerciseName: string, exerciseId: string): NumericRange | null {
   const id = cellId(cell);
   const target = { exerciseId, column: 'rir' as const };
@@ -117,12 +122,18 @@ function readRir(cell: Cell, wb: Workbook, acc: ImportAccumulator, exerciseName:
     const iso = serialToIsoDate(Number(cell.value), wb.date1904);
     const [, mo, d] = (iso ?? '').split('-').map(Number);
     const plausible = mo !== undefined && d !== undefined && mo <= d && d <= RIR_REVIEW_CEILING;
+    if (plausible) {
+      acc.map(id, 'prescription', 'target.rir');
+      acc.issue('RIR_DATE_CONVERTED', 'info',
+        `RIR for "${exerciseName}" was stored as a date (shown as "${cell.displayText ?? iso}") and was read as the range ${mo}-${d}.`, [id], null, target);
+      return { min: mo, max: d };
+    }
     acc.issue(
       'RIR_DATE_CONVERTED',
       'blocking',
-      `RIR for "${exerciseName}" is stored as a date (serial ${cell.value}, shown as "${cell.displayText ?? iso}"). Spreadsheet software likely converted a range.`,
+      `RIR for "${exerciseName}" is stored as a date (serial ${cell.value}, shown as "${cell.displayText ?? iso}") that doesn't read as an RIR range.`,
       [id],
-      plausible ? `RIR range ${mo}-${d}` : null,
+      null,
       target,
     );
     acc.setRole(id, 'prescription');

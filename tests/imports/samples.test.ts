@@ -29,10 +29,11 @@ sampleSuite('Mesocycle Sample', 'Mesocycle Sample (Google Drive).xlsx', (r) => {
     expect(r.program!.title).toBe('Hypertrophy Mesocycle');
   });
 
-  it('flags exactly the three date-converted RIR cells with a 1-2 proposal', () => {
+  it('reads exactly the three date-converted RIR cells back as 1-2 and notes them', () => {
     const rir = r.issues.filter((i) => i.code === 'RIR_DATE_CONVERTED');
     expect(rir.flatMap((i) => i.sourceItemIds).sort()).toEqual(['Week 1!C15', 'Week 1!C20', 'Week 1!C34']);
-    expect(new Set(rir.map((i) => i.proposal))).toEqual(new Set(['RIR range 1-2']));
+    expect(new Set(rir.map((i) => i.severity))).toEqual(new Set(['info']));
+    expect(rir.every((i) => i.message.includes('range 1-2'))).toBe(true);
     expect(byCell(r, 'Week 1!C15').raw).toMatchObject({ value: '46024.0', numberFormat: 'm-d' });
   });
 

@@ -90,7 +90,7 @@ export function issueActions(issue: ImportIssue): ImportAction[] {
   if (isAlternativeChain(issue)) return ['accept', 'separate'];
   if (issue.code === 'LOAD_UNIT_UNKNOWN') return [];
   const actions: ImportAction[] = [];
-  if (issue.proposal && ['RIR_DATE_CONVERTED', 'PER_SET_TARGETS_AMBIGUOUS', 'EXERCISE_ALTERNATIVE'].includes(issue.code)) actions.push('accept');
+  if (issue.proposal && ['PER_SET_TARGETS_AMBIGUOUS', 'EXERCISE_ALTERNATIVE'].includes(issue.code)) actions.push('accept');
   if (issue.target?.column === 'notes' || isExtraColumn(issue)) actions.push('notes');
   if (issue.code === 'LOAD_ANNOTATION') actions.push('keep');
   if (issue.target && issue.target.column !== 'notes') actions.push('edit');
@@ -147,12 +147,6 @@ function apply(program: ProgramDraft, parsed: ProgramDraft, result: NormalizedIm
       return { program, outcome: 'Kept as separate exercises' };
     }
     case 'accept': {
-      if (issue.code === 'RIR_DATE_CONVERTED') {
-        const m = /(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)/.exec(issue.proposal ?? '');
-        if (!m || !target) return { error: 'There’s no suggestion to use.' };
-        target.exercise.prescription.targets.forEach((t) => { t.rir = { min: Number(m[1]), max: Number(m[2]) }; });
-        return { program, outcome: `RIR ${m[1]}-${m[2]}` };
-      }
       if (issue.code === 'PER_SET_TARGETS_AMBIGUOUS') {
         const values = [...(issue.proposal ?? '').matchAll(/= (\d+(?:\.\d+)?)/g)].map((m) => m[1]!);
         if (!values.length || !issue.target) return { error: 'There’s no suggestion to use.' };

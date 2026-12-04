@@ -2,10 +2,9 @@ import { describe, expect, it } from 'vitest';
 import type { NormalizedImport } from '@/domain/imports/contract';
 import { importFile } from '@/domain/imports/importFile';
 import { defaultReview, draftForSave, issueActions, reviewForCommit, reviewImport, suggestedTitle, type ImportDecision } from '@/domain/imports/review';
-import { buildDocx, buildXlsx, fileProperties, mesocycleDay, type XCell } from './fixtures/build';
+import { buildDocx, buildXlsx, fileProperties, mesocycleDay } from './fixtures/build';
 
 // Decision 0083: Phase A review replays Matt's choices over the parsed file.
-const RIR_AS_DATE: XCell = { n: 46024, style: 'date' };
 const exercises = (p: NonNullable<ReturnType<typeof reviewImport>['program']>) => p.weeks.flatMap((w) => w.days.flatMap((d) => d.sections.flatMap((s) => s.exercises)));
 const issue = (r: NormalizedImport, code: string) => r.issues.find((i) => i.code === code)!;
 const decide = (r: NormalizedImport, decisions: ImportDecision[]) => reviewImport(r, { ...defaultReview(r), decisions });
@@ -13,7 +12,7 @@ const decide = (r: NormalizedImport, decisions: ImportDecision[]) => reviewImpor
 async function mesocycle() {
   const rows = [
     { name: 'Leg Press or', rir: 2, sets: [[450, 12]] as [string | number, string | number][], tempo: '3-1-1' },
-    { name: 'Smith Squat', rir: RIR_AS_DATE, sets: [['90 ds', 8]] as [string | number, string | number][] },
+    { name: 'Smith Squat', rir: 'lots', sets: [['90 ds', 8]] as [string | number, string | number][] },
     { name: 'Leg Curl', rir: '1-2', sets: [[100, 10]] as [string | number, string | number][] },
   ];
   const cells = { B2: 'PROGRAM STYLE:  Legs block', B5: 'Week 1', ...mesocycleDay({ originRow: 7, title: 'Day 1 Legs', rows, insertTempo: true }) };
@@ -27,7 +26,7 @@ describe('import review (Phase A, program only)', () => {
     const state = (code: string) => reviewed.issues.find((i) => i.issue.code === code)!.state;
     expect(state('LOAD_ANNOTATION')).toBe('not_needed');
     expect(state('HISTORY_DATE_REQUIRED')).toBe('not_needed');
-    expect(state('RIR_DATE_CONVERTED')).toBe('open');
+    expect(state('RANGE_UNRECOGNIZED')).toBe('open');
     expect(state('EXERCISE_ALTERNATIVE')).toBe('open');
     expect(reviewed.open).toBe(3);
     expect(reviewed.leftOut).toEqual({ sessions: 1, sets: 3 });
@@ -38,7 +37,7 @@ describe('import review (Phase A, program only)', () => {
     const r = await mesocycle();
     const tempo = r.issues.find((i) => i.message.includes('"Tempo"'))!;
     const reviewed = decide(r, [
-      { issueId: issue(r, 'RIR_DATE_CONVERTED').id, action: 'accept' },
+      { issueId: issue(r, 'RANGE_UNRECOGNIZED').id, action: 'edit', text: '1-2' },
       { issueId: issue(r, 'EXERCISE_ALTERNATIVE').id, action: 'accept' },
       { issueId: tempo.id, action: 'notes' },
     ]);
@@ -47,11 +46,11 @@ describe('import review (Phase A, program only)', () => {
     expect(press).toMatchObject({ name: 'Leg Press', groupId: null, notes: 'Tempo: 3-1-1', alternatives: [{ name: 'Smith Squat' }] });
     expect(press!.prescription.targets[0]!.rir).toEqual({ min: 2, max: 2 });
     // Smith Squat's RIR fix no longer applies once it is an alternative.
-    const rir = reviewed.issues.find((i) => i.issue.code === 'RIR_DATE_CONVERTED')!;
+    const rir = reviewed.issues.find((i) => i.issue.code === 'RANGE_UNRECOGNIZED')!;
     expect(rir.state).toBe('not_needed');
     // Saved choices record why each set-aside blocking issue needs nothing, for the server's check.
     const forCommit = reviewForCommit({ ...defaultReview(r), decisions: [
-      { issueId: rir.issue.id, action: 'accept' }, { issueId: issue(r, 'EXERCISE_ALTERNATIVE').id, action: 'accept' }, { issueId: tempo.id, action: 'notes' },
+      { issueId: rir.issue.id, action: 'edit', text: '1-2' }, { issueId: issue(r, 'EXERCISE_ALTERNATIVE').id, action: 'accept' }, { issueId: tempo.id, action: 'notes' },
     ] }, reviewed);
     const blocking = r.issues.filter((i) => i.severity === 'blocking' && !['HISTORY_DATE_REQUIRED', 'LOAD_UNIT_UNKNOWN'].includes(i.code));
     for (const b of blocking) expect(forCommit.decisions.some((d) => d.issueId === b.id), b.code).toBe(true);
@@ -67,7 +66,7 @@ describe('import review (Phase A, program only)', () => {
     const r = await mesocycle();
     const tempo = r.issues.find((i) => i.message.includes('"Tempo"'))!;
     const reviewed = decide(r, [
-      { issueId: issue(r, 'RIR_DATE_CONVERTED').id, action: 'accept' },
+      { issueId: issue(r, 'RANGE_UNRECOGNIZED').id, action: 'edit', text: '1-2' },
       { issueId: issue(r, 'EXERCISE_ALTERNATIVE').id, action: 'separate' },
       { issueId: tempo.id, action: 'exclude', reason: 'Not used' },
     ]);
@@ -79,8 +78,8 @@ describe('import review (Phase A, program only)', () => {
 
   it('needs a reason to leave something out, and an edit that reads', async () => {
     const r = await mesocycle();
-    const rir = issue(r, 'RIR_DATE_CONVERTED');
-    expect(issueActions(rir)).toEqual(['accept', 'edit', 'exclude']);
+    const rir = issue(r, 'RANGE_UNRECOGNIZED');
+    expect(issueActions(rir)).toEqual(['edit', 'exclude']);
     const noReason = decide(r, [{ issueId: rir.id, action: 'exclude' }]).issues.find((i) => i.issue.id === rir.id)!;
     expect(noReason).toMatchObject({ state: 'open', error: 'Say why it’s left out.' });
     const bad = decide(r, [{ issueId: rir.id, action: 'edit', text: 'lots' }]).issues.find((i) => i.issue.id === rir.id)!;
