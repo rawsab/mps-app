@@ -1,5 +1,10 @@
 # To-do
 
+## Workspace redesign (2026-12-04)
+
+- [x] Implement the screenshot-inspired workspace refresh on `feat/mps-workspace-redesign` (FR-02, FR-03, NFR-06, decision 0085).
+- [ ] Owner visual review in light and dark mode using the checklist in decision 0085.
+
 ## Owner requests, 2026-12-03 (Matt's list: app requests, bugs)
 
 Triaged against the code on 2026-12-03. Matt is non-technical: questions back to him go in plain words. Order agreed: quick fixes, then the live-session view, then PT client recording and preview, then the import (0068) and the rest.

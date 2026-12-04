@@ -182,10 +182,10 @@ function Editor({ program, clientName }: { program: NonNullable<ReturnType<typeo
           }
           actions={program.service === 'mesocycle' && program.current_revision_id ? (
             // Logs belong to the published program, so the link appears once something is published.
-            <ButtonLink to={`/coach/clients/${program.client_id}/programs/${program.id}/log`}><LogIcon /> Client log</ButtonLink>
+            <ButtonLink variant="secondary" to={`/coach/clients/${program.client_id}/programs/${program.id}/log`}><LogIcon /> Client log</ButtonLink>
           ) : undefined}
         />
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-y border-line py-2">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-card bg-surface px-3 py-2">
             <div className="flex flex-wrap items-center gap-3">
               <div className="flex gap-1" role="group" aria-label="Edit history">
                 <Button variant="ghost" disabled={archived || state.publishing || !editor.canUndo} title="Undo (Ctrl/Cmd+Z)"
@@ -220,7 +220,7 @@ function Editor({ program, clientName }: { program: NonNullable<ReturnType<typeo
         <Banners programId={program.id} editor={editor} archived={archived} rejectedCount={rejectedCount} />
 
         <div className="flex flex-wrap items-end justify-between gap-2">
-        <Tabs label="Editor view" idPrefix="editor-tab" panelId="editor-panel" value={view}
+        <Tabs label="Editor view" idPrefix="editor-tab" panelId="editor-panel" value={view} className="min-w-0 max-w-full flex-wrap"
           options={[{ value: 'grid', label: 'Spreadsheet', icon: <SpreadsheetIcon /> }, { value: 'program', label: 'List View', icon: <SectionIcon /> },
             { value: 'session', label: 'Session', icon: <DayIcon /> }, { value: 'preview', label: 'Client preview', icon: <UserIcon /> }]}
           onChange={(next) => setParams((previous) => {

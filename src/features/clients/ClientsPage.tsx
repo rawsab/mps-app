@@ -7,7 +7,7 @@ import type { ServiceKind } from '@/domain/programs/contract';
 import { SERVICE_LABELS, SERVICES } from '@/lib/services';
 import { deviceTimeZone, timeZoneOptions } from '@/lib/timeZones';
 import { friendlyError, NewClientInput, useClients, useCreateClient } from './api';
-import { ClientsOverview } from './ClientsOverview';
+import { ClientsActivityAndMeetings, ClientsOverview, ClientsServiceRequests } from './ClientsOverview';
 import { ClientsTable } from './ClientsTable';
 import { LoadingRegion, Skeleton, SkeletonText, SkeletonRows } from '@/components/Skeleton';
 import { MeetingRowsSkeleton } from '@/features/scheduling/MeetingSkeletons';
@@ -44,9 +44,10 @@ export function ClientsPage() {
   }
 
   return (
-    <div>
+    <div className="@container">
       <PageHeader
         title="Clients"
+        count={clients.data ? { value: clients.data.length, label: clients.data.length === 1 ? 'client record' : 'client records' } : undefined}
         actions={
           isAdmin && !creating ? (
             <Button ref={newButton} onClick={openForm}>
@@ -92,9 +93,11 @@ export function ClientsPage() {
           >
             <div className={`min-h-0 min-w-0 ${dashboardSettled ? '' : 'overflow-hidden'}`}>
               <ClientsOverview rows={clients.data} canInvite={isAdmin} />
+              <ClientsServiceRequests />
             </div>
           </div>
-          <ClientsTable rows={clients.data} isAdmin={isAdmin} />
+          <ClientsTable rows={clients.data} isAdmin={isAdmin} showPreviewLinks={!creating} />
+          <div hidden={creating} inert={creating}><ClientsActivityAndMeetings /></div>
         </>
       ) : null}
     </div>
@@ -105,22 +108,12 @@ export function ClientsPage() {
 function ClientsSkeleton() {
   return (
     <LoadingRegion label="Loading clients">
-      <div className="mb-3.5 grid min-w-0 gap-5 md:grid-cols-2">
-        <Panel>
-          <SkeletonText size="xs" width="w-16" className="mb-2" />
-          <SkeletonRows count={3} leading="avatar" divided />
-        </Panel>
-        <Panel>
-          <SkeletonText size="xs" width="w-24" className="mb-2" />
-          <MeetingRowsSkeleton count={3} dayColumn={false} />
-        </Panel>
-      </div>
-      <div className="mb-5 grid grid-cols-2 gap-x-4 gap-y-3 sm:gap-x-9 lg:grid-cols-3">
+      <div className="mb-5 grid gap-3 @sm:grid-cols-[minmax(0,5fr)_minmax(0,4fr)] @4xl:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_minmax(0,4fr)]">
         {['w-14', 'w-12', 'w-16'].map((width, i) => (
-          <div key={width} className={`min-w-0 py-3 ${i === 2 ? 'col-span-2 lg:col-span-1' : ''}`}>
+          <Panel key={width} padding="sm" tone={i === 0 ? 'featured' : 'default'} className={i === 2 ? '@sm:col-span-2 @4xl:col-span-1' : undefined}>
             <SkeletonText size="xs" width={width} className="mb-2" />
-            <Skeleton className="h-32" />
-          </div>
+            <Skeleton className="h-20" />
+          </Panel>
         ))}
       </div>
       <div className="grid gap-3">
@@ -136,6 +129,16 @@ function ClientsSkeleton() {
         <div className="rounded-card border border-line">
           <SkeletonRows count={6} leading="avatar" divided />
         </div>
+      </div>
+      <div className="mt-6 grid min-w-0 gap-4 md:grid-cols-2">
+        <Panel>
+          <SkeletonText size="xs" width="w-16" className="mb-2" />
+          <SkeletonRows count={3} leading="avatar" divided />
+        </Panel>
+        <Panel>
+          <SkeletonText size="xs" width="w-24" className="mb-2" />
+          <MeetingRowsSkeleton count={3} dayColumn={false} />
+        </Panel>
       </div>
     </LoadingRegion>
   );

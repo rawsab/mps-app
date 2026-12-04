@@ -59,7 +59,7 @@ export function ThisWeek({ clientId, nutrition, mesocycle, today, timeZone }: { 
   });
 
   return (
-    <section aria-labelledby="home-week" className="min-w-0">
+    <section aria-labelledby="home-week" className="@container min-w-0">
       <SectionHeading id="home-week" icon={<ProgressIcon />} className="mb-4">This week</SectionHeading>
       {pending ? (
         <LoadingRegion label="Loading this week" className="flex flex-wrap items-end justify-between gap-6">
@@ -82,15 +82,15 @@ function WeekSummary({ plan, today }: { plan: WeekPlan; today: string }) {
     plan.meetings ? { label: 'Meetings', ...plan.meetings } : null,
   ].filter((t) => t !== null);
   return (
-    <div className="grid items-end gap-x-10 gap-y-6 md:grid-cols-[auto_minmax(0,1fr)] lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,18rem)]">
+    <div className="grid items-end gap-x-6 gap-y-5 @sm:grid-cols-[auto_minmax(0,1fr)] @4xl:grid-cols-[auto_minmax(0,1fr)_minmax(0,18rem)]">
       <div>
-        <p className="text-5xl font-semibold leading-none tabular-nums">{plan.percent}%</p>
+        <p className="text-5xl font-semibold leading-none tracking-tight tabular-nums @md:text-6xl">{plan.percent}%</p>
         <p className="mt-2 text-sm text-muted">of this week’s plan done</p>
       </div>
-      <dl className="grid grid-cols-3 gap-4 sm:gap-6">
+      <dl className="grid grid-cols-[repeat(auto-fit,minmax(3.5rem,1fr))] gap-3">
         {tallies.map((t) => (
           <div key={t.label} className="min-w-0">
-            <dt className="truncate text-xs text-muted">{t.label}</dt>
+            <dt className="text-xs text-muted">{t.label}</dt>
             <dd className="mt-1">
               <p className="text-lg font-semibold leading-tight tabular-nums">{t.done}<span className="text-sm font-medium text-muted"> / {t.planned}</span></p>
               <Meter value={t.done} max={t.planned} label={`${t.label}: ${t.done} of ${t.planned}`} className="mt-1.5" />
@@ -98,7 +98,7 @@ function WeekSummary({ plan, today }: { plan: WeekPlan; today: string }) {
           </div>
         ))}
       </dl>
-      <div className="md:col-span-2 lg:col-span-1"><WeekColumns days={plan.days} today={today} /></div>
+      <div className="@sm:col-span-2 @4xl:col-span-1"><WeekColumns days={plan.days} today={today} /></div>
     </div>
   );
 }
@@ -121,7 +121,7 @@ function WeekColumns({ days, today }: { days: WeekDay[]; today: string }) {
             {d.date > today
               ? <span className="h-3 w-full rounded-t-[4px] border border-b-0 border-dashed border-line" />
               : <span className="w-full rounded-t-[4px] bg-[var(--color-chart-bar)] transition-[height] duration-500 motion-reduce:transition-none"
-                  style={{ height: d.done ? `${(d.done / max) * 100}%` : 0, opacity: d.date === today ? 1 : 0.75 }} />}
+                  style={{ height: d.done ? `${(d.done / max) * 100}%` : 0 }} />}
           </li>
         ))}
         {hovered && plotRef.current ? (

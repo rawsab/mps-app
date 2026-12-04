@@ -78,7 +78,7 @@ function RouteContent() {
 /** The logo, linking to the signed-in person's home ("/" redirects by role). `src` and `className` style the picture. */
 function BrandLink({ src = '/logo/mps-full-logo.png', className, onClick }: { src?: string; className: string; onClick?: () => void }) {
   return (
-    <Link to="/" onClick={onClick} aria-label="Modern Physique Systems, home" className="inline-flex shrink-0 rounded-card">
+    <Link to="/" onClick={onClick} aria-label="Modern Physique Systems, home" className="inline-flex min-w-0 rounded-card">
       <img src={src} alt="" className={`brand-logo ${className}`} />
     </Link>
   );
@@ -86,13 +86,13 @@ function BrandLink({ src = '/logo/mps-full-logo.png', className, onClick }: { sr
 
 function TopBar({ children, leading, className = '', contentWidth = 'max-w-5xl' }: { children?: ReactNode; leading?: ReactNode; className?: string; contentWidth?: string }) {
   return (
-    <header className={`sticky top-0 z-10 border-b border-line bg-ink/90 backdrop-blur-md ${className}`}>
-      <div className={`mx-auto flex ${contentWidth} items-center justify-between gap-3 px-4`}>
-        <div className="flex min-w-0 items-center gap-1">
+    <header className={`sticky top-0 z-10 border-b border-line bg-surface ${className}`}>
+      <div className={`mx-auto flex ${contentWidth} items-center justify-between gap-2 px-4`}>
+        <div className="flex min-w-0 items-center gap-1 [&>button]:shrink-0">
           {leading}
-          <BrandLink className="my-3 h-8 w-auto max-w-[45vw] sm:max-w-none" />
+          <BrandLink className="my-3 h-7 w-auto max-w-full object-contain object-left" />
         </div>
-        <div className="flex items-center gap-1 self-stretch">
+        <div className="flex shrink-0 items-center gap-1 self-stretch">
           {children}
           <ThemeToggle />
           <button
@@ -117,7 +117,7 @@ function ProfileLink({ coach = false, collapsed = false, onNavigate }: { coach?:
   const label = setup ? 'Profile settings: setup required' : 'Profile settings';
   return (
     <NavLink to={coach ? '/coach/profile' : '/profile'} onClick={onNavigate} aria-label={label} title={label}
-      className={`btn-motion flex min-h-11 min-w-11 items-center gap-3 rounded-card text-sm text-text ${coach ? 'hover:bg-surface-raised/60' : 'hover:bg-surface-raised'} ${collapsed ? 'justify-center' : 'px-2 py-2'}`}>
+      className={`btn-motion flex min-h-11 min-w-11 items-center gap-3 rounded-card text-sm text-text hover:bg-surface-raised aria-[current=page]:bg-surface-raised ${collapsed ? 'justify-center' : 'px-2 py-2'}`}>
       <Avatar url={viewer?.avatarUrl} name={viewer?.displayName ?? ''} />
       {coach && !collapsed ? <span className="min-w-0"><span className="block truncate font-medium">{viewer?.displayName || 'Your profile'}</span>{setup ? <span className="block text-xs font-medium text-gold-fg">Setup required</span> : <span className="block text-xs text-muted">Profile settings</span>}</span> : null}
     </NavLink>
@@ -178,13 +178,13 @@ export function ClientLayout() {
         </nav>
         <ProfileLink />
       </TopBar>
-      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[70rem] flex-1 scroll-mt-20 px-4 py-8">
+      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[70rem] flex-1 scroll-mt-20 px-4 py-6 sm:px-6 sm:py-8">
         <RouteContent />
       </main>
-      <LegalFooter className="mx-auto mt-8 w-full max-w-[70rem] px-4 pb-8" />
+      <LegalFooter className="mx-auto mt-8 w-full max-w-[70rem] px-4 pb-8 sm:px-6" />
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-ink/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md sm:hidden"
+        className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] sm:hidden"
       >
         <ul className="mx-auto flex max-w-md justify-around">
           {tabLink(home)}
@@ -371,7 +371,7 @@ function SearchButton({ collapsed = false, onOpen }: { collapsed?: boolean; onOp
   }
   return (
     <button type="button" onClick={onOpen} aria-keyshortcuts={shortcut.aria}
-      className="btn-motion flex min-h-10 w-full items-center gap-3 overflow-hidden whitespace-nowrap rounded-card border border-line px-3 text-sm text-muted hover:border-muted/70 hover:text-text">
+      className="btn-motion flex min-h-10 w-full items-center gap-2.5 whitespace-nowrap rounded-card border border-line bg-ink px-3 text-sm text-muted hover:border-muted/70 hover:text-text pointer-coarse:min-h-11">
       <SearchIcon />
       <span className="flex-1 text-left">Search</span>
       <span className="pointer-coarse:hidden"><Kbd>{shortcut.label}</Kbd></span>
@@ -418,7 +418,7 @@ function NavClientList({ open, onNavigate }: { open: boolean; onNavigate?: () =>
 
 /** Sidebar and drawer links. Collapsed, the label stays as the accessible name and a hover title. */
 const navRowClass = (collapsed: boolean, isActive: boolean) =>
-  `flex min-h-11 items-center gap-3 rounded-card text-sm transition-colors ${collapsed ? 'justify-center' : 'px-3'} ${isActive ? 'bg-surface-raised font-medium text-text' : 'text-muted hover:bg-surface-raised hover:text-text'}`;
+  `relative flex min-h-10 items-center gap-3 rounded-card text-sm transition-colors focus-visible:outline-offset-[-2px] pointer-coarse:min-h-11 ${collapsed ? 'justify-center' : 'px-3'} ${isActive ? 'bg-surface-raised font-medium text-text before:absolute before:start-0 before:h-4 before:w-0.5 before:rounded-full before:bg-gold' : 'text-muted hover:bg-surface-raised hover:text-text'}`;
 
 /** Help sits apart from the main items, just above Profile settings (decision 0057). */
 function HelpLink({ collapsed = false, onNavigate }: { collapsed?: boolean; onNavigate?: () => void }) {
@@ -454,7 +454,7 @@ function CoachNavLinks({ collapsed = false, onNavigate, clientsOpen = false, onT
   return (
     <ul className="flex flex-col gap-1">
       {COACH_ITEMS.map((i, index) => (
-        <li key={i.to} className={`nav-stagger ${i.to === CLIENTS_PATH && expandable ? 'relative' : ''}`} style={{ '--stagger-index': index } as CSSProperties}>
+        <li key={i.to} className={`nav-stagger ${i.to === CLIENTS_PATH && expandable ? 'relative isolate' : ''}`} style={{ '--stagger-index': index } as CSSProperties}>
           <NavLink
             to={i.to}
             onClick={onNavigate}
@@ -475,7 +475,7 @@ function CoachNavLinks({ collapsed = false, onNavigate, clientsOpen = false, onT
           {i.to === CLIENTS_PATH && expandable ? (
             <>
               {/* Beside the link rather than in it, so the row still opens the Clients page. */}
-              <IconButton label="Active clients" size="sm" aria-expanded={clientsOpen} aria-controls={listId} onClick={onToggleClients} className="absolute right-1 top-1">
+              <IconButton label="Active clients" size="sm" aria-expanded={clientsOpen} aria-controls={listId} onClick={onToggleClients} className="absolute right-1 top-1 z-10">
                 <ChevronIcon open={clientsOpen} />
               </IconButton>
               <div id={listId} aria-hidden={!clientsOpen} inert={!clientsOpen} data-open={clientsOpen} className="animated-disclosure-content nav-clients">
@@ -531,7 +531,7 @@ function CoachDrawer({ onClose, onSearch, clientsOpen, onToggleClients }: { onCl
       onClick={(e) => {
         if (e.target === e.currentTarget) dismiss();
       }}
-      className="drawer m-0 h-dvh max-h-none w-72 max-w-[85vw] border-r border-line sidebar-glow bg-ink p-0 text-text backdrop:bg-ink/75"
+      className="drawer m-0 h-dvh max-h-none w-72 max-w-[85vw] border-r border-line bg-surface p-0 text-text backdrop:bg-ink/75"
     >
       <div className="flex h-full flex-col gap-4 p-3">
         <div className="flex items-center justify-between gap-2 pl-2">
@@ -597,7 +597,7 @@ export function CoachLayout() {
         data-stagger={staggering || undefined}
         style={collapsed ? undefined : { width }}
         // The width eases when collapsing, but follows the pointer directly while dragging.
-        className={`sticky top-0 hidden h-dvh shrink-0 flex-col gap-4 border-r border-line sidebar-glow bg-ink py-3 lg:flex ${resizing ? 'select-none' : 'transition-[width] duration-200'} ${collapsed ? 'w-[4.5rem] px-3.5' : 'px-3'}`}
+        className={`sticky top-0 hidden h-dvh shrink-0 flex-col gap-3 border-r border-line bg-surface py-3 lg:flex ${resizing ? 'select-none' : 'transition-[width] duration-200'} ${collapsed ? 'w-[4.5rem] px-3.5' : 'px-3'}`}
       >
         {collapsed ? null : <SidebarResizeHandle width={width} onResize={resize} onDragging={setResizing} />}
         <div className={`flex min-h-11 items-center ${collapsed ? 'justify-center' : 'pl-2'}`}>
@@ -608,7 +608,7 @@ export function CoachLayout() {
           )}
         </div>
         <SearchButton collapsed={collapsed} onOpen={() => setSearchOpen(true)} />
-        <nav aria-label="Coach" className="min-h-0 flex-1 overflow-y-auto">
+        <nav aria-label="Coach" className="min-h-0 flex-1 overflow-y-auto border-t border-line pt-3">
           <CoachNavLinks collapsed={collapsed} clientsOpen={clientsOpen} onToggleClients={toggleClients} />
         </nav>
         <div className="flex flex-col gap-1">
@@ -646,10 +646,10 @@ export function CoachLayout() {
             <SearchIcon />
           </IconButton>
         </TopBar>
-        <main id="main-content" tabIndex={-1} className={`mx-auto w-full ${contentWidth} flex-1 scroll-mt-20 px-4 py-8 lg:scroll-mt-4 lg:px-8 lg:pt-12`}>
+        <main id="main-content" tabIndex={-1} className={`mx-auto w-full ${contentWidth} flex-1 scroll-mt-20 px-4 py-6 sm:px-6 lg:scroll-mt-4 lg:px-8 lg:pt-8`}>
           <RouteContent />
         </main>
-        <LegalFooter className={`mx-auto mt-8 w-full ${contentWidth} px-4 pb-8 lg:px-8`} />
+        <LegalFooter className={`mx-auto mt-8 w-full ${contentWidth} px-4 pb-8 sm:px-6 lg:px-8`} />
       </div>
       {drawerOpen ? (
         <CoachDrawer

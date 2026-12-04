@@ -24,6 +24,7 @@ export function ClientHomePage() {
   const hello = greeting(zonedDateTime(new Date(now), v.timezone).time);
   const nutrition = v.services.includes('nutrition');
   const mesocycle = v.services.includes('mesocycle');
+  const hasTodos = nutrition || mesocycle;
 
   return (
     <div className="grid gap-5">
@@ -31,8 +32,12 @@ export function ClientHomePage() {
         title={firstName ? `${hello}, ${firstName}` : hello}
         subtitle={new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric', timeZone: v.timezone }).format(new Date(now))}
       />
-      {v.client && (nutrition || mesocycle) ? <Panel><ClientTodos clientId={v.client.id} nutrition={nutrition} mesocycle={mesocycle} today={today} /></Panel> : null}
-      {v.client ? <Panel><ThisWeek clientId={v.client.id} nutrition={nutrition} mesocycle={mesocycle} today={today} timeZone={v.timezone} /></Panel> : null}
+      {v.client ? (
+        <div className={`grid gap-5 ${hasTodos ? 'lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]' : ''}`}>
+          {hasTodos ? <Panel><ClientTodos clientId={v.client.id} nutrition={nutrition} mesocycle={mesocycle} today={today} /></Panel> : null}
+          <Panel tone="featured"><ThisWeek clientId={v.client.id} nutrition={nutrition} mesocycle={mesocycle} today={today} timeZone={v.timezone} /></Panel>
+        </div>
+      ) : null}
       <Panel><UpcomingMeeting timeZone={v.timezone} now={now} dateTile /></Panel>
       {v.client ? <HomeBalanceCard clientId={v.client.id} /> : null}
       {v.client && (nutrition || mesocycle) ? (

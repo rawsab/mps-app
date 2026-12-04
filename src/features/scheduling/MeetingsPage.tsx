@@ -77,7 +77,7 @@ export function MeetingsPage() {
       <LoadingRegion label="Loading meetings" className="grid gap-8">
         <div className="-mb-6"><SkeletonHeader subtitle /></div>
         <div className="grid gap-5 md:grid-cols-2">
-          <Panel><SkeletonText size="xs" width="w-24" className="mb-2" /><SkeletonText size="xl" width="w-44" className="mb-3" /><MeetingCardSkeleton actions={2} /></Panel>
+          <Panel tone="featured"><SkeletonText size="xs" width="w-24" className="mb-2" /><SkeletonText size="xl" width="w-44" className="mb-3" /><MeetingCardSkeleton actions={2} /></Panel>
           <Panel><SkeletonText size="xs" width="w-16" className="mb-2" /><MeetingRowsSkeleton count={UPCOMING_COUNT} /></Panel>
         </div>
       </LoadingRegion>
@@ -260,9 +260,9 @@ function AtAGlance({ timeZone }: { timeZone: string }) {
 
   return (
     <div className="grid gap-5 md:grid-cols-2">
-      <Panel>
+      <Panel tone="featured">
         <section aria-labelledby="next-meeting" className="min-w-0">
-          <h2 id="next-meeting" className="mb-2 text-xs font-medium text-muted">Next meeting</h2>
+          <h2 id="next-meeting" className="mb-2 text-sm font-semibold">Next meeting</h2>
           {meetings.isPending ? (
             <LoadingRegion label="Loading meetings">
               <SkeletonText size="xl" width="w-44" className="mb-3" />
@@ -287,7 +287,7 @@ function AtAGlance({ timeZone }: { timeZone: string }) {
       </Panel>
       <Panel>
         <section aria-labelledby="upcoming-meetings" className="min-w-0">
-          <h2 id="upcoming-meetings" className="mb-2 text-xs font-medium text-muted">Upcoming</h2>
+          <h2 id="upcoming-meetings" className="mb-2 text-sm font-semibold">Upcoming</h2>
           {meetings.isPending ? <LoadingRegion label="Loading upcoming meetings"><MeetingRowsSkeleton count={UPCOMING_COUNT} /></LoadingRegion> : null}
           {meetings.data && ahead.length === 0 ? <p className="text-sm text-muted">Nothing upcoming.</p> : null}
           <ul>
@@ -466,9 +466,9 @@ function MeetingCalendar({ timeZone, onSaved }: { timeZone: string; onSaved: (me
   return (
     <section aria-labelledby="meeting-calendar" className="min-w-0">
       <h2 id="meeting-calendar" className="sr-only">Calendar</h2>
-      <div className="mb-3 flex flex-wrap items-center gap-2">
+      <div className="mb-3 flex flex-wrap items-center gap-2 rounded-card bg-surface p-2">
         <Button variant="secondary" onClick={() => go({ date: today })}>Today</Button>
-        <Button variant="secondary" onClick={() => {
+        <Button onClick={() => {
           // The next 15-minute mark from now; any time can be chosen in the dialog.
           const step = SNAP_MINUTES * 60_000;
           setCreating({ startsAt: new Date(Math.ceil(Date.now() / step) * step), durationMinutes: DEFAULT_MINUTES });
