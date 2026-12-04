@@ -3,7 +3,7 @@ import { useViewer } from '@/app/auth';
 import { ColumnTrend } from '@/components/ColumnTrend';
 import { Dialog, DialogBody } from '@/components/Dialog';
 import { CalendarIcon, HistoryIcon, ProgramIcon, ProgressIcon } from '@/components/icons';
-import { Alert, Badge, Button, PageHeader, SectionHeading } from '@/components/ui';
+import { Alert, Badge, Button, PageHeader, Panel, SectionHeading } from '@/components/ui';
 import { MeetingListSkeleton } from '@/features/scheduling/MeetingSkeletons';
 import { LoadingRegion, Skeleton, SkeletonText, SkeletonRows } from '@/components/Skeleton';
 import { isPtSession, ptOutcome, ptStats, type PtOutcome } from '@/domain/scheduling/ptStats';
@@ -30,16 +30,15 @@ export function PersonalTrainingPage() {
   const [open, setOpen] = useState<Meeting | null>(null);
 
   return (
-    <div className="grid gap-8">
+    <div className="grid gap-5">
       <PageHeader title="Personal training" />
-      <YourProgram />
-      <div className="grid gap-6 md:grid-cols-2 md:gap-9">
-        <UpcomingMeeting timeZone={viewer.timezone} now={now} service="personal_training" title="Next session" />
-        {clientId ? <Upcoming clientId={clientId} timeZone={viewer.timezone} now={now} onOpen={setOpen}
-          className="border-t border-line pt-6 md:border-l md:border-t-0 md:pl-9 md:pt-0" /> : null}
+      <Panel><YourProgram /></Panel>
+      <div className="grid gap-5 md:grid-cols-2">
+        <Panel><UpcomingMeeting timeZone={viewer.timezone} now={now} service="personal_training" title="Next session" /></Panel>
+        {clientId ? <Panel><Upcoming clientId={clientId} timeZone={viewer.timezone} now={now} onOpen={setOpen} /></Panel> : null}
       </div>
-      <PtProgress sessions={sessions} isPending={past.isPending} error={past.error} timeZone={viewer.timezone} now={now} />
-      <History sessions={sessions} isPending={past.isPending} error={past.error} timeZone={viewer.timezone} now={now} onOpen={setOpen} />
+      <Panel><PtProgress sessions={sessions} isPending={past.isPending} error={past.error} timeZone={viewer.timezone} now={now} /></Panel>
+      <Panel><History sessions={sessions} isPending={past.isPending} error={past.error} timeZone={viewer.timezone} now={now} onOpen={setOpen} /></Panel>
       {open ? <SessionDialog meeting={open} timeZone={viewer.timezone} now={now} onClose={() => setOpen(null)} /> : null}
     </div>
   );
@@ -122,7 +121,7 @@ function PtProgress({ sessions, isPending, error, timeZone, now }: { sessions: M
   );
 }
 
-function Upcoming({ clientId, timeZone, now, onOpen, className = '' }: { clientId: string; timeZone: string; now: number; onOpen: (meeting: Meeting) => void; className?: string }) {
+function Upcoming({ clientId, timeZone, now, onOpen }: { clientId: string; timeZone: string; now: number; onOpen: (meeting: Meeting) => void }) {
   // Fixed when the page opens, so polling never shifts the query key.
   const [range] = useState(() => {
     const from = new Date();
@@ -132,7 +131,7 @@ function Upcoming({ clientId, timeZone, now, onOpen, className = '' }: { clientI
   // Cancelled sessions stay listed, struck through, so a cancellation never looks like a missing session.
   const upcoming = meetings.data?.filter((m) => isPtSession(m) && new Date(m.startsAt).getTime() + m.durationMinutes * 60_000 > now);
   return (
-    <section aria-labelledby="pt-upcoming" className={`min-w-0 ${className}`}>
+    <section aria-labelledby="pt-upcoming" className="min-w-0">
       <SectionHeading id="pt-upcoming" icon={<CalendarIcon />} className="mb-3">Upcoming <span className="text-sm font-normal text-muted">· next 4 weeks</span></SectionHeading>
       {meetings.isPending ? <LoadingRegion label="Loading sessions"><MeetingListSkeleton count={2} /></LoadingRegion> : null}
       <Alert visible={!!meetings.error} title="Could not load your sessions">{schedulingError(meetings.error)}</Alert>

@@ -5,10 +5,11 @@ import { Button } from './ui';
 
 /**
  * A disclosure of ordinary buttons: Tab navigates actions; Escape returns to the trigger. `sm` for a ⋯ inside a dense list row.
- * With `button`, the trigger is a secondary text button (such as "+ New") and the list opens below its left edge.
+ * With `button`, the trigger is a secondary text button (such as "+ New") and the list opens below its left edge,
+ * or its right edge with `button.alignEnd` (a button at the right of a row).
  */
 export function ActionsMenu({ label, size = 'md', button, children }: {
-  label: string; size?: 'sm' | 'md'; button?: { content: ReactNode; busy?: boolean; disabled?: boolean }; children: ReactNode;
+  label: string; size?: 'sm' | 'md'; button?: { content: ReactNode; busy?: boolean; disabled?: boolean; alignEnd?: boolean }; children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -42,7 +43,7 @@ export function ActionsMenu({ label, size = 'md', button, children }: {
         onClick={(event) => { event.currentTarget.focus(); setOpen((value) => !value); }}>
         <MoreIcon />
       </IconButton>}
-      {open ? <div id={id} aria-label={label} className={`absolute ${button ? 'left-0 mt-1' : 'right-0'} top-full z-30 grid w-52 max-w-[calc(100vw-2rem)] rounded-card border border-line bg-surface p-1 shadow-lg`}
+      {open ? <div id={id} aria-label={label} className={`absolute ${button ? `${button.alignEnd ? 'right-0' : 'left-0'} mt-1` : 'right-0'} top-full z-30 grid w-52 max-w-[calc(100vw-2rem)] rounded-card border border-line bg-surface p-1 shadow-lg`}
         onClick={(event) => {
           if ((event.target as HTMLElement).closest('button')) {
             // Return focus before an action can open a dialog, so its opener remains mounted.

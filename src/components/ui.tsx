@@ -51,6 +51,16 @@ export function Card({ children, className = '', padding = 'md', fill = 'surface
   return <Tag className={`rounded-card border border-line ${fill === 'surface' ? 'bg-surface' : ''} ${space} ${className}`}>{children}</Tag>;
 }
 
+/**
+ * A page section's box (decision 0073). Wrap a whole section, heading included, and space panels
+ * with a grid gap instead of divider lines. Rows inside keep their dividers, with no boxes of their own.
+ * `disclosure` is for an AnimatedDisclosure, whose trigger brings its own height.
+ */
+export function Panel({ children, padding = 'md', className = '' }: { children: ReactNode; padding?: 'md' | 'disclosure'; className?: string }) {
+  const space = { md: 'p-4 sm:p-5', disclosure: 'px-4 py-1 sm:px-5' }[padding];
+  return <div className={`min-w-0 rounded-card border border-line bg-surface/50 ${space} ${className}`}>{children}</div>;
+}
+
 /** The look shared by every text control: ink fill, gold border and ring on focus. Add height, padding and a border colour. */
 export const controlClass = 'rounded-card border bg-ink text-base text-text transition-[border-color,box-shadow] duration-150 placeholder:text-muted/60 focus:border-gold focus:shadow-focus focus:outline-none';
 

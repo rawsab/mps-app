@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useViewer } from '@/app/auth';
 import { ComboboxField } from '@/components/ComboboxField';
 import { PlusIcon } from '@/components/icons';
-import { Alert, Button, Card, EmptyState, PageHeader, TextAreaField, TextField } from '@/components/ui';
+import { Alert, Button, Card, EmptyState, PageHeader, Panel, TextAreaField, TextField } from '@/components/ui';
 import type { ServiceKind } from '@/domain/programs/contract';
 import { SERVICE_LABELS, SERVICES } from '@/lib/services';
 import { deviceTimeZone, timeZoneOptions } from '@/lib/timeZones';
@@ -105,15 +105,15 @@ export function ClientsPage() {
 function ClientsSkeleton() {
   return (
     <LoadingRegion label="Loading clients">
-      <div className="mb-2 grid min-w-0 gap-x-9 border-b border-line md:grid-cols-2">
-        <div className="min-w-0 py-3">
+      <div className="mb-3.5 grid min-w-0 gap-5 md:grid-cols-2">
+        <Panel>
           <SkeletonText size="xs" width="w-16" className="mb-2" />
           <SkeletonRows count={3} leading="avatar" divided />
-        </div>
-        <div className="min-w-0 border-t border-line py-3 md:border-l md:border-t-0 md:pl-9">
+        </Panel>
+        <Panel>
           <SkeletonText size="xs" width="w-24" className="mb-2" />
           <MeetingRowsSkeleton count={3} dayColumn={false} />
-        </div>
+        </Panel>
       </div>
       <div className="mb-5 grid grid-cols-2 gap-x-4 gap-y-3 sm:gap-x-9 lg:grid-cols-3">
         {['w-14', 'w-12', 'w-16'].map((width, i) => (

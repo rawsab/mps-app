@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { ActionItem, ActionsMenu } from '@/components/ActionsMenu';
-import { ChevronIcon, PlusIcon } from '@/components/icons';
+import { ChevronIcon, DoubleCheckIcon, PlusIcon } from '@/components/icons';
 import { Alert, Badge, Button, type BadgeTone } from '@/components/ui';
 import { LoadingRegion, Skeleton, SkeletonText } from '@/components/Skeleton';
 import {
@@ -229,10 +229,11 @@ function StatementRow({ statement, current, overdue, defaultOpen, onOpen, client
                     I’ve paid {label}
                   </Button>
                 ) : (
-                  <Button variant="secondary" onClick={() => onOpen({
+                  // The month is in the heading above; the name repeats it for screen readers, after the visible text.
+                  <Button variant="secondary" aria-label={`Mark month paid (${label})`} onClick={() => onOpen({
                     kind: 'payment',
                     mode: { kind: 'mark', chargeIds: unpaid.map((c) => c.id), amountCents: statement.outstandingCents, label },
-                  })}>Mark {label} paid</Button>
+                  })}><DoubleCheckIcon />Mark month paid</Button>
                 )}
               </div>
             ) : null}

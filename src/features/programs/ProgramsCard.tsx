@@ -57,27 +57,30 @@ export function ProgramsCard({ clientId, clientName, enrollments }: { clientId: 
       <Alert visible={!!programs.error} title="Could not load programs">{programErrorMessage(programs.error)}</Alert>
       {programs.data ? <ProgramList clientId={clientId} clientName={clientName} enrollments={enrollments} all={programs.data} programs={visiblePrograms} /> : null}
       {programs.data && visiblePrograms.length === 0 ? <p className="mb-4 text-sm text-muted">{filter === 'all' ? 'No current programs.' : `No current ${programFilters.find((option) => option.value === filter)?.label.toLowerCase()} programs.`}</p> : null}
-      {archivedCount > 0 ? (
-        <Link to={`/coach/clients/${clientId}/programs${filter === 'all' ? '' : `?type=${filter}`}`} className="mb-4 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-gold-fg">
-          {/* The underline sits on the text, not the bottom of the 44px target. */}
-          <span className="link">Show archived ({archivedCount})</span> <span aria-hidden>→</span>
-        </Link>
-      ) : null}
-      {active.length === 0 ? (
-        <p className="text-sm text-muted">Add a service to create a program.</p>
-      ) : (
-        <div>
-          <ActionsMenu label="New program" button={{ content: <><PlusIcon /> New</>, busy: creating, disabled: offered.length === 0 }}>
-            {offered.map((e) => (
-              <ActionItem key={e.id} onClick={() => e.service === 'nutrition'
-                ? createNutrition.mutate({ enrollmentId: e.id, programId: nutritionCreateIds.current[e.id] ?? (nutritionCreateIds.current[e.id] = crypto.randomUUID()) }, { onSuccess: (id) => { delete nutritionCreateIds.current[e.id]; navigate(`/coach/clients/${clientId}/nutrition/${id}`); } })
-                : create.mutate(e.id, { onSuccess: (id) => navigate(`/coach/clients/${clientId}/programs/${id}`) })}>
-                {e.service === 'mesocycle' ? 'Mesocycle program' : e.service === 'nutrition' ? 'Nutritional program' : 'Personal training program'}
-              </ActionItem>
-            ))}
-          </ActionsMenu>
-        </div>
-      )}
+      {/* Show archived on the left, + New on the right; they wrap onto two lines when there's no room. */}
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        {archivedCount > 0 ? (
+          <Link to={`/coach/clients/${clientId}/programs${filter === 'all' ? '' : `?type=${filter}`}`} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-gold-fg">
+            {/* The underline sits on the text, not the bottom of the 44px target. */}
+            <span className="link">Show archived ({archivedCount})</span> <span aria-hidden>→</span>
+          </Link>
+        ) : null}
+        {active.length === 0 ? (
+          <p className="text-sm text-muted">Add a service to create a program.</p>
+        ) : (
+          <div className="ml-auto">
+            <ActionsMenu label="New program" button={{ content: <><PlusIcon /> New</>, busy: creating, disabled: offered.length === 0, alignEnd: true }}>
+              {offered.map((e) => (
+                <ActionItem key={e.id} onClick={() => e.service === 'nutrition'
+                  ? createNutrition.mutate({ enrollmentId: e.id, programId: nutritionCreateIds.current[e.id] ?? (nutritionCreateIds.current[e.id] = crypto.randomUUID()) }, { onSuccess: (id) => { delete nutritionCreateIds.current[e.id]; navigate(`/coach/clients/${clientId}/nutrition/${id}`); } })
+                  : create.mutate(e.id, { onSuccess: (id) => navigate(`/coach/clients/${clientId}/programs/${id}`) })}>
+                  {e.service === 'mesocycle' ? 'Mesocycle program' : e.service === 'nutrition' ? 'Nutritional program' : 'Personal training program'}
+                </ActionItem>
+              ))}
+            </ActionsMenu>
+          </div>
+        )}
+      </div>
       <Alert visible={!!create.error} className="mt-3" title="Program not created">{programErrorMessage(create.error)}</Alert>
       <Alert visible={!!createNutrition.error} className="mt-3" title="Program not created">{programErrorMessage(createNutrition.error)}</Alert>
     </section>

@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router';
 import { Avatar } from '@/components/Avatar';
-import { Alert, EmptyState, PageHeader } from '@/components/ui';
+import { Alert, EmptyState, PageHeader, Panel } from '@/components/ui';
 import { LoadingRegion, Skeleton, SkeletonHeader } from '@/components/Skeleton';
 import { friendlyError, useClient, useClientPhoto } from '@/features/clients/api';
 import { ClientBillingPanel } from './ClientBilling';
@@ -41,7 +41,7 @@ export function BillingHistoryPage() {
       {back}
       <PageHeader leading={<Avatar url={photo.data} name={c.full_name} className="size-14 sm:size-16" />} title="All statements"
         subtitle={<span className="text-lg font-medium text-text">{c.full_name}</span>} />
-      <ClientBillingPanel clientId={c.id} clientName={c.full_name} heading="Billing" allStatements />
+      <Panel><ClientBillingPanel clientId={c.id} clientName={c.full_name} heading="Billing" allStatements /></Panel>
     </div>
   );
 }

@@ -1,10 +1,9 @@
-import { Card } from '@/components/ui';
 import { LoadingRegion, Skeleton, SkeletonText } from '@/components/Skeleton';
 
 /** A meeting card's shape (avatar, who, when, what), shared by the coach's next meeting and the client's upcoming one. */
 export function MeetingCardSkeleton({ actions = 0 }: { actions?: number }) {
   return (
-    <Card as="div" padding="sm">
+    <div>
       <div className="flex items-start gap-3">
         <Skeleton shape="round" className="size-12 shrink-0" />
         <div className="min-w-0 flex-1">
@@ -18,7 +17,7 @@ export function MeetingCardSkeleton({ actions = 0 }: { actions?: number }) {
           {Array.from({ length: actions }, (_, i) => <Skeleton key={i} className={`h-11 ${i ? 'w-28' : 'w-32'}`} />)}
         </div>
       ) : null}
-    </Card>
+    </div>
   );
 }
 

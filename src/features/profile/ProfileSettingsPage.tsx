@@ -4,8 +4,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useViewer, type Viewer } from '@/app/auth';
 import { Avatar } from '@/components/Avatar';
 import { ComboboxField } from '@/components/ComboboxField';
-import { Alert, Button, Card, PageHeader, TextField } from '@/components/ui';
-import { LoadingRegion, Skeleton, SkeletonHeader, SkeletonCard } from '@/components/Skeleton';
+import { Alert, Button, PageHeader, Panel, TextField } from '@/components/ui';
+import { LoadingRegion, Skeleton, SkeletonHeader } from '@/components/Skeleton';
 import { saveEtransferEmail } from '@/features/billing/api';
 import { AvailabilityCard } from '@/features/scheduling/AvailabilityCard';
 import { deviceTimeZone, timeZoneOptions } from '@/lib/timeZones';
@@ -18,8 +18,8 @@ export function ProfileSettingsPage() {
     return (
       <LoadingRegion label="Loading profile" className="grid gap-5">
         <SkeletonHeader />
-        <SkeletonCard lines={0}><div className="grid gap-4 sm:grid-cols-2">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-11" />)}</div></SkeletonCard>
-        <SkeletonCard lines={0}><Skeleton className="h-11" /></SkeletonCard>
+        <Panel><div className="grid gap-4 sm:grid-cols-2">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-11" />)}</div></Panel>
+        <Panel><Skeleton className="h-11" /></Panel>
       </LoadingRegion>
     );
   }
@@ -143,7 +143,7 @@ function ProfileForm({ viewer }: { viewer: Viewer }) {
       <PageHeader title="Profile settings" subtitle="Manage your personal details, profile picture and time zone." />
       <div className="flex flex-col gap-5">
         <Alert visible={!!message} tone={message?.error ? 'error' : 'success'} onDismiss={() => setMessage(null)}>{message?.text}</Alert>
-        <Card>
+        <Panel>
           <h2 className="mb-4 text-base font-semibold text-text">Profile picture</h2>
           <div className="flex flex-wrap items-center gap-5">
             <Avatar url={viewer.avatarUrl} name={viewer.displayName} className="size-24" />
@@ -157,8 +157,8 @@ function ProfileForm({ viewer }: { viewer: Viewer }) {
               </div>
             </div>
           </div>
-        </Card>
-        <Card>
+        </Panel>
+        <Panel>
           <h2 className="mb-4 text-base font-semibold text-text">Personal details</h2>
           <form onSubmit={(event) => void submit(event)} className="space-y-5" noValidate>
             <fieldset disabled={!!busy} className="min-w-0 space-y-5">
@@ -171,8 +171,8 @@ function ProfileForm({ viewer }: { viewer: Viewer }) {
               <Button type="submit" busy={busy === 'profile'} disabled={!changed.profile}>Save profile</Button>
             </fieldset>
           </form>
-        </Card>
-        <Card>
+        </Panel>
+        <Panel>
           <h2 id="profile-time-zone" className="mb-4 text-base font-semibold text-text">Time zone</h2>
           <form onSubmit={(event) => { event.preventDefault(); void updateTimeZone(String(new FormData(event.currentTarget).get('timezone'))); }} className="space-y-5" noValidate>
             <fieldset disabled={!!busy} className="min-w-0 space-y-5">
@@ -188,9 +188,9 @@ function ProfileForm({ viewer }: { viewer: Viewer }) {
               <Button type="submit" busy={busy === 'timezone'} disabled={!changed.timezone}>Save time zone</Button>
             </fieldset>
           </form>
-        </Card>
+        </Panel>
         {viewer.scheduling ? (
-          <Card>
+          <Panel>
             <h2 id="profile-sessions" className="mb-4 text-base font-semibold text-text">Personal training sessions</h2>
             <form onSubmit={(event) => void submitSessions(event)} className="space-y-5" noValidate>
               <fieldset disabled={!!busy} className="min-w-0 space-y-5">
@@ -201,18 +201,18 @@ function ProfileForm({ viewer }: { viewer: Viewer }) {
                 <Button type="submit" busy={busy === 'sessions'} disabled={!changed.sessions}>Save session settings</Button>
               </fieldset>
             </form>
-          </Card>
+          </Panel>
         ) : null}
         {viewer.scheduling ? <AvailabilityCard /> : null}
         {viewer.client ? (
-          <Card>
+          <Panel>
             <h2 id="profile-billing" className="mb-2 text-base font-semibold text-text">Billing</h2>
             <p className="mb-3 text-sm text-muted">Your balance, charges, prices and payments.</p>
             <Link to="/billing" className="-my-2 inline-flex min-h-11 items-center text-sm text-gold-fg"><span className="link">View billing</span></Link>
-          </Card>
+          </Panel>
         ) : null}
         {viewer.staffRole ? (
-          <Card>
+          <Panel>
             <h2 id="profile-payments" className="mb-4 text-base font-semibold text-text">Payments</h2>
             <form onSubmit={(event) => void submitPayments(event)} className="space-y-5" noValidate>
               <fieldset disabled={!!busy} className="min-w-0 space-y-5">
@@ -222,7 +222,7 @@ function ProfileForm({ viewer }: { viewer: Viewer }) {
                 <Button type="submit" busy={busy === 'payments'} disabled={!changed.payments}>Save e-transfer email</Button>
               </fieldset>
             </form>
-          </Card>
+          </Panel>
         ) : null}
       </div>
     </div>

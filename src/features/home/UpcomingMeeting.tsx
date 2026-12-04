@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import { Avatar } from '@/components/Avatar';
 import { ArrowUpRightIcon, CalendarIcon } from '@/components/icons';
-import { Alert, Badge, Card, SectionHeading } from '@/components/ui';
+import { Alert, Badge, SectionHeading } from '@/components/ui';
 import { MeetingCardSkeleton } from '@/features/scheduling/MeetingSkeletons';
 import { LoadingRegion } from '@/components/Skeleton';
 import type { ServiceKind } from '@/domain/programs/contract';
@@ -43,7 +43,7 @@ export function UpcomingMeeting({ timeZone, now, service, title = 'Upcoming meet
       {meetings.isPending ? <LoadingRegion label="Loading meetings"><MeetingCardSkeleton actions={1} /></LoadingRegion> : null}
       <Alert visible={!!meetings.error} title="Could not load meetings">{schedulingError(meetings.error)}</Alert>
       {meetings.data && !meeting ? (
-        <Card as="div" padding="sm" className="text-sm text-muted">No {service ? 'sessions' : 'meetings'} scheduled. Your coach will add them here.</Card>
+        <p className="text-sm text-muted">No {service ? 'sessions' : 'meetings'} scheduled. Your coach will add them here.</p>
       ) : null}
       {meeting ? <MeetingCard meeting={meeting} timeZone={timeZone} now={now} onSent={(message) => toast.show(message)} /> : null}
     </section>
@@ -58,7 +58,7 @@ function MeetingCard({ meeting, timeZone, now, onSent }: { meeting: Meeting; tim
   const coach = meeting.coachName ?? 'Your coach';
   const photo = useCoachPhoto(meeting.coachAvatarPath);
   return (
-    <Card as="div" padding="sm">
+    <div>
       {/* Who, when and what, laid out like the coach's next-meeting card. */}
       <div className="flex items-start gap-3">
         <Avatar url={photo.data} name={coach} className="size-12 shrink-0" />
@@ -78,7 +78,7 @@ function MeetingCard({ meeting, timeZone, now, onSent }: { meeting: Meeting; tim
         <ChangeButtons meeting={meeting} now={now} onChange={change.change} className="-mr-3 ml-auto" />
       </div>
       {change.dialogs}
-    </Card>
+    </div>
   );
 }
 

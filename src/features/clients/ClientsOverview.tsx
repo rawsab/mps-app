@@ -4,7 +4,7 @@ import { AllClear } from '@/components/AllClear';
 import { Dialog } from '@/components/Dialog';
 import { ScrollStripButtons, useScrollStrip } from '@/components/ScrollStrip';
 import { CheckIcon, CopyIcon, InboxIcon, SendIcon } from '@/components/icons';
-import { Alert, Button } from '@/components/ui';
+import { Alert, Button, Panel } from '@/components/ui';
 import { LoadingRegion, SkeletonRows } from '@/components/Skeleton';
 import { MeetingRowsSkeleton } from '@/features/scheduling/MeetingSkeletons';
 import { ActivityRow } from '@/features/activity/ActivityViews';
@@ -58,9 +58,10 @@ const UPCOMING_LIMIT = 3;
 /** Half for client activity (decision 0025), half for today's meetings (decisions 0026, 0039). */
 function ActivityAndSessions() {
   return (
-    <div className="mb-2 grid min-w-0 gap-x-9 border-b border-line md:grid-cols-2">
-      <ToReviewPanel />
-      <UpcomingSessionsPanel />
+    // mb-3.5 plus the charts' own py-3 makes a 26px gap, as above the Meetings page to-dos.
+    <div className="mb-3.5 grid min-w-0 gap-5 md:grid-cols-2">
+      <Panel><ToReviewPanel /></Panel>
+      <Panel><UpcomingSessionsPanel /></Panel>
     </div>
   );
 }
@@ -72,7 +73,7 @@ function ToReviewPanel() {
   const count = unread.data ?? 0;
 
   return (
-    <section aria-labelledby="clients-to-review" className="min-w-0 py-3">
+    <section aria-labelledby="clients-to-review" className="min-w-0">
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="clients-to-review" className="text-xs font-medium text-muted">
           To review
@@ -102,7 +103,7 @@ function UpcomingSessionsPanel() {
   const visible = today.slice(0, UPCOMING_LIMIT);
 
   return (
-    <section aria-labelledby="clients-upcoming" className="min-w-0 border-t border-line py-3 md:border-l md:border-t-0 md:pl-9">
+    <section aria-labelledby="clients-upcoming" className="min-w-0">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <h2 id="clients-upcoming" className="text-xs font-medium text-muted">Upcoming today</h2>
         <Link to="/coach/meetings" className="-my-3 inline-flex min-h-11 items-center text-sm text-gold-fg"><span className="link">View calendar</span></Link>
@@ -130,7 +131,7 @@ function UpcomingSessionsPanel() {
           ))}
         </ul>
       ) : null}
-      {today.length > visible.length ? <p className="mb-2 mt-2 text-xs text-muted">+{today.length - visible.length} more today</p> : null}
+      {today.length > visible.length ? <p className="mt-2 text-xs text-muted">+{today.length - visible.length} more today</p> : null}
       {openMeeting ? (
         <MeetingDialogHost key={openMeeting} meetingId={openMeeting} onClose={() => setOpenMeeting(null)}
           onSaved={(message, options) => { setOpenMeeting(null); toast.show(message, options); }} />
@@ -150,13 +151,13 @@ export function ClientsOverview({ rows, canInvite }: { rows: ClientRow[]; canInv
     <>
     <ActivityAndSessions />
     <div className="mb-5 grid grid-cols-[3fr_4fr] gap-x-4 gap-y-3 sm:grid-cols-[auto_auto] sm:justify-start sm:gap-x-9 lg:justify-stretch lg:grid-cols-[3fr_4fr_minmax(16rem,3fr)]">
-      <Panel title="Services">
+      <OverviewPanel title="Services">
         <ColumnChart total={overview.total} items={SERVICES.map((s) => ({ label: SERVICE_SHORT_LABELS[s], count: overview.services[s] }))} />
-      </Panel>
-      <Panel title="Status">
+      </OverviewPanel>
+      <OverviewPanel title="Status">
         <ColumnChart total={overview.total} items={ALL_STATUSES.map((s) => ({ label: STATUS_LABELS[s], count: overview.statuses[s], color: STATUS_BAR_COLORS[s], badge: statusBadge(s) }))} />
-      </Panel>
-      <Panel title="Follow up" id="clients-follow-up" className="col-span-2 lg:col-span-1">
+      </OverviewPanel>
+      <OverviewPanel title="Follow up" id="clients-follow-up" className="col-span-2 lg:col-span-1">
         {overview.notInvited.length === 0 && overview.inviteUnaccepted.length === 0 ? (
           <div role="status" className="flex items-center gap-3 py-1">
             <span className="text-muted opacity-50"><InboxIcon className="size-11 shrink-0" /></span>
@@ -181,7 +182,7 @@ export function ClientsOverview({ rows, canInvite }: { rows: ClientRow[]; canInv
             })}
           </ul>
         )}
-      </Panel>
+      </OverviewPanel>
       {open ? <FollowUpDialog kind={open.kind} ids={open.ids} rows={rows} canInvite={canInvite} onClose={() => setOpen(null)} /> : null}
     </div>
     <ServiceRequestsPanel />
@@ -189,7 +190,8 @@ export function ClientsOverview({ rows, canInvite }: { rows: ClientRow[]; canInv
   );
 }
 
-function Panel({ title, id, className = '', children }: { title: string; id?: string; className?: string; children: ReactNode }) {
+/** One of the overview's charts or lists. Not boxed (owner choice, decision 0073). */
+function OverviewPanel({ title, id, className = '', children }: { title: string; id?: string; className?: string; children: ReactNode }) {
   return (
     <section aria-label={title} className={`min-w-0 py-3 ${className}`}>
       <h2 id={id} className="mb-2 text-xs font-medium text-muted">{title}</h2>

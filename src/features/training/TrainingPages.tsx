@@ -4,7 +4,7 @@ import { DisclosureSummary } from '@/components/DisclosureSummary';
 import { UseNotice } from '@/components/LegalFooter';
 import { CheckCircleIcon, SectionIcon, SpreadsheetIcon } from '@/components/icons';
 import { Chip, Tabs } from '@/components/controls';
-import { Alert, Badge, Button, EmptyState, PageHeader } from '@/components/ui';
+import { Alert, Badge, Button, EmptyState, PageHeader, Panel } from '@/components/ui';
 import { LoadingRegion, Skeleton, SkeletonHeader, SkeletonRows, SkeletonTable } from '@/components/Skeleton';
 import { dayView, locateDay, prescriptionView, weekSummaries, type DayBlock, type DayView } from '@/domain/programs/clientView';
 import type { Exercise, ProgramDraft, ServiceKind } from '@/domain/programs/contract';
@@ -32,17 +32,22 @@ export function ProgramListPage({ service }: { service: TrainingService }) {
   return (
     <div>
       <PageHeader title={SERVICE_SHORT_LABELS[service]} />
-      {programs.isPending ? <LoadingRegion label="Loading programs"><SkeletonRows count={2} leading="avatar" size="lg" divided /></LoadingRegion> : null}
+      {programs.isPending ? <LoadingRegion label="Loading programs"><Panel><SkeletonRows count={2} leading="avatar" size="lg" divided /></Panel></LoadingRegion> : null}
       <Alert visible={!!programs.error} title="Could not load your programs">{trainingErrorMessage(programs.error)}</Alert>
       {listed?.length === 0 ? (
-        <EmptyState title="No program yet">Your coach hasn’t published a program for you. It will appear here once they do.</EmptyState>
+        <>
+          <EmptyState title="No program yet">Your coach hasn’t published a program for you. It will appear here once they do.</EmptyState>
+          <ArchivedPrograms service={service} className="mt-6" />
+        </>
       ) : null}
       {listed?.length ? (
-        <ul className="divide-y divide-line">
-          {listed.map((p) => <PublishedProgramRow key={p.programId} program={p} />)}
-        </ul>
+        <Panel>
+          <ul className="divide-y divide-line">
+            {listed.map((p) => <PublishedProgramRow key={p.programId} program={p} />)}
+          </ul>
+          <ArchivedPrograms service={service} className="mt-3" />
+        </Panel>
       ) : null}
-      <ArchivedPrograms service={service} className="mt-6" />
     </div>
   );
 }
@@ -405,20 +410,22 @@ function Notes({ title, body }: { title: string; body: string }) {
 
 function Resources({ program }: { program: ProgramDraft }) {
   return (
-    <section aria-labelledby="program-resources" className="mt-8 border-t border-line pt-4">
-      <h2 id="program-resources" className="mb-3 text-lg font-semibold">Resources</h2>
-      <ul className="grid gap-8">
-        {program.resources.map((r) => (
-          <li key={r.id}>
-            {r.url ? (
-              <a href={r.url} target="_blank" rel="noopener noreferrer" className="font-medium text-gold-fg underline-offset-2 hover:underline">
-                {r.title}<span aria-hidden> ↗</span><span className="sr-only"> (opens in a new tab)</span>
-              </a>
-            ) : <p className="font-medium">{r.title}</p>}
-            {r.body.trim() ? <ResourceBody body={r.body} label={r.title} /> : null}
-          </li>
-        ))}
-      </ul>
-    </section>
+    <Panel className="mt-8">
+      <section aria-labelledby="program-resources">
+        <h2 id="program-resources" className="mb-3 text-lg font-semibold">Resources</h2>
+        <ul className="grid gap-8">
+          {program.resources.map((r) => (
+            <li key={r.id}>
+              {r.url ? (
+                <a href={r.url} target="_blank" rel="noopener noreferrer" className="font-medium text-gold-fg underline-offset-2 hover:underline">
+                  {r.title}<span aria-hidden> ↗</span><span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              ) : <p className="font-medium">{r.title}</p>}
+              {r.body.trim() ? <ResourceBody body={r.body} label={r.title} /> : null}
+            </li>
+          ))}
+        </ul>
+      </section>
+    </Panel>
   );
 }

@@ -96,7 +96,7 @@ export function MeetingsCard({ clientId, heading, focusMeetingId, onFocusClosed 
         {canSchedule ? (
           <div className="flex flex-wrap gap-2">
             <Button variant="secondary" onClick={() => setOpen({ kind: 'new' })}><PlusIcon />Add meeting</Button>
-            <Button variant="secondary" onClick={() => setOpen({ kind: 'pattern' })}>Repeat meetings</Button>
+            <Button variant="secondary" onClick={() => setOpen({ kind: 'pattern' })}><PlusIcon />Repeat meetings</Button>
           </div>
         ) : null}
       </div>

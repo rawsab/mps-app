@@ -9,7 +9,7 @@ import { useClient, useClientPhoto } from '@/features/clients/api';
 import { programPath } from '@/features/programs/CurrentProgram';
 import { SERVICE_SHORT_LABELS } from '@/lib/services';
 import { Checkbox, SegmentedControl } from '@/components/controls';
-import { Alert, Badge, Card, Button, PageHeader } from '@/components/ui';
+import { Alert, Badge, Button, PageHeader, Panel } from '@/components/ui';
 import { LoadingRegion, SkeletonText, SkeletonHeader } from '@/components/Skeleton';
 import { timeOffOn } from '@/domain/scheduling/availability';
 import { meetingConflicts } from '@/domain/scheduling/conflicts';
@@ -135,7 +135,8 @@ function MeetingTodos({ timeZone }: { timeZone: string }) {
     <div className="collapsible" data-collapsed={empty || undefined} inert={empty}>
       <div className="min-h-0 min-w-0 overflow-hidden">
         {/* No row gap: stacked, Record attendance carries its own top spacing, so it folds away with it. */}
-        <div className={`mt-8 grid border-t border-line pt-3 lg:gap-x-9 ${both ? 'lg:grid-cols-2' : ''}`}>
+        {/* Not boxed (owner choice, decision 0073); the boxes above already set it apart, so no top rule. */}
+        <div className={`mt-6.5 grid lg:gap-x-9 ${both ? 'lg:grid-cols-2' : ''}`}>
           {hasRequests ? <MeetingRequests requests={requests.data} timeZone={timeZone} /> : null}
           {/*
             Always mounted, so its Undo notice outlives the last row. When it empties it folds away
@@ -220,20 +221,22 @@ function MeetingConflicts({ timeZone }: { timeZone: string }) {
   const coaches = new Set(conflicts.map((conflict) => conflict.coachId)).size;
   if (!conflicts.length) return null;
   return (
-    <section aria-labelledby="meeting-conflicts" className="mt-8 min-w-0 border-t border-line pt-3">
-      <h2 id="meeting-conflicts" className="mb-2 flex items-center gap-2 text-xs font-medium text-muted">
-        <span className="text-danger"><CautionIcon /></span>Conflicts
-        <span className="text-danger">{conflicts.length} {conflicts.length === 1 ? 'overlap' : 'overlaps'}</span>
-      </h2>
-      <p className="mb-3 text-xs text-muted">Meetings with the same coach at the same time, in the next 100 days. Move or cancel one to clear it.</p>
-      <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-        {conflicts.map((conflict) => (
-          <li key={conflict.meetings.map((m) => m.id).join(':')} className="min-w-0">
-            <ConflictCard conflict={conflict} timeZone={timeZone} showCoach={coaches > 1} meetingHref={meetingHref} />
-          </li>
-        ))}
-      </ul>
-    </section>
+    <Panel className="mt-5">
+      <section aria-labelledby="meeting-conflicts" className="min-w-0">
+        <h2 id="meeting-conflicts" className="mb-2 flex items-center gap-2 text-xs font-medium text-muted">
+          <span className="text-danger"><CautionIcon /></span>Conflicts
+          <span className="text-danger">{conflicts.length} {conflicts.length === 1 ? 'overlap' : 'overlaps'}</span>
+        </h2>
+        <p className="mb-3 text-xs text-muted">Meetings with the same coach at the same time, in the next 100 days. Move or cancel one to clear it.</p>
+        <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {conflicts.map((conflict) => (
+            <li key={conflict.meetings.map((m) => m.id).join(':')} className="min-w-0">
+              <ConflictCard conflict={conflict} timeZone={timeZone} showCoach={coaches > 1} meetingHref={meetingHref} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    </Panel>
   );
 }
 
@@ -250,55 +253,59 @@ function AtAGlance({ timeZone }: { timeZone: string }) {
   const moreToday = ahead.slice(UPCOMING_COUNT).filter((m) => zonedDateTime(m.startsAt, timeZone).date === today).length;
 
   return (
-    <div className="grid gap-6 md:grid-cols-2 md:gap-9">
-      <section aria-labelledby="next-meeting" className="min-w-0">
-        <h2 id="next-meeting" className="mb-2 text-xs font-medium text-muted">Next meeting</h2>
-        {meetings.isPending ? (
-          <LoadingRegion label="Loading meetings">
-            <SkeletonText size="xl" width="w-44" className="mb-3" />
-            <MeetingCardSkeleton actions={2} />
-          </LoadingRegion>
-        ) : null}
-        <Alert visible={!!meetings.error} title="Could not load meetings">{schedulingError(meetings.error)}</Alert>
-        {running ? (
-          <div role="status" aria-live="polite">
-            <p className="text-2xl font-semibold leading-tight text-text">Join meeting with {running.clientName}</p>
-            <NextMeetingCard meeting={running} timeZone={timeZone} />
-          </div>
-        ) : null}
-        {meetings.data && next && !running ? (
-          <div role="status" aria-live="polite">
-            <p className="text-2xl font-semibold leading-tight text-text">{wait === 'less than a minute' ? 'In less than a minute' : `In ${wait}`}</p>
-            <NextMeetingCard meeting={next} timeZone={timeZone} />
-          </div>
-        ) : null}
-        {meetings.data && !next ? <p className="text-sm text-muted">No meetings scheduled in the next 100 days.</p> : null}
-      </section>
-      <section aria-labelledby="upcoming-meetings" className="min-w-0 border-t border-line pt-4 md:border-l md:border-t-0 md:pl-9 md:pt-0">
-        <h2 id="upcoming-meetings" className="mb-2 text-xs font-medium text-muted">Upcoming</h2>
-        {meetings.isPending ? <LoadingRegion label="Loading upcoming meetings"><MeetingRowsSkeleton count={UPCOMING_COUNT} /></LoadingRegion> : null}
-        {meetings.data && ahead.length === 0 ? <p className="text-sm text-muted">Nothing upcoming.</p> : null}
-        <ul>
-          {ahead.slice(0, UPCOMING_COUNT).map((meeting) => (
-            <li key={meeting.id}>
-              <Link to={meetingHref(meeting.id)} className="row-link group flex min-h-11 min-w-0 items-center gap-3 rounded-card py-2 pl-2 pr-2 hover:bg-surface-raised">
-                <span aria-hidden className="w-1 shrink-0 self-stretch rounded-full bg-gold" />
-                <span className="w-24 shrink-0 text-sm">
-                  <span className="block font-medium">{sessionDay(meeting.startsAt, timeZone)}</span>
-                  <span className="block tabular-nums text-muted">{sessionTime(meeting.startsAt, timeZone)}</span>
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium">{meeting.clientName}</span>
-                  <span className="block truncate text-xs text-muted">{meeting.durationMinutes} min · {meetingLabel(meeting)}</span>
-                </span>
-                <RequestBadge request={meeting.request} />
-                <span aria-hidden className="text-xs text-muted group-hover:text-text">→</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-        {moreToday > 0 ? <p className="mt-1 pl-2 text-xs text-muted">+{moreToday} more {moreToday === 1 ? 'meeting' : 'meetings'} today</p> : null}
-      </section>
+    <div className="grid gap-5 md:grid-cols-2">
+      <Panel>
+        <section aria-labelledby="next-meeting" className="min-w-0">
+          <h2 id="next-meeting" className="mb-2 text-xs font-medium text-muted">Next meeting</h2>
+          {meetings.isPending ? (
+            <LoadingRegion label="Loading meetings">
+              <SkeletonText size="xl" width="w-44" className="mb-3" />
+              <MeetingCardSkeleton actions={2} />
+            </LoadingRegion>
+          ) : null}
+          <Alert visible={!!meetings.error} title="Could not load meetings">{schedulingError(meetings.error)}</Alert>
+          {running ? (
+            <div role="status" aria-live="polite">
+              <p className="text-2xl font-semibold leading-tight text-text">Join meeting with {running.clientName}</p>
+              <NextMeetingCard meeting={running} timeZone={timeZone} />
+            </div>
+          ) : null}
+          {meetings.data && next && !running ? (
+            <div role="status" aria-live="polite">
+              <p className="text-2xl font-semibold leading-tight text-text">{wait === 'less than a minute' ? 'In less than a minute' : `In ${wait}`}</p>
+              <NextMeetingCard meeting={next} timeZone={timeZone} />
+            </div>
+          ) : null}
+          {meetings.data && !next ? <p className="text-sm text-muted">No meetings scheduled in the next 100 days.</p> : null}
+        </section>
+      </Panel>
+      <Panel>
+        <section aria-labelledby="upcoming-meetings" className="min-w-0">
+          <h2 id="upcoming-meetings" className="mb-2 text-xs font-medium text-muted">Upcoming</h2>
+          {meetings.isPending ? <LoadingRegion label="Loading upcoming meetings"><MeetingRowsSkeleton count={UPCOMING_COUNT} /></LoadingRegion> : null}
+          {meetings.data && ahead.length === 0 ? <p className="text-sm text-muted">Nothing upcoming.</p> : null}
+          <ul>
+            {ahead.slice(0, UPCOMING_COUNT).map((meeting) => (
+              <li key={meeting.id}>
+                <Link to={meetingHref(meeting.id)} className="row-link group flex min-h-11 min-w-0 items-center gap-3 rounded-card py-2 pl-2 pr-2 hover:bg-surface-raised">
+                  <span aria-hidden className="w-1 shrink-0 self-stretch rounded-full bg-gold" />
+                  <span className="w-24 shrink-0 text-sm">
+                    <span className="block font-medium">{sessionDay(meeting.startsAt, timeZone)}</span>
+                    <span className="block tabular-nums text-muted">{sessionTime(meeting.startsAt, timeZone)}</span>
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-medium">{meeting.clientName}</span>
+                    <span className="block truncate text-xs text-muted">{meeting.durationMinutes} min · {meetingLabel(meeting)}</span>
+                  </span>
+                  <RequestBadge request={meeting.request} />
+                  <span aria-hidden className="text-xs text-muted group-hover:text-text">→</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {moreToday > 0 ? <p className="mt-1 pl-2 text-xs text-muted">+{moreToday} more {moreToday === 1 ? 'meeting' : 'meetings'} today</p> : null}
+        </section>
+      </Panel>
     </div>
   );
 }
@@ -365,14 +372,14 @@ const joinCall = (meeting: Meeting) => meeting.meetingUrl ? (
 function NextMeetingCard({ meeting, timeZone }: { meeting: Meeting; timeZone: string }) {
   const meetingHref = useMeetingHref();
   return (
-    <Card as="div" padding="sm" className="mt-3">
+    <div className="mt-3">
       <MeetingSummary meeting={meeting} timeZone={timeZone} />
       <div className="mt-3 flex flex-wrap gap-2">
         <Link to={meetingHref(meeting.id)} className="inline-flex min-h-11 items-center rounded-card border border-line bg-surface-raised px-4 text-sm font-medium hover:border-muted/70">Open meeting</Link>
         <Link to={`/coach/clients/${meeting.clientId}`} className="inline-flex min-h-11 items-center rounded-card px-4 text-sm font-medium text-muted hover:bg-surface-raised hover:text-text">Client page</Link>
         {joinCall(meeting)}
       </div>
-    </Card>
+    </div>
   );
 }
 

@@ -3,8 +3,8 @@ import { Link, useSearchParams } from 'react-router';
 import { useViewer } from '@/app/auth';
 import { Chip, IconButton } from '@/components/controls';
 import { Dialog, DialogBody } from '@/components/Dialog';
-import { ArrowUpRightIcon, BillingIcon, CautionIcon, ChevronIcon } from '@/components/icons';
-import { Alert, Badge, Button, EmptyState, PageHeader, SectionTitle, TextField } from '@/components/ui';
+import { ArrowUpRightIcon, BillingIcon, CautionIcon, ChevronIcon, SettingsIcon } from '@/components/icons';
+import { Alert, Badge, Button, EmptyState, PageHeader, Panel, SectionTitle, TextField } from '@/components/ui';
 import { LoadingRegion, Skeleton, SkeletonText, SkeletonRows } from '@/components/Skeleton';
 import { periodLabel, sessionTypeLabel, serviceRateLabel, type ServiceRateKey } from '@/domain/billing/billing';
 import { centsToInput, formatCents, parseDollars } from '@/domain/billing/money';
@@ -62,13 +62,13 @@ export function BillingPage() {
   return (
     <div>
       <PageHeader title="Billing" subtitle="Charges and payments for your clients, in CAD. Payments count once you record them."
-        actions={isAdmin ? <Button variant="secondary" onClick={() => setSettingsOpen(true)}>Default prices</Button> : null} />
+        actions={isAdmin ? <Button variant="secondary" onClick={() => setSettingsOpen(true)}><SettingsIcon className="size-4 shrink-0" />Default prices</Button> : null} />
       {overview.isPending ? <BillingOverviewSkeleton /> : null}
       <Alert visible={!!overview.error} title="Could not load billing">{billingError(overview.error)}</Alert>
 
       {overview.data ? (
-        <div className="grid gap-8">
-          <dl className="grid grid-cols-2 gap-x-4 gap-y-5 border-b border-line pb-8 lg:grid-cols-4">
+        <div className="grid gap-5">
+          <dl className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
             <Tile label="Outstanding" value={formatCents(owing.reduce((sum, c) => sum + c.summary.balanceCents, 0))}
               detail={`${owing.length} ${owing.length === 1 ? 'client' : 'clients'} owing`} />
             <Tile label="From previous months" value={formatCents(clients.reduce((sum, c) => sum + c.summary.carriedOverCents, 0))} detail="Unpaid before this month" />
@@ -84,37 +84,41 @@ export function BillingPage() {
           {notices.data?.length ? <ReportedPayments notices={notices.data} onDone={setReportedDone} /> : null}
           {needsPrice.data?.length ? <NeedsPrice sessions={needsPrice.data} /> : null}
 
-          <div className="grid min-w-0 items-start gap-8 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
-            <section aria-labelledby="billing-clients" className={`min-w-0 ${selected ? 'hidden lg:block' : ''}`}>
-              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                <h2 id="billing-clients" className="text-lg font-semibold">Clients</h2>
-                <div role="group" aria-label="Show clients" className="flex gap-1.5">
-                  {FILTERS.map((f) => <Chip key={f.value} pressed={filter === f.value} onClick={() => { setFilter(f.value); setShownFirst(null); }}>{f.label}</Chip>)}
+          <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+            <Panel className={selected ? 'hidden lg:block' : ''}>
+              <section aria-labelledby="billing-clients" className="min-w-0">
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                  <h2 id="billing-clients" className="text-lg font-semibold">Clients</h2>
+                  <div role="group" aria-label="Show clients" className="flex gap-1.5">
+                    {FILTERS.map((f) => <Chip key={f.value} pressed={filter === f.value} onClick={() => { setFilter(f.value); setShownFirst(null); }}>{f.label}</Chip>)}
+                  </div>
                 </div>
-              </div>
-              {shown.length ? (
-                <ul className="divide-y divide-line rounded-card border border-line">
-                  {shown.map((client) => <ClientRow key={client.clientId} client={client} selected={client.clientId === current} onSelect={() => select(client.clientId)} />)}
-                </ul>
-              ) : (
-                <p className="text-sm text-muted">{clients.length ? (filter === 'owing' ? 'Nobody owes anything right now.' : 'No clients are in credit.') : 'No clients with services or charges yet.'}</p>
-              )}
-            </section>
+                {shown.length ? (
+                  <ul className="divide-y divide-line">
+                    {shown.map((client) => <ClientRow key={client.clientId} client={client} selected={client.clientId === current} onSelect={() => select(client.clientId)} />)}
+                  </ul>
+                ) : (
+                  <p className="text-sm text-muted">{clients.length ? (filter === 'owing' ? 'Nobody owes anything right now.' : 'No clients are in credit.') : 'No clients with services or charges yet.'}</p>
+                )}
+              </section>
+            </Panel>
 
             <div className={`min-w-0 ${selected ? '' : 'hidden lg:block'}`}>
               {chosen ? (
                 <>
                   {selected ? (
-                    <Button variant="ghost" className="-ml-3 mb-2 lg:hidden" onClick={() => select(null)}><span aria-hidden>←</span>All clients</Button>
+                    <Button variant="ghost" className="mb-2 lg:hidden" onClick={() => select(null)}><span aria-hidden>←</span>All clients</Button>
                   ) : null}
                   {/* The name links to the client's page. */}
-                  <ClientBillingPanel key={chosen.clientId} clientId={chosen.clientId} clientName={chosen.fullName}
-                    heading={<span className="flex items-center gap-2"><SectionTitle icon={<BillingIcon />}>
-                      <Link to={`/coach/clients/${chosen.clientId}`} className="inline-flex items-center gap-1 text-text hover:text-gold-fg"
-                        title={`Open ${chosen.fullName}’s page`}>
-                        <span className="link">{chosen.fullName}</span><ArrowUpRightIcon />
-                      </Link>
-                    </SectionTitle></span>} />
+                  <Panel>
+                    <ClientBillingPanel key={chosen.clientId} clientId={chosen.clientId} clientName={chosen.fullName}
+                      heading={<span className="flex items-center gap-2"><SectionTitle icon={<BillingIcon />}>
+                        <Link to={`/coach/clients/${chosen.clientId}`} className="inline-flex items-center gap-1 text-text hover:text-gold-fg"
+                          title={`Open ${chosen.fullName}’s page`}>
+                          <span className="link">{chosen.fullName}</span><ArrowUpRightIcon />
+                        </Link>
+                      </SectionTitle></span>} />
+                  </Panel>
                 </>
               ) : (
                 <EmptyState title={filter === 'credit' ? 'No one is in credit' : 'Nothing owing'}>
@@ -201,11 +205,11 @@ function NeedsPrice({ sessions }: { sessions: SessionNeedingPrice[] }) {
 
 function Tile({ label, value, detail }: { label: string; value: string; detail: string }) {
   return (
-    <div className="min-w-0">
+    <Panel>
       <dt className="text-sm text-muted">{label}</dt>
       <dd className="mt-1 text-2xl font-semibold tabular-nums">{value}</dd>
       <dd className="mt-0.5 text-xs text-muted">{detail}</dd>
-    </div>
+    </Panel>
   );
 }
 
@@ -218,7 +222,7 @@ function ClientRow({ client, selected, onSelect }: { client: OverviewClient; sel
   return (
     <li>
       <button type="button" aria-current={selected || undefined} onClick={onSelect}
-        className={`flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-raised ${selected ? 'bg-surface-raised' : ''}`}>
+        className={`flex w-full items-start gap-3 rounded-card px-3 py-3 text-left transition-colors hover:bg-surface-raised ${selected ? 'bg-surface-raised' : ''}`}>
         <span className="min-w-0 flex-1">
           <span className="block truncate font-medium">{client.fullName}</span>
           <span className="block text-xs text-muted">{details.join(' · ') || 'No charges yet'}</span>
@@ -239,26 +243,26 @@ function ClientRow({ client, selected, onSelect }: { client: OverviewClient; sel
 /** Tiles, then the client list beside one client's billing, while the overview loads. */
 function BillingOverviewSkeleton() {
   return (
-    <LoadingRegion label="Loading billing" className="grid gap-8">
-      <div className="grid grid-cols-2 gap-x-4 gap-y-5 border-b border-line pb-8 lg:grid-cols-4">
+    <LoadingRegion label="Loading billing" className="grid gap-5">
+      <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
         {['w-24', 'w-36', 'w-28', 'w-32'].map((width) => (
-          <div key={width}>
+          <Panel key={width}>
             <SkeletonText width={width} />
             <SkeletonText size="xl" width="w-24" className="mt-1" />
             <SkeletonText size="xs" width="w-28" className="mt-0.5" />
-          </div>
+          </Panel>
         ))}
       </div>
-      <div className="grid min-w-0 items-start gap-8 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
-        <div className="min-w-0">
+      <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+        <Panel>
           <div className="mb-2 flex min-h-11 items-center"><SkeletonText size="lg" width="w-20" className="w-20" /></div>
-          <div className="rounded-card border border-line"><SkeletonRows count={5} divided /></div>
-        </div>
-        <div className="hidden min-w-0 gap-5 lg:grid">
+          <SkeletonRows count={5} divided />
+        </Panel>
+        <Panel className="hidden gap-5 lg:grid">
           <SkeletonText size="lg" width="w-40" />
           <Skeleton className="h-[5.75rem]" />
           <Skeleton className="h-32" />
-        </div>
+        </Panel>
       </div>
     </LoadingRegion>
   );

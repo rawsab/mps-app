@@ -2,9 +2,9 @@ import { Fragment } from 'react';
 import { Avatar } from '@/components/Avatar';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { Chip } from '@/components/controls';
-import { Alert, Badge, Button, EmptyState, PageHeader, SectionHeading, type BadgeTone } from '@/components/ui';
+import { Alert, Badge, Button, EmptyState, PageHeader, Panel, SectionHeading, type BadgeTone } from '@/components/ui';
 import { LoadingRegion, Skeleton, SkeletonText, SkeletonHeader } from '@/components/Skeleton';
-import { HistoryIcon } from '@/components/icons';
+import { DoubleCheckIcon, HistoryIcon } from '@/components/icons';
 import { activityDetails, activityFacts, activityTitle, activityWhere, groupByDay, relativeTime, type ActivityItem, type RequestActivity, type ReviewItem, type SessionActivity } from '@/domain/activity/feed';
 import { friendlyError, useClient, useClientPhoto, type ClientRow } from '@/features/clients/api';
 import { formatDate, formatDateTime, formatTime } from '@/lib/format';
@@ -267,11 +267,10 @@ export function ReviewsPage() {
   return (
     <div>
       <PageHeader title="Activity" subtitle="Workouts, nutrition logs, and meeting and service requests from your clients, newest first."
-        actions={<Button variant="secondary" busy={markAll.isPending} disabled={!items.some((item) => item.unread)} onClick={() => markAll.mutate(null)}>Mark all as read</Button>} />
-      {/* Half and half on wide screens; the trends stay in view while the feed scrolls. */}
-      {/* The divider sits on the feed column, which stretches to the row's full height. */}
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,13fr)_minmax(0,7fr)] lg:gap-0">
-        <div className="min-w-0 lg:border-r lg:border-line lg:pr-8">
+        actions={<Button variant="secondary" busy={markAll.isPending} disabled={!items.some((item) => item.unread)} onClick={() => markAll.mutate(null)}><DoubleCheckIcon />Mark all as read</Button>} />
+      {/* The feed in a box beside the trends on wide screens; the trends are a sidebar (decision 0073) and stay in view while the feed scrolls. */}
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,13fr)_minmax(0,7fr)]">
+        <Panel>
           <div role="group" aria-label="Filter activity" className="mb-4 flex flex-wrap gap-1.5">
             {filters.map((option) => <Chip key={option.label} pressed={filter === option.value} onClick={() => setFilter(option.value)}>{option.label}</Chip>)}
           </div>
@@ -292,8 +291,8 @@ export function ReviewsPage() {
               <Button variant="secondary" busy={reviews.isFetchingNextPage} onClick={() => void reviews.fetchNextPage()}>Load more</Button>
             </div>
           ) : null}
-        </div>
-        <aside className="min-w-0 lg:sticky lg:top-6 lg:self-start lg:pl-8">
+        </Panel>
+        <aside className="min-w-0 lg:sticky lg:top-6 lg:self-start">
           <ActivityTrends range={range} onRange={(value) => setParam('range', value === 'week' ? null : value)} />
         </aside>
       </div>

@@ -1,14 +1,14 @@
 import { Avatar } from '@/components/Avatar';
 import { ActionItem, ActionsMenu } from '@/components/ActionsMenu';
-import { ArchiveIcon, BillingIcon, CalendarIcon, ServicesIcon, SettingsIcon, TrashIcon } from '@/components/icons';
+import { ArchiveIcon, BillingIcon, CalendarIcon, NotesIcon, ServicesIcon, SettingsIcon, TrashIcon } from '@/components/icons';
 import { ConfirmDialog, DialogBody } from '@/components/Dialog';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { AnimatedDisclosure } from '@/components/AnimatedDisclosure';
 import { useViewer } from '@/app/auth';
-import { Alert, Badge, Button, EmptyState, PageHeader, SectionHeading, SectionTitle, SelectField, Spinner, TextAreaField, TextField } from '@/components/ui';
+import { Alert, Badge, Button, EmptyState, PageHeader, Panel, SectionHeading, SectionTitle, SelectField, Spinner, TextAreaField, TextField } from '@/components/ui';
 import { IconButton } from '@/components/controls';
-import { LoadingRegion, Skeleton, SkeletonText, SkeletonHeader, SkeletonRows, SkeletonCard } from '@/components/Skeleton';
+import { LoadingRegion, Skeleton, SkeletonText, SkeletonHeader, SkeletonRows } from '@/components/Skeleton';
 import type { ServiceKind } from '@/domain/programs/contract';
 import { RecentUpdatesCard } from '@/features/activity/ActivityViews';
 import { ClientBillingPanel } from '@/features/billing/ClientBilling';
@@ -68,22 +68,23 @@ export function ClientDetailPage() {
     <div className="grid gap-5">
       <BackToClients />
       <PageHeader leading={<Avatar url={photo.data} name={c.full_name} className="size-14 sm:size-16" />} title={c.full_name} subtitle={<><span className="break-all">{c.email}</span><SignedIn clientId={c.id} /></>} actions={statusBadge(c.status)} />
-      <div className="grid min-w-0 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="grid min-w-0 gap-8">
-          <ProgramsCard clientId={c.id} clientName={c.full_name} enrollments={c.service_enrollments} />
-          <RecentUpdatesCard client={c} />
+      <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_23rem]">
+        <div className="grid min-w-0 gap-5">
+          <Panel><ProgramsCard clientId={c.id} clientName={c.full_name} enrollments={c.service_enrollments} /></Panel>
+          <Panel><RecentUpdatesCard client={c} /></Panel>
           {focusSession || c.service_enrollments.some((e) => !e.archived_at) ? (
-            <MeetingsCard clientId={c.id} heading={<span className="flex items-center gap-2"><SectionTitle icon={<CalendarIcon />}>Meetings</SectionTitle></span>}
-              focusMeetingId={focusSession} onFocusClosed={() => setParams((p) => { p.delete('session'); return p; }, { replace: true })} />
+            <Panel><MeetingsCard clientId={c.id} heading={<span className="flex items-center gap-2"><SectionTitle icon={<CalendarIcon />}>Meetings</SectionTitle></span>}
+              focusMeetingId={focusSession} onFocusClosed={() => setParams((p) => { p.delete('session'); return p; }, { replace: true })} /></Panel>
           ) : null}
-          <ClientBillingPanel clientId={c.id} clientName={c.full_name} heading={<span className="flex items-center gap-2"><SectionTitle icon={<BillingIcon />}>Billing</SectionTitle></span>} />
+          <Panel><ClientBillingPanel clientId={c.id} clientName={c.full_name} heading={<span className="flex items-center gap-2"><SectionTitle icon={<BillingIcon />}>Billing</SectionTitle></span>} /></Panel>
+          {isAdmin ? <ClientSettings client={c} /> : null}
         </div>
-        <div className="grid min-w-0 gap-8 lg:border-l lg:border-line lg:pl-6">
+        <div className="grid min-w-0 gap-5">
+          {/* A sidebar, so not boxed (decision 0073). */}
           <ServicesCard clientId={c.id} enrollments={c.service_enrollments} canEdit={isAdmin} />
-          <NotesCard clientId={c.id} />
+          <div className="border-t border-line pt-5"><NotesCard clientId={c.id} /></div>
         </div>
       </div>
-      {isAdmin ? <ClientSettings client={c} /> : null}
     </div>
   );
 }
@@ -106,27 +107,27 @@ function ClientDetailSkeleton({ back }: { back: ReactNode }) {
       {back}
       <LoadingRegion label="Loading client" className="grid gap-5">
         <SkeletonHeader avatar subtitle titleWidth="w-56" />
-        <div className="grid min-w-0 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
-          <div className="grid min-w-0 gap-8">
-            <section>
+        <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_23rem]">
+          <div className="grid min-w-0 gap-5">
+            <Panel>
               <SkeletonText size="lg" width="w-40" className="mb-3" />
               <SkeletonRows count={3} leading="avatar" divided />
-            </section>
-            <section>
+            </Panel>
+            <Panel>
               <SkeletonText size="lg" width="w-28" className="mb-3" />
-              <SkeletonCard lines={2} />
-            </section>
-            <section>
+              <SkeletonRows count={2} divided />
+            </Panel>
+            <Panel>
               <SkeletonText size="lg" width="w-28" className="mb-3" />
               <Skeleton className="h-24" />
-            </section>
+            </Panel>
           </div>
-          <div className="grid min-w-0 gap-8 lg:border-l lg:border-line lg:pl-6">
+          <div className="grid min-w-0 gap-5">
             <section>
               <SkeletonText size="lg" width="w-24" className="mb-3" />
               <div className="grid gap-2">{[0, 1].map((i) => <Skeleton key={i} className="h-16" />)}</div>
             </section>
-            <section>
+            <section className="border-t border-line pt-5">
               <SkeletonText size="lg" width="w-16" />
               <SkeletonText width="w-56" className="mb-3" />
               <SkeletonRows count={2} divided />
@@ -144,57 +145,59 @@ function ClientSettings({ client }: { client: ClientRow }) {
   const disabled = client.status === 'disabled';
 
   return (
-    <AnimatedDisclosure label={<SectionTitle icon={<SettingsIcon />}>Client settings</SectionTitle>} className="mt-4 border-t border-line pt-3">
-      <div className="rounded-card border border-line bg-surface">
-        <dl className="grid gap-x-6 gap-y-3 p-4 text-sm sm:grid-cols-[10rem_1fr] sm:p-5">
-          <dt className="text-muted">Email</dt>
-          <dd className="break-all">{client.email}</dd>
-          <dt className="text-muted">Time zone</dt>
-          <dd>{client.timezone}</dd>
-          <dt className="text-muted">Added</dt>
-          <dd>{formatDate(client.created_at)}</dd>
-        </dl>
+    <Panel padding="disclosure">
+      <AnimatedDisclosure label={<SectionTitle icon={<SettingsIcon className="size-4 shrink-0" />}>Client settings</SectionTitle>}>
+        <div className="mb-3 border-t border-line">
+          <dl className="grid gap-x-6 gap-y-3 py-4 text-sm sm:grid-cols-[10rem_1fr]">
+            <dt className="text-muted">Email</dt>
+            <dd className="break-all">{client.email}</dd>
+            <dt className="text-muted">Time zone</dt>
+            <dd>{client.timezone}</dd>
+            <dt className="text-muted">Added</dt>
+            <dd>{formatDate(client.created_at)}</dd>
+          </dl>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line p-4 sm:p-5">
-          <div className="min-w-0">
-            <p className="font-medium">Account access</p>
-            <p className="text-sm text-muted">
-              {client.status === 'pending' && 'No account yet. You can prepare programs before inviting the client.'}
-              {client.status === 'invited' && 'Invitation sent. The client becomes active after first sign-in.'}
-              {client.status === 'active' && 'The client has signed in.'}
-              {disabled && 'Access disabled. The client cannot read any data, even with an existing session.'}
-            </p>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line py-4">
+            <div className="min-w-0">
+              <p className="font-medium">Account access</p>
+              <p className="text-sm text-muted">
+                {client.status === 'pending' && 'No account yet. You can prepare programs before inviting the client.'}
+                {client.status === 'invited' && 'Invitation sent. The client becomes active after first sign-in.'}
+                {client.status === 'active' && 'The client has signed in.'}
+                {disabled && 'Access disabled. The client cannot read any data, even with an existing session.'}
+              </p>
+            </div>
+            {!disabled && client.status !== 'active' ? (
+              <Button onClick={() => invite.mutate(client.id)} busy={invite.isPending}>
+                {client.status === 'invited' ? 'Resend invitation' : 'Send invitation'}
+              </Button>
+            ) : null}
           </div>
-          {!disabled && client.status !== 'active' ? (
-            <Button onClick={() => invite.mutate(client.id)} busy={invite.isPending}>
-              {client.status === 'invited' ? 'Resend invitation' : 'Send invitation'}
+
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line py-4">
+            <div className="min-w-0">
+              <p className={`font-medium ${disabled ? '' : 'text-danger'}`}>{disabled ? 'Reactivate access' : 'Disable access'}</p>
+              <p className="text-sm text-muted">
+                {disabled
+                  ? 'Restores access to their published programs and history.'
+                  : 'Blocks the client from all data immediately. Their records are kept.'}
+              </p>
+            </div>
+            <Button
+              variant={disabled ? 'secondary' : 'danger'}
+              busy={setStatus.isPending}
+              // Any non-disabled value reactivates; the database derives pending, invited or active.
+              onClick={() => setStatus.mutate({ id: client.id, status: disabled ? 'pending' : 'disabled' })}
+            >
+              {disabled ? 'Reactivate' : 'Disable'}
             </Button>
-          ) : null}
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line p-4 sm:p-5">
-          <div className="min-w-0">
-            <p className={`font-medium ${disabled ? '' : 'text-danger'}`}>{disabled ? 'Reactivate access' : 'Disable access'}</p>
-            <p className="text-sm text-muted">
-              {disabled
-                ? 'Restores access to their published programs and history.'
-                : 'Blocks the client from all data immediately. Their records are kept.'}
-            </p>
           </div>
-          <Button
-            variant={disabled ? 'secondary' : 'danger'}
-            busy={setStatus.isPending}
-            // Any non-disabled value reactivates; the database derives pending, invited or active.
-            onClick={() => setStatus.mutate({ id: client.id, status: disabled ? 'pending' : 'disabled' })}
-          >
-            {disabled ? 'Reactivate' : 'Disable'}
-          </Button>
         </div>
-      </div>
-      <Alert visible={!!invite.isSuccess} tone="success">Invitation request accepted by the server ({invite.data?.status}).</Alert>
-      <Alert visible={!!invite.error} title="Invitation not sent">{friendlyError(invite.error)}</Alert>
-      <Alert visible={!!setStatus.error} title="Status not changed">{friendlyError(setStatus.error)}</Alert>
-    </AnimatedDisclosure>
+        <Alert visible={!!invite.isSuccess} tone="success">Invitation request accepted by the server ({invite.data?.status}).</Alert>
+        <Alert visible={!!invite.error} title="Invitation not sent">{friendlyError(invite.error)}</Alert>
+        <Alert visible={!!setStatus.error} title="Status not changed">{friendlyError(setStatus.error)}</Alert>
+      </AnimatedDisclosure>
+    </Panel>
   );
 }
 
@@ -384,7 +387,7 @@ function NotesCard({ clientId }: { clientId: string }) {
 
   return (
     <section className="min-w-0">
-      <h2 className="text-lg font-semibold">Notes</h2>
+      <SectionHeading icon={<NotesIcon />}>Notes</SectionHeading>
       <p className="mb-3 text-sm text-muted">Private to staff. The client never sees these.</p>
       {notes.isPending ? <LoadingRegion label="Loading notes" className="mb-3"><SkeletonRows count={2} divided /></LoadingRegion> : null}
       <Alert visible={!!notes.error} title="Could not load notes">{friendlyError(notes.error)}</Alert>

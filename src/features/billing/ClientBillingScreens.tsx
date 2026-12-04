@@ -4,7 +4,7 @@ import { useViewer } from '@/app/auth';
 import { AllClear, AllClearMark } from '@/components/AllClear';
 import { Dialog, DialogBody } from '@/components/Dialog';
 import { BillingIcon, CheckIcon, CopyIcon } from '@/components/icons';
-import { Alert, Button, Card, EmptyState, PageHeader, SectionHeading, TextAreaField, TextField } from '@/components/ui';
+import { Alert, Button, EmptyState, PageHeader, Panel, SectionHeading, TextAreaField, TextField } from '@/components/ui';
 import { LoadingRegion, Skeleton } from '@/components/Skeleton';
 import { paymentMethodLabel, type ClientBilling } from '@/domain/billing/billing';
 import { balanceHeadline, clientPrices } from '@/domain/billing/client';
@@ -30,34 +30,38 @@ export function HomeBalanceCard({ clientId }: { clientId: string }) {
 
   if (headline.kind !== 'owing') {
     return (
-      <section aria-labelledby="home-billing" className="min-w-0 border-b border-line pb-8">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <SectionHeading id="home-billing" icon={<BillingIcon />}>Billing</SectionHeading>
-          {viewLink}
-        </div>
-        {headline.kind === 'credit'
-          ? <AllClear title={headline.text} detail="It goes toward your next charges." />
-          : <AllClear title="Paid up" detail="Nothing to pay right now." />}
-      </section>
+      <Panel>
+        <section aria-labelledby="home-billing" className="min-w-0">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <SectionHeading id="home-billing" icon={<BillingIcon />}>Billing</SectionHeading>
+            {viewLink}
+          </div>
+          {headline.kind === 'credit'
+            ? <AllClear title={headline.text} detail="It goes toward your next charges." />
+            : <AllClear title="Paid up" detail="Nothing to pay right now." />}
+        </section>
+      </Panel>
     );
   }
   return (
-    <section aria-labelledby="home-billing" className="min-w-0 border-b border-line pb-8">
-      <SectionHeading id="home-billing" icon={<BillingIcon />} className="mb-3">Billing</SectionHeading>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-sm text-text/60">You owe</p>
-          <p className="text-3xl font-semibold leading-tight tabular-nums">{formatCents(data.summary.balanceCents)}</p>
-          {headline.detail ? <p className="text-sm text-muted">{headline.detail}</p> : null}
-          {notices.length ? <p className="mt-1 text-sm text-muted">{noticesText(notices)}</p> : null}
+    <Panel>
+      <section aria-labelledby="home-billing" className="min-w-0">
+        <SectionHeading id="home-billing" icon={<BillingIcon />} className="mb-3">Billing</SectionHeading>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-sm text-text/60">You owe</p>
+            <p className="text-3xl font-semibold leading-tight tabular-nums">{formatCents(data.summary.balanceCents)}</p>
+            {headline.detail ? <p className="text-sm text-muted">{headline.detail}</p> : null}
+            {notices.length ? <p className="mt-1 text-sm text-muted">{noticesText(notices)}</p> : null}
+          </div>
+          <div className="flex items-center gap-3">
+            {viewLink}
+            <Button onClick={() => setPaying(true)}>Pay</Button>
+          </div>
         </div>
-        <div className="flex items-center gap-3">
-          {viewLink}
-          <Button onClick={() => setPaying(true)}>Pay</Button>
-        </div>
-      </div>
-      {paying ? <PayDialog onClose={() => setPaying(false)} /> : null}
-    </section>
+        {paying ? <PayDialog onClose={() => setPaying(false)} /> : null}
+      </section>
+    </Panel>
   );
 }
 
@@ -80,7 +84,7 @@ export function ClientBillingPage() {
   const [reporting, setReporting] = useState<ReportTarget | null>(null);
 
   return (
-    <div className="grid gap-8">
+    <div className="grid gap-5">
       <PageHeader title="Billing" />
       {billing.isPending ? <LoadingRegion label="Loading billing" className="grid gap-4"><Skeleton className="h-24" /><Skeleton className="h-40" /></LoadingRegion> : null}
       <Alert visible={!!billing.error} title="Could not load billing">{billingError(billing.error)}</Alert>
@@ -106,52 +110,60 @@ function BillingContent({ billing, services, notices, onPay, onReport }: {
 
   return (
     <>
-      <Card as="section" className="flex flex-wrap items-center justify-between gap-4">
-        <div className="min-w-0">
-          <h2 className="text-xs text-muted">Balance</h2>
-          <p className={`flex items-center gap-2 text-2xl font-semibold tabular-nums ${headline.kind === 'owing' ? 'text-text' : 'text-success'}`}>
-            {headline.kind === 'owing' ? null : <AllClearMark />}{headline.text}
-          </p>
-          {headline.kind === 'owing' && headline.detail ? <p className="text-sm text-muted">{headline.detail}</p> : null}
-          {notices.length ? <p className="mt-1 text-sm text-muted">{noticesText(notices)}</p> : null}
-        </div>
-        {headline.kind === 'owing' ? <Button onClick={onPay}>Pay</Button> : null}
-      </Card>
+      <Panel>
+        <section className="flex flex-wrap items-center justify-between gap-4">
+          <div className="min-w-0">
+            <h2 className="text-xs text-muted">Balance</h2>
+            <p className={`flex items-center gap-2 text-2xl font-semibold tabular-nums ${headline.kind === 'owing' ? 'text-text' : 'text-success'}`}>
+              {headline.kind === 'owing' ? null : <AllClearMark />}{headline.text}
+            </p>
+            {headline.kind === 'owing' && headline.detail ? <p className="text-sm text-muted">{headline.detail}</p> : null}
+            {notices.length ? <p className="mt-1 text-sm text-muted">{noticesText(notices)}</p> : null}
+          </div>
+          {headline.kind === 'owing' ? <Button onClick={onPay}>Pay</Button> : null}
+        </section>
+      </Panel>
 
-      <section aria-labelledby="billing-statements" className="grid gap-2">
-        <SectionHeading id="billing-statements" icon={<BillingIcon />}>Statements</SectionHeading>
-        <ClientStatements billing={billing} client={{ onReport, noticesFor }} />
-        <p className="text-xs text-muted">Paid part of a charge or a month? Choose “I’ve paid this” so your coach knows to look for it.</p>
-      </section>
+      <Panel>
+        <section aria-labelledby="billing-statements" className="grid gap-2">
+          <SectionHeading id="billing-statements" icon={<BillingIcon />}>Statements</SectionHeading>
+          <ClientStatements billing={billing} client={{ onReport, noticesFor }} />
+          <p className="text-xs text-muted">Paid part of a charge or a month? Choose “I’ve paid this” so your coach knows to look for it.</p>
+        </section>
+      </Panel>
 
       {prices.monthly.length || prices.sessions.length ? (
-        <section aria-labelledby="billing-prices" className="grid gap-2">
-          <h2 id="billing-prices" className="text-lg font-semibold">Your prices</h2>
-          <dl className="divide-y divide-line rounded-card border border-line px-4">
-            {[...prices.monthly, ...prices.sessions].map((row) => (
-              <div key={row.label} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-                <dt>{row.label}</dt>
-                <dd className="tabular-nums">{row.amount}</dd>
-              </div>
-            ))}
-          </dl>
-          {prices.monthly.length ? <p className="text-xs text-muted">Monthly programming is charged on the 1st. Sessions are charged once they happen.</p> : null}
-        </section>
+        <Panel>
+          <section aria-labelledby="billing-prices" className="grid gap-2">
+            <h2 id="billing-prices" className="text-lg font-semibold">Your prices</h2>
+            <dl className="divide-y divide-line">
+              {[...prices.monthly, ...prices.sessions].map((row) => (
+                <div key={row.label} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                  <dt>{row.label}</dt>
+                  <dd className="tabular-nums">{row.amount}</dd>
+                </div>
+              ))}
+            </dl>
+            {prices.monthly.length ? <p className="text-xs text-muted">Monthly programming is charged on the 1st. Sessions are charged once they happen.</p> : null}
+          </section>
+        </Panel>
       ) : null}
 
-      <section aria-labelledby="billing-payments" className="grid gap-2">
-        <h2 id="billing-payments" className="text-lg font-semibold">Payments</h2>
-        {billing.payments.length ? (
-          <ul className="divide-y divide-line rounded-card border border-line px-4">
-            {billing.payments.map((payment) => (
-              <li key={payment.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-                <span>{formatDate(payment.receivedOn)} · {paymentMethodLabel[payment.method]}</span>
-                <span className="tabular-nums">{formatCents(payment.amountCents)}</span>
-              </li>
-            ))}
-          </ul>
-        ) : <p className="text-sm text-muted">No payments yet. Your coach records them once they arrive.</p>}
-      </section>
+      <Panel>
+        <section aria-labelledby="billing-payments" className="grid gap-2">
+          <h2 id="billing-payments" className="text-lg font-semibold">Payments</h2>
+          {billing.payments.length ? (
+            <ul className="divide-y divide-line">
+              {billing.payments.map((payment) => (
+                <li key={payment.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                  <span>{formatDate(payment.receivedOn)} · {paymentMethodLabel[payment.method]}</span>
+                  <span className="tabular-nums">{formatCents(payment.amountCents)}</span>
+                </li>
+              ))}
+            </ul>
+          ) : <p className="text-sm text-muted">No payments yet. Your coach records them once they arrive.</p>}
+        </section>
+      </Panel>
     </>
   );
 }

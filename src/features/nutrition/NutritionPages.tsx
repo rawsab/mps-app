@@ -1,7 +1,7 @@
 import { Link, Navigate, useParams } from 'react-router';
 import { useViewer } from '@/app/auth';
 import { UseNotice } from '@/components/LegalFooter';
-import { Alert, Badge, Button, EmptyState, PageHeader } from '@/components/ui';
+import { Alert, Badge, Button, EmptyState, PageHeader, Panel } from '@/components/ui';
 import { LoadingRegion, Skeleton, SkeletonText, SkeletonHeader, SkeletonTable } from '@/components/Skeleton';
 import { NutritionIcon } from '@/components/icons';
 import { activeNutritionProgram } from '@/domain/clientHome';
@@ -29,8 +29,10 @@ export function NutritionPage({ coach = false }: { coach?: boolean }) {
     {programs.data?.length === 0 ? <EmptyState title="No nutritional program yet">Your coach hasn’t published a nutritional program for you. It will appear here once they do.</EmptyState> : null}
     <Alert visible={!!daily.error} title="Daily entry unavailable">{nutritionError(daily.error)}</Alert>
     {daily.error ? <Button variant="secondary" onClick={() => void daily.refetch()}>Retry daily entry</Button> : null}
-    {programs.data?.length ? <h2 className={`${active ? 'mt-10' : 'mt-4'} mb-2 text-lg font-semibold`}>Your programs</h2> : null}
-    <ul className="divide-y divide-line">{programs.data?.map((p) => <NutritionProgramRow key={p.id} program={p} />)}</ul>
+    {programs.data?.length ? <Panel className={active ? 'mt-10' : 'mt-4'}>
+      <h2 className="mb-2 text-lg font-semibold">Your programs</h2>
+      <ul className="divide-y divide-line">{programs.data.map((p) => <NutritionProgramRow key={p.id} program={p} />)}</ul>
+    </Panel> : null}
     {active ? <UseNotice className="mt-10 border-t border-line pt-6" /> : null}
   </div>;
 }

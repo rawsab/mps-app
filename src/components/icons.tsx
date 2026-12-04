@@ -114,6 +114,12 @@ export const CheckIcon = () => (
     <path d="m5 12.5 4.5 4.5L19 7.5" />
   </Icon>
 );
+/** Two checks: marking many things done at once (a month paid, all activity read). */
+export const DoubleCheckIcon = () => (
+  <Icon className="size-4 shrink-0" strokeWidth={2.2}>
+    <path d="m1.5 12.5 4.5 4.5L15.5 7.5M12.5 15.5 14 17l9.5-9.5" />
+  </Icon>
+);
 
 /** A cross, the same weight as CheckIcon (No-show). */
 export const CrossIcon = () => (
@@ -182,10 +188,12 @@ export const ProgramIcon = () => <Icon><rect x="5" y="4.5" width="14" height="16
 export const TodoIcon = () => <Icon><path d="m4 6.5 1.5 1.5 3-3M4 12.5 5.5 14l3-3M4.5 18.5h3.5M11.5 7H20M11.5 13H20M11.5 18.5H20" /></Icon>;
 /** Services: stacked layers. */
 export const ServicesIcon = () => <Icon><path d="m12 4 8.5 4.5L12 13 3.5 8.5z" /><path d="m3.5 12.5 8.5 4.5 8.5-4.5M3.5 16.5 12 21l8.5-4.5" /></Icon>;
-/** Settings: a cog. */
+/** Notes: a sticky note with a folded corner. */
+export const NotesIcon = () => <Icon><path d="M14.5 20H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v9.5z" /><path d="M14.5 20v-4.5a1 1 0 0 1 1-1H20M8 9h8M8 12.5h4.5" /></Icon>;
 /** A circled question mark: Help (decision 0057). */
 export const HelpIcon = () => <Icon><circle cx="12" cy="12" r="9" /><path d="M9.6 9.4a2.5 2.5 0 0 1 4.85.85c0 1.65-2.45 2.2-2.45 3.75M12 17v.01" /></Icon>;
-export const SettingsIcon = () => <Icon><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" /></Icon>;
+/** Settings: a cog. `className` sizes it: size-5 by default, size-4 in a button or beside a heading (the cog fills its box, so it looks larger than other icons). */
+export const SettingsIcon = ({ className = 'size-5 shrink-0' }: { className?: string } = {}) => <Icon className={className}><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" /></Icon>;
 /** Search: a magnifier. */
 export const SearchIcon = ({ className = 'size-5 shrink-0' }: { className?: string }) => <Icon className={className}><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.4-4.4" /></Icon>;
 /** One client: a single head and shoulders (ClientsIcon is the group). */

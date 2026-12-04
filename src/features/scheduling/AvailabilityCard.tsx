@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Checkbox, IconButton } from '@/components/controls';
 import { PlusIcon, TrashIcon } from '@/components/icons';
-import { Alert, Button, Card, controlClass, TextField } from '@/components/ui';
+import { Alert, Button, controlClass, Panel, TextField } from '@/components/ui';
 import { LoadingRegion, Skeleton, SkeletonText } from '@/components/Skeleton';
 import {
   DEFAULT_RANGE, describeHours, hoursFromWeek, nextRange, rangeProblem, weekFromHours, weekProblems, type DayRange, type WeekHours,
@@ -19,7 +19,7 @@ import { zoneLabel } from './time';
 export function AvailabilityCard() {
   const availability = useMyAvailability();
   return (
-    <Card>
+    <Panel>
       <h2 id="profile-availability" className="mb-1 text-base font-semibold text-text">Availability</h2>
       {availability.isPending ? (
         <LoadingRegion label="Loading availability">
@@ -29,7 +29,7 @@ export function AvailabilityCard() {
       ) : null}
       <Alert visible={!!availability.error} title="Could not load your availability">{schedulingError(availability.error)}</Alert>
       {availability.data ? <AvailabilityForm availability={availability.data} /> : null}
-    </Card>
+    </Panel>
   );
 }
 

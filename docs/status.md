@@ -859,3 +859,14 @@ Decision 0055, "Owner follow-ups".
 
 - Owner request. The Programs card shows current programs and drafts only, with **Show archived (N) →** opening a new client Programs page: every program, not archived first then archived, newest first, with search and type and status filters. Recorded in decision 0070. Help updated.
 - **Verification.** `pnpm verify` passes. No browser checks.
+
+## Sections in panels: pilot (2026-12-03)
+
+- Decision 0073. A new `Panel` component boxes each top-level section, spaced by a gap instead of divider lines. Piloted on the coach's client page (and its loading skeleton). Rows inside keep their dividers. Rollout to the other pages waits for owner review.
+- **Verification.** `pnpm verify` passes (490 tests). No browser checks.
+
+## Sections in panels: rollout (2026-12-04)
+
+- Decision 0073. After the client page pilot (sidebar unboxed, Client settings in the left column, + New beside Show archived), every page but Help, the editors and the calendar puts its sections in `Panel`s: Clients, Meetings, Activity, client Home, Services, Personal training, Training and Nutrition lists, Billing (coach and client) and Profile settings. Panel fill is 50% `surface` (owner feedback).
+- **Verification.** `pnpm verify` passes (490 tests). No browser checks.
+- Owner touch-ups the same day: Meetings to-dos and Record attendance, and the Clients charts and Service requests, stay unboxed; 26px under the boxes above them; Billing's back button lines up with its box. Icons: Notes heading, a cog on Default prices and a smaller Client settings cog, ✓✓ on **Mark month paid** (renamed from "Mark … paid"; Help updated) and **Mark all as read**, + on **Repeat meetings**.
