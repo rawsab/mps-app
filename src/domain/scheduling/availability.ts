@@ -119,3 +119,15 @@ export function timeOffOn(exceptions: { kind: string; startsAt: string; endsAt: 
     return zonedDateTime(x.startsAt, timeZone).date <= day && day <= lastDay;
   });
 }
+
+/**
+ * A warning for a new meeting at [start, end) (decision 0066 follow-up): time off overlaps it, or it
+ * falls outside every open window. Null when it fits. Windows are only checked once the coach has set
+ * any availability, as the calendar's shading is.
+ */
+export function availabilityConflict(start: number, end: number, exceptions: readonly { kind: string; startsAt: string; endsAt: string }[],
+  windows: readonly { startsAt: string; endsAt: string }[] | null): 'time_off' | 'outside' | null {
+  if (exceptions.some((x) => x.kind === 'time_off' && Date.parse(x.startsAt) < end && start < Date.parse(x.endsAt))) return 'time_off';
+  if (windows && !windows.some((w) => Date.parse(w.startsAt) <= start && end <= Date.parse(w.endsAt))) return 'outside';
+  return null;
+}

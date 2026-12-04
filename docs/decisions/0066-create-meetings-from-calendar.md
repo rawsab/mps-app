@@ -23,7 +23,7 @@ One dialog (`CalendarMeetingDialog`) built from the existing parts, so creating 
    - Both forms are pulled out of their dialogs into field components (`MeetingFields`, `PatternFields`) used by the old dialogs and the new one. No behaviour changes on the client page.
 3. **Program.** Per service, as today: the client's current program by default, or another published one. It loads once the client is chosen (`useMeetingContext(clientId)` and their programs).
 4. **Notes.** Staff-only notes for one meeting; pattern notes for repeating ones. Shared notes and the client-visible description (if decision 0064 adds one) can come later.
-5. **Warnings, not blocks:** the existing overlap notice ("It overlaps …") in the saved toast. (Availability and time-off notes inside the dialog are not built yet.)
+5. **Warnings, not blocks:** the existing overlap notice ("It overlaps …") in the saved toast. Built 2026-12-04: the dialog warns, without blocking, when the time overlaps the coach's time off or falls outside their open windows (once they've set availability, as the shading does). It shows only while the meeting would be the viewer's own; another coach's client books into that coach's calendar. Rule: `availabilityConflict` in `src/domain/scheduling/availability.ts`.
 6. **Save** creates through the existing `add_meeting` or `create_meeting_schedule`. The calendar refetches, and the toast says "Meeting added for …" with the overlap note, as the client page does.
 
 ## Time zones and coaches

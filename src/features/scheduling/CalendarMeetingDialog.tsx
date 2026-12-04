@@ -9,7 +9,8 @@ import { LoadingRegion, SkeletonText } from '@/components/Skeleton';
 import { useClientPrograms } from '@/features/programs/api';
 import { useClients, useTransferCoachOptions, type ClientRow } from '@/features/clients/api';
 import type { SavedOptions } from '@/components/Toast';
-import { schedulingError, useMeetingContext } from './api';
+import { availabilityConflict } from '@/domain/scheduling/availability';
+import { schedulingError, useAvailabilityWindows, useMeetingContext, useMyAvailability } from './api';
 import type { FormFrame, MeetingStart } from './formFrame';
 import { NewMeetingForm } from './MeetingDialog';
 import { PatternForm } from './PatternDialog';
@@ -47,6 +48,22 @@ export function CalendarMeetingDialog({ start, timeZone, onClose, onSaved }: {
     return { value: client.id, label: coach ? `${client.full_name} (${coach})` : client.full_name };
   }), [clients.data, coaches.data, isAdmin, viewer?.userId]);
 
+  // A warning when the time is in the viewer's time off or outside their hours (decision 0066 follow-up).
+  // Only while the meeting would be theirs: another coach's client books into that coach's calendar.
+  const availability = useMyAvailability();
+  const day = useMemo(() => {
+    const at = current.startsAt.getTime();
+    return { from: new Date(at - 86_400_000), to: new Date(at + 86_400_000) };
+  }, [current.startsAt]);
+  const windows = useAvailabilityWindows(day.from, day.to);
+  const chosen = clients.data?.find((client) => client.id === clientId);
+  const mine = !chosen || !chosen.primary_coach_id || chosen.primary_coach_id === viewer?.userId;
+  const hoursSet = !!availability.data && (availability.data.hours.length > 0 || availability.data.exceptions.some((x) => x.kind === 'extra_hours'));
+  const conflict = mine && availability.data && (!hoursSet || windows.data)
+    ? availabilityConflict(current.startsAt.getTime(), current.startsAt.getTime() + current.durationMinutes * 60_000,
+      availability.data.exceptions, hoursSet ? windows.data! : null)
+    : null;
+
   // The chosen form's body shows here; its footer goes into the dialog's footer.
   const frame: FormFrame = ({ body, footer: buttons, busy: saving }) => {
     busy.current = saving;
@@ -64,6 +81,9 @@ export function CalendarMeetingDialog({ start, timeZone, onClose, onSaved }: {
         <div ref={setFooter} className="contents" />
       </>}>
       <div className="grid gap-5 px-4 pt-4 sm:px-5 sm:pt-5">
+        <Alert visible={!!conflict} tone="note" title={conflict === 'time_off' ? 'During your time off' : 'Outside your availability'}>
+          You can still add it. {conflict === 'time_off' ? 'This time overlaps time off you set.' : 'This time is outside the hours you set in Profile settings.'}
+        </Alert>
         {clients.isPending ? <LoadingRegion label="Loading clients"><SkeletonText width="w-64" /></LoadingRegion> : null}
         <Alert visible={!!clients.error} title="Could not load clients">{schedulingError(clients.error)}</Alert>
         {clients.data ? (
