@@ -258,18 +258,18 @@ export function PageHeader({ title, subtitle, actions, leading, spacing = 'defau
 }
 
 const BADGE_STYLES = {
-  neutral: 'border-line text-muted',
-  gold: 'border-gold/50 text-gold-fg',
-  danger: 'border-danger/50 text-danger',
-  success: 'border-success/50 bg-success/10 text-success',
-  info: 'border-info/50 bg-info/10 text-info',
-  violet: 'border-violet/50 bg-violet/10 text-violet',
+  neutral: ['text-muted', 'border-line'],
+  gold: ['text-gold-fg', 'border-gold/50'],
+  danger: ['text-danger', 'border-danger/50'],
+  success: ['text-success', 'border-success/50 bg-success/10'],
+  info: ['text-info', 'border-info/50 bg-info/10'],
+  violet: ['text-violet', 'border-violet/50 bg-violet/10'],
   // Filled, for kind labels on rows (Section, Exercise).
-  raised: 'border-line bg-surface-raised text-muted',
-  'gold-soft': 'border-gold/25 bg-gold/10 text-gold-fg',
-  quiet: 'border-transparent bg-surface-raised text-muted',
-  'gold-tint': 'border-transparent bg-gold/10 text-gold-fg',
-};
+  raised: ['text-muted', 'border-line bg-surface-raised'],
+  'gold-soft': ['text-gold-fg', 'border-gold/25 bg-gold/10'],
+  quiet: ['text-muted', 'border-transparent bg-surface-raised'],
+  'gold-tint': ['text-gold-fg', 'border-transparent bg-gold/10'],
+} as const;
 
 export type BadgeTone = keyof typeof BADGE_STYLES;
 
@@ -279,8 +279,12 @@ export function Kbd({ children }: { children: ReactNode }) {
 }
 
 /** `sm` is the compact label beside a heading. */
-export function Badge({ children, tone = 'neutral', size = 'md', className = '' }: { children: ReactNode; tone?: BadgeTone; size?: 'sm' | 'md'; className?: string }) {
-  return <span className={`inline-flex items-center rounded-full border px-2 py-0.5 ${size === 'sm' ? 'text-[11px] font-medium leading-4' : 'text-xs'} ${BADGE_STYLES[tone]} ${className}`}>{children}</span>;
+export function Badge({ children, tone = 'neutral', size = 'md', appearance = 'default', className = '' }: {
+  children: ReactNode; tone?: BadgeTone; size?: 'sm' | 'md'; appearance?: 'default' | 'filled'; className?: string;
+}) {
+  const [text, outline] = BADGE_STYLES[tone];
+  const surface = appearance === 'filled' ? 'bg-current/10' : `border ${outline}`;
+  return <span className={`inline-flex items-center rounded-full px-2 py-0.5 ${size === 'sm' ? 'text-[11px] font-medium leading-4' : 'text-xs'} ${text} ${surface} ${className}`}>{children}</span>;
 }
 
 /** A page section's h2: gold icon, then the title. Add spacing with `className`. */

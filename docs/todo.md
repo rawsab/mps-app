@@ -7,6 +7,7 @@
 - [x] Feature invitation follow-ups and refine typography, corners, and widget spacing.
 - [x] Highlight unread activity, refine the plus icon and breadcrumb, and update the sidebar and roster frame.
 - [x] Align both rows of the Clients overview to one desktop grid.
+- [x] Tighten To review rows and use filled labels in the preview.
 - [ ] Review the proposed seven-day Client activity chart before replacing New this month.
 - [ ] Owner visual review of the Clients pilot before using the card and roster treatments elsewhere.
 

@@ -956,3 +956,4 @@ Decision 0055, "Owner follow-ups".
 - `pnpm verify` passed after the refinement (564 unit tests). The production build includes the self-hosted Geist font.
 - The featured card now shows unread activity and its latest items. Other refinements include a solid coach sidebar, more breadcrumb padding, a filled plus icon with a cutout, and a rounded frame around the roster scroll area.
 - Both overview rows use the same four-column grid on wide screens. A seven-day Client activity chart is proposed for the New this month slot.
+- The To review preview uses tighter rows and borderless labels tinted with their text color.

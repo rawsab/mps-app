@@ -76,6 +76,7 @@ export function ActivityRow({ clientId, item, from, review, leaving = false, com
   const details = activityDetails(item);
   const badge = itemBadge(item);
   const category = categoryBadge(item);
+  const badgeStyle = compact ? { appearance: 'filled', size: 'sm' } as const : {};
   const performedOn = item.kind === 'request' || item.kind === 'service_request' || item.kind === 'payment_notice' ? null : item.performedOn;
   // Read items in Reviews recede, and come back to full strength under the pointer or keyboard focus.
   const read = review && !review.unread && !compact;
@@ -93,7 +94,7 @@ export function ActivityRow({ clientId, item, from, review, leaving = false, com
       className={`transition-opacity motion-reduce:transition-none ${leaving ? 'opacity-0' : read ? 'opacity-60 hover:opacity-100 focus-within:opacity-100' : ''}`}>
       <Link to={activityLink(clientId, item)} state={from} onClick={() => markRead.mutate(item)}
         // Square on the Activity page, so hovered rows meet the dividers edge to edge.
-        className={`row-link group flex min-h-14 min-w-0 items-start gap-3 py-3 pl-3 pr-2 hover:bg-surface-raised ${inline ? '' : 'rounded-card'}`}>
+        className={`row-link group flex min-w-0 items-start gap-3 pl-3 pr-2 hover:bg-surface-raised ${compact ? 'min-h-11 py-1.5' : 'min-h-14 py-3'} ${inline ? '' : 'rounded-card'}`}>
         <ActivityAvatar clientId={clientId} name={review?.clientName} />
         <div className="min-w-0 flex-1">
           {review ? <p className="flex items-center gap-2 break-words text-sm font-semibold">
@@ -106,12 +107,12 @@ export function ActivityRow({ clientId, item, from, review, leaving = false, com
             {review.unread ? <span className="sr-only">(unread)</span> : null}
             {inline ? trailing : null}
           </p> : null}
-          <p className={`flex flex-wrap items-center gap-x-2 gap-y-1 ${review ? 'mt-1' : ''}`}>
+          <p className={`flex flex-wrap items-center gap-x-2 ${compact ? 'gap-y-0.5' : 'gap-y-1'} ${review && !compact ? 'mt-1' : ''}`}>
             <span className={review ? 'text-sm' : 'font-medium'}>{activityTitle(item)}</span>
-            {category ? <Badge tone={category.tone}>{category.label}</Badge> : null}
-            {badge ? <Badge tone={badge.tone}>{badge.label}</Badge> : null}
-            {item.kind === 'request' && item.late ? (item.requestKind === 'cancel' ? <Badge tone="danger">Late cancellation</Badge> : <Badge tone="gold">Short notice</Badge>) : null}
-            {item.staffEdited ? <Badge>Edited by coach</Badge> : null}
+            {category ? <Badge tone={category.tone} {...badgeStyle}>{category.label}</Badge> : null}
+            {badge ? <Badge tone={badge.tone} {...badgeStyle}>{badge.label}</Badge> : null}
+            {item.kind === 'request' && item.late ? (item.requestKind === 'cancel' ? <Badge tone="danger" {...badgeStyle}>Late cancellation</Badge> : <Badge tone="gold" {...badgeStyle}>Short notice</Badge>) : null}
+            {item.staffEdited ? <Badge {...badgeStyle}>Edited by coach</Badge> : null}
           </p>
           {review && !compact ? <FactsCard item={item} /> : null}
           {compact || review ? null : <p className="mt-0.5 break-words text-sm text-muted">{activityWhere(item)}</p>}
