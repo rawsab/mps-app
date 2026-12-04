@@ -36,8 +36,8 @@ function mesocycle(title: string): ProgramDraft {
     schemaVersion: 1, service: 'mesocycle', title, programTheme: 'Size', coachNotes: 'Log every set.',
     sharedSections: [], resources: [],
     weeks: [{
-      id: id(), index: 1, label: '', startDate: null, useSections: false,
-      days: [{ id: id(), label: 'Pull', scheduledDate: null, sections: [{
+      id: id(), index: 1, label: '', startDate: null,
+      days: [{ id: id(), label: 'Pull', scheduledDate: null, useSections: false, sections: [{
         id: id(), kind: 'main', title: 'Main', instructions: '',
         exercises: [{
           id: id(), logicalKey: 'chest-supported-row', name: 'Chest-supported row', alternatives: [], groupId: null, demoUrl: null, notes: '',

@@ -8,14 +8,14 @@ function draft(): ProgramDraft {
   return {
     schemaVersion: 1, service: 'mesocycle', title: 'Program', coachNotes: '', sharedSections: [], resources: [],
     weeks: [
-      { id: 'w1', index: 4, label: 'Custom old week', startDate: null, useSections: false, days: [
+      { id: 'w1', index: 4, label: 'Custom old week', startDate: null, days: [
         { id: 'd1', label: 'W4 · Day 3 - Legs', scheduledDate: null, sections: [{ id: 's1', title: 'Main', kind: 'main', instructions: '', exercises: [{
           id: 'e1', logicalKey: 'squat', name: 'Squat', notes: '', alternatives: [], groupId: null, demoUrl: null, muscles: [],
           prescription: { setCount: { min: 3, max: 3 }, targets: [{ effort: { kind: 'reps', reps: { min: 8, max: 10 }, perSide: false }, load: null, rir: null, rpe: null, annotations: [] }] },
         }] }] },
         { id: 'd2', label: 'Pull', scheduledDate: null, sections: [] },
       ] },
-      { id: 'w2', index: 10, label: 'Another old heading', startDate: null, useSections: false, days: [] },
+      { id: 'w2', index: 10, label: 'Another old heading', startDate: null, days: [] },
     ],
   };
 }

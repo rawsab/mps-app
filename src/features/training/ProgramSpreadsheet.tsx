@@ -12,7 +12,8 @@ import { SupersetMarker } from '@/features/programs/SupersetMarker';
  */
 export function ProgramSpreadsheet({ program, service, weekId }: { program: ProgramDraft; service: ServiceKind; weekId: string }) {
   const sheets = gridSheets(program).filter((sheet) => sheet.weekId === null || sheet.weekId === weekId);
-  const useSections = program.weeks.find((week) => week.id === weekId)?.useSections ?? true;
+  // The Section column shows when any day of the week uses sections (decision 0078).
+  const useSections = program.weeks.find((week) => week.id === weekId)?.days.some((day) => day.useSections) ?? true;
   return (
     <div className="grid min-w-0 gap-8">
       {sheets.map((sheet) => (
@@ -52,7 +53,7 @@ function SheetTable({ rows, label, service, useSections }: { rows: GridRow[]; la
                       className={`${GRID_COLUMN_WIDTHS[column.key]} ${column.key === 'order' ? 'whitespace-nowrap' : 'whitespace-pre-wrap break-words'} border-b border-r border-line px-3 py-3 text-left align-top font-normal last:border-r-0 ${column.key === 'name' ? 'font-medium' : ''} ${column.key === 'order' ? 'relative text-muted tabular-nums' : ''}`}>
                       {column.key === 'day' && row.dayId
                         ? <><span className="block font-medium">{row.dayLabel}</span>{row.focus ? <span className="block text-muted">{row.focus}</span> : null}</>
-                        : cellText(row, column.key)}
+                        : column.key === 'section' && !row.useSections ? '' : cellText(row, column.key)}
                       {column.key === 'order' && marks[r] ? <SupersetMarker mark={marks[r]} /> : null}
                     </Cell>
                   );

@@ -26,8 +26,8 @@ type NodeOf = { week: ProgramWeek; day: WorkoutDay; section: Section; exercise: 
 export type DraftNode = { [K in NodeKind]: { kind: K; value: NodeOf[K] } }[NodeKind];
 
 const ProgramPatch = ProgramDraft.pick({ title: true, programTheme: true, coachNotes: true }).partial().strict();
-const WeekPatch = ProgramWeek.pick({ label: true, startDate: true, useSections: true }).partial().strict();
-const DayPatch = WorkoutDay.pick({ label: true, scheduledDate: true }).partial().strict();
+const WeekPatch = ProgramWeek.pick({ label: true, startDate: true }).partial().strict();
+const DayPatch = WorkoutDay.pick({ label: true, scheduledDate: true, useSections: true }).partial().strict();
 const SectionPatch = Section.pick({ kind: true, title: true, instructions: true }).partial().strict();
 /** `logicalKey` is deliberately absent: renaming a movement keeps its history key. */
 // muscles is extended without its document default, so a patch that omits it leaves it alone.
@@ -214,11 +214,11 @@ function insertionAt(draft: ProgramDraft, at: Location): Extract<DraftCommand, {
 
 export function newWeek(label: string, newId = defaultNewId): DraftNode {
   // The index is assigned from the week's position on insert.
-  return { kind: 'week', value: { id: newId(), index: 1, label, startDate: null, useSections: false, days: [] } };
+  return { kind: 'week', value: { id: newId(), index: 1, label, startDate: null, days: [] } };
 }
 
 export function newDay(label: string, newId = defaultNewId): DraftNode {
-  return { kind: 'day', value: { id: newId(), label, scheduledDate: null, sections: [] } };
+  return { kind: 'day', value: { id: newId(), label, scheduledDate: null, useSections: false, sections: [] } };
 }
 
 export function newSection(kind: Section['kind'], title: string, newId = defaultNewId): DraftNode {
@@ -445,7 +445,7 @@ function copyWithFreshIds(node: DraftNode, newId: () => string): DraftNode {
   const day = (d: WorkoutDay): WorkoutDay => ({ ...d, id: newId(), scheduledDate: null, sections: d.sections.map(section) });
   switch (node.kind) {
     case 'week':
-      return { kind: 'week', value: { ...node.value, id: newId(), startDate: null, useSections: node.value.useSections ?? false, days: node.value.days.map(day) } };
+      return { kind: 'week', value: { ...node.value, id: newId(), startDate: null, days: node.value.days.map(day) } };
     case 'day':
       return { kind: 'day', value: day(node.value) };
     case 'section':

@@ -79,6 +79,8 @@ export const WorkoutDay = z.object({
   label: z.string(),
   /** Optional scheduled date (ISO yyyy-mm-dd). Without it, days are sequence-only (FR-03). */
   scheduledDate: z.iso.date().nullable(),
+  /** Show this day's exercises in named sections (FR-05, decision 0078). Missing means off. */
+  useSections: z.boolean().optional(),
   sections: z.array(Section),
 });
 export type WorkoutDay = z.infer<typeof WorkoutDay>;
@@ -88,10 +90,19 @@ export const ProgramWeek = z.object({
   index: z.number().int().positive(),
   label: z.string(),
   startDate: z.iso.date().nullable(),
-  useSections: z.boolean().optional().default(false),
   days: z.array(WorkoutDay),
 });
 export type ProgramWeek = z.infer<typeof ProgramWeek>;
+
+/**
+ * Documents saved before decision 0078 kept "Use sections" on the week. Each day without its own
+ * setting takes the week's; the week key is then dropped by the object schema.
+ */
+function inheritWeekSections(week: unknown) {
+  if (!week || typeof week !== 'object' || !('useSections' in week) || !Array.isArray((week as { days?: unknown }).days)) return week;
+  const { useSections, days, ...rest } = week as { useSections: unknown; days: unknown[] };
+  return { ...rest, days: days.map((day) => day && typeof day === 'object' && !('useSections' in day) ? { ...day, useSections } : day) };
+}
 
 export const Resource = z.object({
   id: Id,
@@ -108,7 +119,7 @@ export const ProgramDraft = z.object({
   programTheme: z.string().max(240).optional(),
   /** Sections that apply across days, such as a warm-up or mobility circuit. */
   sharedSections: z.array(Section),
-  weeks: z.array(ProgramWeek),
+  weeks: z.array(z.preprocess(inheritWeekSections, ProgramWeek)),
   resources: z.array(Resource),
   coachNotes: z.string(),
 });

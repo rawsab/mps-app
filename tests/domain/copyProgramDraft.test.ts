@@ -29,6 +29,7 @@ describe('copyProgramDraft (decision 0061)', () => {
     expect(copy.title).toBe('Session 1');
     expect(copy.coachNotes).toBe('Coach only');
     expect(copy.weeks[0]!.label).toBe('Intro');
+    expect(copy.weeks[0]!.days[0]!.useSections).toBe(true);
     expect(copy.weeks[0]!.days[0]!.sections[0]!.exercises.map((e) => [e.name, e.notes, e.logicalKey])).toEqual([
       ['Exercise e1', 'Notes e1', 'key-e1'], ['Exercise e2', 'Notes e2', 'key-e2'],
     ]);

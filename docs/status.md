@@ -899,3 +899,8 @@ Decision 0055, "Owner follow-ups".
 - Decision 0066 follow-up: the calendar's New meeting dialog warns about time off and times outside availability.
 - Decision 0061 follow-up (migration 00063): duplicate with replace archives the original on the copy's first publish, not at once. pgTAP `043` passes (22).
 - **Verification.** `pnpm verify` passes. No browser checks. Still open: restoring a program from its .json (0062), sections per day, Word/Excel import Phase A.
+
+## Sections per day (2026-12-04)
+
+- Decision 0078, migration 00064. "Use sections" is set on each day; the spreadsheet's cell menu toggles one day, the week's ⋯ menu toggles every day. Older weeks' setting passes to their days; published revisions are untouched (null day value follows the week). Help updated.
+- **Verification.** `pnpm verify` passes. pgTAP `047` (7) passes; `038` test 28 fails on unchanged code too (time-of-day dependent). `pnpm test:api` passes (27). No browser checks.

@@ -81,11 +81,19 @@ export function GridView({ readOnly = false }: { readOnly?: boolean }) {
     setMovedItem(source);
     setDragMessage(source.kind === 'day' ? 'Day moved. Day numbers updated.' : source.kind === 'section' ? 'Section moved with its exercises.' : 'Exercise moved. Row numbers updated.');
   });
+  // The Section column shows when any day of the week uses sections.
+  const weekUsesSections = (id: string) => editor.draft.weeks.find((week) => week.id === id)!.days.some((day) => day.useSections);
   const weekAction = (id: string, action: WeekAction) => {
     if (readOnly || removing) return;
     const index = editor.draft.weeks.findIndex((week) => week.id === id);
     if (index < 0) return;
-    if (action === 'toggleSections') { editor.dispatch([{ type: 'updateWeek', id, patch: { useSections: !editor.draft.weeks[index]!.useSections } }]); return; }
+    if (action === 'toggleSections') {
+      // Any day with sections turns them all off; otherwise every day turns them on (decision 0078).
+      const days = editor.draft.weeks[index]!.days;
+      const useSections = !days.some((day) => day.useSections);
+      if (days.length) setWeekError(editor.dispatch(days.map((day) => ({ type: 'updateDay', id: day.id, patch: { useSections } })))?.message ?? null);
+      return;
+    }
     if (action === 'delete') { setDeleting(id); return; }
     if (action === 'duplicate') {
       const plan = planDuplicateWeek(editor.draft, id);
@@ -116,8 +124,8 @@ export function GridView({ readOnly = false }: { readOnly?: boolean }) {
     {sheets.map((sheet, index) => <section key={sheet.weekId ?? 'shared'} aria-label={`${sheet.label} spreadsheet`} data-week-sheet={sheet.weekId ?? undefined} className={`grid min-w-0 scroll-mt-24 gap-4 ${rowDrag.preview?.target?.kind === 'week' && rowDrag.preview.target.weekId === sheet.weekId ? 'outline-2 outline-gold/60' : ''}`}>
       {index > 0 ? <hr className="border-0 border-t border-line" /> : null}
       <WeekGrid rows={sheet.rows} weekId={sheet.weekId} label={sheet.label} readOnly={readOnly} compact={compact.on}
-        useSections={sheet.weekId ? editor.draft.weeks.find((week) => week.id === sheet.weekId)!.useSections : true}
-        headerActions={sheet.weekId ? <WeekGridMenu sectionsEnabled={editor.draft.weeks.find((week) => week.id === sheet.weekId)!.useSections} label={sheet.label} first={editor.draft.weeks[0]?.id === sheet.weekId}
+        useSections={sheet.weekId ? weekUsesSections(sheet.weekId) : true}
+        headerActions={sheet.weekId ? <WeekGridMenu sectionsEnabled={weekUsesSections(sheet.weekId)} label={sheet.label} first={editor.draft.weeks[0]?.id === sheet.weekId}
           last={editor.draft.weeks.at(-1)?.id === sheet.weekId} disabled={readOnly || removing} onAction={(action) => weekAction(sheet.weekId!, action)} /> : null}
         rowDrag={rowDrag} dayNumberChanges={dayNumberChanges} movedItem={movedItem} onMoved={setMovedItem}
         onRename={sheet.weekId && editor.draft.service === 'personal_training' ? (name) => {
@@ -164,14 +172,15 @@ function WeekGrid({ rows, weekId, label, readOnly, compact, addedId, onAdded, on
   // Compact load (decision 0072) folds Per side, Load mode and Unit into Reps / time and Load.
   const columns = gridColumns(editor.draft.service).filter((column) => (useSections || column.key !== 'section')
     && !(compact && (column.key === 'perSide' || column.key === 'loadMode' || column.key === 'unit')));
-  const text = (row: GridRow, key: GridColumnKey) => compact && key === 'load' ? compactLoadText(row) : compact && key === 'effort' ? compactEffortText(row) : cellText(row, key);
+  // A day without sections shows a blank Section cell; backups and copies keep the name (decision 0078).
+  const text = (row: GridRow, key: GridColumnKey) => key === 'section' && !row.useSections ? '' : compact && key === 'load' ? compactLoadText(row) : compact && key === 'effort' ? compactEffortText(row) : cellText(row, key);
   const compactEdits = (row: GridRow, edit: CellEdit) => compact && edit.column === 'load' ? compactLoadEdits(row, edit.text)
     : compact && edit.column === 'effort' ? compactEffortEdits(row, edit.text) : [edit];
   const nameColumn = columns.findIndex((column) => column.key === 'name');
   const spans = useMemo(() => gridRowSpans(rows), [rows]);
   const marks = useMemo(() => supersetMarks(rows), [rows]);
   const rejectKey = (row: GridRow, column: GridColumnKey) => column === 'day' && row.dayId ? `${row.dayId}:label` : column === 'section' ? `${row.sectionId}:title` : cellKey(row.exerciseId, column);
-  const canEdit = (row: GridRow, column: (typeof columns)[number]) => column.editable || column.key === 'section' || (column.key === 'day' && row.dayId !== null);
+  const canEdit = (row: GridRow, column: (typeof columns)[number]) => column.editable || (column.key === 'section' && row.useSections) || (column.key === 'day' && row.dayId !== null);
   const [active, setActive] = useState<Point | null>(null);
   const [anchor, setAnchor] = useState<Point | null>(null);
   const [editing, setEditing] = useState<Editing | null>(null);
@@ -363,6 +372,14 @@ function WeekGrid({ rows, weekId, label, readOnly, compact, addedId, onAdded, on
       onMove({ kind: 'exercise', id: menuRow.exerciseId });
       return;
     }
+    if (action === 'toggleDaySections') {
+      closeCellMenu(true);
+      if (!menuRow.dayId) return;
+      const error = editor.dispatch([{ type: 'updateDay', id: menuRow.dayId, patch: { useSections: !menuRow.useSections } }]);
+      if (error) setMessage(error.message);
+      else announceEdit(`Sections turned ${menuRow.useSections ? 'off' : 'on'} for ${menuRow.dayLabel}.`);
+      return;
+    }
     const id = action === 'duplicateDay' || action === 'removeDay' ? menuRow.dayId : menuRow.weekId;
     if (!id) return;
     closeCellMenu(true);
@@ -455,10 +472,10 @@ function WeekGrid({ rows, weekId, label, readOnly, compact, addedId, onAdded, on
                   return <td key={column.key} role="gridcell" rowSpan={span.length} aria-rowspan={span.length > 1 ? span.length : undefined} aria-colindex={c + 1}
                     data-grid-section={column.key === 'section' ? row.sectionId : undefined} title={rejected?.message} aria-describedby={rejected ? `${row.exerciseId}-${column.key}-error` : undefined} data-grid-day={column.key === 'day' ? row.dayId ?? undefined : undefined}
                     data-grid-column={column.key} data-grid-column-index={c} tabIndex={isCurrent ? 0 : -1} aria-selected={selected && focused} aria-readonly={readOnly || !canEdit(row, column)} aria-invalid={rejected ? true : undefined}
-                    aria-label={column.key === 'day' ? `${row.dayLabel}, Focus: ${row.focus || 'not set'}` : column.key === 'section' ? `${row.dayLabel}, section: ${row.sectionLabel}` : `${row.dayLabel}, ${row.exercise.name}, ${column.label}${column.key === 'order' && marks[r] ? `, superset ${marks[r].label}` : ''}`}
+                    aria-label={column.key === 'day' ? `${row.dayLabel}, Focus: ${row.focus || 'not set'}` : column.key === 'section' ? row.useSections ? `${row.dayLabel}, section: ${row.sectionLabel}` : `${row.dayLabel}, no sections` : `${row.dayLabel}, ${row.exercise.name}, ${column.label}${column.key === 'order' && marks[r] ? `, superset ${marks[r].label}` : ''}`}
                     className={`${widths[column.key]} relative scroll-mt-24 border-b border-r border-line ${dayBoundary ? 'border-t border-t-line' : ''} p-0 align-top focus:z-[1] focus:outline-2 focus:-outline-offset-2 focus:outline-gold ${selected && focused ? 'bg-gold/10' : ''} ${canEdit(row, column) ? '' : 'text-muted'} ${rejected ? 'bg-danger/10 ring-1 ring-inset ring-danger/50' : ''} ${!readOnly && (c > 0 || row.dayId) ? 'cursor-grab' : ''} ${c >= dragColumn && isDragged ? 'opacity-40' : ''} ${dropEdge === 'before' ? 'shadow-[inset_0_2px_0_var(--color-gold)]' : dropEdge === 'after' ? 'shadow-[inset_0_-2px_0_var(--color-gold)]' : ''}`}
                     onPointerDown={(event) => {
-                      const source: GridDragSource | null = column.key === 'day' ? row.dayId ? { kind: 'day', id: row.dayId } : null : column.key === 'section' ? { kind: 'section', id: row.sectionId } : { kind: 'exercise', id: row.exerciseId };
+                      const source: GridDragSource | null = column.key === 'day' ? row.dayId ? { kind: 'day', id: row.dayId } : null : column.key === 'section' ? row.useSections ? { kind: 'section', id: row.sectionId } : null : { kind: 'exercise', id: row.exerciseId };
                       if (!readOnly && source && rowDrag.start(event, source)) {
                         dragSelection.stop(); finishEdit(); focus(point);
                         return;
@@ -578,7 +595,7 @@ function WeekGrid({ rows, weekId, label, readOnly, compact, addedId, onAdded, on
           </div> : null}
       </GridTableFrame>
       {cellMenu && menuRow && !readOnly ? <GridCellMenu key={`${cellMenu.point.exerciseId}:${cellMenu.point.column}:${cellMenu.x}:${cellMenu.y}`}
-        x={cellMenu.x} y={cellMenu.y} label={menuRow.dayLabel} hasDay={!!menuRow.dayId} hasWeek={!!menuRow.weekId} canInsert={cellMenu.point.column !== 0 || !!menuRow.dayId}
+        x={cellMenu.x} y={cellMenu.y} label={menuRow.dayLabel} hasDay={!!menuRow.dayId} hasWeek={!!menuRow.weekId} daySections={menuRow.useSections} canInsert={cellMenu.point.column !== 0 || !!menuRow.dayId}
         canJoinSuperset={menuIndex > 0 && rows[menuIndex - 1]!.sectionId === menuRow.sectionId && !(marks[menuIndex] && !marks[menuIndex].first)}
         inSuperset={!!marks[menuIndex]}
         onAction={runCellAction} onClose={closeCellMenu} /> : null}

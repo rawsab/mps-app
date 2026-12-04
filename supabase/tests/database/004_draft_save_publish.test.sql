@@ -50,9 +50,9 @@ insert into pg_temp.drafts values ('valid', $json$
     }]
   }],
   "weeks": [{
-    "id": "32000000-0000-4000-d000-000000000001", "index": 1, "label": "Week 1", "startDate": "2026-11-23", "useSections": false,
+    "id": "32000000-0000-4000-d000-000000000001", "index": 1, "label": "Week 1", "startDate": "2026-11-23",
     "days": [{
-      "id": "33000000-0000-4000-d000-000000000001", "label": "Upper A", "scheduledDate": null,
+      "id": "33000000-0000-4000-d000-000000000001", "label": "Upper A", "scheduledDate": null, "useSections": false,
       "sections": [{
         "id": "30000000-0000-4000-d000-000000000002", "kind": "main", "title": "Main", "instructions": "",
         "exercises": [

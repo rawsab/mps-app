@@ -23,7 +23,7 @@ const set = (exerciseId: string, setNumber: number, reps: number | null = 8): Lo
 });
 const session = (dayId: string, status: SessionStatus, sets: LoggedSet[] = [], performedOn: string | null = null): TrainingSession => ({
   id: `s-${dayId}`, dayId, revisionId: 'r1', status, performedOn, startedAt: '', completedAt: null, notes: '', updatedAt: '', updatedByStaff: false,
-  useSections: false, day: program.weeks.flatMap((w) => w.days).find((d) => d.id === dayId)!, sets, feedback: [],
+  day: program.weeks.flatMap((w) => w.days).find((d) => d.id === dayId)!, sets, feedback: [],
 });
 const today = '2026-11-17';
 

@@ -36,8 +36,7 @@ export type TrainingSession = {
   notes: string;
   updatedAt: string;
   updatedByStaff: boolean;
-  /** The day as prescribed in the session's revision (its target snapshot). */
-  useSections: boolean;
+  /** The day as prescribed in the session's revision (its target snapshot), with its own useSections. */
   day: WorkoutDay;
   sets: LoggedSet[];
   feedback: MuscleFeedback[];

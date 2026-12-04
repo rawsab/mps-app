@@ -4,7 +4,7 @@ import type { GridRow } from '@/domain/programs/grid';
 
 function row(id: string, dayId: string | null, sectionId: string, weekId: string | null = 'w1'): GridRow {
   return {
-    exerciseId: id, dayId, sectionId, weekId, dayLabel: 'Day 1', sectionLabel: 'Main', position: 1,
+    exerciseId: id, dayId, sectionId, weekId, dayLabel: 'Day 1', sectionLabel: 'Main', useSections: true, position: 1,
     exercise: { id, name: id, logicalKey: id, groupId: null, demoUrl: null, muscles: [], notes: '', alternatives: [], prescription: { setCount: null, targets: [] } },
   };
 }

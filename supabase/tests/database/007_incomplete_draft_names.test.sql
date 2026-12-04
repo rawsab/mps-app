@@ -9,8 +9,8 @@ insert into pg_temp.documents values ('blank', $json$
 "sharedSections":[{"id":"70000000-0000-4000-a000-000000000001","kind":"preparation","title":"","instructions":"",
 "exercises":[{"id":"71000000-0000-4000-a000-000000000001","logicalKey":"warmup","name":"","groupId":null,"demoUrl":null,"notes":"","alternatives":[],"muscles":[],
 "prescription":{"setCount":{"min":1,"max":1},"targets":[{"effort":{"kind":"duration","seconds":{"min":30,"max":30},"perSide":false},"load":null,"rir":null,"rpe":null,"annotations":[]}]}}]}],
-"weeks":[{"id":"72000000-0000-4000-a000-000000000001","index":1,"label":"Week 1","startDate":null,"useSections":false,
-"days":[{"id":"73000000-0000-4000-a000-000000000001","label":"   ","scheduledDate":null,
+"weeks":[{"id":"72000000-0000-4000-a000-000000000001","index":1,"label":"Week 1","startDate":null,
+"days":[{"id":"73000000-0000-4000-a000-000000000001","label":"   ","scheduledDate":null,"useSections":false,
 "sections":[{"id":"70000000-0000-4000-a000-000000000002","kind":"main","title":"","instructions":"",
 "exercises":[{"id":"71000000-0000-4000-a000-000000000002","logicalKey":"squat","name":"","groupId":null,"demoUrl":null,"notes":"","alternatives":[],"muscles":[],
 "prescription":{"setCount":{"min":3,"max":3},"targets":[{"effort":{"kind":"reps","reps":{"min":8,"max":10},"perSide":false},"load":null,"rir":null,"rpe":null,"annotations":[]}]}}]}]}]}]}

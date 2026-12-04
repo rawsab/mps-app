@@ -29,8 +29,8 @@ grant select on pg_temp.drafts to authenticated;
 insert into pg_temp.drafts values ($json$
 {
   "schemaVersion": 1, "service": "mesocycle", "title": "Machines", "programTheme": "", "coachNotes": "", "sharedSections": [], "resources": [],
-  "weeks": [{"id": "32000000-0000-4000-d000-000000000001", "index": 1, "label": "", "startDate": null, "useSections": false,
-    "days": [{"id": "33000000-0000-4000-d000-000000000001", "label": "", "scheduledDate": null,
+  "weeks": [{"id": "32000000-0000-4000-d000-000000000001", "index": 1, "label": "", "startDate": null,
+    "days": [{"id": "33000000-0000-4000-d000-000000000001", "label": "", "scheduledDate": null, "useSections": false,
       "sections": [{"id": "30000000-0000-4000-d000-000000000002", "kind": "main", "title": "Main", "instructions": "",
         "exercises": [{"id": "31000000-0000-4000-d000-000000000002", "logicalKey": "chest-press", "name": "Chest press machine",
           "alternatives": [], "groupId": null, "demoUrl": null, "notes": "", "muscles": ["Chest"],

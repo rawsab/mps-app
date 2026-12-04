@@ -38,7 +38,7 @@ Triaged against the code on 2026-12-03. Matt is non-technical: questions back to
 **Medium**
 - [ ] "?" for reps or weight (to be found on the day); a distinct value, not null.
 - [x] (coach side built 2026-12-03, decision 0072: Compact load) Collapse or hide columns (Per side, Load mode, Unit). **Next:** hiding them from a client, per program (owner: its own step).
-- [ ] Sections per day (today `useSections` is per week).
+- [x] (built 2026-12-04, decision 0078) Sections per day (was per week).
 - [x] (built 2026-12-04, decision 0077) Preview as client: a Client preview tab in the editor.
 - [ ] Hide open times from clients; admin sees trainers' hours.
 - [x] (built 2026-12-03, decision 0072) Zoom (100% to 75%).

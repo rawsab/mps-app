@@ -70,7 +70,6 @@ select pg_temp.seed_program('f1c6f194-ea1f-5f56-b2d1-65ce2316ec71', '10000000-00
    "index": 1,
    "label": "",
    "startDate": "2026-10-01",
-   "useSections": false,
    "days": [
     {
      "id": "53b85841-7831-5259-a22c-719abbcecc96",
@@ -159,7 +158,6 @@ select pg_temp.seed_program('f1c6f194-ea1f-5f56-b2d1-65ce2316ec71', '10000000-00
    "index": 2,
    "label": "",
    "startDate": "2026-10-08",
-   "useSections": false,
    "days": [
     {
      "id": "de9cae47-f123-5b39-b136-af9f036cf98f",
@@ -248,7 +246,6 @@ select pg_temp.seed_program('f1c6f194-ea1f-5f56-b2d1-65ce2316ec71', '10000000-00
    "index": 3,
    "label": "",
    "startDate": "2026-10-15",
-   "useSections": false,
    "days": [
     {
      "id": "df41b84a-709c-53b3-ac7b-bc3862afe4cd",
@@ -337,7 +334,6 @@ select pg_temp.seed_program('f1c6f194-ea1f-5f56-b2d1-65ce2316ec71', '10000000-00
    "index": 4,
    "label": "",
    "startDate": "2026-10-22",
-   "useSections": false,
    "days": [
     {
      "id": "01eb3180-430a-5f69-ab38-9aa5e4fb3546",
@@ -441,7 +437,6 @@ select pg_temp.seed_program('db0eac18-59db-500e-9ef3-4ba2e0ad958c', '10000000-00
    "index": 1,
    "label": "",
    "startDate": "2026-10-29",
-   "useSections": false,
    "days": [
     {
      "id": "07c75c43-7042-565b-ba62-67409ea515d5",
@@ -584,7 +579,6 @@ select pg_temp.seed_program('db0eac18-59db-500e-9ef3-4ba2e0ad958c', '10000000-00
    "index": 2,
    "label": "",
    "startDate": "2026-11-05",
-   "useSections": false,
    "days": [
     {
      "id": "9d5e8a63-5a60-50c7-81ac-22d55273748a",
@@ -727,7 +721,6 @@ select pg_temp.seed_program('db0eac18-59db-500e-9ef3-4ba2e0ad958c', '10000000-00
    "index": 3,
    "label": "",
    "startDate": "2026-11-12",
-   "useSections": false,
    "days": [
     {
      "id": "b4d455f2-c1fa-5915-9162-12c98d28f343",
@@ -870,7 +863,6 @@ select pg_temp.seed_program('db0eac18-59db-500e-9ef3-4ba2e0ad958c', '10000000-00
    "index": 4,
    "label": "",
    "startDate": "2026-11-19",
-   "useSections": false,
    "days": [
     {
      "id": "46b52618-fdb5-5585-b2f7-21a2998215b1",
@@ -1013,7 +1005,6 @@ select pg_temp.seed_program('db0eac18-59db-500e-9ef3-4ba2e0ad958c', '10000000-00
    "index": 5,
    "label": "",
    "startDate": "2026-11-26",
-   "useSections": false,
    "days": [
     {
      "id": "f60dd0fb-0533-523b-9fb1-c1bffad82b70",
@@ -1170,7 +1161,6 @@ select pg_temp.seed_program('db0eac18-59db-500e-9ef3-4ba2e0ad958c', '10000000-00
    "index": 1,
    "label": "",
    "startDate": "2026-10-29",
-   "useSections": false,
    "days": [
     {
      "id": "07c75c43-7042-565b-ba62-67409ea515d5",
@@ -1313,7 +1303,6 @@ select pg_temp.seed_program('db0eac18-59db-500e-9ef3-4ba2e0ad958c', '10000000-00
    "index": 2,
    "label": "",
    "startDate": "2026-11-05",
-   "useSections": false,
    "days": [
     {
      "id": "9d5e8a63-5a60-50c7-81ac-22d55273748a",
@@ -1456,7 +1445,6 @@ select pg_temp.seed_program('db0eac18-59db-500e-9ef3-4ba2e0ad958c', '10000000-00
    "index": 3,
    "label": "",
    "startDate": "2026-11-12",
-   "useSections": false,
    "days": [
     {
      "id": "b4d455f2-c1fa-5915-9162-12c98d28f343",
@@ -1599,7 +1587,6 @@ select pg_temp.seed_program('db0eac18-59db-500e-9ef3-4ba2e0ad958c', '10000000-00
    "index": 4,
    "label": "",
    "startDate": "2026-11-19",
-   "useSections": false,
    "days": [
     {
      "id": "46b52618-fdb5-5585-b2f7-21a2998215b1",
@@ -1742,7 +1729,6 @@ select pg_temp.seed_program('db0eac18-59db-500e-9ef3-4ba2e0ad958c', '10000000-00
    "index": 5,
    "label": "",
    "startDate": "2026-11-26",
-   "useSections": false,
    "days": [
     {
      "id": "f60dd0fb-0533-523b-9fb1-c1bffad82b70",
@@ -1927,7 +1913,6 @@ select pg_temp.seed_program('d11fd072-f287-5437-9be8-c31c525de2f7', '10000000-00
    "index": 1,
    "label": "",
    "startDate": "2026-10-04",
-   "useSections": false,
    "days": [
     {
      "id": "3789ad6b-3252-5768-8789-402659b7f058",
@@ -1976,7 +1961,6 @@ select pg_temp.seed_program('d11fd072-f287-5437-9be8-c31c525de2f7', '10000000-00
    "index": 2,
    "label": "",
    "startDate": "2026-10-11",
-   "useSections": false,
    "days": [
     {
      "id": "274caee4-9066-5236-b6bd-e63a9f636269",
@@ -2025,7 +2009,6 @@ select pg_temp.seed_program('d11fd072-f287-5437-9be8-c31c525de2f7', '10000000-00
    "index": 3,
    "label": "",
    "startDate": "2026-10-18",
-   "useSections": false,
    "days": [
     {
      "id": "77bf7a1e-bd95-5f47-a6b6-76eee3c2eb9f",
@@ -2074,7 +2057,6 @@ select pg_temp.seed_program('d11fd072-f287-5437-9be8-c31c525de2f7', '10000000-00
    "index": 4,
    "label": "",
    "startDate": "2026-10-25",
-   "useSections": false,
    "days": [
     {
      "id": "fa0611d4-058d-58c7-99a1-f23c2a43b747",
@@ -2173,7 +2155,6 @@ select pg_temp.seed_program('b6c33e28-b7c1-59a6-b77b-91e1c276f521', '10000000-00
    "index": 1,
    "label": "",
    "startDate": "2026-11-01",
-   "useSections": false,
    "days": [
     {
      "id": "3b0ca52e-25dc-577d-911f-6529eb329f30",
@@ -2228,7 +2209,6 @@ select pg_temp.seed_program('b6c33e28-b7c1-59a6-b77b-91e1c276f521', '10000000-00
    "index": 2,
    "label": "",
    "startDate": "2026-11-08",
-   "useSections": false,
    "days": [
     {
      "id": "b2e5734d-01cd-53d7-9831-6e5893283c77",
@@ -2283,7 +2263,6 @@ select pg_temp.seed_program('b6c33e28-b7c1-59a6-b77b-91e1c276f521', '10000000-00
    "index": 3,
    "label": "",
    "startDate": "2026-11-15",
-   "useSections": false,
    "days": [
     {
      "id": "8c9c2192-35ce-5bb3-9b5e-75fbd7107f38",
@@ -2338,7 +2317,6 @@ select pg_temp.seed_program('b6c33e28-b7c1-59a6-b77b-91e1c276f521', '10000000-00
    "index": 4,
    "label": "",
    "startDate": "2026-11-22",
-   "useSections": false,
    "days": [
     {
      "id": "613f5bd4-99f5-5c84-9142-c0833175c53b",
@@ -2410,7 +2388,6 @@ select pg_temp.seed_program('a58d78ea-b2df-5926-becd-471d516f286f', '10000000-00
    "index": 1,
    "label": "",
    "startDate": "2026-06-02",
-   "useSections": false,
    "days": [
     {
      "id": "0b0c22fb-5cdc-558d-b78f-6df1409eca01",
@@ -2455,7 +2432,6 @@ select pg_temp.seed_program('a58d78ea-b2df-5926-becd-471d516f286f', '10000000-00
    "index": 2,
    "label": "",
    "startDate": "2026-06-09",
-   "useSections": false,
    "days": [
     {
      "id": "79a62a3d-b0c2-5abf-b6f3-5e447b1ae999",
@@ -2515,7 +2491,6 @@ select pg_temp.seed_program('ab8417b3-719b-5bcc-bb15-1e7aa19ae1d3', '10000000-00
    "index": 1,
    "label": "",
    "startDate": "2026-09-25",
-   "useSections": false,
    "days": [
     {
      "id": "f7cecd3c-948d-506f-9c38-0c983fb7cb8f",
@@ -2604,7 +2579,6 @@ select pg_temp.seed_program('ab8417b3-719b-5bcc-bb15-1e7aa19ae1d3', '10000000-00
    "index": 2,
    "label": "",
    "startDate": "2026-10-02",
-   "useSections": false,
    "days": [
     {
      "id": "d6325e75-b8c8-59ec-a5e4-0d00d9e293de",
@@ -2693,7 +2667,6 @@ select pg_temp.seed_program('ab8417b3-719b-5bcc-bb15-1e7aa19ae1d3', '10000000-00
    "index": 3,
    "label": "",
    "startDate": "2026-10-09",
-   "useSections": false,
    "days": [
     {
      "id": "be397bf1-31ee-576f-b24e-40813a22d3ca",
@@ -2782,7 +2755,6 @@ select pg_temp.seed_program('ab8417b3-719b-5bcc-bb15-1e7aa19ae1d3', '10000000-00
    "index": 4,
    "label": "",
    "startDate": "2026-10-16",
-   "useSections": false,
    "days": [
     {
      "id": "0df96a7a-f00d-5a88-8b10-5f1f0d4bc712",
@@ -2886,7 +2858,6 @@ select pg_temp.seed_program('d32451e4-b51d-593a-a21d-e516e4c92eb1', '10000000-00
    "index": 1,
    "label": "",
    "startDate": "2026-10-23",
-   "useSections": false,
    "days": [
     {
      "id": "76e36002-8fb6-544d-9ca6-eeeda67f1aee",
@@ -2981,7 +2952,6 @@ select pg_temp.seed_program('d32451e4-b51d-593a-a21d-e516e4c92eb1', '10000000-00
    "index": 2,
    "label": "",
    "startDate": "2026-10-30",
-   "useSections": false,
    "days": [
     {
      "id": "92fdcbda-fe00-58ef-a7b9-ec6f6a458d44",
@@ -3076,7 +3046,6 @@ select pg_temp.seed_program('d32451e4-b51d-593a-a21d-e516e4c92eb1', '10000000-00
    "index": 3,
    "label": "",
    "startDate": "2026-11-06",
-   "useSections": false,
    "days": [
     {
      "id": "ba52c189-0d7d-5d98-a4c2-9d216c754f89",
@@ -3171,7 +3140,6 @@ select pg_temp.seed_program('d32451e4-b51d-593a-a21d-e516e4c92eb1', '10000000-00
    "index": 4,
    "label": "",
    "startDate": "2026-11-13",
-   "useSections": false,
    "days": [
     {
      "id": "0cbabfbf-f251-527c-ba1b-6a27f8f3a55f",
@@ -3266,7 +3234,6 @@ select pg_temp.seed_program('d32451e4-b51d-593a-a21d-e516e4c92eb1', '10000000-00
    "index": 5,
    "label": "",
    "startDate": "2026-11-20",
-   "useSections": false,
    "days": [
     {
      "id": "fcb4e0c7-0376-53f0-ab2e-13b3fd9d8def",
@@ -3403,7 +3370,6 @@ select pg_temp.seed_program('a50be4d3-b574-5cdd-8b7d-0111b1fa4d36', '10000000-00
    "index": 1,
    "label": "",
    "startDate": "2026-10-05",
-   "useSections": false,
    "days": [
     {
      "id": "ca422648-fe86-5e19-afc8-a7700a29c32f",
@@ -3432,7 +3398,6 @@ select pg_temp.seed_program('a50be4d3-b574-5cdd-8b7d-0111b1fa4d36', '10000000-00
    "index": 2,
    "label": "",
    "startDate": "2026-10-12",
-   "useSections": false,
    "days": [
     {
      "id": "8f8b59c5-8cbc-5952-8395-cbb8e09ad69d",
@@ -3461,7 +3426,6 @@ select pg_temp.seed_program('a50be4d3-b574-5cdd-8b7d-0111b1fa4d36', '10000000-00
    "index": 3,
    "label": "",
    "startDate": "2026-10-19",
-   "useSections": false,
    "days": [
     {
      "id": "8dd682a7-ed33-56dd-8f44-8d07c962fc0a",
@@ -3490,7 +3454,6 @@ select pg_temp.seed_program('a50be4d3-b574-5cdd-8b7d-0111b1fa4d36', '10000000-00
    "index": 4,
    "label": "",
    "startDate": "2026-10-26",
-   "useSections": false,
    "days": [
     {
      "id": "84234259-c354-589e-af48-377323bb1087",
@@ -3560,7 +3523,6 @@ select pg_temp.seed_program('ab9bf02e-ad53-5d36-bbce-570c730fca67', '10000000-00
    "index": 1,
    "label": "",
    "startDate": "2026-11-02",
-   "useSections": false,
    "days": [
     {
      "id": "a7d5115b-3541-550a-8f1f-690c90c62c43",
@@ -3589,7 +3551,6 @@ select pg_temp.seed_program('ab9bf02e-ad53-5d36-bbce-570c730fca67', '10000000-00
    "index": 2,
    "label": "",
    "startDate": "2026-11-09",
-   "useSections": false,
    "days": [
     {
      "id": "687ec14f-120f-5007-bf51-76e262f253b6",
@@ -3618,7 +3579,6 @@ select pg_temp.seed_program('ab9bf02e-ad53-5d36-bbce-570c730fca67', '10000000-00
    "index": 3,
    "label": "",
    "startDate": "2026-11-16",
-   "useSections": false,
    "days": [
     {
      "id": "c58fd014-1ed2-53f2-84e2-9e64fb2f45c8",
@@ -3647,7 +3607,6 @@ select pg_temp.seed_program('ab9bf02e-ad53-5d36-bbce-570c730fca67', '10000000-00
    "index": 4,
    "label": "",
    "startDate": "2026-11-23",
-   "useSections": false,
    "days": [
     {
      "id": "5ba34703-2158-5ccd-acc7-a18142b60b8b",
@@ -3726,7 +3685,6 @@ select pg_temp.seed_program('75977fba-2961-5e64-8bf7-f52208ff6f97', '10000000-00
    "index": 1,
    "label": "",
    "startDate": "2026-06-20",
-   "useSections": false,
    "days": [
     {
      "id": "b856e335-bc01-51ee-81c1-735acf04258b",
@@ -3775,7 +3733,6 @@ select pg_temp.seed_program('75977fba-2961-5e64-8bf7-f52208ff6f97', '10000000-00
    "index": 2,
    "label": "",
    "startDate": "2026-06-27",
-   "useSections": false,
    "days": [
     {
      "id": "32179cdc-0dc2-535b-af12-e6b1566a701c",

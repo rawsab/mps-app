@@ -192,7 +192,7 @@ export function mesocycle(spec: MesoSpec): ProgramDraft {
       });
       return { id: seedId(dayPath), label: day.focus, scheduledDate: null, sections: [mainSection(dayPath, exercises)] };
     });
-    weeks.push({ id: seedId(weekPath), index: w + 1, label: '', startDate: addDays(spec.startDate, 7 * w), useSections: false, days });
+    weeks.push({ id: seedId(weekPath), index: w + 1, label: '', startDate: addDays(spec.startDate, 7 * w), days });
   }
   return {
     schemaVersion: 1,
@@ -285,7 +285,6 @@ export function personalTraining(spec: PtSpec): ProgramDraft {
       index: w + 1,
       label: '',
       startDate: spec.startDate ? addDays(spec.startDate, 7 * w) : null,
-      useSections: false,
       days: spec.days.map((day, d) => {
         const dayPath = `${weekPath}/d${d + 1}`;
         return {

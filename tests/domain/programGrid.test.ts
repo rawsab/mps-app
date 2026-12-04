@@ -57,7 +57,6 @@ const draft = (): ProgramDraft => ({
       index: 1,
       label: 'Week 1',
       startDate: null,
-      useSections: false,
       days: [
         {
           id: 'd1',

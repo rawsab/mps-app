@@ -68,7 +68,7 @@ function demoProgram(rows: [id: string, name: string, sets: string, reps: string
     title: 'Hypertrophy',
     programTheme: '',
     sharedSections: [],
-    weeks: [{ id: 'week-1', index: 1, label: '', startDate: null, useSections: false, days: [{ id: 'day-1', label: 'Push', scheduledDate: null, sections: [
+    weeks: [{ id: 'week-1', index: 1, label: '', startDate: null, days: [{ id: 'day-1', label: 'Push', scheduledDate: null, sections: [
       { id: 'main', kind: 'main', title: 'Main', instructions: '', exercises: rows.map(([id, name]) => exercise(id, name)) },
     ] }] }],
     resources: [],

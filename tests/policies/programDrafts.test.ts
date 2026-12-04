@@ -49,12 +49,12 @@ function personalTrainingDraft(): ProgramDraft {
         index: 1,
         label: 'Week 1',
         startDate: null,
-        useSections: false,
         days: [
           {
             id: id(),
             label: 'Full body',
             scheduledDate: '2026-11-18',
+            useSections: false,
             sections: [
               {
                 id: id(),

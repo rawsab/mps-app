@@ -106,8 +106,8 @@ export function dayView(program: ProgramDraft, week: ProgramWeek, day: WorkoutDa
   // By id: a logged day may be its session's snapshot rather than this week's object.
   const index = week.days.findIndex((d) => d.id === day.id);
   const shared = program.sharedSections.filter((s) => s.exercises.length > 0 || s.instructions.trim());
-  // With grouping off the week has no visible sections: the day reads as one exercise list.
-  const blocks = week.useSections
+  // With grouping off the day has no visible sections: it reads as one exercise list.
+  const blocks = day.useSections
     ? day.sections.filter((s) => s.exercises.length > 0 || s.instructions.trim()).map((s) => block(s, true))
     : [{ id: day.id, title: null, instructions: day.sections.map((s) => s.instructions.trim()).filter(Boolean).join('\n\n'),
         groups: groupExercises(day.sections.flatMap((s) => s.exercises)) }].filter((b) => b.groups.length > 0 || b.instructions);

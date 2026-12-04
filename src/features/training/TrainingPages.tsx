@@ -217,12 +217,11 @@ export function TrainingProgramView({ programId, backTo, backLabel, staff = fals
           {located.day ? (() => {
             const session = log.data?.find((s) => s.dayId === located.day!.id) ?? null;
             // A started session keeps the day as prescribed when it began (its revision's snapshot).
-            const week = session ? { ...located.week, useSections: session.useSections } : located.week;
             const day = session ? session.day : located.day;
             return <>
               {logging ? <LogHeader programId={programId} dayId={located.day.id} session={session} pending={log.isPending} error={log.error} archived={!!archivedAt} staff={staff} /> : null}
               {logging && session ? <SessionDate programId={programId} session={session} readOnly={false} /> : null}
-              <Day view={dayView(doc, week, day)} log={logging && session ? { programId, session } : null} />
+              <Day view={dayView(doc, located.week, day)} log={logging && session ? { programId, session } : null} />
               {logging && log.data ? <SetTotals program={doc} sessions={log.data} dayId={located.day.id} /> : null}
               {logging && session && log.data ? <StimulusFatigue programId={programId} program={doc} sessions={log.data} session={session} staff={staff} /> : null}
               {logging && session ? <SessionWrapUp programId={programId} session={session} readOnly={false} /> : null}

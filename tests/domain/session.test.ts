@@ -11,7 +11,7 @@ const exercise = (id: string, targets: SetTarget[] = [target()]): Exercise => ({
 });
 const draft = (exercises: Exercise[]): ProgramDraft => ({
   schemaVersion: 1, service: 'personal_training', title: 'PT', coachNotes: '', resources: [], sharedSections: [],
-  weeks: [{ id: 'w1', index: 1, label: '', startDate: null, useSections: false, days: [
+  weeks: [{ id: 'w1', index: 1, label: '', startDate: null, days: [
     { id: 'd1', label: 'Push', scheduledDate: null, sections: [{ id: 's1', kind: 'main', title: '', instructions: '', exercises }] },
     { id: 'd2', label: '', scheduledDate: null, sections: [] },
   ] }],

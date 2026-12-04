@@ -91,7 +91,7 @@ const FeedbackSchema = z.object({
 const SessionSchema = z.object({
   id: z.string(), dayId: z.string(), revisionId: z.string(), status: z.enum(['in_progress', 'completed', 'skipped']),
   performedOn: z.string().nullable(), startedAt: z.string(), completedAt: z.string().nullable(), notes: z.string(),
-  updatedAt: z.string(), updatedByStaff: z.boolean(), useSections: z.boolean(), day: WorkoutDay, sets: z.array(LoggedSetSchema),
+  updatedAt: z.string(), updatedByStaff: z.boolean(), day: WorkoutDay, sets: z.array(LoggedSetSchema),
   feedback: z.array(FeedbackSchema),
 });
 

@@ -70,7 +70,7 @@ export function SessionView({ readOnly = false, header }: { readOnly?: boolean; 
         <SessionBlock title="Every workout" sections={editor.draft.sharedSections} rows={sharedRows} showSections effortColumns={effortColumns} readOnly={readOnly} />
       ) : null}
       {workout.sections.length ? (
-        <SessionBlock sections={workout.sections} rows={dayRows} showSections={week.useSections} effortColumns={effortColumns} readOnly={readOnly} />
+        <SessionBlock sections={workout.sections} rows={dayRows} showSections={!!workout.useSections} effortColumns={effortColumns} readOnly={readOnly} />
       ) : (
         <div className="rounded-card border border-dashed border-line px-3 py-4 text-sm text-muted">
           No exercises on this day yet.{' '}

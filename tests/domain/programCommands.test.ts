@@ -44,7 +44,6 @@ const draft = (): ProgramDraft => ({
       index: 1,
       label: 'Week 1',
       startDate: '2026-11-16',
-      useSections: false,
       days: [
         {
           id: 'd1',
@@ -63,7 +62,7 @@ const draft = (): ProgramDraft => ({
         },
       ],
     },
-    { id: 'w2', index: 2, label: 'Week 2', startDate: null, useSections: false, days: [] },
+    { id: 'w2', index: 2, label: 'Week 2', startDate: null, days: [] },
   ],
 });
 

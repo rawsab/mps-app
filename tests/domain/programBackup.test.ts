@@ -16,7 +16,7 @@ function draft(service: 'personal_training' | 'mesocycle' = 'personal_training')
     schemaVersion: 1, service, title: 'Strength', programTheme: 'Size', coachNotes: 'Watch the knee',
     resources: [{ id: 'r1', title: 'Bracing', body: 'Breathe in', url: 'https://example.test/brace' }],
     sharedSections: [{ id: 'ss', kind: 'preparation', title: 'Warm-up', instructions: '', exercises: [exercise('w1', 'Bike')] }],
-    weeks: [{ id: 'wk', index: 1, label: 'Intro', startDate: null, useSections: false, days: [
+    weeks: [{ id: 'wk', index: 1, label: 'Intro', startDate: null, days: [
       { id: 'd1', label: 'Legs', scheduledDate: null, sections: [{ id: 's1', kind: 'main', title: 'Main', instructions: '', exercises: [
         exercise('e1', 'Squat', { notes: '=SUM(A1)', alternatives: [{ id: 'a1', name: 'Leg press' }], demoUrl: 'https://example.test/squat' }),
       ] }] },

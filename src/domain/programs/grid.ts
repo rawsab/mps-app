@@ -52,6 +52,8 @@ export type GridRow = {
   dayLabel: string;
   focus?: string;
   sectionLabel: string;
+  /** Whether the row's day shows sections (decision 0078); always true for shared sections. */
+  useSections: boolean;
   /** 1-based position within the section. */
   position: number;
   exercise: Exercise;
@@ -71,17 +73,17 @@ export type GridPlan = {
 
 export function gridRows(draft: ProgramDraft): GridRow[] {
   const rows: GridRow[] = [];
-  const add = (weekId: string | null, dayId: string | null, dayLabel: string, sections: ProgramDraft['sharedSections'], focus = '') => {
+  const add = (weekId: string | null, dayId: string | null, dayLabel: string, sections: ProgramDraft['sharedSections'], focus = '', useSections = true) => {
     for (const section of sections) {
       const sectionLabel = section.title;
       section.exercises.forEach((exercise, i) =>
-        rows.push({ exerciseId: exercise.id, weekId, dayId, sectionId: section.id, dayLabel, focus, sectionLabel, position: i + 1, exercise }),
+        rows.push({ exerciseId: exercise.id, weekId, dayId, sectionId: section.id, dayLabel, focus, sectionLabel, useSections, position: i + 1, exercise }),
       );
     }
   };
   add(null, null, 'All days', draft.sharedSections);
   for (const week of draft.weeks) {
-    week.days.forEach((day, index) => add(week.id, day.id, dayName(index), day.sections, dayFocus(day)));
+    week.days.forEach((day, index) => add(week.id, day.id, dayName(index), day.sections, dayFocus(day), !!day.useSections));
   }
   return rows;
 }
@@ -187,8 +189,12 @@ export function planAddGridStructure(draft: ProgramDraft, request: GridStructure
     dayId = request.dayId;
     if (dayId === null && request.weekId) {
       const day = newDay('', newId);
+      if (day.kind === 'day') day.value.useSections = true;
       dayId = day.value.id;
       commands.push({ type: 'insert', parentId: request.weekId, node: day });
+    } else if (dayId !== null && !draft.weeks.some((week) => week.days.some((day) => day.id === dayId && day.useSections))) {
+      // A new section is only visible on a day that shows sections (decision 0078).
+      commands.push({ type: 'updateDay', id: dayId, patch: { useSections: true } });
     }
   }
   else {
@@ -378,7 +384,7 @@ export function planClear(draft: ProgramDraft, cells: { exerciseId: string; colu
     columns.add(cell.column);
     selected.set(cell.exerciseId, columns);
     if (cell.column === 'day' && row.dayId) days.add(row.dayId);
-    if (cell.column === 'section') sections.add(row.sectionId);
+    if (cell.column === 'section' && row.useSections) sections.add(row.sectionId);
   }
   for (const [id, columns] of selected) {
     const exercise = byId.get(id)!.exercise;
@@ -428,7 +434,7 @@ export function planRenameGridSection(draft: ProgramDraft, exerciseId: string, t
   const rows = gridRows(draft);
   const row = rows.find((row) => row.exerciseId === exerciseId);
   const title = text.trim();
-  const message = !row ? 'This exercise no longer exists' : title.length > 160 ? 'Keep section names under 160 characters' : null;
+  const message = !row ? 'This exercise no longer exists' : !row.useSections ? 'Turn on sections for this day first' : title.length > 160 ? 'Keep section names under 160 characters' : null;
   if (message || !row) return { commands: [], changes: [], errors: [{ exerciseId, column: 'section', message: message! }] };
   if (title === row.sectionLabel) return { commands: [], changes: [], errors: [] };
   return {

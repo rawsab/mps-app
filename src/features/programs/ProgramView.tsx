@@ -146,7 +146,7 @@ export function ProgramView({ readOnly = false }: { readOnly?: boolean }) {
           <span className="inline-flex shrink-0 items-center gap-2"><DayIcon />{dayName(selectedWeek.days.indexOf(selectedDay))}</span>
           {dayFocus(selectedDay) ? <span className="min-w-0 break-words text-sm font-normal text-muted/85">{dayFocus(selectedDay)}</span> : null}
         </h2>
-        <DayEditor day={selectedDay} weekId={selectedWeek.id} index={selectedWeek.days.indexOf(selectedDay)} count={selectedWeek.days.length} rows={rows} onRemove={setRemoval} useSections={selectedWeek.useSections} canDrag={!readOnly} draggedExercise={draggedExercise} onExerciseDragStart={startExerciseDrag} onExerciseDrop={dropExercise} onExerciseDragEnd={() => setDraggedExercise(null)} />
+        <DayEditor day={selectedDay} weekId={selectedWeek.id} index={selectedWeek.days.indexOf(selectedDay)} count={selectedWeek.days.length} rows={rows} onRemove={setRemoval} useSections={!!selectedDay.useSections} canDrag={!readOnly} draggedExercise={draggedExercise} onExerciseDragStart={startExerciseDrag} onExerciseDrop={dropExercise} onExerciseDragEnd={() => setDraggedExercise(null)} />
       </div> : null}
 
       {selected === 'resources' ? <Panel
@@ -250,8 +250,9 @@ function NodeActions({
 
 function WeekEditor({ week, index, count, onRemove, onNavigate }: { week: ProgramWeek; index: number; count: number; onRemove: (r: Removal) => void; onNavigate: (id: string) => void }) {
   const commit = useCommandCommit();
-  const { draft } = useEditor();
+  const { draft, dispatch } = useEditor();
   const name = weekTitle(draft, week, index);
+  const sectionDays = week.days.filter((day) => day.useSections).length;
   const title = draft.service === 'personal_training'
     ? <EditableText value={name} label={`${name} name`} onSave={(label) => commit({ type: 'updateWeek', id: week.id, patch: { label } })} />
     : name;
@@ -261,8 +262,10 @@ function WeekEditor({ week, index, count, onRemove, onNavigate }: { week: Progra
 
         <CommitField label="Starts" type="date" value={week.startDate ?? ''} rejectKey={`${week.id}:startDate`} className="w-full sm:w-44" onCommit={(t) => commit({ type: 'updateWeek', id: week.id, patch: { startDate: t || null } })} />
         <div className="flex min-h-11 items-center gap-2 text-sm">
-          <label className="flex items-center gap-2"><input type="checkbox" className="size-4 accent-[var(--color-gold)]" checked={week.useSections} onChange={(event) => commit({ type: 'updateWeek', id: week.id, patch: { useSections: event.target.checked } })} />Use sections</label>
-          <InfoTip label="About sections">Sections are used to create groups of exercises.</InfoTip>
+          <label className="flex items-center gap-2"><input type="checkbox" className="size-4 accent-[var(--color-gold)]" disabled={!week.days.length}
+            checked={sectionDays > 0 && sectionDays === week.days.length} ref={(input) => { if (input) input.indeterminate = sectionDays > 0 && sectionDays < week.days.length; }}
+            onChange={(event) => dispatch(week.days.map((day): DraftCommand => ({ type: 'updateDay', id: day.id, patch: { useSections: event.target.checked } })))} />Use sections on every day</label>
+          <InfoTip label="About sections">Sections group a day's exercises. Each day can turn them on or off.</InfoTip>
         </div>
         <NodeActions id={week.id} index={index} count={count} parentId={null} what={name} onRemove={onRemove} />
       </div>
@@ -298,8 +301,8 @@ function DayEditor({ day, weekId, index, count, rows, onRemove, useSections, can
         />
         <CommitField label="Date (optional)" type="date" value={day.scheduledDate ?? ''} rejectKey={`${day.id}:scheduledDate`} className="w-full sm:w-44" onCommit={(t) => commit({ type: 'updateDay', id: day.id, patch: { scheduledDate: t || null } })} />
         <div className="flex min-h-11 items-center gap-2 text-sm">
-          <label className="flex items-center gap-2"><input type="checkbox" className="size-4 accent-[var(--color-gold)]" checked={useSections} onChange={(event) => commit({ type: 'updateWeek', id: weekId, patch: { useSections: event.target.checked } })} />Use sections</label>
-          <InfoTip label="About sections">Sections are used to create groups of exercises.</InfoTip>
+          <label className="flex items-center gap-2"><input type="checkbox" className="size-4 accent-[var(--color-gold)]" checked={useSections} onChange={(event) => commit({ type: 'updateDay', id: day.id, patch: { useSections: event.target.checked } })} />Use sections</label>
+          <InfoTip label="About sections">Sections group this day's exercises. Other days keep their own setting.</InfoTip>
         </div>
         <NodeActions id={day.id} index={index} count={count} parentId={weekId} what={dayHeading(day, index)} onRemove={onRemove} />
       </div>

@@ -10,7 +10,7 @@ export const GRID_COLUMN_WIDTHS: Record<GridColumnKey, string> = {
 export type CellSpan = { start: number; length: number };
 export type GridRowSpans = { day: CellSpan; section: CellSpan };
 
-/** Group contiguous identities, never merely equal labels from different days or sections. */
+/** Group contiguous identities, never merely equal labels from different days or sections. A day without sections is one blank Section cell. */
 export function gridRowSpans(rows: GridRow[]): GridRowSpans[] {
   const groups: GridRowSpans[] = rows.map((_, index) => ({ day: { start: index, length: 1 }, section: { start: index, length: 1 } }));
   for (const column of ['day', 'section'] as const) {
@@ -18,7 +18,7 @@ export function gridRowSpans(rows: GridRow[]): GridRowSpans[] {
     while (start < rows.length) {
       const first = rows[start]!;
       let end = start + 1;
-      while (end < rows.length && rows[end]!.weekId === first.weekId && rows[end]!.dayId === first.dayId && (column === 'day' || rows[end]!.sectionId === first.sectionId)) end++;
+      while (end < rows.length && rows[end]!.weekId === first.weekId && rows[end]!.dayId === first.dayId && (column === 'day' || !first.useSections || rows[end]!.sectionId === first.sectionId)) end++;
       const span = { start, length: end - start };
       for (let index = start; index < end; index++) groups[index]![column] = span;
       start = end;

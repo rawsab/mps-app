@@ -177,7 +177,6 @@ export function parseMesocycle(wb: Workbook, acc: ImportAccumulator): MesocycleR
           index,
           label: weekCell ? cellText(weekCell) : /week\s*\d+/i.test(sheet.name) ? sheet.name : `Week ${index}`,
           startDate: null,
-          useSections: false,
           days: [],
         };
         if (weekCell) acc.map(cellId(weekCell), 'heading', `weeks.${index - 1}.label`);

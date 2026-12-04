@@ -5,7 +5,7 @@ import { ProgramDraft } from '@/domain/programs/contract';
 
 const doc = () => ProgramDraft.parse({
   schemaVersion: 1, service: 'personal_training', title: 'Session', coachNotes: '', sharedSections: [], resources: [],
-  weeks: [{ id: 'w1', index: 1, label: '', startDate: null, useSections: false, days: [] }],
+  weeks: [{ id: 'w1', index: 1, label: '', startDate: null, days: [] }],
 });
 
 describe('sameProgram', () => {

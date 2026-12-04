@@ -11,7 +11,7 @@ const exercise = (id: string, groupId: string | null = null): Exercise => ({
 const section = (id: string, exercises: Exercise[]): Section => ({ id, kind: 'main', title: id, instructions: '', exercises });
 const draft = (...sections: Section[]): ProgramDraft => ({
   schemaVersion: 1, service: 'personal_training', title: 'PT', coachNotes: '', resources: [], sharedSections: [],
-  weeks: [{ id: 'w1', index: 1, label: '', startDate: null, useSections: true, days: [{ id: 'd1', label: '', scheduledDate: null, sections }] }],
+  weeks: [{ id: 'w1', index: 1, label: '', startDate: null, days: [{ id: 'd1', label: '', scheduledDate: null, useSections: true, sections }] }],
 });
 let sequence = 0;
 const id = () => `g${++sequence}`;

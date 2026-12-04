@@ -18,7 +18,7 @@ export function WeekGridMenu({ label, first, last, disabled, sectionsEnabled, on
     </IconButton>
     {position ? <PopupMenu {...position} id={id} label={label} trigger={trigger} onClose={close}
       onAction={(action: WeekAction) => { close(true); onAction(action); }} items={[
-        { action: 'toggleSections', label: `${sectionsEnabled ? 'Disable' : 'Enable'} sections`, icon: sectionsEnabled ? <span aria-hidden className="inline-grid size-4 place-items-center">✓</span> : <SectionsIcon /> },
+        { action: 'toggleSections', label: `Turn ${sectionsEnabled ? 'off' : 'on'} sections for all days`, icon: sectionsEnabled ? <span aria-hidden className="inline-grid size-4 place-items-center">✓</span> : <SectionsIcon /> },
         { action: 'duplicate', label: 'Duplicate week', icon: <CopyIcon /> },
         { action: 'delete', label: 'Delete week', icon: <TrashIcon />, danger: true },
         { action: 'up', label: 'Move up', icon: <ArrowUpIcon />, disabled: first, separator: true },

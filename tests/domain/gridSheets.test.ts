@@ -16,9 +16,9 @@ function draft(): ProgramDraft {
     schemaVersion: 1, service: 'mesocycle', title: 'Block', coachNotes: '', resources: [],
     sharedSections: [section('shared', [exercise('warmup')])],
     weeks: [
-      { id: 'w1', index: 1, label: 'Foundation', startDate: null, useSections: false, days: [{ id: 'd1', label: 'Upper', scheduledDate: '2026-11-16', sections: [section('s1', [exercise('A', 'superset'), exercise('B', 'superset'), exercise('C')])] }] },
-      { id: 'w2', index: 2, label: 'Build', startDate: null, useSections: false, days: [{ id: 'd2', label: 'Lower', scheduledDate: null, sections: [section('s2', [exercise('D')])] }] },
-      { id: 'w3', index: 3, label: '', startDate: null, useSections: false, days: [] },
+      { id: 'w1', index: 1, label: 'Foundation', startDate: null, days: [{ id: 'd1', label: 'Upper', scheduledDate: '2026-11-16', useSections: true, sections: [section('s1', [exercise('A', 'superset'), exercise('B', 'superset'), exercise('C')])] }] },
+      { id: 'w2', index: 2, label: 'Build', startDate: null, days: [{ id: 'd2', label: 'Lower', scheduledDate: null, useSections: true, sections: [section('s2', [exercise('D')])] }] },
+      { id: 'w3', index: 3, label: '', startDate: null, days: [] },
     ],
   };
 }
