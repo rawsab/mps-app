@@ -930,3 +930,8 @@ Decision 0055, "Owner follow-ups".
 - Decision 0083, migration 00069. + New → **Import from Excel or Word…** reads a mesocycle .xlsx or personal training .docx in a Web Worker (Cancel, 30-second stop), then a full-page review (Review, Resolve, Save) saves a draft program. Program only; past results, placement and nutrition are phases B to D. Reader fixes: Program Theme, file properties, issue targets. New Help page: Importing programs.
 - **Verification.** `pnpm verify` passes (542). pgTAP `052` (19) passes. `pnpm test:api` passes (30). No browser checks.
 - **Next.** Phase B (placement, program dates, replaced-program link), then C (past mesocycle results). Drop-on-page and ⌘K import entries.
+
+## Menus and .json restore (2026-12-04)
+
+- Action menus widen to fit their items on one line (still capped at the screen width).
+- **From a program file (.json)…** removed from + New at the owner's request (Matt doesn't use .json files). The code behind it stays (decision 0082); Download program file (.json) is unchanged.

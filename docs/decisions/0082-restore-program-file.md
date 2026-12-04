@@ -1,6 +1,6 @@
 # 0082 — Restore a program from its file
 
-Date: 2026-12-04 · Status: implemented, manual UI checks pending · Decision 0062 follow-up · PRD FR-04, FR-06
+Date: 2026-12-04 · Status: **menu item hidden** (owner, 2026-12-04: Matt doesn't use .json files). `restoreProgramFile` and `create_program_with_draft` stay; the import uses the latter · Decision 0062 follow-up · PRD FR-04, FR-06
 
 - On the client's page, **+ New** has **From a program file (.json)…** when the client has a live mesocycle or personal training service. The chosen file becomes a new draft program on that client's service of the same type, then opens in the editor. Nothing is published; the program the file came from is untouched.
 - `restoreProgramFile` (`src/domain/programs/backup.ts`, DOM-free): JSON, then `ProgramDraft.parse`, so older files load as the editor loads older drafts (for example sections moving to days, 0078). Fresh ids throughout, so a file can be restored next to its original or on another client's page. Unlike Duplicate, week and day dates are kept. Files over 5 MB, other JSON, newer schema versions and nutritional programs are refused with a plain message.

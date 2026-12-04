@@ -76,7 +76,7 @@ Triaged against the code on 2026-12-03. Matt is non-technical: questions back to
 
 - [ ] **Owner's manual UI checks** for decisions 0059 to 0066 (each record has a checklist).
 - [ ] **Owner's answers** needed: day notes for PT programs (decision 0061) and the seven Google Calendar questions (decision 0064, which also needs authorization for a Google Cloud project).
-- [ ] Optional follow-ups: availability and time-off notes inside the calendar's New meeting dialog (0066); archiving a replaced program only when its copy is first published (0061); restoring a program from its .json file (0062; built 2026-12-04, decision 0082).
+- [ ] Optional follow-ups: availability and time-off notes inside the calendar's New meeting dialog (0066); archiving a replaced program only when its copy is first published (0061); restoring a program from its .json file (0062; built 2026-12-04, decision 0082, menu item hidden for now at the owner's request).
 
 ## Next up (handoff, 2026-11-20)
 

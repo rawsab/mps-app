@@ -7,8 +7,7 @@ import { LoadingRegion, SkeletonRows } from '@/components/Skeleton';
 import type { EnrollmentRow } from '@/features/clients/api';
 import { formatDate } from '@/lib/format';
 import { SERVICE_LABELS } from '@/lib/services';
-import { programErrorMessage, useClientPrograms, useCreateProgram, useCreateProgramWithDraft, type ProgramRow, type TitledProgram } from './api';
-import { PROGRAM_FILE_MAX_BYTES, restoreProgramFile } from '@/domain/programs/backup';
+import { programErrorMessage, useClientPrograms, useCreateProgram, type ProgramRow, type TitledProgram } from './api';
 import { ImportProgramDialog } from '@/features/imports/ImportProgramDialog';
 
 import { ActionItem, ActionsMenu } from '@/components/ActionsMenu';
@@ -38,24 +37,12 @@ export function ProgramsCard({ clientId, clientName, enrollments }: { clientId: 
   const create = useCreateProgram();
   const createNutrition = useCreateNutritionProgram();
   const nutritionCreateIds = useRef<Record<string, string>>({});
-  const restore = useCreateProgramWithDraft();
-  const fileInput = useRef<HTMLInputElement>(null);
-  const [fileError, setFileError] = useState<string | null>(null);
   const [importing, setImporting] = useState(false);
   const navigate = useNavigate();
   const [filter, setFilter] = useState<ProgramFilter>('all');
   const active = enrollments.filter((e) => e.status !== 'ended' && !e.archived_at);
-  const creating = create.isPending || createNutrition.isPending || restore.isPending;
-  // A program file becomes a new draft on this client's live service of the same type (decision 0082).
-  const restoreFile = async (file: File) => {
-    setFileError(null); restore.reset();
-    if (file.size > PROGRAM_FILE_MAX_BYTES) { setFileError('This file is too large to be a program file.'); return; }
-    const result = restoreProgramFile(await file.text());
-    if (!result.ok) { setFileError(result.message); return; }
-    const enrollment = active.find((e) => e.service === result.service);
-    if (!enrollment) { setFileError(`This is a ${result.service === 'mesocycle' ? 'mesocycle' : 'personal training'} program, and ${clientName} has no live service of that type.`); return; }
-    restore.mutate({ enrollmentId: enrollment.id, draft: result.draft }, { onSuccess: (id) => navigate(`/coach/clients/${clientId}/programs/${id}`) });
-  };
+  const creating = create.isPending || createNutrition.isPending;
+
   // One "+ New" menu lists a program type for each live service, following the type filter.
   const offered = active.filter((e) => filter === 'all' || filter === e.service);
   const visiblePrograms = useMemo(() => sortPrograms(programs.data?.filter((program) => !program.archived_at && (filter === 'all' || program.service === filter)) ?? []),
@@ -90,19 +77,13 @@ export function ProgramsCard({ clientId, clientName, enrollments }: { clientId: 
                   {e.service === 'mesocycle' ? 'Mesocycle program' : e.service === 'nutrition' ? 'Nutritional program' : 'Personal training program'}
                 </ActionItem>
               ))}
-              {active.some((e) => e.service !== 'nutrition') ? <>
-                <ActionItem onClick={() => setImporting(true)}>Import from Excel or Word…</ActionItem>
-                <ActionItem onClick={() => fileInput.current?.click()}>From a program file (.json)…</ActionItem>
-              </> : null}
+              {active.some((e) => e.service !== 'nutrition') ? <ActionItem onClick={() => setImporting(true)}>Import from Excel or Word…</ActionItem> : null}
             </ActionsMenu>
-            <input ref={fileInput} type="file" accept=".json,application/json" className="hidden" tabIndex={-1} aria-hidden
-              onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ''; if (file) void restoreFile(file); }} />
           </div>
         )}
       </div>
       <Alert visible={!!create.error} className="mt-3" title="Program not created">{programErrorMessage(create.error)}</Alert>
       <Alert visible={!!createNutrition.error} className="mt-3" title="Program not created">{programErrorMessage(createNutrition.error)}</Alert>
-      <Alert visible={!!fileError || !!restore.error} className="mt-3" title="Program not restored">{fileError ?? programErrorMessage(restore.error)}</Alert>
       {importing ? <ImportProgramDialog clientId={clientId} clientName={clientName} enrollments={enrollments} onClose={() => setImporting(false)} /> : null}
     </section>
   );
