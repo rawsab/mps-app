@@ -10,6 +10,7 @@ import { IconButton, Tabs } from '@/components/controls';
 import { Alert, Badge, Button, EmptyState, PageHeader } from '@/components/ui';
 import { EditableText } from '@/components/EditableText';
 import { DuplicateProgramDialog } from './DuplicateProgramDialog';
+import { usePendingImportHistory } from '@/features/imports/api';
 import { downloadProgram } from './download';
 import { ActionItem, ActionsMenu } from '@/components/ActionsMenu';
 import { LoadingRegion, SkeletonText, SkeletonHeader, SkeletonTable } from '@/components/Skeleton';
@@ -139,6 +140,8 @@ function Editor({ program, clientName }: { program: NonNullable<ReturnType<typeo
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ['programs', program.id] }),
       queryClient.invalidateQueries({ queryKey: ['training', 'programs', program.id] }),
+      // Imported workouts are released by the first publish (decision 0084).
+      queryClient.invalidateQueries({ queryKey: ['imports', 'pending', program.id] }),
     ]);
   };
   const programStatus =
@@ -214,7 +217,7 @@ function Editor({ program, clientName }: { program: NonNullable<ReturnType<typeo
             </div>
         </div>
 
-        <Banners editor={editor} archived={archived} rejectedCount={rejectedCount} />
+        <Banners programId={program.id} editor={editor} archived={archived} rejectedCount={rejectedCount} />
 
         <div className="flex flex-wrap items-end justify-between gap-2">
         <Tabs label="Editor view" idPrefix="editor-tab" panelId="editor-panel" value={view}
@@ -304,13 +307,15 @@ function Editor({ program, clientName }: { program: NonNullable<ReturnType<typeo
   );
 }
 
-function Banners({ editor, archived, rejectedCount }: { editor: DraftEditor; archived: boolean; rejectedCount: number }) {
+function Banners({ programId, editor, archived, rejectedCount }: { programId: string; editor: DraftEditor; archived: boolean; rejectedCount: number }) {
   const { state } = editor;
+  const pending = usePendingImportHistory(programId).data;
   // Set by Save as draft on an import's review page (decision 0083).
   const imported = useLocation().state as { importedFrom?: string; past?: boolean } | null;
   const importedFrom = imported?.importedFrom;
   return (
     <>
+      <Alert visible={!!pending} tone="info" title="Past workouts waiting">{pending ? `${pending.workouts} imported workout${pending.workouts === 1 ? '' : 's'} with ${pending.sets} logged set${pending.sets === 1 ? '' : 's'} go into the client’s log when you first publish this program.` : null}</Alert>
       <Alert visible={!!importedFrom} tone="success" title={`Imported from ${importedFrom}`}>{imported?.past ? 'Saved as a past program: published and archived, with its workouts in the client’s log.' : 'This is a new draft. Fill in set counts, muscles and anything left empty, then publish when it’s ready.'}</Alert>
       <Alert visible={!!archived} tone="info" title="Archived">This program is archived. Its history is kept, and it can no longer be edited or published.</Alert>
       <Alert visible={!!state.recovery} tone="info" title="Unsaved edits found on this device">
@@ -437,7 +442,7 @@ function SessionWindow({ program, clientName }: { program: NonNullable<ReturnTyp
             <ZoomControl zoom={zoom.zoom} onChange={zoom.setZoom} />
           </div>
         </div>
-        <Banners editor={editor} archived={archived} rejectedCount={Object.keys(state.rejected).length} />
+        <Banners programId={program.id} editor={editor} archived={archived} rejectedCount={Object.keys(state.rejected).length} />
         <div style={zoom.style}><SessionView readOnly={archived} /></div>
       </div>
     </DraftEditorContext.Provider>

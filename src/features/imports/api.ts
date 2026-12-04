@@ -83,3 +83,17 @@ export function importErrorMessage(error: unknown): string {
   if (e?.message === 'Failed to fetch') return 'Could not reach the server. Your choices are kept here; try again.';
   return e?.message ?? 'Something went wrong. Try again.';
 }
+
+/** Past workouts from an import that wait for the program's first publish (decision 0084). */
+export function usePendingImportHistory(programId: string | undefined) {
+  return useQuery({
+    queryKey: ['imports', 'pending', programId],
+    enabled: !!programId,
+    queryFn: async () => {
+      const { data, error } = await requireSupabase().from('import_pending_history').select('sessions').eq('program_id', programId!).maybeSingle();
+      if (error) throw error;
+      const sessions = (data?.sessions ?? []) as { sets?: unknown[] }[];
+      return sessions.length ? { workouts: sessions.length, sets: sessions.reduce((n, s) => n + (s.sets?.length ?? 0), 0) } : null;
+    },
+  });
+}

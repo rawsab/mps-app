@@ -10,7 +10,9 @@ import { LoadingRegion, SkeletonHeader, SkeletonRows } from '@/components/Skelet
 import { Alert, Badge, Button, Card, PageHeader, Panel, TextField } from '@/components/ui';
 import { NormalizedImport, summarize, type IssueCode, type SourceItem } from '@/domain/imports/contract';
 import { buildExcerpts, columnLetter, type Excerpt } from '@/domain/imports/excerpt';
-import { commitPayload, ImportReview, reviewForCommit, reviewImport, type ImportAction, type ImportDecision, type ImportPlacement, type ReviewedIssue } from '@/domain/imports/review';
+import { commitPayload, ImportReview, reviewForCommit, reviewImport, type ImportAction, type ImportDecision, type ImportPlacement, type ReviewedIssue, type ReviewedSession } from '@/domain/imports/review';
+import type { Load } from '@/domain/measurements/load';
+import type { ProgramDraft } from '@/domain/programs/contract';
 import { useClient } from '@/features/clients/api';
 import { ProgramSpreadsheet } from '@/features/training/ProgramSpreadsheet';
 import { formatDateTime } from '@/lib/format';
@@ -162,7 +164,7 @@ function ImportReviewWorkspace({ batch, result, clientName }: { batch: ImportBat
           <div><h2 className="text-lg font-semibold">Past workouts</h2>
             <p className="text-sm text-muted">Each day with logged sets becomes a completed workout. Dates follow from Week 1’s start, one day apart; change any that differ. They show in {clientName}’s log {review.placement === 'past' ? 'when you save' : 'when you first publish the program'}.</p></div>
           <ul className="divide-y divide-line">
-            {reviewed.history.map((s) => <li key={s.dayPath} className="flex flex-wrap items-end justify-between gap-3 py-2">
+            {reviewed.history.map((s) => <li key={s.dayPath} className="grid gap-2 py-2"><div className="flex flex-wrap items-end justify-between gap-3">
               <div className="min-w-0"><p className="font-medium">{s.label}</p><p className="text-sm text-muted">{plural(s.sets.length, 'set')}{s.startTime ? ` · ${s.startTime}${s.endTime ? `–${s.endTime}` : ''}` : ''}{s.notes ? ' · notes' : ''}</p></div>
               <TextField label={`Date for ${s.label}`} type="date" min="1900-01-01" max="9998-01-01" value={s.date ?? ''} className="w-44"
                 onChange={(event) => setReview((r) => {
@@ -171,6 +173,8 @@ function ImportReviewWorkspace({ batch, result, clientName }: { batch: ImportBat
                   else dayDates[s.dayPath] = event.target.value;
                   return { ...r, dayDates };
                 })} />
+              </div>
+              <PastWorkoutSets session={s} program={reviewed.program} />
             </li>)}
           </ul>
         </Panel> : null}
@@ -205,6 +209,38 @@ function ImportReviewWorkspace({ batch, result, clientName }: { batch: ImportBat
       <Alert visible={!!cancel.error} title="Not cancelled">{importErrorMessage(cancel.error)}</Alert>
     </ConfirmDialog> : null}
   </div>;
+}
+
+/** The weights and reps read for one past workout, so Matt can see what the log will get. */
+function PastWorkoutSets({ session, program }: { session: ReviewedSession; program: ProgramDraft | null }) {
+  const names = new Map((program ? [...program.sharedSections, ...program.weeks.flatMap((w) => w.days.flatMap((d) => d.sections))] : [])
+    .flatMap((s) => s.exercises.map((e) => [e.id, e.name] as const)));
+  return <details>
+    <DisclosureSummary className="cursor-pointer list-none text-sm text-gold-fg">Show weights and reps</DisclosureSummary>
+    <div className="mt-2 w-fit max-w-full overflow-x-auto rounded-card border border-line">
+      <table className="border-separate border-spacing-0 text-sm">
+        <thead><tr>{['Exercise', 'Set', 'Load', 'Reps'].map((h) => <th key={h} scope="col" className="border-b border-line bg-surface-raised px-3 py-1.5 text-left font-normal text-muted">{h}</th>)}</tr></thead>
+        <tbody>{session.sets.map((set, k) => <tr key={k}>
+          <td className="border-b border-line px-3 py-1.5">{names.get(set.exerciseId) ?? 'Exercise'}</td>
+          <td className="border-b border-line px-3 py-1.5 tabular-nums">{set.setNumber}</td>
+          <td className="border-b border-line px-3 py-1.5 tabular-nums">{loadText(set.load)}</td>
+          <td className="border-b border-line px-3 py-1.5 tabular-nums">{set.reps ?? '—'}</td>
+        </tr>)}</tbody>
+      </table>
+    </div>
+  </details>;
+}
+
+function loadText(load: Load | null): string {
+  if (!load) return '—';
+  switch (load.mode) {
+    case 'external': return `${load.value.min}${load.unit ? ` ${load.unit}` : ''}`;
+    case 'assisted': return `Assisted ${load.value.min}${load.unit ? ` ${load.unit}` : ''}`;
+    case 'bodyweight': return load.added ? `BW +${load.added.value} ${load.added.unit ?? ''}`.trim() : 'BW';
+    case 'stack': return `Pin ${load.value.min}`;
+    case 'band': return `Band: ${load.label}`;
+    default: return '—';
+  }
 }
 
 const PLACEMENTS: { value: ImportPlacement; title: string; description: (client: string) => string }[] = [
