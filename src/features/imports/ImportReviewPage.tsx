@@ -364,7 +364,8 @@ function IssueCard({ reviewed, items, onDecide }: { reviewed: ReviewedIssue; ite
     {error ? <p role="alert" className="text-sm text-danger">{error}</p> : null}
     {state !== 'not_needed' && actions.length ? <div className="grid gap-2">
       {!decided ? <div className="flex flex-wrap gap-2">
-        {actions.map((action) => <Button key={action} variant={decision?.action === action ? 'primary' : 'secondary'} onClick={() => choose(action)}>{ACTION_LABELS[action]}</Button>)}
+        {/* The suggested choice (listed first) is gold; leaving something out never is. */}
+        {actions.map((action, k) => <Button key={action} variant={k === 0 && action !== 'exclude' ? 'primary' : 'secondary'} onClick={() => choose(action)}>{ACTION_LABELS[action]}</Button>)}
         {decision ? <Button variant="ghost" onClick={() => { onDecide(null, issue.id); setChoosing(null); }}>Undo choice</Button> : null}
       </div> : null}
       {choosing === 'edit' ? <form className="flex flex-wrap items-end gap-2" onSubmit={(event) => { event.preventDefault(); onDecide({ issueId: issue.id, action: 'edit', text }, issue.id); setChoosing(null); }}>
