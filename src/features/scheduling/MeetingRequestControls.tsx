@@ -35,19 +35,25 @@ export function useMeetingChange(meeting: Meeting, timeZone: string, onSent: (me
   return { change: setChanging, withdraw: () => setWithdrawing(true), dialogs };
 }
 
-/** Reschedule and Cancel meeting, while the meeting can still be changed. */
-export function ChangeButtons({ meeting, now, onChange, className = '' }: { meeting: Meeting; now: number; onChange: (kind: ChangeKind) => void; className?: string }) {
+/**
+ * Reschedule and Cancel meeting, while the meeting can still be changed. On a phone they fold into a
+ * ⋯ menu, so they don't take a line of their own. With `fold="container"` they fold whenever the
+ * nearest `@container` is narrower than 32rem, the room they need beside Details and Join call.
+ */
+export function ChangeButtons({ meeting, now, onChange, fold = 'screen', className = '' }: {
+  meeting: Meeting; now: number; onChange: (kind: ChangeKind) => void; fold?: 'screen' | 'container'; className?: string;
+}) {
   if (!canRequestChange(meeting, now)) return null;
-  // On a phone the two actions fold into a ⋯ menu, so they don't take a line of their own.
+  const [menu, buttons] = fold === 'container' ? ['@lg:hidden', 'hidden gap-1 @lg:flex'] : ['sm:hidden', 'hidden gap-1 sm:flex'];
   return (
     <div className={`flex flex-wrap justify-end gap-1 ${className}`}>
-      <div className="sm:hidden">
+      <div className={menu}>
         <ActionsMenu label="Meeting options">
           <ActionItem onClick={() => onChange('reschedule')}>Reschedule</ActionItem>
           <ActionItem danger onClick={() => onChange('cancel')}>Cancel meeting</ActionItem>
         </ActionsMenu>
       </div>
-      <div className="hidden gap-1 sm:flex">
+      <div className={buttons}>
         <Button variant="ghost" onClick={() => onChange('reschedule')}>Reschedule</Button>
         <Button variant="ghost-danger" onClick={() => onChange('cancel')}>Cancel meeting</Button>
       </div>

@@ -8,16 +8,16 @@ import { CalendarIcon, HistoryIcon, StepIcon } from '@/components/icons';
 import { Alert, Badge, Button, PageHeader, Panel, SectionHeading } from '@/components/ui';
 import { LoadingRegion, Skeleton, SkeletonText } from '@/components/Skeleton';
 import { CALENDAR_VIEWS, countdown, stepDate, viewDays, type CalendarView } from '@/domain/scheduling/calendar';
-import { addDays, cycleWeekOf, describePattern, zonedDateTime, zonedToInstant } from '@/domain/scheduling/pattern';
+import { addDays, briefPattern, weekdayName, zonedDateTime, zonedToInstant } from '@/domain/scheduling/pattern';
 import { useNextMeeting, useNow } from '@/features/home/api';
 import { programServiceIcon, programServiceIconStyle } from '@/features/programs/ProgramsCard';
 import { JoinCall, MeetingProgramLinks, useCoachPhoto } from '@/features/home/UpcomingMeeting';
-import { capitalize, formatDate } from '@/lib/format';
+import { capitalize } from '@/lib/format';
 import { clientProgramPath, SERVICE_SHORT_LABELS } from '@/lib/services';
 import { schedulingError, useMeetingsBetween, useMySchedules, type Meeting, type MySchedule } from './api';
 import { calendarTitle, MonthGrid, TimeGrid } from './CalendarGrids';
 import { ChangeButtons, PendingRequestNotice, useMeetingChange } from './MeetingRequestControls';
-import { FadedDurations, MeetingRow, SERVICE_TONES } from './MeetingsCard';
+import { MeetingRow } from './MeetingsCard';
 import { MeetingCardSkeleton, MeetingRowsSkeleton } from './MeetingSkeletons';
 import { RequestBadge } from './RequestBadge';
 import { meetingLabel, topicLabel } from './MeetingTopic';
@@ -137,10 +137,13 @@ function NextMeetingCard({ meeting, timeZone, now, onOpen, onSent }: { meeting: 
       </div>
       <PendingRequestNotice meeting={meeting} timeZone={timeZone} onWithdraw={change.withdraw} className="mt-3" />
       <MeetingProgramLinks meeting={meeting} className="mt-3" />
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        <Button variant="secondary" onClick={onOpen}>Details</Button>
-        <JoinCall meeting={meeting} now={now} />
-        <ChangeButtons meeting={meeting} now={now} onChange={change.change} className="-mr-3 ml-auto" />
+      {/* One line: Reschedule and Cancel meeting fold into ⋯ when the box is too narrow for them (owner). */}
+      <div className="@container mt-3">
+        <div className="flex items-center gap-2">
+          <Button variant="secondary" onClick={onOpen}>Details</Button>
+          <JoinCall meeting={meeting} now={now} />
+          <ChangeButtons meeting={meeting} now={now} onChange={change.change} fold="container" className="-mr-3 ml-auto flex-nowrap" />
+        </div>
       </div>
       {change.dialogs}
     </div>
@@ -209,67 +212,75 @@ function ClientCalendar({ timeZone, now, onOpen }: { timeZone: string; now: numb
   );
 }
 
-/** Repeating patterns (each with its coach and next meeting), then one-off meetings coming up. */
+/** Repeating patterns, then one-off meetings coming up; the one-off column only when there are some (owner). */
 function YourSchedule({ clientId, timeZone, now, onOpen }: { clientId: string | undefined; timeZone: string; now: number; onOpen: (meeting: Meeting) => void }) {
   const today = todayIn(timeZone);
   const schedules = useMySchedules(clientId, today);
   const meetings = useNextMeeting(now);
   const upcoming = (meetings.data ?? []).filter((m) => m.status === 'scheduled' && Date.parse(m.startsAt) + m.durationMinutes * 60_000 > now);
   const oneOffs = upcoming.filter((m) => !m.scheduleId);
+  const split = oneOffs.length > 0;
   return (
     <section aria-labelledby="meetings-schedule" className="min-w-0">
       <SectionHeading id="meetings-schedule" icon={<HistoryIcon />} className="mb-3">Your schedule</SectionHeading>
-      <div className="grid gap-x-8 gap-y-6 lg:grid-cols-2">
+      <div className={`grid gap-x-8 gap-y-6 ${split ? 'lg:grid-cols-2' : ''}`}>
         <div className="min-w-0">
-          <h3 className="mb-2 text-sm font-medium text-muted">Repeating</h3>
-          {schedules.isPending ? <LoadingRegion label="Loading repeating meetings"><Skeleton className="h-24" /></LoadingRegion> : null}
+          {split ? <h3 className="mb-2 text-sm font-medium text-muted">Repeating</h3> : null}
+          {schedules.isPending ? <LoadingRegion label="Loading repeating meetings"><Skeleton className="h-20" /></LoadingRegion> : null}
           <Alert visible={!!schedules.error} title="Could not load repeating meetings">{schedulingError(schedules.error)}</Alert>
           {schedules.data && !schedules.data.length ? <p className="text-sm text-muted">No repeating meetings. Your coach sets these up.</p> : null}
           {schedules.data?.length ? (
-            <ul className="grid gap-3">
-              {schedules.data.map((schedule) => {
-                const next = upcoming.find((m) => m.scheduleId === schedule.id);
-                return <PatternCard key={schedule.id} schedule={schedule} next={next} coach={next?.coachName ?? null} today={today} viewerZone={timeZone} onOpen={onOpen} />;
-              })}
+            <ul className={`grid gap-3 ${split ? '' : 'md:grid-cols-2'}`}>
+              {schedules.data.map((schedule) => (
+                <PatternCard key={schedule.id} schedule={schedule} next={upcoming.find((m) => m.scheduleId === schedule.id)} viewerZone={timeZone} onOpen={onOpen} />
+              ))}
             </ul>
           ) : null}
         </div>
-        <div className="min-w-0">
-          <h3 className="mb-2 text-sm font-medium text-muted">One-off</h3>
-          {meetings.data && !oneOffs.length ? <p className="text-sm text-muted">No one-off meetings in the next 60 days.</p> : null}
-          {oneOffs.length ? <ul className="-my-2">{oneOffs.map((m) => <MeetingRow key={m.id} meeting={m} timeZone={timeZone} client onOpen={() => onOpen(m)} />)}</ul> : null}
-        </div>
+        {split ? (
+          <div className="min-w-0">
+            <h3 className="mb-2 text-sm font-medium text-muted">One-off</h3>
+            <ul className="-my-2">{oneOffs.map((m) => <MeetingRow key={m.id} meeting={m} timeZone={timeZone} client onOpen={() => onOpen(m)} />)}</ul>
+          </div>
+        ) : null}
       </div>
     </section>
   );
 }
 
-function PatternCard({ schedule, next, coach, today, viewerZone, onOpen }: {
-  schedule: MySchedule; next: Meeting | undefined; coach: string | null; today: string; viewerZone: string; onOpen: (meeting: Meeting) => void;
-}) {
-  const description = describePattern(schedule);
-  const thisWeek = schedule.cycleWeeks > 1 ? cycleWeekOf(today, schedule.anchorOn, schedule.cycleWeeks) : null;
+const WEEKDAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+const shortDay = (at: string, timeZone: string) => new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric', timeZone }).format(new Date(at));
+
+/**
+ * One repeating pattern, kept brief (owner): its name, time and how often, the week's days with its
+ * own lit in gold, and the next meeting, which opens its details.
+ */
+function PatternCard({ schedule, next, viewerZone, onOpen }: { schedule: MySchedule; next: Meeting | undefined; viewerZone: string; onOpen: (meeting: Meeting) => void }) {
+  const brief = briefPattern(schedule);
+  const days = brief.weekdays.map((d) => weekdayName(d)).join(', ');
+  const body = <>
+    <span className="min-w-0 flex-1">
+      <span className="block truncate font-semibold">{meetingLabel(schedule)}</span>
+      <span className="block text-sm text-muted">
+        {[brief.times, brief.often].filter(Boolean).join(' · ')}
+        {schedule.timezone !== viewerZone ? ` (${zoneLabel(schedule.timezone)})` : ''}
+      </span>
+    </span>
+    <span className="flex shrink-0 gap-1" aria-label={`On ${days}`} role="img">
+      {WEEKDAY_LETTERS.map((letter, i) => (
+        <span key={i} aria-hidden className={`grid size-6 place-items-center rounded-full text-[0.6875rem] font-medium ${brief.weekdays.includes(i + 1) ? 'bg-gold text-on-gold' : 'bg-surface-raised text-muted'}`}>{letter}</span>
+      ))}
+    </span>
+    {next ? (
+      <span className="w-full text-xs text-muted sm:w-24 sm:shrink-0 sm:text-right">
+        Next <span className="font-medium text-text sm:block">{shortDay(next.startsAt, viewerZone)}</span>
+      </span>
+    ) : null}
+  </>;
+  const box = 'flex w-full flex-wrap items-center gap-x-4 gap-y-2 rounded-card border border-line bg-ink p-4 text-left sm:flex-nowrap';
   return (
-    <li className="flex items-start gap-3 rounded-card border border-line bg-ink p-3.5">
-      <span aria-hidden className="pt-0.5 text-gold-fg">↻</span>
-      <div className="min-w-0 flex-1 text-sm">
-        <p className="font-semibold">{meetingLabel(schedule)}</p>
-        <p className="mt-0.5"><FadedDurations text={description.summary} />{thisWeek ? <span className="text-muted"> · this is week {thisWeek}</span> : null}</p>
-        {description.weeks.map((week) => <p key={week} className="text-muted"><FadedDurations text={week} /></p>)}
-        {schedule.timezone !== viewerZone ? <p className="text-xs text-muted">Times in {zoneLabel(schedule.timezone)}</p> : null}
-        <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
-          {schedule.services.map((service) => <Badge key={service} tone={SERVICE_TONES[service]}>{SERVICE_SHORT_LABELS[service]}</Badge>)}
-          <span>
-            {[coach ? `With ${coach}` : '', schedule.startsOn > today ? `Starts ${formatDate(schedule.startsOn)}` : `Since ${formatDate(schedule.startsOn)}`,
-              schedule.endsOn ? `until ${formatDate(schedule.endsOn)}` : ''].filter(Boolean).join(' · ')}
-          </span>
-        </p>
-        {next ? (
-          <button type="button" onClick={() => onOpen(next)} className="mt-2 text-xs text-gold-fg underline-offset-2 hover:underline">
-            Next: {sessionMoment(next.startsAt, viewerZone)}
-          </button>
-        ) : null}
-      </div>
+    <li className="min-w-0">
+      {next ? <button type="button" onClick={() => onOpen(next)} className={`${box} transition-colors hover:border-muted/70`}>{body}</button> : <div className={box}>{body}</div>}
     </li>
   );
 }

@@ -35,10 +35,10 @@ type Open =
   | { kind: 'stop' };
 
 /** One colour per service, so a pattern's services are told apart at a glance. */
-export const SERVICE_TONES: Record<ServiceKind, BadgeTone> = { personal_training: 'gold', mesocycle: 'info', nutrition: 'success' };
+const SERVICE_TONES: Record<ServiceKind, BadgeTone> = { personal_training: 'gold', mesocycle: 'info', nutrition: 'success' };
 
 /** Pattern text with each "60 min" part dimmed. */
-export function FadedDurations({ text }: { text: string }) {
+function FadedDurations({ text }: { text: string }) {
   return text.split(/(\d+ min)/).map((part, index) => index % 2 ? <span key={index} className="opacity-75">{part}</span> : part);
 }
 

@@ -124,3 +124,24 @@ export function describePattern(schedule: Pick<PatternSchedule, 'cycleWeeks' | '
   });
   return { summary: `Every ${schedule.cycleWeeks} weeks`, weeks };
 }
+
+/**
+ * A pattern in brief for the client (decision 0076): the weekdays it uses, its times ("6:00 PM ·
+ * 25 min", or "Mon 7:00 AM, Wed 6:00 PM" when they differ) and how often ("every other week", "every
+ * 3 weeks", "a 2-week rotation"; nothing for weekly). Weeks without sessions aren't mentioned.
+ */
+export function briefPattern(schedule: Pick<PatternSchedule, 'cycleWeeks' | 'slots'>, locale?: string): { weekdays: number[]; times: string; often: string } {
+  const slots = sortSlots(schedule.slots);
+  const weekdays = [...new Set(slots.map((s) => s.weekday))].sort((a, b) => a - b);
+  const kinds = [...new Set(slots.map((s) => `${s.startTime.slice(0, 5)}|${s.durationMinutes}`))];
+  const times = kinds.length === 1
+    ? `${formatClock(slots[0]!.startTime, locale)} · ${slots[0]!.durationMinutes} min`
+    : [...new Map(slots.map((s) => [`${s.weekday}|${s.startTime}`, `${weekdayShort(s.weekday)} ${formatClock(s.startTime, locale)}`])).values()].join(', ');
+  const weeks = [...new Set(slots.map((s) => s.cycleWeek))];
+  const sameEachWeek = weeks.length === schedule.cycleWeeks
+    && new Set(weeks.map((w) => slots.filter((s) => s.cycleWeek === w).map((s) => `${s.weekday}|${s.startTime}|${s.durationMinutes}`).join())).size === 1;
+  const often = schedule.cycleWeeks === 1 || sameEachWeek ? ''
+    : weeks.length === 1 ? (schedule.cycleWeeks === 2 ? 'every other week' : `every ${schedule.cycleWeeks} weeks`)
+    : `a ${schedule.cycleWeeks}-week rotation`;
+  return { weekdays, times, often };
+}
