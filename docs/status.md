@@ -904,3 +904,8 @@ Decision 0055, "Owner follow-ups".
 
 - Decision 0078, migration 00064. "Use sections" is set on each day; the spreadsheet's cell menu toggles one day, the week's ⋯ menu toggles every day. Older weeks' setting passes to their days; published revisions are untouched (null day value follows the week). Help updated.
 - **Verification.** `pnpm verify` passes. pgTAP `047` (7) passes; `038` test 28 fails on unchanged code too (time-of-day dependent). `pnpm test:api` passes (27). No browser checks.
+
+## Compact load for the client (2026-12-04)
+
+- Decision 0079, migration 00065. A program setting, **Show the client Compact load**, published with the program; the client's Spreadsheet tab then folds Per side, Load mode and Unit into Reps / time and Load. Help updated.
+- **Verification.** `pnpm verify` passes. pgTAP `048` (6) passes. `pnpm test:api` passes (27). No browser checks.

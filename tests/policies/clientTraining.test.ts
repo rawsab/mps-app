@@ -33,7 +33,7 @@ const id = () => crypto.randomUUID();
 
 function mesocycle(title: string): ProgramDraft {
   return ProgramDraft.parse({
-    schemaVersion: 1, service: 'mesocycle', title, programTheme: 'Size', coachNotes: 'Log every set.',
+    schemaVersion: 1, service: 'mesocycle', title, programTheme: 'Size', compactLoad: true, coachNotes: 'Log every set.',
     sharedSections: [], resources: [],
     weeks: [{
       id: id(), index: 1, label: '', startDate: null,

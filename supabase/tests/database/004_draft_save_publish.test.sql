@@ -38,7 +38,7 @@ create table pg_temp.drafts (name text primary key, doc jsonb not null);
 grant select on pg_temp.drafts to anon, authenticated;
 insert into pg_temp.drafts values ('valid', $json$
 {
-  "schemaVersion": 1, "service": "mesocycle", "title": "Block 2", "programTheme": "Strength and size", "coachNotes": "Push the last set.",
+  "schemaVersion": 1, "service": "mesocycle", "title": "Block 2", "programTheme": "Strength and size", "compactLoad": false, "coachNotes": "Push the last set.",
   "sharedSections": [{
     "id": "30000000-0000-4000-d000-000000000001", "kind": "preparation", "title": "Warm-up", "instructions": "5 min bike",
     "exercises": [{

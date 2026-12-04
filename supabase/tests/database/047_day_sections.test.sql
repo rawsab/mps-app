@@ -28,7 +28,7 @@ create table pg_temp.drafts (doc jsonb not null);
 grant select on pg_temp.drafts to authenticated;
 insert into pg_temp.drafts values ($json$
 {
-  "schemaVersion": 1, "service": "mesocycle", "title": "Split", "programTheme": "", "coachNotes": "", "sharedSections": [], "resources": [],
+  "schemaVersion": 1, "service": "mesocycle", "title": "Split", "programTheme": "", "compactLoad": false, "coachNotes": "", "sharedSections": [], "resources": [],
   "weeks": [{"id": "32000000-0000-4000-d000-000000000001", "index": 1, "label": "", "startDate": null,
     "days": [
       {"id": "33000000-0000-4000-d000-000000000001", "label": "", "scheduledDate": null, "useSections": true,

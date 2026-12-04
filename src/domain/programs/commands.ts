@@ -25,7 +25,7 @@ type ResourceNode = z.infer<typeof Resource>;
 type NodeOf = { week: ProgramWeek; day: WorkoutDay; section: Section; exercise: Exercise; resource: ResourceNode };
 export type DraftNode = { [K in NodeKind]: { kind: K; value: NodeOf[K] } }[NodeKind];
 
-const ProgramPatch = ProgramDraft.pick({ title: true, programTheme: true, coachNotes: true }).partial().strict();
+const ProgramPatch = ProgramDraft.pick({ title: true, programTheme: true, compactLoad: true, coachNotes: true }).partial().strict();
 const WeekPatch = ProgramWeek.pick({ label: true, startDate: true }).partial().strict();
 const DayPatch = WorkoutDay.pick({ label: true, scheduledDate: true, useSections: true }).partial().strict();
 const SectionPatch = Section.pick({ kind: true, title: true, instructions: true }).partial().strict();

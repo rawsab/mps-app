@@ -117,6 +117,8 @@ export const ProgramDraft = z.object({
   /** Mesocycle Program Style uses title; theme is optional for older documents. */
   title: z.string(),
   programTheme: z.string().max(240).optional(),
+  /** Show the client Per side, Load mode and Unit folded into Reps / time and Load (decision 0079). */
+  compactLoad: z.boolean().optional(),
   /** Sections that apply across days, such as a warm-up or mobility circuit. */
   sharedSections: z.array(Section),
   weeks: z.array(z.preprocess(inheritWeekSections, ProgramWeek)),

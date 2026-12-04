@@ -261,9 +261,9 @@ describe('draft commands: batches', () => {
 
 describe('reversible draft batches (FR-06)', () => {
   const commands: DraftCommand[] = [
-    { type: 'updateProgram', patch: { title: 'Changed', programTheme: 'Strength and size', coachNotes: 'Note' } },
+    { type: 'updateProgram', patch: { title: 'Changed', programTheme: 'Strength and size', compactLoad: true, coachNotes: 'Note' } },
     { type: 'updateWeek', id: 'w1', patch: { startDate: null, label: 'Updated week' } },
-    { type: 'updateDay', id: 'd1', patch: { label: 'Updated day', scheduledDate: null } },
+    { type: 'updateDay', id: 'd1', patch: { label: 'Updated day', scheduledDate: null, useSections: true } },
     { type: 'updateSection', id: 's1', patch: { instructions: 'Rest', kind: 'other' } },
     { type: 'updateExercise', id: 'e1', patch: { name: 'Renamed', alternatives: [], groupId: null } },
     { type: 'updateResource', id: 'r1', patch: { title: 'Updated resource', body: 'Text' } },

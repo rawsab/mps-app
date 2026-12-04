@@ -5,7 +5,7 @@ select plan(20);
 create table pg_temp.documents (kind text primary key, doc jsonb);
 grant select on pg_temp.documents to authenticated;
 insert into pg_temp.documents values ('blank', $json$
-{"schemaVersion":1,"service":"mesocycle","title":"Draft name validation","programTheme":"","coachNotes":"","resources":[],
+{"schemaVersion":1,"service":"mesocycle","title":"Draft name validation","programTheme":"","compactLoad":false,"coachNotes":"","resources":[],
 "sharedSections":[{"id":"70000000-0000-4000-a000-000000000001","kind":"preparation","title":"","instructions":"",
 "exercises":[{"id":"71000000-0000-4000-a000-000000000001","logicalKey":"warmup","name":"","groupId":null,"demoUrl":null,"notes":"","alternatives":[],"muscles":[],
 "prescription":{"setCount":{"min":1,"max":1},"targets":[{"effort":{"kind":"duration","seconds":{"min":30,"max":30},"perSide":false},"load":null,"rir":null,"rpe":null,"annotations":[]}]}}]}],

@@ -40,6 +40,7 @@ function personalTrainingDraft(): ProgramDraft {
     service: 'personal_training',
     title: 'Strength foundations',
     programTheme: '',
+    compactLoad: false,
     coachNotes: '',
     sharedSections: [],
     resources: [{ id: id(), title: 'Breathing', body: 'Brace before each rep.', url: 'https://example.test/brace' }],

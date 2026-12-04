@@ -26,6 +26,7 @@ import { useEditor } from './useDraftEditor';
 import { weekMuscles } from '@/domain/programs/muscles';
 import { planGridRowMove, type GridRowDrop } from '@/domain/programs/gridRowMoves';
 import { InfoTip } from '@/components/Tooltip';
+import { Checkbox } from '@/components/controls';
 import { supersetMarks } from '@/domain/programs/supersets';
 import { EditableText } from '@/components/EditableText';
 
@@ -635,6 +636,10 @@ export function ProgramDetailsFields() {
         placeholder="Instructions that apply to the whole program"
         onCommit={(t) => commit({ type: 'updateProgram', patch: { coachNotes: t } })}
       />
+      <div className="flex items-center gap-2 sm:col-span-2">
+        <Checkbox label="Show the client Compact load" checked={!!draft.compactLoad} onChange={(event) => commit({ type: 'updateProgram', patch: { compactLoad: event.target.checked } })} />
+        <InfoTip label="About Compact load for the client">The client's Spreadsheet hides Per side, Load mode and Unit and shows them in Reps / time and Load, such as "12 per side" and "135 lb". Their workout cards don't change. It reaches the client when you publish.</InfoTip>
+      </div>
       <RequiredNote className="sm:col-span-2" />
     </div>
   );

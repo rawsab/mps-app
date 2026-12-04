@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { SpreadsheetViewport } from '@/components/SpreadsheetViewport';
-import { cellText, gridColumns, gridSheets, type GridRow } from '@/domain/programs/grid';
+import { cellText, gridColumns, gridSheets, type GridColumnKey, type GridRow } from '@/domain/programs/grid';
+import { compactEffortText, compactLoadText } from '@/domain/programs/session';
 import type { ProgramDraft, ServiceKind } from '@/domain/programs/contract';
 import { GRID_COLUMN_WIDTHS, gridRowSpans } from '@/features/programs/gridTableLayout';
 import { supersetMarks } from '@/domain/programs/supersets';
@@ -20,7 +21,7 @@ export function ProgramSpreadsheet({ program, service, weekId }: { program: Prog
         <section key={sheet.weekId ?? 'shared'} aria-labelledby={`sheet-${sheet.weekId ?? 'shared'}`} className="grid min-w-0 gap-3">
           <h2 id={`sheet-${sheet.weekId ?? 'shared'}`} className="text-lg font-semibold">{sheet.label}</h2>
           {sheet.rows.length
-            ? <SheetTable rows={sheet.rows} label={sheet.label} service={service} useSections={sheet.weekId === null || useSections} />
+            ? <SheetTable rows={sheet.rows} label={sheet.label} service={service} useSections={sheet.weekId === null || useSections} compact={!!program.compactLoad} />
             : <p className="text-sm text-muted">No exercises this week.</p>}
         </section>
       ))}
@@ -28,8 +29,12 @@ export function ProgramSpreadsheet({ program, service, weekId }: { program: Prog
   );
 }
 
-function SheetTable({ rows, label, service, useSections }: { rows: GridRow[]; label: string; service: ServiceKind; useSections: boolean }) {
-  const columns = gridColumns(service).filter((column) => useSections || column.key !== 'section');
+function SheetTable({ rows, label, service, useSections, compact }: { rows: GridRow[]; label: string; service: ServiceKind; useSections: boolean; compact: boolean }) {
+  // The coach can publish the program with Compact load for the client (decision 0079).
+  const columns = gridColumns(service).filter((column) => (useSections || column.key !== 'section')
+    && !(compact && (column.key === 'perSide' || column.key === 'loadMode' || column.key === 'unit')));
+  const text = (row: GridRow, key: GridColumnKey) => key === 'section' && !row.useSections ? ''
+    : compact && key === 'load' ? compactLoadText(row) : compact && key === 'effort' ? compactEffortText(row) : cellText(row, key);
   const spans = useMemo(() => gridRowSpans(rows), [rows]);
   const marks = useMemo(() => supersetMarks(rows), [rows]);
   return (
@@ -53,7 +58,7 @@ function SheetTable({ rows, label, service, useSections }: { rows: GridRow[]; la
                       className={`${GRID_COLUMN_WIDTHS[column.key]} ${column.key === 'order' ? 'whitespace-nowrap' : 'whitespace-pre-wrap break-words'} border-b border-r border-line px-3 py-3 text-left align-top font-normal last:border-r-0 ${column.key === 'name' ? 'font-medium' : ''} ${column.key === 'order' ? 'relative text-muted tabular-nums' : ''}`}>
                       {column.key === 'day' && row.dayId
                         ? <><span className="block font-medium">{row.dayLabel}</span>{row.focus ? <span className="block text-muted">{row.focus}</span> : null}</>
-                        : column.key === 'section' && !row.useSections ? '' : cellText(row, column.key)}
+                        : text(row, column.key)}
                       {column.key === 'order' && marks[r] ? <SupersetMarker mark={marks[r]} /> : null}
                     </Cell>
                   );
