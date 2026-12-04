@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
+import { ActionItem, ActionsMenu } from '@/components/ActionsMenu';
 import { ConfirmDialog } from '@/components/Dialog';
+import { UndoIcon } from '@/components/icons';
 import { EditableText } from '@/components/EditableText';
-import { SegmentedControl, Tabs } from '@/components/controls';
+import { IconButton, SegmentedControl, Tabs } from '@/components/controls';
 import { LoadingRegion, SkeletonHeader, SkeletonRows } from '@/components/Skeleton';
 import { Alert, Badge, Button, Card, PageHeader, Panel, TextField } from '@/components/ui';
 import { NormalizedImport, summarize, type IssueCode, type SourceItem } from '@/domain/imports/contract';
@@ -269,6 +271,7 @@ function IssueCard({ reviewed, items, onDecide }: { reviewed: ReviewedIssue; ite
   const [text, setText] = useState(decision?.text ?? '');
   const [reason, setReason] = useState(decision?.reason ?? 'Not needed in the app');
   const excerpts = useMemo(() => buildExcerpts(items, issue.sourceItemIds), [items, issue.sourceItemIds]);
+  const decided = state === 'resolved' && !!decision;
   const choose = (action: ImportAction) => {
     if (action === 'edit' || action === 'exclude') { setChoosing(action); return; }
     onDecide({ issueId: issue.id, action }, issue.id);
@@ -279,17 +282,28 @@ function IssueCard({ reviewed, items, onDecide }: { reviewed: ReviewedIssue; ite
         <p className="font-medium">{ISSUE_TITLES[issue.code]}</p>
         <p className="mt-1 break-words text-sm">{issue.message}</p>
       </div>
-      {state === 'open' ? <Badge tone="gold">Needs a choice</Badge> : state === 'resolved' ? <Badge tone="success">Done</Badge> : state === 'note' ? <Badge>Note</Badge> : <Badge tone="raised">Set aside</Badge>}
+      <div className="flex shrink-0 items-center gap-1">
+        {state === 'open' ? <Badge tone="gold">Needs a choice</Badge> : state === 'resolved' ? <Badge tone="success">Done</Badge> : state === 'note' ? <Badge>Note</Badge> : <Badge tone="raised">Set aside</Badge>}
+        {/* A decided item keeps its choices in a menu, with Undo one click away. */}
+        {decided ? <>
+          <IconButton label="Undo choice" title="Undo choice" size="sm" onClick={() => { onDecide(null, issue.id); setChoosing(null); }}><UndoIcon /></IconButton>
+          <ActionsMenu label="Change choice" size="sm">
+            {actions.map((action) => <ActionItem key={action} onClick={() => choose(action)}>
+              <span aria-hidden className="inline-grid size-4 place-items-center">{decision?.action === action ? '✓' : ''}</span>{ACTION_LABELS[action]}
+            </ActionItem>)}
+          </ActionsMenu>
+        </> : null}
+      </div>
     </div>
     {excerpts.length ? <div className="grid gap-2">{excerpts.map((excerpt, k) => <SourceExcerpt key={k} excerpt={excerpt} />)}</div> : null}
     {issue.proposal && actions.includes('accept') ? <p className="text-sm"><span className="text-muted">Suggestion:</span> {issue.proposal}</p> : null}
     {outcome ? <p className="text-sm text-muted">{outcome}</p> : null}
     {error ? <p role="alert" className="text-sm text-danger">{error}</p> : null}
     {state !== 'not_needed' && actions.length ? <div className="grid gap-2">
-      <div className="flex flex-wrap gap-2">
+      {!decided ? <div className="flex flex-wrap gap-2">
         {actions.map((action) => <Button key={action} variant={decision?.action === action ? 'primary' : 'secondary'} onClick={() => choose(action)}>{ACTION_LABELS[action]}</Button>)}
         {decision ? <Button variant="ghost" onClick={() => { onDecide(null, issue.id); setChoosing(null); }}>Undo choice</Button> : null}
-      </div>
+      </div> : null}
       {choosing === 'edit' ? <form className="flex flex-wrap items-end gap-2" onSubmit={(event) => { event.preventDefault(); onDecide({ issueId: issue.id, action: 'edit', text }, issue.id); setChoosing(null); }}>
         <TextField label={`Value for ${issue.target?.column === 'effort' ? 'reps or time' : issue.target?.column ?? 'this field'}`} value={text} maxLength={1000} onChange={(event) => setText(event.target.value)} className="min-w-0 flex-1 basis-48"
           hint="Typed as in the Spreadsheet, for example 1-2, 10 / 8 / 6 or 40 lb." />
