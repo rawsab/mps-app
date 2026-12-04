@@ -66,7 +66,7 @@ describe('past results (decision 0084)', () => {
     expect(legs.startTime).toBe('18:00');
     expect(legs.notes).toBe('Leg Curl, set 1: ds');
     const curl = reviewed.program!.weeks[0]!.days[0]!.sections[0]!.exercises[2]!;
-    expect(legs.sets.filter((s) => s.exerciseId === curl.id)).toEqual([{ exerciseId: curl.id, setNumber: 1, load: { mode: 'external', value: { min: 90, max: 90 }, unit: 'lb' }, reps: 10 }]);
+    expect(legs.sets.filter((s) => s.exerciseId === curl.id)).toEqual([{ exerciseId: curl.id, fromExerciseId: curl.id, setNumber: 1, load: { mode: 'external', value: { min: 90, max: 90 }, unit: 'lb' }, reps: 10 }]);
     expect(reviewed.program!.weeks.map((w) => w.startDate)).toEqual(['2026-11-02', '2026-11-09']);
   });
 
@@ -80,7 +80,30 @@ describe('past results (decision 0084)', () => {
     const r = await twoWeeks();
     const counts = (review: ImportReview) => reviewImport(r, review).program!.weeks.flatMap((w) => w.days.flatMap((d) => d.sections[0]!.exercises.map((e) => e.prescription.setCount?.max ?? null)));
     expect(counts(decided(r))).toEqual([2, 1, 1, 3, 1]);
-    expect(counts(decided(r, { setCountsFromLogs: false }))).toEqual([null, null, null, null, null]);
+    expect(counts(decided(r, { setCountsFromLogs: false, targetsFromLogs: false }))).toEqual([null, null, null, null, null]);
+  });
+
+  it('uses the logged weights and reps as targets when asked, one value or one per set', async () => {
+    const r = await twoWeeks();
+    const program = reviewImport(r, decided(r)).program!;
+    const [press, hack] = program.weeks[0]!.days[0]!.sections[0]!.exercises;
+    // Leg Press logged 450 x 12 then 450 x 11: one load, reps per set.
+    expect(press!.prescription.targets.map((t) => [t.load, t.effort])).toEqual([
+      [{ mode: 'external', value: { min: 450, max: 450 }, unit: 'lb' }, { kind: 'reps', reps: { min: 12, max: 12 }, perSide: false }],
+      [{ mode: 'external', value: { min: 450, max: 450 }, unit: 'lb' }, { kind: 'reps', reps: { min: 11, max: 11 }, perSide: false }],
+    ]);
+    expect(press!.prescription.targets.every((t) => t.rir?.min === 2)).toBe(true);
+    expect(hack!.prescription.targets).toEqual([expect.objectContaining({ load: { mode: 'external', value: { min: 200, max: 200 }, unit: 'lb' }, effort: { kind: 'reps', reps: { min: 10, max: 10 }, perSide: false } })]);
+    const off = reviewImport(r, decided(r, { targetsFromLogs: false })).program!.weeks[0]!.days[0]!.sections[0]!.exercises[0]!;
+    expect(off.prescription.targets.map((t) => [t.load, t.effort])).toEqual([[null, null]]);
+  });
+
+  it('counts a merged alternative’s sets apart from the slot’s own', async () => {
+    const r = await twoWeeks();
+    const review = decided(r);
+    review.decisions[0] = { issueId: find(r, 'EXERCISE_ALTERNATIVE').id, action: 'accept' };
+    const press = reviewImport(r, review).program!.weeks[0]!.days[0]!.sections[0]!.exercises[0]!;
+    expect(press.prescription.setCount).toEqual({ min: 2, max: 2 });
   });
 
   it('gives a merged alternative’s sets to the slot, numbered after its own', async () => {
