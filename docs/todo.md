@@ -15,6 +15,11 @@ Triaged against the code on 2026-12-03. Matt is non-technical: questions back to
 - [x] (built 2026-12-04) Roll out: Clients, Meetings, Activity, client Home, Services, Personal Training, Training, Nutrition, Billing (coach and client; one box per stat tile), Profile settings.
 - [ ] Owner review: the outlined blocks kept inside boxes (repeating patterns, billing summary and statements).
 
+**Client Home widgets (decision 0074, owner request 2026-12-04)**
+- [x] (built 2026-12-04 on branch `client-home-widgets`) This week percentage and day columns, Training, Calories and Body weight cards, From your coach, date tile on the next meeting.
+- [ ] Owner review in the browser, then merge to `main`.
+- [ ] Later: protein, carbs and fat (after Nutrition measures); a per-week calorie goal for the ring.
+
 **Bug**
 - [x] (built 2026-12-03, decision 0069) Supersets don't show in the spreadsheet view and can't be set there (only the list view shows them). Matt also wants supersets and straight sets told apart (gridlines or colour).
 

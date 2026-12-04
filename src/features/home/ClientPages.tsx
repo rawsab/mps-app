@@ -1,16 +1,19 @@
 import { useViewer } from '@/app/auth';
 import { EmptyState, PageHeader, Panel } from '@/components/ui';
+import { greeting } from '@/domain/clientHome';
+import { zonedDateTime } from '@/domain/scheduling/pattern';
 import { HomeBalanceCard } from '@/features/billing/ClientBillingScreens';
 import { todayIn } from '@/features/scheduling/time';
 import { useNow } from './api';
 import { ClientTodos } from './ClientTodos';
-import { ProgressGlance } from './ProgressGlance';
+import { CaloriesCard, CoachNote, ThisWeek, TrainingCard, WeightCard } from './HomeWidgets';
 import { ServiceLinks } from './ServiceLinks';
 import { UpcomingMeeting } from './UpcomingMeeting';
 
 /**
- * Client Home (FR-03, decision 0042): the next meeting beside the client's services, then today's
- * to-dos and a short look at progress. Each section loads on its own, so one failure never blanks Home.
+ * Client Home (FR-03, decisions 0042 and 0074): this week at a glance, today's to-dos, stat cards for
+ * training, calories and weight, the coach's latest shared note, then the next meeting beside the
+ * client's services. Each section loads on its own, so one failure never blanks Home.
  */
 export function ClientHomePage() {
   const viewer = useViewer();
@@ -18,22 +21,31 @@ export function ClientHomePage() {
   const now = useNow();
   const firstName = (v.displayName || v.client?.fullName || '').split(' ')[0];
   const today = todayIn(v.timezone);
+  const hello = greeting(zonedDateTime(new Date(now), v.timezone).time);
   const nutrition = v.services.includes('nutrition');
   const mesocycle = v.services.includes('mesocycle');
 
   return (
     <div className="grid gap-5">
       <PageHeader
-        title={firstName ? `Hi, ${firstName}` : 'Welcome'}
+        title={firstName ? `${hello}, ${firstName}` : hello}
         subtitle={new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric', timeZone: v.timezone }).format(new Date(now))}
       />
+      {v.client ? <Panel><ThisWeek clientId={v.client.id} nutrition={nutrition} mesocycle={mesocycle} today={today} timeZone={v.timezone} /></Panel> : null}
       {v.client && (nutrition || mesocycle) ? <Panel><ClientTodos clientId={v.client.id} nutrition={nutrition} mesocycle={mesocycle} today={today} /></Panel> : null}
       {v.client ? <HomeBalanceCard clientId={v.client.id} /> : null}
+      {v.client && (nutrition || mesocycle) ? (
+        <div className={`grid gap-5 ${nutrition ? 'sm:grid-cols-2' : ''} ${mesocycle && nutrition ? 'lg:grid-cols-3' : ''}`}>
+          {mesocycle ? <TrainingCard today={today} /> : null}
+          {nutrition ? <CaloriesCard clientId={v.client.id} today={today} /> : null}
+          {nutrition ? <WeightCard clientId={v.client.id} today={today} /> : null}
+        </div>
+      ) : null}
+      {v.client ? <CoachNote clientId={v.client.id} timeZone={v.timezone} /> : null}
       <div className="grid gap-5 md:grid-cols-2">
-        <Panel><UpcomingMeeting timeZone={v.timezone} now={now} /></Panel>
+        <Panel><UpcomingMeeting timeZone={v.timezone} now={now} dateTile /></Panel>
         <Panel><ServiceLinks services={v.services} /></Panel>
       </div>
-      {v.client && (nutrition || mesocycle) ? <Panel><ProgressGlance clientId={v.client.id} nutrition={nutrition} mesocycle={mesocycle} today={today} /></Panel> : null}
     </div>
   );
 }

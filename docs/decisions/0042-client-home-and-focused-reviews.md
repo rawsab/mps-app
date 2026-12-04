@@ -1,6 +1,6 @@
 # 0042 — Client Home redesign, service requests and Focused reviews
 
-Date: 2026-11-17 · Status: implemented (owner request), manual UI verification pending
+Date: 2026-11-17 · Status: implemented (owner request), manual UI verification pending · Home layout and Progress section replaced by 0074
 
 ## Client Home (FR-03)
 

@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import { Avatar } from '@/components/Avatar';
 import { ArrowUpRightIcon, CalendarIcon } from '@/components/icons';
 import { Alert, Badge, SectionHeading, TextLink } from '@/components/ui';
+import { DateTile } from '@/components/widgets';
 import { MeetingCardSkeleton } from '@/features/scheduling/MeetingSkeletons';
 import { LoadingRegion } from '@/components/Skeleton';
 import type { ServiceKind } from '@/domain/programs/contract';
@@ -14,6 +15,7 @@ import { schedulingError, type Meeting } from '@/features/scheduling/api';
 import { ChangeButtons, PendingRequestNotice, useMeetingChange } from '@/features/scheduling/MeetingRequestControls';
 import { useMeetingToast } from '@/features/scheduling/useMeetingToast';
 import { meetingLabel, topicLabel } from '@/features/scheduling/MeetingTopic';
+import { zonedDateTime } from '@/domain/scheduling/pattern';
 import { sessionDay, sessionMoment, sessionRange } from '@/features/scheduling/time';
 import { clientProgramPath, SERVICE_SHORT_LABELS } from '@/lib/services';
 import { useNextMeeting } from './api';
@@ -21,8 +23,11 @@ import { useNextMeeting } from './api';
 /** "Join call" is the primary action from this long before the start until the meeting ends. */
 const JOIN_EARLY_MS = 15 * 60_000;
 
-/** The client's next meeting (decision 0042), with the coach's call link. `service` narrows it to that service's meetings. */
-export function UpcomingMeeting({ timeZone, now, service, title = 'Upcoming meeting' }: { timeZone: string; now: number; service?: ServiceKind; title?: string }) {
+/**
+ * The client's next meeting (decision 0042), with the coach's call link. `service` narrows it to that service's meetings.
+ * `dateTile` leads with the date instead of the coach's picture (Home, decision 0074).
+ */
+export function UpcomingMeeting({ timeZone, now, service, title = 'Upcoming meeting', dateTile = false }: { timeZone: string; now: number; service?: ServiceKind; title?: string; dateTile?: boolean }) {
   const meetings = useNextMeeting(now, service);
   const meeting = meetings.next;
   const toast = useMeetingToast();
@@ -45,12 +50,12 @@ export function UpcomingMeeting({ timeZone, now, service, title = 'Upcoming meet
       {meetings.data && !meeting ? (
         <p className="text-sm text-muted">No {service ? 'sessions' : 'meetings'} scheduled. Your coach will add them here.</p>
       ) : null}
-      {meeting ? <MeetingCard meeting={meeting} timeZone={timeZone} now={now} onSent={(message) => toast.show(message)} /> : null}
+      {meeting ? <MeetingCard meeting={meeting} timeZone={timeZone} now={now} dateTile={dateTile} onSent={(message) => toast.show(message)} /> : null}
     </section>
   );
 }
 
-function MeetingCard({ meeting, timeZone, now, onSent }: { meeting: Meeting; timeZone: string; now: number; onSent: (message: string) => void }) {
+function MeetingCard({ meeting, timeZone, now, dateTile, onSent }: { meeting: Meeting; timeZone: string; now: number; dateTile: boolean; onSent: (message: string) => void }) {
   const change = useMeetingChange(meeting, timeZone, onSent);
   const start = new Date(meeting.startsAt).getTime();
   const live = start <= now;
@@ -61,7 +66,7 @@ function MeetingCard({ meeting, timeZone, now, onSent }: { meeting: Meeting; tim
     <div>
       {/* Who, when and what, laid out like the coach's next-meeting card. */}
       <div className="flex items-start gap-3">
-        <Avatar url={photo.data} name={coach} className="size-12 shrink-0" />
+        {dateTile ? <DateTile date={zonedDateTime(meeting.startsAt, timeZone).date} /> : <Avatar url={photo.data} name={coach} className="size-12 shrink-0" />}
         <div className="min-w-0 flex-1">
           {/* The meeting's name leads: its title, else what it's about (decision 0071). */}
           <p className="break-words text-lg font-semibold leading-snug">{meetingLabel(meeting)}</p>

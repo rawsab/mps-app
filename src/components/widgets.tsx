@@ -1,0 +1,79 @@
+import type { ReactNode } from 'react';
+import { Link } from 'react-router';
+import { StepIcon } from './icons';
+import { SectionTitle } from './ui';
+
+// Home widgets (decision 0074): a stat card and the small marks drawn inside one.
+
+/**
+ * A boxed headline number with its caption, like a Panel. With `to`, the heading row links on (with a
+ * chevron). `children` sits beside the number from `sm` up when `aside`, else below it.
+ */
+export function StatCard({ id, icon, title, to, value, unit, caption, aside = false, children, className = '' }: {
+  id: string; icon: ReactNode; title: string; to?: string;
+  /** The headline, already formatted; null shows an em dash. */
+  value: ReactNode; unit?: ReactNode; caption?: ReactNode; aside?: boolean; children?: ReactNode; className?: string;
+}) {
+  const heading = <h2 id={id} className="flex min-w-0 items-center gap-2 text-base font-semibold"><SectionTitle icon={icon}>{title}</SectionTitle></h2>;
+  return (
+    <section aria-labelledby={id} className={`flex min-w-0 flex-col rounded-card border border-line bg-surface/50 p-4 sm:p-5 ${className}`}>
+      {to ? (
+        <Link to={to} className="group -mx-2 -mt-2 mb-1 flex min-h-11 items-center justify-between gap-2 rounded-card px-2 hover:bg-surface-raised">
+          {heading}<span aria-hidden className="text-muted group-hover:text-text"><StepIcon direction="next" /></span>
+        </Link>
+      ) : <div className="mb-2 flex min-h-7 items-center">{heading}</div>}
+      <div className={`flex flex-1 gap-4 ${aside ? 'flex-wrap items-center justify-between' : 'flex-col'}`}>
+        <div className="min-w-0">
+          <p className="text-3xl font-semibold leading-tight tabular-nums">
+            {value ?? '—'}{unit ? <span className="ml-1 text-base font-medium text-muted">{unit}</span> : null}
+          </p>
+          {caption ? <p className="mt-0.5 text-sm text-muted">{caption}</p> : null}
+        </div>
+        {children ? <div className={aside ? 'shrink-0' : 'mt-auto'}>{children}</div> : null}
+      </div>
+    </section>
+  );
+}
+
+/** A thin gold bar for a count against its total. `label` names it for screen readers. */
+export function Meter({ value, max, label, className = '' }: { value: number; max: number; label: string; className?: string }) {
+  const share = max ? Math.min(1, value / max) : 0;
+  return (
+    <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={Math.min(value, max)}
+      className={`h-1.5 overflow-hidden rounded-full bg-line ${className}`}>
+      <div className="h-full rounded-full bg-gold transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${Math.round(share * 100)}%` }} />
+    </div>
+  );
+}
+
+/**
+ * A ring that fills clockwise from the top with `value / max` (full past the max). `label` is the
+ * reading for screen readers; `children` goes in the middle.
+ */
+export function Ring({ value, max, label, children, size = 'md' }: { value: number; max: number; label: string; children?: ReactNode; size?: 'md' | 'lg' }) {
+  const share = max > 0 ? Math.min(1, Math.max(0, value / max)) : 0;
+  const r = 44, length = 2 * Math.PI * r;
+  return (
+    <div role="img" aria-label={label} className={`relative grid shrink-0 place-items-center ${size === 'lg' ? 'size-36' : 'size-28'}`}>
+      <svg aria-hidden viewBox="0 0 100 100" className="absolute inset-0 -rotate-90">
+        <circle cx="50" cy="50" r={r} fill="none" strokeWidth="6" className="stroke-line" />
+        <circle cx="50" cy="50" r={r} fill="none" strokeWidth="6" strokeLinecap="round" stroke="var(--color-chart-bar)"
+          strokeDasharray={`${share * length} ${length}`} className="transition-[stroke-dasharray] duration-500 motion-reduce:transition-none" />
+      </svg>
+      <div aria-hidden className="relative text-center leading-tight">{children}</div>
+    </div>
+  );
+}
+
+/** A calendar date as a small tile: "SUN / 6 / DEC". `date` is "YYYY-MM-DD". */
+export function DateTile({ date }: { date: string }) {
+  const d = new Date(`${date}T12:00:00Z`);
+  const part = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(undefined, { ...options, timeZone: 'UTC' }).format(d);
+  return (
+    <div aria-hidden className="flex w-16 shrink-0 flex-col items-center rounded-card border border-line bg-surface-raised py-2 leading-tight">
+      <span className="text-xs uppercase text-muted">{part({ weekday: 'short' })}</span>
+      <span className="text-2xl font-semibold tabular-nums">{part({ day: 'numeric' })}</span>
+      <span className="text-xs uppercase text-muted">{part({ month: 'short' })}</span>
+    </div>
+  );
+}

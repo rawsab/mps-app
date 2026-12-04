@@ -873,3 +873,9 @@ Decision 0055, "Owner follow-ups".
 - Follow-ups: client Progress (one box per program) and Meetings (one box per day) in panels; the Mesocycle and PT list box no longer doubles its top and bottom padding; the archived count is a pill; **View spreadsheet →** on Progress is a gold link like the others.
 - **Your programs** heading (program icon) on the Mesocycle list, and the icon on Nutrition's; new `TextLink` component for the gold page links (about 20 call sites). `pnpm verify` passes.
 - Meetings: Conflicts and Time off & extra hours unboxed again (owner), labels nearer their items, 32px under the page header. Loading screens for Meetings, client Billing and app startup now use panels. A Nutrition icon circle beside each program on client Progress.
+
+## Client Home widgets (2026-12-04, branch `client-home-widgets`)
+
+- Decision 0074, from two mockups the owner liked. Home now opens with **This week**: a percentage of the week's plan done (workouts in the current mesocycle week, daily nutrition entries, meetings) and a column for each day. To-dos stay their own section. Then stat cards for Training (workouts this week), Calories (this week's daily average in a ring against the starting goal) and Body weight (weekly average, change, sparkline), **From your coach** (the latest shared meeting notes, in place of chat), and the next meeting with a date tile beside Your services. The Progress section left Home; the full chart stays on Progress.
+- New components: `StatCard`, `Meter`, `Ring`, `DateTile`, `Sparkline`. "What clients see" Help updated.
+- **Verification.** `pnpm verify` passes (498 tests, 8 new in `tests/domain/clientHome.test.ts`). No database changes. No browser checks.
