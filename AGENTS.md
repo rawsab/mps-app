@@ -26,7 +26,7 @@ pnpm only (npm 10.9 crashes resolving vitest peers). Docker must be running for 
 ## Stack constraints
 
 - Node 22.18 locally. react-router is pinned to 7.x because 8.x needs Node ≥ 22.22. Pin exact versions; prefer releases ≥ 2 weeks old unless there's a security fix.
-- Zod 4 (`z.email()`, `z.url()`, `z.iso.date()`). Tailwind 4 tokens live in `src/index.css` `@theme`. Use `rounded-card` (7px), `gold`, `ink`, `surface`. Light/dark themes swap the same variables (`html[data-theme]`), so never hard-code colors. Use `text-gold-fg` for gold text and `text-on-gold` on gold fills; `text-gold` fails contrast in light mode.
+- Zod 4 (`z.email()`, `z.url()`, `z.iso.date()`). Tailwind 4 tokens live in `src/index.css` `@theme`. Use `rounded-card` (12px), `gold`, `ink`, `surface`. Light/dark themes swap the same variables (`html[data-theme]`), so never hard-code colors. Use `text-gold-fg` for gold text and `text-on-gold` on gold fills; `text-gold` fails contrast in light mode.
 - The importer (`src/domain/imports/`) must stay DOM-free. It runs in Node tests now and in a Web Worker in M7.
 
 ## UI components

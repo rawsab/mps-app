@@ -17,7 +17,7 @@ const BUTTON_STYLES: Record<ButtonVariant, string> = {
   'ghost-gold': 'text-gold-fg hover:bg-gold/10',
   danger: 'border border-danger/50 bg-surface-raised text-danger hover:border-danger',
 };
-const buttonBase = 'btn-motion inline-flex items-center justify-center gap-2 rounded-card text-sm font-medium';
+const buttonBase = 'btn-motion inline-flex items-center justify-center gap-2 rounded-full text-sm font-medium';
 const defaultButtonSize = 'min-h-11 px-4';
 
 /**
@@ -236,7 +236,7 @@ export function EmptyState({ title, children, action }: { title: string; childre
 }
 
 export function PageTitle({ children }: { children: ReactNode }) {
-  return <h1 className="break-words text-[2.125rem] font-semibold leading-[1.125] tracking-[-0.035em] text-text sm:text-[2.625rem]">{children}</h1>;
+  return <h1 className="break-words text-[2.125rem] font-medium leading-[1.125] tracking-[-0.045em] text-text sm:text-[2.625rem]">{children}</h1>;
 }
 
 export function PageHeader({ title, subtitle, actions, leading, spacing = 'default' }: {

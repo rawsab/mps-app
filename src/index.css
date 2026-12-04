@@ -47,14 +47,14 @@
   --help-grain: 0.14;
   /* Help topic thumbnails (.help-thumb): the base the gold rises from. */
   --color-help-thumb: #0a0a0a;
-  --radius-card: 7px;
+  --radius-card: 12px;
   /* Options inside a bordered group (segmented controls, dropdown rows) sit 2px inside the card radius. */
-  --radius-inner: 5px;
+  --radius-inner: 10px;
   /* Dropdown panels and other surfaces that float over content. */
   --shadow-popover: 0 12px 32px -12px rgba(0, 0, 0, 0.35);
   /* The gold ring on a focused text control. */
   --shadow-focus: 0 0 0 3px color-mix(in oklab, var(--color-gold) 22%, transparent);
-  --font-sans: 'Hanken Grotesk Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
   --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -98,7 +98,7 @@ html {
 
 body {
   margin: 0;
-  font-feature-settings: 'ss01', 'cv11';
+  letter-spacing: -0.0125em;
   -webkit-font-smoothing: antialiased;
   min-width: 320px;
   overflow-x: hidden;

@@ -140,7 +140,7 @@ Hide unavailable service sections rather than presenting empty modules. An ended
 
 Use gold `#C8A55D`, near-black `#0A0A0A`, dark surface `#171717`, gray supporting surfaces, and readable light text. Use gold for primary actions, selected states, and key targets. Confirm contrast on actual surfaces; status meaning must also have text or icons.
 
-Use the official MPS logo when supplied. Until then, a text wordmark is sufficient; prototype lettering is not a newly approved brand asset. Use a restrained 7px default corner radius for standard cards, reflecting the mockup adjustment; adapt controls and larger application frames consistently. Carry over relevant ownership notices and reference guidance.
+Use the official MPS logo when supplied. Until then, a text wordmark is sufficient; prototype lettering is not a newly approved brand asset. Use Geist for application text and a 12px default corner radius for standard cards. Adapt controls and larger application frames consistently. Carry over relevant ownership notices and reference guidance.
 
 Client layouts must work at 320px and above. Matt's grid may use contained horizontal scrolling on narrow screens; the surrounding page must not overflow. Controls require visible labels, keyboard focus, and usable touch targets. Do not require hover to reach essential actions.
 

@@ -5,7 +5,7 @@ import { RouterProvider } from 'react-router/dom';
 import { AuthProvider } from './app/auth';
 import { router } from './app/router';
 import { envResult } from './lib/env';
-import '@fontsource-variable/hanken-grotesk';
+import '@fontsource-variable/geist';
 import './index.css';
 
 const queryClient = new QueryClient({

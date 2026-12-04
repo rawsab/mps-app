@@ -175,7 +175,7 @@ export function ClientsTable({ rows, isAdmin }: { rows: ClientRow[]; isAdmin: bo
             value={state.query}
             onChange={(e) => update({ query: e.target.value })}
             placeholder="Name or email"
-            className="min-w-0 flex-1 self-stretch text-base text-text placeholder:text-muted focus-visible:outline-none sm:text-sm"
+            className="min-w-0 flex-1 self-stretch text-base text-text placeholder:text-muted/85 focus-visible:outline-none sm:text-sm"
           />
         </label>
         <MultiSelectFilter

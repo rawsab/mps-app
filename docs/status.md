@@ -952,3 +952,5 @@ Decision 0055, "Owner follow-ups".
 - `pnpm verify` passed typechecking, 564 unit tests and the production build. Text on the light card meets AA contrast in both themes.
 - Owner review of the pilot is pending.
 - Follow-up on 2026-12-04. The Clients header now has a breadcrumb pill. The roster controls are 34px tall on desktop and retain touch-sized targets. `pnpm verify` passed again.
+- Owner refinement on 2026-12-04. The featured card now counts invitations to follow up. The overview heading shows the client record count, and the preview cards sit 12px below the overview. Name and Email stay separate in the roster. The app uses Geist, larger card corners, and pill-shaped text buttons.
+- `pnpm verify` passed after the refinement (564 unit tests). The production build includes the self-hosted Geist font.

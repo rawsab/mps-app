@@ -128,14 +128,13 @@ function UpcomingSessionsPanel() {
 }
 
 const OVERVIEW_GRID = 'grid gap-3 @md:grid-cols-2 @4xl:grid-cols-[minmax(0,2fr)_repeat(2,minmax(0,1fr))]';
-const ACTIVE_CARD = 'flex min-h-40 flex-col justify-between gap-4 @md:col-span-2 @4xl:col-span-1 @4xl:row-span-2';
-const SERVICE_CARD = '@4xl:row-span-2';
-const INVITE_CARD = '@md:col-span-2 @4xl:col-span-1';
+const INVITE_CARD = 'flex min-h-40 flex-col gap-3 @md:col-span-2 @4xl:col-span-1';
 const FOLLOW_UP_KINDS: readonly FollowUp[] = ['notInvited', 'inviteUnaccepted'];
 
 /** Account and enrollment summaries over the same records the viewer can see in the roster. */
 export function ClientsOverview({ rows, canInvite, timeZone }: { rows: ClientRow[]; canInvite: boolean; timeZone: string }) {
   const overview = useMemo(() => clientOverview(rows), [rows]);
+  const invitationCount = overview.notInvited.length + overview.inviteUnaccepted.length;
   const now = useNow(60_000);
   const additions = useMemo(() => clientAdditionsThisMonth(rows, new Date(now), timeZone), [rows, now, timeZone]);
   // Keep the list the dialog opened with, so an invitation doesn't remove the client mid-action.
@@ -143,17 +142,45 @@ export function ClientsOverview({ rows, canInvite, timeZone }: { rows: ClientRow
 
   return (
     <div className="mb-8">
-      <section aria-labelledby="clients-overview" className="mb-6">
-        <h2 id="clients-overview" className="mb-3 text-base font-semibold">Overview</h2>
+      <section aria-labelledby="clients-overview" className="mb-3">
+        <div className="mb-3 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+          <h2 id="clients-overview" className="text-base font-semibold">Overview</h2>
+          <p className="text-sm tabular-nums text-muted">
+            {overview.total.toLocaleString()} {overview.total === 1 ? 'client record' : 'client records'}
+          </p>
+        </div>
         <div className={OVERVIEW_GRID}>
-          <Panel tone="light" className={ACTIVE_CARD}>
-            <h3 className="text-sm font-semibold">Active clients</h3>
-            <div>
-              <p className="text-6xl font-medium leading-none tracking-[-0.065em] wrap-anywhere tabular-nums @4xl:text-7xl">{overview.statuses.active.toLocaleString()}</p>
-              <p className="mt-2 text-sm text-highlight-muted">of {overview.total.toLocaleString()} {overview.total === 1 ? 'client record' : 'client records'}</p>
+          <Panel tone="light" className={INVITE_CARD}>
+            <h3 id="clients-follow-up" className="text-sm font-medium">Invitations</h3>
+            <div className="flex flex-1 flex-wrap items-end justify-between gap-x-5 gap-y-2">
+              <div className="min-w-0">
+                <p className="text-6xl font-medium leading-none tracking-[-0.065em] wrap-anywhere tabular-nums @4xl:text-7xl">{invitationCount.toLocaleString()}</p>
+                <p className="mt-1.5 text-sm text-highlight-muted">to follow up</p>
+              </div>
+              {invitationCount > 0 ? (
+                <ul className="w-full max-w-64 flex-1 basis-40">
+                  {FOLLOW_UP_KINDS.map((kind) => {
+                    const list = overview[kind];
+                    return list.length ? (
+                      <li key={kind}>
+                        <button
+                          type="button"
+                          aria-haspopup="dialog"
+                          onClick={() => setOpen({ kind, ids: list.map((row) => row.id) })}
+                          className="row-link flex min-h-10 w-full items-center gap-2 rounded-inner px-2 text-left text-sm text-on-highlight hover:bg-on-highlight/10 focus-visible:outline-on-highlight! pointer-coarse:min-h-11"
+                        >
+                          <span className="font-semibold tabular-nums">{list.length.toLocaleString()}</span>
+                          <span className="flex-1">{FOLLOW_UP_COPY[kind].title}</span>
+                          <StepIcon direction="next" />
+                        </button>
+                      </li>
+                    ) : null;
+                  })}
+                </ul>
+              ) : null}
             </div>
           </Panel>
-          <Panel padding="sm" className={SERVICE_CARD}>
+          <Panel padding="sm">
             <h3 className="text-sm font-semibold">Services</h3>
             <dl className="mt-2.5 grid gap-2 text-sm">
               {SERVICES.map((service) => (
@@ -166,34 +193,8 @@ export function ClientsOverview({ rows, canInvite, timeZone }: { rows: ClientRow
           </Panel>
           <Panel padding="sm">
             <h3 className="text-sm font-semibold">New this month</h3>
-            <p className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-              <span className="text-3xl font-medium leading-none tracking-tight tabular-nums">{additions.count.toLocaleString()}</span>
-              <span className="text-xs text-muted">{additions.label}</span>
-            </p>
-          </Panel>
-          <Panel padding="sm" className={INVITE_CARD}>
-            <h3 id="clients-follow-up" className="text-sm font-semibold">Invitations</h3>
-            {overview.notInvited.length || overview.inviteUnaccepted.length ? (
-              <ul className="mt-1">
-                {FOLLOW_UP_KINDS.map((kind) => {
-                  const list = overview[kind];
-                  return list.length ? (
-                    <li key={kind}>
-                      <button
-                        type="button"
-                        aria-haspopup="dialog"
-                        onClick={() => setOpen({ kind, ids: list.map((row) => row.id) })}
-                        className="row-link flex min-h-11 w-full items-center gap-2 rounded-inner px-1.5 text-left text-sm text-muted hover:bg-surface-raised hover:text-text"
-                      >
-                        <span className="font-semibold tabular-nums text-text">{list.length.toLocaleString()}</span>
-                        <span className="flex-1">{FOLLOW_UP_COPY[kind].title}</span>
-                        <StepIcon direction="next" />
-                      </button>
-                    </li>
-                  ) : null;
-                })}
-              </ul>
-            ) : <p className="mt-2 text-sm text-muted">No invitations to follow up.</p>}
+            <p className="mt-2 text-4xl font-medium leading-none tracking-tight tabular-nums">{additions.count.toLocaleString()}</p>
+            <p className="mt-1.5 text-xs text-muted">{additions.label}</p>
           </Panel>
         </div>
       </section>
@@ -206,17 +207,16 @@ export function ClientsOverview({ rows, canInvite, timeZone }: { rows: ClientRow
 
 export function ClientsOverviewSkeleton() {
   return (
-    <div className="mb-8 grid gap-6">
+    <div className="mb-8 grid gap-3">
       <div>
         <SkeletonText size="base" width="w-20" className="mb-3" />
         <div className={OVERVIEW_GRID}>
-          <Panel className={ACTIVE_CARD}>
+          <Panel className={INVITE_CARD}>
             <SkeletonText width="w-24" />
             <div><Skeleton className="h-12 w-28" /><SkeletonText width="w-28" className="mt-2" /></div>
           </Panel>
-          <Panel padding="sm" className={SERVICE_CARD}><SkeletonText width="w-16" /><SkeletonText lines={3} className="mt-2.5" /></Panel>
+          <Panel padding="sm"><SkeletonText width="w-16" /><SkeletonText lines={3} className="mt-2.5" /></Panel>
           <Panel padding="sm"><SkeletonText width="w-24" /><SkeletonText size="xl" width="w-12" className="mt-1" /></Panel>
-          <Panel padding="sm" className={INVITE_CARD}><SkeletonText width="w-20" /><SkeletonText width="w-28" className="mt-2" /></Panel>
         </div>
       </div>
       <div className="grid min-w-0 gap-3 @2xl:grid-cols-2">
@@ -254,7 +254,7 @@ function ServiceRequestsPanel() {
     // Hidden with no requests. Answering the last one folds the row and the content below moves up.
     <div className="collapsible" data-collapsed={empty || undefined} inert={empty}>
       <div className="min-h-0 min-w-0 overflow-hidden">
-        <section aria-labelledby="clients-service-requests" className="mt-6 w-full min-w-0 max-w-full border-t border-line pt-3">
+        <section aria-labelledby="clients-service-requests" className="mt-3 w-full min-w-0 max-w-full border-t border-line pt-3">
           <div className="mb-2 flex min-h-8 flex-wrap items-center justify-between gap-2">
             <h2 id="clients-service-requests" className="text-xs font-medium text-muted">
               Service requests{list.length ? <span className="ml-2 text-gold-fg">{list.length} waiting</span> : null}
