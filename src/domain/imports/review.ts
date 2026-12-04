@@ -284,3 +284,20 @@ export function draftForSave(reviewed: ReviewResult, newId?: () => string): Prog
   if (!reviewed.program || reviewed.open > 0) return null;
   return copyProgramDraft(reviewed.program, newId, { keepDates: true });
 }
+
+/**
+ * The choices to save with. Blocking issues set aside here (past results, or an exercise that
+ * became an alternative) get their reason recorded as a choice, so the server's check, which
+ * doesn't replay the file, sees a decision for each one (decision 0083).
+ */
+export function reviewForCommit(review: ImportReview, reviewed: ReviewResult): ImportReview {
+  const set = new Set(review.decisions.map((d) => d.issueId));
+  const asideReasons = reviewed.issues
+    .filter((i) => i.state === 'not_needed' && i.issue.severity === 'blocking' && !set.has(i.issue.id))
+    .map((i): ImportDecision => ({ issueId: i.issue.id, action: 'exclude', reason: i.outcome ?? PAST_RESULTS }));
+  // Choices for issues that were set aside don't apply; their recorded reason replaces them.
+  const kept = review.decisions.filter((d) => reviewed.issues.find((i) => i.issue.id === d.issueId)?.state !== 'not_needed');
+  const replaced = reviewed.issues.filter((i) => i.state === 'not_needed' && i.issue.severity === 'blocking' && set.has(i.issue.id))
+    .map((i): ImportDecision => ({ issueId: i.issue.id, action: 'exclude', reason: i.outcome ?? PAST_RESULTS }));
+  return { ...review, decisions: [...kept, ...replaced, ...asideReasons] };
+}

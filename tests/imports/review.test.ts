@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { NormalizedImport } from '@/domain/imports/contract';
 import { importFile } from '@/domain/imports/importFile';
-import { defaultReview, draftForSave, issueActions, reviewImport, suggestedTitle, type ImportDecision } from '@/domain/imports/review';
+import { defaultReview, draftForSave, issueActions, reviewForCommit, reviewImport, suggestedTitle, type ImportDecision } from '@/domain/imports/review';
 import { buildDocx, buildXlsx, fileProperties, mesocycleDay, type XCell } from './fixtures/build';
 
 // Decision 0083: Phase A review replays Matt's choices over the parsed file.
@@ -47,7 +47,16 @@ describe('import review (Phase A, program only)', () => {
     expect(press).toMatchObject({ name: 'Leg Press', groupId: null, notes: 'Tempo: 3-1-1', alternatives: [{ name: 'Smith Squat' }] });
     expect(press!.prescription.targets[0]!.rir).toEqual({ min: 2, max: 2 });
     // Smith Squat's RIR fix no longer applies once it is an alternative.
-    expect(reviewed.issues.find((i) => i.issue.code === 'RIR_DATE_CONVERTED')!.state).toBe('not_needed');
+    const rir = reviewed.issues.find((i) => i.issue.code === 'RIR_DATE_CONVERTED')!;
+    expect(rir.state).toBe('not_needed');
+    // Saved choices record why each set-aside blocking issue needs nothing, for the server's check.
+    const forCommit = reviewForCommit({ ...defaultReview(r), decisions: [
+      { issueId: rir.issue.id, action: 'accept' }, { issueId: issue(r, 'EXERCISE_ALTERNATIVE').id, action: 'accept' }, { issueId: tempo.id, action: 'notes' },
+    ] }, reviewed);
+    const blocking = r.issues.filter((i) => i.severity === 'blocking' && !['HISTORY_DATE_REQUIRED', 'LOAD_UNIT_UNKNOWN'].includes(i.code));
+    for (const b of blocking) expect(forCommit.decisions.some((d) => d.issueId === b.id), b.code).toBe(true);
+    expect(forCommit.decisions.find((d) => d.issueId === rir.issue.id)).toMatchObject({ action: 'exclude', reason: expect.stringContaining('alternative') });
+    expect(reviewImport(r, forCommit).program).toEqual(reviewed.program);
     expect(curl!.name).toBe('Leg Curl');
     const saved = draftForSave(reviewed, (() => { let n = 0; return () => `00000000-0000-4000-a000-${String(++n).padStart(12, '0')}`; })())!;
     expect(saved.title).toBe('Legs block');
