@@ -52,7 +52,8 @@ export type SourceItemRole = z.infer<typeof SourceItemRole>;
 export const Disposition = z.discriminatedUnion('status', [
   z.object({ status: z.literal('mapped'), targets: z.array(z.string()).min(1), decidedBy: z.enum(['profile_rule', 'reviewer']) }),
   z.object({ status: z.literal('excluded'), reason: z.string().min(1), decidedBy: z.enum(['profile_rule', 'reviewer']) }),
-  z.object({ status: z.literal('unresolved'), issueIds: z.array(z.string()).min(1) }),
+  /** `targets` keeps where a mapped item was going before an issue held it back (decision 0083). */
+  z.object({ status: z.literal('unresolved'), issueIds: z.array(z.string()).min(1), targets: z.array(z.string()).optional() }),
 ]);
 export type Disposition = z.infer<typeof Disposition>;
 

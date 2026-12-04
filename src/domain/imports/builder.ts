@@ -68,7 +68,9 @@ export class ImportAccumulator {
         const item = this.items.get(itemId);
         if (!item) continue;
         const existing = item.disposition.status === 'unresolved' && item.claimed ? item.disposition.issueIds : [];
-        this.claim(itemId, item.role === 'unknown' ? 'unknown' : item.role, { status: 'unresolved', issueIds: [...existing, id] });
+        const targets = item.disposition.status === 'mapped' ? item.disposition.targets
+          : item.disposition.status === 'unresolved' ? item.disposition.targets : undefined;
+        this.claim(itemId, item.role === 'unknown' ? 'unknown' : item.role, { status: 'unresolved', issueIds: [...existing, id], ...(targets ? { targets } : {}) });
       }
     }
     return id;

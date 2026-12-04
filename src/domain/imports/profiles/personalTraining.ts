@@ -270,7 +270,7 @@ export function parsePersonalTraining(doc: WordDocument, acc: ImportAccumulator)
         }
         if (fields.weight) applyLoad(target, fields.weight, detailId, exercise);
         if (fields._leading) {
-          acc.issue('UNRECOGNIZED_CONTENT', 'blocking', `Unlabelled text "${fields._leading}" in ${exercise.name}'s prescription.`, [detailId], `Keep "${fields._leading}" as exercise notes`, field('notes'));
+          acc.issue('UNRECOGNIZED_CONTENT', 'blocking', `Unlabelled text "${fields._leading}" in ${exercise.name}'s prescription.`, [detailId], 'Keep as exercise notes', field('notes'));
         }
       } else {
         acc.issue('UNRECOGNIZED_CONTENT', 'blocking', `Prescription "${detail}" for ${exercise.name} is not in a recognized format.`, [detailId], 'Keep as exercise notes', field('notes'));
