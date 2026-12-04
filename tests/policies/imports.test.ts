@@ -70,7 +70,7 @@ describe('importing a program over HTTP', () => {
 
     const draft = await coach.rpc('get_program_draft', { p_program_id: saved.data });
     expect(draft.error).toBeNull();
-    expect(draft.data.draft.title).toBe('Imported legs');
+    expect(draft.data.draft.title).toMatch(/^legs-/);
     expect(draft.data.draft.weeks[0].days[0].sections[0].exercises[0].prescription.targets[0].rir).toEqual({ min: 1, max: 2 });
     expect((await client.rpc('get_published_program', { p_program_id: saved.data })).error).not.toBeNull();
   });

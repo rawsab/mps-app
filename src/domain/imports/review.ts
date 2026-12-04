@@ -66,12 +66,9 @@ export function defaultReview(result: NormalizedImport): ImportReview {
   return { scope: 'program', loadUnit: 'lb', title: suggestedTitle(result), decisions: [] };
 }
 
-/** Title from the file's labels, then its properties, then its name (decision 0068). */
+/** The program's starting name: the file's name, without .xlsx or .docx (owner request, 2026-12-04). */
 export function suggestedTitle(result: NormalizedImport): string {
-  const fromFile = result.program?.title.trim();
-  const fromProperties = result.document?.title?.trim();
-  const fromName = result.source.fileName.replace(/\.(xlsx|docx)$/i, '').replace(/[_]+/g, ' ').trim();
-  return (fromFile || fromProperties || fromName).slice(0, 160);
+  return result.source.fileName.replace(/\.(xlsx|docx)$/i, '').replace(/[_]+/g, ' ').trim().slice(0, 160);
 }
 
 /** True when every item behind the issue is a past result, which Phase A leaves out. */

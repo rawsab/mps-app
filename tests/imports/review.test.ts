@@ -59,7 +59,7 @@ describe('import review (Phase A, program only)', () => {
     expect(reviewImport(r, forCommit).program).toEqual(reviewed.program);
     expect(curl!.name).toBe('Leg Curl');
     const saved = draftForSave(reviewed, (() => { let n = 0; return () => `00000000-0000-4000-a000-${String(++n).padStart(12, '0')}`; })())!;
-    expect(saved.title).toBe('Legs block');
+    expect(saved.title).toBe('legs');
     expect(JSON.stringify(saved)).not.toMatch(/"id":"w1/);
   });
 
@@ -128,10 +128,9 @@ describe('import review (Phase A, program only)', () => {
     expect(reviewed).toMatchObject({ state: 'open', decision: null });
   });
 
-  it('suggests a title from the file, then its properties, then its name', async () => {
+  it('names the program after the file, whatever its labels and properties say', async () => {
     const table = { table: [['Day 1', 'Sets', 'Reps'], ['Squat', '3', '8']] };
-    expect(suggestedTitle(await importFile(buildDocx([table], undefined, fileProperties({ title: 'Session 4' })), 'x.docx'))).toBe('Session 4');
-    expect(suggestedTitle(await importFile(buildDocx([table]), 'Maya_session_5.docx'))).toBe('Maya session 5');
-    expect(suggestedTitle(await mesocycle())).toBe('Legs block');
+    expect(suggestedTitle(await importFile(buildDocx([table], undefined, fileProperties({ title: 'Session 4' })), 'Maya_session_5.docx'))).toBe('Maya session 5');
+    expect(suggestedTitle(await mesocycle())).toBe('legs');
   });
 });
