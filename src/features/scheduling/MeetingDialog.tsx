@@ -12,7 +12,7 @@ import { MeetingDialogSkeleton } from './MeetingSkeletons';
 import { MeetingBillingSection } from '@/features/billing/MeetingBilling';
 import { AttendanceSection, ResourcesSection, SharedNotesField } from './MeetingRecord';
 import { MinutesField } from './MinutesField';
-import { defaultTopic, MeetingTopicFields, topicLabel } from './MeetingTopic';
+import { defaultTopic, meetingLabel, MeetingTitleField, MeetingTopicFields, TITLE_NOT_SAVED } from './MeetingTopic';
 import { sessionDay, sessionMoment, sessionRange, sessionTime, todayIn, zoneLabel } from './time';
 import type { SavedOptions } from '@/components/Toast';
 import { dialogFrame, type FormFrame, type MeetingStart } from './formFrame';
@@ -74,6 +74,7 @@ export function NewMeetingForm({ clientId, context, programs, onClose, onSaved, 
     if (typeof parsed !== 'string') onStartChange?.(parsed);
   }, [when.date, when.time, when.duration, timeZone]);
   const [topic, setTopic] = useState<MeetingTopic>(() => defaultTopic(context));
+  const [title, setTitle] = useState('');
   const [notes, setNotes] = useState('');
   const [problem, setProblem] = useState('');
 
@@ -82,7 +83,7 @@ export function NewMeetingForm({ clientId, context, programs, onClose, onSaved, 
     if (typeof parsed === 'string') return setProblem(parsed);
     if (!topic.services.length) return setProblem('Choose what the meeting is about.');
     setProblem('');
-    add.mutate({ ...parsed, ...topic, notes }, { onSuccess: (meeting) => onSaved(`Meeting added for ${sessionMoment(meeting.startsAt, timeZone)}.${overlapNotice(meeting.overlaps, timeZone)}`) });
+    add.mutate({ ...parsed, ...topic, notes, title }, { onSuccess: (meeting) => onSaved(`Meeting added for ${sessionMoment(meeting.startsAt, timeZone)}.${overlapNotice(meeting.overlaps, timeZone)}${meeting.titleSaved ? '' : TITLE_NOT_SAVED}`) });
   }
 
   return frame({
@@ -95,6 +96,7 @@ export function NewMeetingForm({ clientId, context, programs, onClose, onSaved, 
     </>,
     body: (
       <div className="grid gap-5 p-4 sm:p-5">
+        <MeetingTitleField value={title} onChange={setTitle} />
         <WhenFields when={when} onChange={setWhen} pt={topic.services.includes('personal_training')} />
         <MeetingTopicFields context={context} programs={programs} value={topic} onChange={setTopic} />
         <TextAreaField label="Private notes (optional)" rows={3} maxLength={5000} value={notes} onChange={(event) => setNotes(event.target.value)} hint={NOTES_HINT} />
@@ -165,6 +167,7 @@ function MeetingDetails({ meeting, context, programs, onClose, onSaved, onChange
   const preferred = pending?.preferredStartsAt ? zonedDateTime(pending.preferredStartsAt, timeZone) : null;
   const [when, setWhen] = useState<When>({ date: preferred?.date ?? start.date, time: preferred?.time ?? start.time, duration: String(meeting.durationMinutes) });
   const [topic, setTopic] = useState<MeetingTopic>({ services: meeting.services, programs: pinnedPrograms(meeting) });
+  const [title, setTitle] = useState(meeting.title ?? '');
   const [notes, setNotes] = useState(meeting.notes ?? '');
   const [reply, setReply] = useState('');
   const [cancelling, setCancelling] = useState(false);
@@ -181,8 +184,8 @@ function MeetingDetails({ meeting, context, programs, onClose, onSaved, onChange
     if (typeof parsed === 'string') return setProblem(parsed);
     if (!topic.services.length) return setProblem('Choose what the meeting is about.');
     setProblem('');
-    update.mutate({ id: meeting.id, ...parsed, ...topic }, {
-      onSuccess: (saved) => onSaved(`Meeting saved for ${sessionMoment(saved.startsAt, timeZone)}.${overlapNotice(saved.overlaps, timeZone)}`),
+    update.mutate({ id: meeting.id, ...parsed, ...topic, title }, {
+      onSuccess: (saved) => onSaved(`Meeting saved for ${sessionMoment(saved.startsAt, timeZone)}.${overlapNotice(saved.overlaps, timeZone)}${saved.titleSaved ? '' : TITLE_NOT_SAVED}`),
     });
   }
 
@@ -206,7 +209,7 @@ function MeetingDetails({ meeting, context, programs, onClose, onSaved, onChange
     <Dialog wide title={`${sessionDay(meeting.startsAt, timeZone)} · ${sessionRange(meeting.startsAt, meeting.durationMinutes, timeZone)}`}
       description={<>
         <Link to={`/coach/clients/${meeting.clientId}`} className="text-gold-fg"><span className="link">{meeting.clientName}</span></Link>
-        {` · ${topicLabel(meeting.services)} · ${meeting.scheduleId ? 'Repeating' : 'One-off'} · Times in ${zoneLabel(timeZone)}`}
+        {` · ${meetingLabel(meeting)} · ${meeting.scheduleId ? 'Repeating' : 'One-off'} · Times in ${zoneLabel(timeZone)}`}
       </>}
       onClose={() => { if (!busy) onClose(); }}>
       <div className="grid gap-5 p-4 sm:p-5">
@@ -269,6 +272,7 @@ function MeetingDetails({ meeting, context, programs, onClose, onSaved, onChange
           <section aria-labelledby="meeting-change" className="grid gap-4">
             <h3 id="meeting-change" className="text-base font-semibold">Change this meeting only</h3>
             <WhenFields when={when} onChange={setWhen} pt={topic.services.includes('personal_training')} />
+            <MeetingTitleField value={title} onChange={setTitle} />
             <MeetingTopicFields context={context} programs={programs} value={topic} onChange={setTopic} />
             <div className="flex flex-wrap gap-2">
               <Button busy={update.isPending} disabled={busy} onClick={saveChanges}>Save meeting</Button>

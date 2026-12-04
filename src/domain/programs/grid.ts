@@ -218,6 +218,7 @@ const LOAD_MODE_LABELS: Record<Load['mode'], string> = {
   bodyweight: 'Bodyweight',
   assisted: 'Assisted',
   band: 'Band',
+  stack: 'Stack',
   not_applicable: 'None',
 };
 
@@ -227,6 +228,7 @@ const LOAD_MODE_ALIASES: Record<string, Load['mode']> = {
   bodyweight: 'bodyweight', bw: 'bodyweight', 'body weight': 'bodyweight',
   assisted: 'assisted', assist: 'assisted', assistance: 'assisted',
   band: 'band',
+  stack: 'stack', pin: 'stack', machine: 'stack',
   none: 'not_applicable', 'n/a': 'not_applicable', na: 'not_applicable',
 };
 
@@ -240,6 +242,7 @@ function loadValueText(load: Load | null): string {
   switch (load.mode) {
     case 'external':
     case 'assisted':
+    case 'stack':
       return formatRange(load.value);
     case 'bodyweight':
       return load.added ? `+${load.added.value}` : '';
@@ -663,7 +666,7 @@ function buildLoad(
     if (t === '') mode = null;
     else if (LOAD_MODE_ALIASES[t]) mode = LOAD_MODE_ALIASES[t]!;
     else {
-      fail('loadMode', 'Choose Weight, Bodyweight, Assisted, Band or None');
+      fail('loadMode', 'Choose Weight, Bodyweight, Assisted, Band, Stack or None');
       return undefined;
     }
   }
@@ -673,7 +676,7 @@ function buildLoad(
   const sameShape = (a: Load['mode'] | null, b: Load['mode'] | null) =>
     a === b || ((a === 'external' || a === 'assisted') && (b === 'external' || b === 'assisted'));
   const value = (valueText ?? (sameShape(current?.mode ?? null, mode) ? loadValueText(current) : '')).trim();
-  const unitSource = unitText ?? (current && mode && mode !== 'band' && mode !== 'not_applicable' ? loadUnitText(current) : '');
+  const unitSource = unitText ?? (current && mode && mode !== 'band' && mode !== 'stack' && mode !== 'not_applicable' ? loadUnitText(current) : '');
   const unit = parseUnit(unitSource);
   if (unit === undefined) {
     fail('unit', 'Enter lb or kg');
@@ -698,6 +701,19 @@ function buildLoad(
       else if (value.length > 120) fail('load', 'Keep the band label under 120 characters');
       strayUnit('Bands have no unit');
       return { mode, label: value };
+    case 'stack': {
+      strayUnit('A stack is a pin number, with no unit');
+      if (value === '') {
+        fail(valueColumn, 'Enter the pin number, such as 7');
+        return undefined;
+      }
+      const parsed = parseRangeText(value);
+      if (!parsed.ok) {
+        fail('load', rangeMessage(parsed.reason, 'the pin number'));
+        return undefined;
+      }
+      return { mode, value: parsed.range };
+    }
     case 'bodyweight': {
       if (value === '') {
         strayUnit('Add a weight before its unit');

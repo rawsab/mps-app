@@ -34,9 +34,12 @@ import {
   useSetEnrollmentStatus,
   usePendingServiceRequests,
   useUpdateClientStatus,
+  useClientSignIns,
   type ClientRow,
   type EnrollmentRow,
 } from './api';
+import { signInLabel } from './clientTable';
+import { useNow } from '@/features/home/api';
 import { statusBadge } from './ClientsTable';
 import { ServiceRequestRows } from './ServiceRequests';
 
@@ -64,7 +67,7 @@ export function ClientDetailPage() {
   return (
     <div className="grid gap-5">
       <BackToClients />
-      <PageHeader leading={<Avatar url={photo.data} name={c.full_name} className="size-14 sm:size-16" />} title={c.full_name} subtitle={<span className="break-all">{c.email}</span>} actions={statusBadge(c.status)} />
+      <PageHeader leading={<Avatar url={photo.data} name={c.full_name} className="size-14 sm:size-16" />} title={c.full_name} subtitle={<><span className="break-all">{c.email}</span><SignedIn clientId={c.id} /></>} actions={statusBadge(c.status)} />
       <div className="grid min-w-0 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="grid min-w-0 gap-8">
           <ProgramsCard clientId={c.id} clientName={c.full_name} enrollments={c.service_enrollments} />
@@ -415,4 +418,13 @@ function NotesCard({ clientId }: { clientId: string }) {
       </form>
     </section>
   );
+}
+
+/** "Signed in 3d ago" under the client's email (decision 0071). */
+function SignedIn({ clientId }: { clientId: string }) {
+  const signIns = useClientSignIns();
+  const now = useNow(60_000);
+  if (!signIns.data) return null;
+  const at = signIns.data.get(clientId);
+  return <span className="block text-sm text-muted">{at ? <time dateTime={at} title={new Date(at).toLocaleString()}>{signInLabel(at, new Date(now), formatDate)}</time> : signInLabel(null, new Date(now), formatDate)}</span>;
 }

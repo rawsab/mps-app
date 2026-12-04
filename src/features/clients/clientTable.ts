@@ -1,7 +1,8 @@
 import type { ServiceKind } from '@/domain/programs/contract';
+import { relativeTime } from '@/domain/activity/feed';
 import type { ClientRow, ClientStatus } from './api';
 
-export type SortKey = 'name' | 'email' | 'status' | 'services' | 'added' | 'edited';
+export type SortKey = 'name' | 'email' | 'status' | 'services' | 'signedIn' | 'added' | 'edited';
 export type SortDir = 'asc' | 'desc';
 
 export type ClientTableState = {
@@ -36,7 +37,10 @@ export function liveServices(row: ClientRow) {
   return row.service_enrollments.filter((e) => e.status !== 'ended');
 }
 
-export function filterAndSortClients(rows: ClientRow[], state: ClientTableState): ClientRow[] {
+/** Each client's last sign-in (decision 0071); null or missing means never. */
+export type SignIns = ReadonlyMap<string, string | null>;
+
+export function filterAndSortClients(rows: ClientRow[], state: ClientTableState, signIns: SignIns = new Map()): ClientRow[] {
   const q = state.query.trim().toLowerCase();
   const filtered = rows.filter((row) => {
     if (q && !row.full_name.toLowerCase().includes(q) && !row.email.toLowerCase().includes(q)) return false;
@@ -55,6 +59,11 @@ export function filterAndSortClients(rows: ClientRow[], state: ClientTableState)
         return STATUS_ORDER.indexOf(row.status);
       case 'services':
         return liveServices(row).length;
+      case 'signedIn': {
+        // Never signed in sorts as the oldest.
+        const at = signIns.get(row.id);
+        return at ? Date.parse(at) : -Infinity;
+      }
       case 'added':
         return row.created_at;
       case 'edited':
@@ -85,7 +94,7 @@ export function stateFromParams(params: URLSearchParams): ClientTableState {
     query: params.get('q') ?? '',
     statuses: pickMany(params.get('status'), LISTED_STATUSES),
     services: pickMany(params.get('service'), ALL_SERVICES),
-    sort: pick(params.get('sort'), ['name', 'email', 'status', 'services', 'added', 'edited'] as const, DEFAULT_TABLE_STATE.sort),
+    sort: pick(params.get('sort'), ['name', 'email', 'status', 'services', 'signedIn', 'added', 'edited'] as const, DEFAULT_TABLE_STATE.sort),
     dir: pick(params.get('dir'), ['asc', 'desc'] as const, DEFAULT_TABLE_STATE.dir),
   };
 }
@@ -122,6 +131,13 @@ export function clientOverview(rows: ClientRow[]): ClientOverview {
   return { total: rows.length, services, statuses, notInvited: byName('pending'), inviteUnaccepted: byName('invited') };
 }
 
+/** "Signed in 3d ago", "Signed in yesterday", "Never signed in" (decision 0071). */
+export function signInLabel(at: string | null | undefined, now: Date, formatDate: (value: string) => string): string {
+  if (!at) return 'Never signed in';
+  const when = relativeTime(at, now, formatDate);
+  return `Signed in ${when === 'Yesterday' ? 'yesterday' : when}`;
+}
+
 /** The client record or any of its services, whichever changed last (pausing a service is an edit). */
 export function lastEditedAt(row: ClientRow): string {
   return row.service_enrollments.reduce((latest, enrollment) =>
@@ -134,8 +150,8 @@ export function lastEditedAt(row: ClientRow): string {
 
 export type ColumnWidths = Record<SortKey, number>;
 
-export const DEFAULT_COLUMN_WIDTHS: ColumnWidths = { name: 160, email: 210, services: 180, status: 128, added: 128, edited: 192 };
-export const MIN_COLUMN_WIDTHS: ColumnWidths = { name: 96, email: 112, services: 96, status: 96, added: 88, edited: 112 };
+export const DEFAULT_COLUMN_WIDTHS: ColumnWidths = { name: 160, email: 210, services: 180, status: 128, signedIn: 128, added: 128, edited: 192 };
+export const MIN_COLUMN_WIDTHS: ColumnWidths = { name: 96, email: 112, services: 96, status: 96, signedIn: 96, added: 88, edited: 112 };
 const MAX_COLUMN_WIDTH = 640;
 
 export const clampColumnWidth = (key: SortKey, width: number) =>

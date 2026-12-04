@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import type { ConflictCandidate, MeetingConflict } from '@/domain/scheduling/conflicts';
 import type { Meeting } from './api';
-import { topicLabel } from './MeetingTopic';
+import { meetingLabel } from './MeetingTopic';
 import { sessionDay, sessionRange } from './time';
 
 export type ConflictMeeting = ConflictCandidate & Pick<Meeting, 'clientName' | 'services'>;
@@ -30,7 +30,7 @@ export function ConflictCard({ conflict, timeZone, showCoach, meetingHref }: {
               <span className="w-28 shrink-0 text-sm tabular-nums text-muted">{sessionRange(meeting.startsAt, meeting.durationMinutes, timeZone)}</span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-medium">{meeting.clientName}</span>
-                <span className="block truncate text-xs text-muted">{meeting.durationMinutes} min · {topicLabel(meeting.services)}</span>
+                <span className="block truncate text-xs text-muted">{meeting.durationMinutes} min · {meetingLabel(meeting)}</span>
               </span>
               <span aria-hidden className="text-xs text-muted group-hover:text-text">→</span>
             </Link>

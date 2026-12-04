@@ -102,7 +102,8 @@ select pg_temp.act_as(:coach_other);
 select throws_ok(format('select public.create_meeting_schedule(%L, ''{personal_training}'', 1, null, %L, null, %L)', :grace, :'mon', :wed_only), '42501', null, 'unassigned coach cannot schedule');
 select pg_temp.act_as(:coach);
 select throws_ok(format('select public.create_meeting_schedule(%L, ''{personal_training}'', 1, null, %L, null, %L)', :daniel, :'mon', :wed_only), '42501', null, 'coach cannot schedule another coach''s client');
-select throws_ok(format('select public.create_meeting_schedule(%L, ''{personal_training}'', 1, null, %L, null, %L)', :grace, current_date - 1, :wed_only), '22023', null, 'pattern cannot start in the past');
+-- Two days back: current_date is UTC, and one day back can still be today in Toronto in the evening.
+select throws_ok(format('select public.create_meeting_schedule(%L, ''{personal_training}'', 1, null, %L, null, %L)', :grace, current_date - 2, :wed_only), '22023', null, 'pattern cannot start in the past');
 select pg_temp.act_as(:user_grace);
 select throws_ok(format('select public.create_meeting_schedule(%L, ''{personal_training}'', 1, null, %L, null, %L)', :grace, :'mon', :wed_only), '42501', null, 'clients cannot schedule');
 select pg_temp.act_as(:admin);
@@ -112,12 +113,12 @@ select pg_temp.act_as(:coach);
 select public.create_meeting_schedule(:grace, '{personal_training}', 2, null, :'mon', null, :wed_only)->>'id' as sched \gset
 select pg_temp.reset_role();
 select is((select count(*)::int from public.meetings where schedule_id = :'sched'),
-  (select count(*)::int from generate_series(:'mon'::date + 2, (now() at time zone 'America/Toronto')::date + 84, interval '14 days')),
-  'sessions generated every other Wednesday for 84 days');
+  (select count(*)::int from generate_series(:'mon'::date + 2, (now() at time zone 'America/Toronto')::date + private.pt_horizon_days(), interval '14 days')),
+  'sessions generated every other Wednesday for the horizon (365 days)');
 select is((select count(*)::int from public.meetings where schedule_id = :'sched'
     and (extract(isodow from starts_at at time zone 'America/Toronto') <> 3 or to_char(starts_at at time zone 'America/Toronto', 'HH24:MI') <> '07:00'
       or coach_id <> :coach or timezone <> 'America/Toronto')), 0, 'each is Wednesday 07:00 coach time, with the primary coach');
-select is(private.generate_meetings(:'sched', (now() at time zone 'America/Toronto')::date + 84), 0, 'generation is idempotent');
+select is(private.generate_meetings(:'sched', (now() at time zone 'America/Toronto')::date + private.pt_horizon_days()), 0, 'generation is idempotent');
 
 select id as o1 from public.meetings where schedule_id = :'sched' order by starts_at limit 1 offset 0 \gset
 select id as o2 from public.meetings where schedule_id = :'sched' order by starts_at limit 1 offset 1 \gset
@@ -159,9 +160,9 @@ select throws_ok(format('update public.meeting_schedules set starts_on = starts_
 -- ---------------------------------------------------------------------------
 select pg_temp.act_as(:user_grace);
 select is(jsonb_array_length(public.list_meetings(now(), now() + interval '100 days')),
-  (select count(*)::int from public.meetings where starts_at + make_interval(mins => duration_minutes) > now()), 'client lists own sessions');
+  (select count(*)::int from public.meetings where starts_at + make_interval(mins => duration_minutes) > now() and starts_at < now() + interval '100 days'), 'client lists own sessions');
 select is((select count(*)::int from jsonb_array_elements(public.list_meetings(now(), now() + interval '100 days')) e
-  where e->>'meetingUrl' = :meet), (select count(*)::int from public.meetings where starts_at > now()), 'client sees the coach meeting link');
+  where e->>'meetingUrl' = :meet), (select count(*)::int from public.meetings where starts_at > now() and starts_at < now() + interval '100 days'), 'client sees the coach meeting link');
 select is(jsonb_array_length(public.get_meeting_schedules(:grace)), 2, 'client sees the ending and the new pattern');
 select pg_temp.act_as(:user_b);
 select is(jsonb_array_length(public.list_meetings(now(), now() + interval '100 days', :grace)), 0, 'another client sees nothing');
@@ -272,9 +273,9 @@ update public.clients set primary_coach_id = :coach where id = :grace;
 
 update public.service_enrollments set status = 'paused' where client_id = :grace and service = 'personal_training';
 delete from public.meetings where id = :'far5';
-select is(private.generate_meetings(:'sched2', (now() at time zone 'America/Toronto')::date + 84), 0, 'paused service generates nothing');
+select is(private.generate_meetings(:'sched2', (now() at time zone 'America/Toronto')::date + private.pt_horizon_days()), 0, 'paused service generates nothing');
 update public.service_enrollments set status = 'active' where client_id = :grace and service = 'personal_training';
-select is(private.generate_meetings(:'sched2', (now() at time zone 'America/Toronto')::date + 84), 1, 'resumed service fills the gap');
+select is(private.generate_meetings(:'sched2', (now() at time zone 'America/Toronto')::date + private.pt_horizon_days()), 1, 'resumed service fills the gap');
 
 update public.clients set status = 'disabled' where id = :grace;
 select pg_temp.act_as(:user_grace);

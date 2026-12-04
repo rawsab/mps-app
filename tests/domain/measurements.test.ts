@@ -63,6 +63,12 @@ describe('load notation', () => {
     expect(parseLoad('35lbs (1)').annotation).toBe('(1)');
   });
 
+  it('reads a machine pin number as a stack, never as a weight', () => {
+    expect(parseLoad('stack 7').load).toEqual({ mode: 'stack', value: { min: 7, max: 7 } });
+    expect(parseLoad('Pin #7-8').load).toEqual({ mode: 'stack', value: { min: 7, max: 8 } });
+    expect(parseLoad('9 stack', 'lb').load).toEqual({ mode: 'stack', value: { min: 9, max: 9 } });
+  });
+
   it('keeps bodyweight, bands, not-applicable and skipped as distinct states', () => {
     expect(parseLoad('BW').load).toEqual({ mode: 'bodyweight', added: null });
     expect(parseLoad('Blue').load).toEqual({ mode: 'band', label: 'Blue' });

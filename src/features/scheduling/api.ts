@@ -16,6 +16,8 @@ export const ScheduleSchema = z.object({
   services: z.array(Service), programs: z.record(z.string(), z.string()), active: z.boolean(),
   /** Solo or partner, for the PT price (migration 00052). */
   format: z.enum(['solo', 'partner']),
+  /** Optional name such as "Nutrition Check-In"; its meetings take it (migration 00058). */
+  title: z.string().nullable().default(null),
   /** Staff only; null for clients and when there are none. */
   notes: z.string().nullable(),
 });
@@ -46,6 +48,8 @@ export const MeetingSchema = z.object({
   startsAt: z.string(), durationMinutes: z.number().int(), timezone: z.string(),
   status: StatusSchema, modified: z.boolean(),
   services: z.array(Service), billable: z.boolean(),
+  /** Optional name such as "Nutrition Check-In" (migration 00058). Clients see it; without one, show the services. */
+  title: z.string().nullable().default(null),
   /** One per service: the chosen program (pinned) or the service's current program. */
   programs: z.array(z.object({ service: Service, programId: z.string().nullable(), title: z.string().nullable(), pinned: z.boolean() })),
   scheduleId: z.string().nullable(), occurrenceOn: z.string().nullable(), cycleWeeks: z.number().int().nullable(),
@@ -250,21 +254,36 @@ function useMeetingMutation<I, T>(fn: (input: I) => Promise<T>) {
 }
 
 const WithOverlaps = MeetingSchema.extend({ overlaps: Overlaps });
+
+/**
+ * A title is saved by its own call after the meeting or pattern, like a pattern's format (decision 0071).
+ * If that call fails, what was saved stays saved and `titleSaved` is false, so a retry can't add a duplicate.
+ */
+async function withTitle<T extends { id: string; title: string | null }>(saved: T, title: string | undefined, fn: 'set_meeting_title' | 'set_meeting_schedule_title') {
+  const wanted = title?.trim() || null;
+  if (title === undefined || wanted === saved.title) return { ...saved, titleSaved: true };
+  try {
+    await rpc(fn, { [fn === 'set_meeting_title' ? 'p_meeting_id' : 'p_schedule_id']: saved.id, p_title: wanted }, z.unknown());
+    return { ...saved, title: wanted, titleSaved: true };
+  } catch {
+    return { ...saved, titleSaved: false };
+  }
+}
 const Kept = ScheduleSchema.extend({ keptMeetings: z.number().int() });
 
 export function useCreatePattern(clientId: string) {
-  return useMeetingMutation((input: PatternInput & MeetingTopic & { notes: string }) => rpc('create_meeting_schedule', {
+  return useMeetingMutation(async (input: PatternInput & MeetingTopic & { notes: string; title?: string }) => withTitle(await rpc('create_meeting_schedule', {
     p_client_id: clientId, p_services: input.services, p_cycle_weeks: input.cycleWeeks, p_anchor_on: input.anchorOn,
     p_starts_on: input.startsOn, p_ends_on: input.endsOn, p_slots: input.slots, p_programs: input.programs, p_notes: input.notes,
-  }, ScheduleSchema));
+  }, ScheduleSchema), input.title, 'set_meeting_schedule_title'));
 }
 
 /** "This and following": the old pattern ends the day before `startsOn`. */
 export function useChangePattern() {
-  return useMeetingMutation(({ scheduleId, ...input }: PatternInput & MeetingTopic & { scheduleId: string }) => rpc('change_meeting_schedule', {
+  return useMeetingMutation(async ({ scheduleId, ...input }: PatternInput & MeetingTopic & { scheduleId: string; title?: string }) => withTitle(await rpc('change_meeting_schedule', {
     p_schedule_id: scheduleId, p_from: input.startsOn, p_services: input.services, p_cycle_weeks: input.cycleWeeks,
     p_anchor_on: input.anchorOn, p_ends_on: input.endsOn, p_slots: input.slots, p_programs: input.programs,
-  }, Kept));
+  }, Kept), input.title, 'set_meeting_schedule_title'));
 }
 
 export function useEndPattern() {
@@ -273,18 +292,18 @@ export function useEndPattern() {
 }
 
 export function useAddMeeting(clientId: string) {
-  return useMeetingMutation(({ startsAt, durationMinutes, services, programs, notes }: { startsAt: Date; durationMinutes: number; notes: string } & MeetingTopic) =>
-    rpc('add_meeting', {
+  return useMeetingMutation(async ({ startsAt, durationMinutes, services, programs, notes, title }: { startsAt: Date; durationMinutes: number; notes: string; title?: string } & MeetingTopic) =>
+    withTitle(await rpc('add_meeting', {
       p_client_id: clientId, p_services: services, p_starts_at: startsAt.toISOString(), p_duration_minutes: durationMinutes,
       p_programs: programs, p_notes: notes,
-    }, WithOverlaps));
+    }, WithOverlaps), title, 'set_meeting_title'));
 }
 
 export function useUpdateMeeting() {
-  return useMeetingMutation(({ id, startsAt, durationMinutes, services, programs }: { id: string; startsAt: Date; durationMinutes: number } & MeetingTopic) =>
-    rpc('update_meeting', {
+  return useMeetingMutation(async ({ id, startsAt, durationMinutes, services, programs, title }: { id: string; startsAt: Date; durationMinutes: number; title?: string } & MeetingTopic) =>
+    withTitle(await rpc('update_meeting', {
       p_meeting_id: id, p_starts_at: startsAt.toISOString(), p_duration_minutes: durationMinutes, p_services: services, p_programs: programs,
-    }, WithOverlaps));
+    }, WithOverlaps), title, 'set_meeting_title'));
 }
 
 /** A pattern's notes, saved without changing (and so splitting) the pattern. */

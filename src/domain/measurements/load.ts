@@ -17,6 +17,8 @@ export const Load = z.discriminatedUnion('mode', [
   z.object({ mode: z.literal('bodyweight'), added: z.object({ value: z.number().min(0, 'Load cannot be negative'), unit: WeightUnit.nullable() }).nullable() }),
   z.object({ mode: z.literal('assisted'), value: LoadRange, unit: WeightUnit.nullable() }),
   z.object({ mode: z.literal('band'), label: z.string().min(1) }),
+  /** A machine's weight stack, by pin number ("7" or "7-8"). Never a weight and never has a unit (decision 0071). */
+  z.object({ mode: z.literal('stack'), value: LoadRange }),
   z.object({ mode: z.literal('not_applicable') }),
 ]);
 export type Load = z.infer<typeof Load>;

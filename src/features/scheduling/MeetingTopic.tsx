@@ -2,7 +2,8 @@ import { programCandidates } from '@/domain/programs/current';
 import type { ProgramRow } from '@/features/programs/api';
 import { programTitle } from '@/features/programs/ProgramsCard';
 import { ToggleButton } from '@/components/controls';
-import { SelectField } from '@/components/ui';
+import { useId } from 'react';
+import { SelectField, TextField } from '@/components/ui';
 import { SERVICE_SHORT_LABELS } from '@/lib/services';
 import type { MeetingContext, MeetingTopic } from './api';
 
@@ -16,6 +17,25 @@ export function defaultTopic(context: MeetingContext): MeetingTopic {
 
 /** "Personal training · Mesocycle" */
 export const topicLabel = (services: Service[]) => services.map((s) => SERVICE_SHORT_LABELS[s]).join(' · ');
+
+/** A meeting's name: its title, else what it's about (decision 0071). */
+export const meetingLabel = (meeting: { title?: string | null; services: Service[] }) => meeting.title || topicLabel(meeting.services);
+
+/** Added to a save message when the meeting or pattern saved but its title didn't. */
+export const TITLE_NOT_SAVED = ' The title wasn’t saved. Open it again to add the title.';
+
+/** Matt's usual meeting names (2026-12-03). Any other title can be typed. */
+export const TITLE_SUGGESTIONS = ['Virtual Personal Training', 'Nutrition Check-In', 'Mesocycle Follow-Up', 'Initial Assessment'];
+
+/** Optional title, with the usual names offered as suggestions. Clients see it. */
+export function MeetingTitleField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const listId = useId();
+  return <>
+    <TextField label="Title (optional)" value={value} maxLength={80} list={listId} autoComplete="off" placeholder="Name this meeting"
+      hint="Clients see it. Without a title, the meeting shows what it's about." onChange={(event) => onChange(event.target.value)} />
+    <datalist id={listId}>{TITLE_SUGGESTIONS.map((title) => <option key={title} value={title} />)}</datalist>
+  </>;
+}
 
 /**
  * What a meeting is about: one or more of the client's live services and, per service, the program

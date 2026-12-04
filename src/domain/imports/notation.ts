@@ -18,6 +18,8 @@ export type ParsedLoad = {
 
 const BAND_COLORS = /^(red|blue|green|black|yellow|purple|orange|grey|gray|pink|light|heavy|medium)(\s+band)?$/i;
 const UNIT_TEXT: Record<string, WeightUnit> = { lb: 'lb', lbs: 'lb', pound: 'lb', pounds: 'lb', kg: 'kg', kgs: 'kg', kilo: 'kg', kilos: 'kg' };
+const STACK_BEFORE = /^(?:stack|pin)\s*#?\s*(\d+(?:\.\d+)?)(?:\s*-\s*(\d+(?:\.\d+)?))?$/i;
+const STACK_AFTER = /^(\d+(?:\.\d+)?)(?:\s*-\s*(\d+(?:\.\d+)?))?\s*(?:on the\s+)?(?:stack|pin)$/i;
 const SKIP_TEXT = /^(didn'?t do|did not do|skip(ped)?|n\/?a missed|missed)$/i;
 const NA_TEXT = /^(-+|n\/?a|none)$/i;
 
@@ -29,6 +31,13 @@ export function parseLoad(text: string, defaultUnit: WeightUnit | null = null): 
   if (NA_TEXT.test(t)) return { ...none, load: { mode: 'not_applicable' }, recognized: true };
   if (/^(bw|body ?weight)$/i.test(t)) return { ...none, load: { mode: 'bodyweight', added: null }, recognized: true };
   if (BAND_COLORS.test(t)) return { ...none, load: { mode: 'band', label: t }, recognized: true };
+  // A machine's pin number: "stack 7", "pin 7-8", "7 stack". Never a weight (decision 0071).
+  const pin = STACK_BEFORE.exec(t) ?? STACK_AFTER.exec(t);
+  if (pin) {
+    const min = Number(pin[1]);
+    const max = pin[2] ? Number(pin[2]) : min;
+    if (min <= max) return { ...none, load: { mode: 'stack', value: { min, max } }, recognized: true };
+  }
 
   const m = /^(\d+(?:\.\d+)?)(?:\s*-\s*(\d+(?:\.\d+)?))?\s*([a-z]+)?\.?\s*(.*)$/i.exec(t);
   if (!m) return { ...none, load: null, recognized: false };

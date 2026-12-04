@@ -7,7 +7,7 @@ import { useSetScheduleFormat } from '@/features/billing/api';
 import type { ProgramRow } from '@/features/programs/api';
 import { formatDate } from '@/lib/format';
 import { schedulingError, useChangePattern, useCreatePattern, usePatternPreview, type MeetingContext, type MeetingSchedule, type MeetingTopic, type PatternInput } from './api';
-import { defaultTopic, MeetingTopicFields } from './MeetingTopic';
+import { defaultTopic, MeetingTitleField, MeetingTopicFields, TITLE_NOT_SAVED } from './MeetingTopic';
 import { MinutesField } from './MinutesField';
 import { sessionMoment, todayIn, zoneLabel } from './time';
 import type { SavedOptions } from '@/components/Toast';
@@ -79,6 +79,7 @@ export function PatternForm({ clientId, context, programs, schedule, from, onClo
     ? { services: schedule.services.filter((s) => context.services.some((live) => live.service === s)), programs: schedule.programs }
     : defaultTopic(context));
   const [notes, setNotes] = useState('');
+  const [title, setTitle] = useState(schedule?.title ?? '');
   // Solo or partner sets the PT price (decision 0053). A "this and following" change keeps the old one.
   const [format, setFormat] = useState<SessionFormat>(schedule?.format ?? 'solo');
   const billed = topic.services.includes('personal_training');
@@ -132,16 +133,17 @@ export function PatternForm({ clientId, context, programs, schedule, from, onClo
   const applyFormat = async (saved: MeetingSchedule) => {
     if (billed && saved.format !== format) await setScheduleFormat.mutateAsync({ scheduleId: saved.id, format });
   };
+  const titleNote = (saved: { titleSaved: boolean }) => (saved.titleSaved ? '' : TITLE_NOT_SAVED);
 
   function save() {
     if (!input) return setShowErrors(true);
     if (schedule) {
-      change.mutate({ ...input, ...topic, scheduleId: schedule.id }, {
+      change.mutate({ ...input, ...topic, title, scheduleId: schedule.id }, {
         onSuccess: (result) => void applyFormat(result).then(() => onSaved(`Repeating meetings changed from ${formatDate(input.startsOn)}.${result.keptMeetings
-          ? ` ${result.keptMeetings} ${result.keptMeetings === 1 ? 'meeting you had changed was' : 'meetings you had changed were'} kept as they were.` : ''}`), () => undefined),
+          ? ` ${result.keptMeetings} ${result.keptMeetings === 1 ? 'meeting you had changed was' : 'meetings you had changed were'} kept as they were.` : ''}${titleNote(result)}`), () => undefined),
       });
     } else {
-      create.mutate({ ...input, ...topic, notes }, { onSuccess: (result) => void applyFormat(result).then(() => onSaved('Repeating meetings set up.'), () => undefined) });
+      create.mutate({ ...input, ...topic, notes, title }, { onSuccess: (result) => void applyFormat(result).then(() => onSaved(`Repeating meetings set up.${titleNote(result)}`), () => undefined) });
     }
   }
 
@@ -157,6 +159,7 @@ export function PatternForm({ clientId, context, programs, schedule, from, onClo
     </>,
     body: (
       <div className="grid gap-5 p-4 sm:p-5">
+        <MeetingTitleField value={title} onChange={setTitle} />
         <MeetingTopicFields context={context} programs={programs} value={topic} onChange={setTopic} />
         {billed ? (
           <div className="grid gap-1.5">
@@ -175,7 +178,7 @@ export function PatternForm({ clientId, context, programs, schedule, from, onClo
           </SelectField>
           <TextField label={schedule ? 'Apply from' : 'Starts on'} type="date" value={startsOn} min={today} onChange={(event) => setStartsOn(event.target.value)}
             hint={schedule ? 'Earlier meetings stay as they are.' : undefined} />
-          <TextField label="Ends on (optional)" type="date" value={endsOn} min={startsOn} onChange={(event) => setEndsOn(event.target.value)} />
+          <TextField label="Ends on (optional)" type="date" value={endsOn} min={startsOn} hint="Leave blank to repeat until you stop it." onChange={(event) => setEndsOn(event.target.value)} />
         </div>
 
         {cycleWeeks > 1 ? (

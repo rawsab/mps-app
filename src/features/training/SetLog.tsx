@@ -13,13 +13,13 @@ import { logErrorMessage, useDeleteSet, useSaveSet, useUpdateSession, type SetIn
  * Entries that fail to save stay on screen with the error and a retry.
  */
 
-type Unit = '' | 'lb' | 'kg' | 'BW';
+type Unit = '' | 'lb' | 'kg' | 'BW' | 'pin';
 type Row = { id: string; setNumber: number; weight: string; unit: Unit; reps: string; state: 'saved' | 'saving' | 'error' | 'new' | 'dirty'; message?: string; byStaff: boolean };
 
 // A set with no load saved yet shows lb until the client picks another unit; nothing is stored until a weight is entered.
 const DEFAULT_UNIT: Unit = 'lb';
 
-const unitOf = (set: LoggedSet): Unit => (set.loadMode === 'bodyweight' ? 'BW' : set.loadUnit ?? '');
+const unitOf = (set: LoggedSet): Unit => (set.loadMode === 'bodyweight' ? 'BW' : set.loadMode === 'stack' ? 'pin' : set.loadUnit ?? '');
 const toRow = (set: LoggedSet): Row => ({
   id: set.id, setNumber: set.setNumber, weight: set.loadValue === null ? '' : String(set.loadValue), unit: unitOf(set) || DEFAULT_UNIT,
   reps: set.reps === null ? '' : String(set.reps), state: 'saved', byStaff: set.updatedByStaff,
@@ -32,6 +32,7 @@ function defaultUnit(exercise: Exercise, session: TrainingSession, rows: Row[]):
   if (last) return last;
   const load = exercise.prescription.targets[0]?.load;
   if (load?.mode === 'bodyweight') return 'BW';
+  if (load?.mode === 'stack') return 'pin';
   if ((load?.mode === 'external' || load?.mode === 'assisted') && load.unit) return load.unit;
   const recent = [...session.sets].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).find((set) => unitOf(set));
   return recent ? unitOf(recent) : DEFAULT_UNIT;
@@ -41,12 +42,14 @@ function defaultUnit(exercise: Exercise, session: TrainingSession, rows: Row[]):
 function toInput(row: Row, session: TrainingSession, exercise: Exercise): SetInput | string {
   const weight = row.weight.trim();
   const reps = row.reps.trim();
-  if (weight && !NUMBER.test(weight)) return 'Weight must be a number, e.g. 85 or 82.5';
+  if (weight && !NUMBER.test(weight)) return row.unit === 'pin' ? 'Enter the pin number, e.g. 7' : 'Weight must be a number, e.g. 85 or 82.5';
   if (reps && !NUMBER.test(reps)) return 'Reps must be a number, e.g. 10 or 8.5';
   if (weight && row.unit === '') return 'Choose lb or kg for this weight';
   const base = { id: row.id, sessionId: session.id, exerciseId: exercise.id, setNumber: row.setNumber, reps: reps ? Number(reps) : null };
   if (row.unit === 'BW') return { ...base, loadMode: 'bodyweight', loadValue: null, loadUnit: null };
   if (!weight) return { ...base, loadMode: null, loadValue: null, loadUnit: null };
+  // A machine's pin number: never a weight, so it has no unit (decision 0071).
+  if (row.unit === 'pin') return { ...base, loadMode: 'stack', loadValue: Number(weight), loadUnit: null };
   return { ...base, loadMode: 'external', loadValue: Number(weight), loadUnit: row.unit as 'lb' | 'kg' };
 }
 
@@ -141,7 +144,7 @@ function SetRow({ row, exerciseName, readOnly, canRemove, onChange, onCommit, on
     <li>
       <div className="grid grid-cols-[2.5rem_minmax(0,1fr)_4.75rem_minmax(0,1fr)_2.75rem] items-center gap-1.5">
         <span className="text-sm tabular-nums text-muted">Set {row.setNumber}</span>
-        <input aria-label={`${label} weight`} inputMode="decimal" placeholder={row.unit === 'BW' ? 'BW' : 'Weight'} value={row.unit === 'BW' ? '' : row.weight}
+        <input aria-label={`${label} weight`} inputMode="decimal" placeholder={row.unit === 'BW' ? 'BW' : row.unit === 'pin' ? 'Pin' : 'Weight'} value={row.unit === 'BW' ? '' : row.weight}
           disabled={readOnly || row.unit === 'BW'} className={field}
           onChange={(e) => onChange({ weight: e.target.value })} onBlur={(e) => commit({ weight: e.target.value })} />
         <select aria-label={`${label} unit`} value={row.unit} disabled={readOnly} className={`${field} px-1`}
@@ -150,6 +153,7 @@ function SetRow({ row, exerciseName, readOnly, canRemove, onChange, onCommit, on
           <option value="lb">lb</option>
           <option value="kg">kg</option>
           <option value="BW">BW</option>
+          <option value="pin">Pin</option>
         </select>
         <input aria-label={`${label} reps`} inputMode="decimal" placeholder="Reps" value={row.reps} disabled={readOnly} className={field}
           aria-describedby={row.message ? `${id}-message` : undefined}

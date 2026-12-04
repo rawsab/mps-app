@@ -12,7 +12,8 @@ export type LoggedSet = {
   id: string;
   exerciseId: string;
   setNumber: number;
-  loadMode: 'external' | 'assisted' | 'bodyweight' | null;
+  /** `stack` is a pin number, never a weight (decision 0071). */
+  loadMode: 'external' | 'assisted' | 'bodyweight' | 'stack' | null;
   loadValue: number | null;
   loadUnit: 'lb' | 'kg' | null;
   reps: number | null;

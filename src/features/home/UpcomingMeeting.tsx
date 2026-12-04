@@ -13,7 +13,7 @@ import { photoUrl } from '@/features/profile/api';
 import { schedulingError, type Meeting } from '@/features/scheduling/api';
 import { ChangeButtons, PendingRequestNotice, useMeetingChange } from '@/features/scheduling/MeetingRequestControls';
 import { useMeetingToast } from '@/features/scheduling/useMeetingToast';
-import { topicLabel } from '@/features/scheduling/MeetingTopic';
+import { meetingLabel, topicLabel } from '@/features/scheduling/MeetingTopic';
 import { sessionDay, sessionMoment, sessionRange } from '@/features/scheduling/time';
 import { clientProgramPath, SERVICE_SHORT_LABELS } from '@/lib/services';
 import { useNextMeeting } from './api';
@@ -63,9 +63,10 @@ function MeetingCard({ meeting, timeZone, now, onSent }: { meeting: Meeting; tim
       <div className="flex items-start gap-3">
         <Avatar url={photo.data} name={coach} className="size-12 shrink-0" />
         <div className="min-w-0 flex-1">
-          <p className="font-semibold">{coach}</p>
-          <p className="text-sm">{sessionDay(meeting.startsAt, timeZone)} · {sessionRange(meeting.startsAt, meeting.durationMinutes, timeZone)}</p>
-          <p className="mt-0.5 text-xs text-muted">{[`${meeting.durationMinutes} min`, topicLabel(meeting.services), meeting.scheduleId ? '↻ Repeating' : 'One-off'].join(' · ')}</p>
+          {/* The meeting's name leads: its title, else what it's about (decision 0071). */}
+          <p className="break-words text-lg font-semibold leading-snug">{meetingLabel(meeting)}</p>
+          <p className="text-sm">With {coach} · {sessionDay(meeting.startsAt, timeZone)} · {sessionRange(meeting.startsAt, meeting.durationMinutes, timeZone)}</p>
+          <p className="mt-0.5 text-xs text-muted">{[`${meeting.durationMinutes} min`, meeting.title ? topicLabel(meeting.services) : '', meeting.scheduleId ? '↻ Repeating' : 'One-off'].filter(Boolean).join(' · ')}</p>
         </div>
         {live ? <Badge tone="gold">Now</Badge> : wait ? <span className="shrink-0 pt-0.5 text-xs text-muted">In {wait.split(', ')[0]}</span> : null}
       </div>

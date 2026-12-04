@@ -5,7 +5,7 @@
 Triaged against the code on 2026-12-03. Matt is non-technical: questions back to him go in plain words. Order agreed: quick fixes, then the live-session view, then PT client recording and preview, then the import (0068) and the rest.
 
 **Already there or partly there (tell Matt, small fix where noted)**
-- [ ] Repeating meetings with no end already work (leave **Ends on** blank), but only the next 12 weeks are generated (`pt_horizon_days`, topped up hourly), so the calendar looks like it stops. Show patterns further ahead.
+- [x] (built 2026-12-03, decision 0071) Repeating meetings with no end already work (leave **Ends on** blank), but only the next 12 weeks are generated (`pt_horizon_days`, topped up hourly), so the calendar looks like it stops. Show patterns further ahead.
 - [x] (built 2026-12-03, decision 0070; calendar click and drag kept at 15) 5-minute times: the meeting and pattern dialogs already allow them. Calendar click and drag (`SNAP_MINUTES`) and working hours (`step={900}`) still snap to 15.
 - [ ] Copy a program for another client: duplicate exists for the same client only (0061); Templates is a placeholder.
 - [ ] Google Calendar (0064): reword its seven open questions in plain terms for Matt.
@@ -18,9 +18,9 @@ Triaged against the code on 2026-12-03. Matt is non-technical: questions back to
 - [x] (built 2026-12-03, decision 0070) Comma as well as slash for per-set values.
 - [x] (built 2026-12-03, decision 0070) Spreadsheet column order: Day/Focus, #, Exercise, Sets, Reps/time, Load, Per side, Load mode, Unit, RPE, RIR, Notes (his list leaves out Section).
 - [x] (built 2026-12-03, decision 0070) Gold border around the program; larger text in the spreadsheet.
-- [ ] Optional meeting title ("Nutrition Check-In").
-- [ ] Client's last sign-in.
-- [ ] "Stack" load mode (machine pin number).
+- [x] (built 2026-12-03, decision 0071) Optional meeting title ("Nutrition Check-In").
+- [x] (built 2026-12-03, decision 0071) Client's last sign-in.
+- [x] (built 2026-12-03, decision 0071) "Stack" load mode (machine pin number).
 - [x] (built 2026-12-03, decision 0070) Highlight the week's average weight in the nutrition spreadsheet.
 
 **Medium**

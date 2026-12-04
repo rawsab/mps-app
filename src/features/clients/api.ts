@@ -62,6 +62,19 @@ export function useClient(id: string | undefined) {
   });
 }
 
+/** When each client the viewer can access last signed in (staff only, migration 00060). */
+export function useClientSignIns() {
+  return useQuery({
+    queryKey: ['clients', 'sign-ins'],
+    staleTime: 60_000,
+    queryFn: async () => {
+      const { data, error } = await requireSupabase().rpc('list_client_sign_ins');
+      if (error) throw error;
+      return new Map((data as { client_id: string; last_sign_in_at: string | null }[]).map((r) => [r.client_id, r.last_sign_in_at]));
+    },
+  });
+}
+
 /** Photo access follows client assignments in both profile and Storage policies. */
 export function useClientPhoto(userId: string | null | undefined) {
   return useQuery({

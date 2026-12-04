@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ClientRow } from '@/features/clients/api';
 import {
-  clampColumnWidth, clientOverview, DEFAULT_COLUMN_WIDTHS, DEFAULT_TABLE_STATE, filterAndSortClients, lastEditedAt, MIN_COLUMN_WIDTHS, paramsFromState, parseColumnWidths, stateFromParams,
+  clampColumnWidth, clientOverview, DEFAULT_COLUMN_WIDTHS, DEFAULT_TABLE_STATE, filterAndSortClients, lastEditedAt, MIN_COLUMN_WIDTHS, paramsFromState, parseColumnWidths, signInLabel, stateFromParams,
 } from '@/features/clients/clientTable';
 
 const row = (name: string, status: ClientRow['status'], services: [ClientRow['service_enrollments'][number]['service'], 'active' | 'paused' | 'ended'][], created: string): ClientRow => ({
@@ -38,6 +38,20 @@ describe('client table', () => {
     morning.service_enrollments = [{ ...morning.service_enrollments[0]!, updated_at: '2026-11-16T20:30:00Z' }];
     expect(lastEditedAt(morning)).toBe('2026-11-16T20:30:00Z');
     expect(names(filterAndSortClients([evening, morning], { ...BY_NAME, sort: 'edited', dir: 'desc' }))).toEqual(['Morning', 'Evening']);
+  });
+
+  it('sorts by last sign-in, with never signed in as the oldest', () => {
+    const signIns = new Map([['Avery Stone', '2026-12-01T09:00:00Z'], ['Drew Park', '2026-11-20T09:00:00Z'], ['Blake Rivers', null]]);
+    const listed = rows.filter((r) => r.status !== 'disabled');
+    expect(names(filterAndSortClients(listed, { ...BY_NAME, sort: 'signedIn', dir: 'desc' }, signIns))).toEqual(['Avery Stone', 'Drew Park', 'Blake Rivers']);
+    expect(stateFromParams(paramsFromState({ ...DEFAULT_TABLE_STATE, sort: 'signedIn' })).sort).toBe('signedIn');
+  });
+
+  it('labels a sign-in in plain words', () => {
+    const now = new Date('2026-12-03T12:00:00');
+    expect(signInLabel(null, now, (d) => d)).toBe('Never signed in');
+    expect(signInLabel(new Date('2026-12-02T12:00:00').toISOString(), now, (d) => d)).toBe('Signed in yesterday');
+    expect(signInLabel(new Date('2026-11-30T12:00:00').toISOString(), now, (d) => d)).toBe('Signed in 3d ago');
   });
 
   it('searches name and email, case-insensitively', () => {

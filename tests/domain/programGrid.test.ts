@@ -177,6 +177,13 @@ describe('planEdits', () => {
 
     expect(planEdits(draft(), [edit('squat', 'loadMode', 'band')]).errors[0]).toMatchObject({ column: 'loadMode', message: 'Enter the band, such as Red' });
     expect(planEdits(draft(), [edit('squat', 'unit', 'stone')]).errors[0]).toMatchObject({ column: 'unit', message: 'Enter lb or kg' });
+    // Stack is a pin number with no unit; switching to it drops the old unit.
+    const stack = applied(draft(), [edit('squat', 'loadMode', 'Stack'), edit('squat', 'load', '7-8')]).draft;
+    expect(exerciseIn(stack, 'squat').prescription.targets[0]!.load).toEqual({ mode: 'stack', value: { min: 7, max: 8 } });
+    expect(cellText(row(stack, 'squat'), 'loadMode')).toBe('Stack');
+    expect(cellText(row(stack, 'squat'), 'unit')).toBe('');
+    expect(planEdits(draft(), [edit('squat', 'loadMode', 'stack'), edit('squat', 'load', '7'), edit('squat', 'unit', 'lb')]).errors[0])
+      .toMatchObject({ column: 'unit', message: 'A stack is a pin number, with no unit' });
     // Assisted keeps the weight it replaces; it's the same shape.
     const assisted = applied(draft(), [edit('squat', 'loadMode', 'assisted')]).draft;
     expect(exerciseIn(assisted, 'squat').prescription.targets[0]!.load).toEqual({ mode: 'assisted', value: { min: 100, max: 100 }, unit: 'lb' });

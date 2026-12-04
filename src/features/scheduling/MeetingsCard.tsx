@@ -14,7 +14,7 @@ import { SERVICE_SHORT_LABELS } from '@/lib/services';
 import { schedulingError, useClientMeetings, useEndPattern, useMeetingContext, usePastMeetings, useSavePatternNotes, useStopMeetings, type Meeting, type MeetingContext, type MeetingSchedule } from './api';
 import { MeetingListSkeleton } from './MeetingSkeletons';
 import { MeetingDialog, NewMeetingDialog } from './MeetingDialog';
-import { topicLabel } from './MeetingTopic';
+import { meetingLabel } from './MeetingTopic';
 import { PatternDialog } from './PatternDialog';
 import { sessionDay, sessionRange, todayIn, zoneLabel } from './time';
 import { isCancelled, useHideCancelled } from './useHideCancelled';
@@ -264,7 +264,7 @@ export function MeetingRow({ meeting, timeZone, onOpen, to, client = false }: { 
       <span className="min-w-0 flex-1">
         <span className={`block text-sm tabular-nums ${cancelled ? 'text-muted line-through' : ''}`}>{sessionRange(meeting.startsAt, meeting.durationMinutes, timeZone)}</span>
         <span className="block truncate text-xs text-muted">
-          {[topicLabel(meeting.services), ...programs, meeting.scheduleId ? (meeting.modified ? '↻ Changed' : '↻ Repeating') : 'One-off', ...markers].filter(Boolean).join(' · ')}
+          {[meetingLabel(meeting), ...programs, meeting.scheduleId ? (meeting.modified ? '↻ Changed' : '↻ Repeating') : 'One-off', ...markers].filter(Boolean).join(' · ')}
         </span>
       </span>
       <span className="flex shrink-0 flex-wrap justify-end gap-1">
@@ -289,7 +289,7 @@ function PatternNotesDialog({ schedule, onClose, onSaved }: { schedule: MeetingS
   const save = useSavePatternNotes();
   const [notes, setNotes] = useState(schedule.notes ?? '');
   return (
-    <Dialog title="Pattern notes" description={`${describePattern(schedule).summary} · ${topicLabel(schedule.services)}`}
+    <Dialog title="Pattern notes" description={`${describePattern(schedule).summary} · ${meetingLabel(schedule)}`}
       onClose={() => { if (!save.isPending) onClose(); }}
       footer={<>
         <Button variant="secondary" disabled={save.isPending} onClick={onClose}>Cancel</Button>
@@ -311,7 +311,7 @@ function EndPatternDialog({ schedule, onClose, onSaved }: { schedule: MeetingSch
   const earliest = schedule.startsOn > today ? schedule.startsOn : today;
   const [from, setFrom] = useState(earliest);
   return (
-    <Dialog title="Stop repeating meetings?" description={`${describePattern(schedule).summary} · ${topicLabel(schedule.services)}`}
+    <Dialog title="Stop repeating meetings?" description={`${describePattern(schedule).summary} · ${meetingLabel(schedule)}`}
       onClose={() => { if (!end.isPending) onClose(); }}
       footer={<>
         <Button variant="secondary" disabled={end.isPending} onClick={onClose}>Keep repeating</Button>

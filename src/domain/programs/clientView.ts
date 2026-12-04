@@ -30,6 +30,8 @@ export function formatLoad(load: Load): string | null {
       return load.added ? `Bodyweight + ${weight(String(load.added.value), load.added.unit)}` : 'Bodyweight';
     case 'band':
       return `Band: ${load.label}`;
+    case 'stack':
+      return `Stack: pin ${range(load.value)}`;
     case 'not_applicable':
       return null;
   }

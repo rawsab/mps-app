@@ -844,3 +844,8 @@ Decision 0055, "Owner follow-ups".
 - Calendar click and drag still snap to 15 minutes (reason in the decision).
 - Owner follow-ups the same day: the gold border shows only while the coach spreadsheet has focus; the week average is a gold fill with dark text; one **+ New** menu replaces the New … Program buttons; a Supersets Help section with an example.
 - **Verification.** `pnpm verify` passes (480 tests). No browser checks.
+
+## Meeting titles, a year ahead, last sign-in, Stack (2026-12-03)
+
+- Decision 0071, migrations 00058 to 00062. Optional meeting titles that clients see (patterns pass theirs to their meetings); repeating meetings generated 365 days ahead instead of 84; a Last sign-in column and client page line; and the Stack load mode (a pin number, never a weight), prescribed, logged and imported.
+- **Verification.** `pnpm verify` passes (483 tests). After `pnpm db:reset`, `pnpm test:db` runs 1109 checks with one failure: `038_coach_availability` test 28, which depends on the time of day (it fails in the evening, Toronto time) and isn't touched by this work. `pnpm test:api` passes (27). No browser checks.

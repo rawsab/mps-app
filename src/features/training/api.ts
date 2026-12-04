@@ -79,7 +79,7 @@ export function trainingErrorMessage(err: unknown): string {
 
 const LoggedSetSchema = z.object({
   id: z.string(), exerciseId: z.string(), setNumber: z.number().int(),
-  loadMode: z.enum(['external', 'assisted', 'bodyweight']).nullable(), loadValue: z.number().nullable(),
+  loadMode: z.enum(['external', 'assisted', 'bodyweight', 'stack']).nullable(), loadValue: z.number().nullable(),
   loadUnit: z.enum(['lb', 'kg']).nullable(), reps: z.number().nullable(), muscles: z.array(z.string()),
   updatedAt: z.string(), updatedByStaff: z.boolean(),
 });

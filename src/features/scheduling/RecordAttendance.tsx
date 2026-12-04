@@ -8,7 +8,7 @@ import { Alert, Button, Spinner } from '@/components/ui';
 import { groupAttendanceByDay, nextFocus } from '@/domain/scheduling/attendance';
 import { formatDate } from '@/lib/format';
 import { schedulingError, useRecordAttendance, useRecordAttendanceMany, useUndoAttendance, type Attendance, type NeedsAttendance } from './api';
-import { topicLabel } from './MeetingTopic';
+import { meetingLabel } from './MeetingTopic';
 import { attendanceMessage, sessionDay, sessionTime } from './time';
 
 /** Rows shown before "Show all". */
@@ -189,7 +189,7 @@ export function RecordAttendance({ meetings, timeZone, meetingHref, onEmptyChang
                     <span className="block text-xs tabular-nums text-muted">{dayLabel} · {sessionTime(meeting.startsAt, timeZone)}</span>
                     <span className="flex min-w-0 items-baseline gap-2 text-sm">
                       <span className="min-w-0 truncate font-medium">{meeting.clientName}</span>
-                      <span className="hidden min-w-0 truncate text-xs text-muted sm:inline">{topicLabel(meeting.services)}</span>
+                      <span className="hidden min-w-0 truncate text-xs text-muted sm:inline">{meetingLabel(meeting)}</span>
                     </span>
                   </Link>
                   <span className="flex shrink-0">

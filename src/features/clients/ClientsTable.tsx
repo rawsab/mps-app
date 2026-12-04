@@ -5,8 +5,10 @@ import { MultiSelectFilter } from '@/components/MultiSelectFilter';
 import { Badge, Button } from '@/components/ui';
 import type { ServiceKind } from '@/domain/programs/contract';
 import { formatDate, formatDateTime } from '@/lib/format';
+import { relativeTime } from '@/domain/activity/feed';
+import { useNow } from '@/features/home/api';
 import { SERVICE_SHORT_LABELS, SERVICES } from '@/lib/services';
-import type { ClientRow, ClientStatus } from './api';
+import { useClientSignIns, type ClientRow, type ClientStatus } from './api';
 import { ClientRowMenu, type ClientRowMenuState } from './ClientRowMenu';
 import {
   clampColumnWidth,
@@ -37,6 +39,7 @@ const COLUMNS: { key: SortKey; label: string }[] = [
   { key: 'email', label: 'Email' },
   { key: 'services', label: 'Services' },
   { key: 'status', label: 'Status' },
+  { key: 'signedIn', label: 'Last sign-in' },
   { key: 'added', label: 'Added' },
   { key: 'edited', label: 'Last edited' },
 ];
@@ -116,7 +119,7 @@ export function ClientsTable({ rows, isAdmin }: { rows: ClientRow[]; isAdmin: bo
     setState((prev) => ({
       ...prev,
       sort: key,
-      dir: prev.sort === key ? (prev.dir === 'asc' ? 'desc' : 'asc') : key === 'added' || key === 'edited' ? 'desc' : 'asc',
+      dir: prev.sort === key ? (prev.dir === 'asc' ? 'desc' : 'asc') : key === 'added' || key === 'edited' || key === 'signedIn' ? 'desc' : 'asc',
     }));
 
   const overview = useMemo(() => clientOverview(rows), [rows]);
@@ -125,8 +128,9 @@ export function ClientsTable({ rows, isAdmin }: { rows: ClientRow[]; isAdmin: bo
     listed: rows.filter((r) => r.status !== 'disabled'),
     disabled: rows.filter((r) => r.status === 'disabled'),
   }), [rows]);
-  const visibleListed = useMemo(() => filterAndSortClients(listed, state), [listed, state]);
-  const visibleDisabled = useMemo(() => filterAndSortClients(disabled, { ...state, statuses: [] }), [disabled, state]);
+  const signIns = useClientSignIns().data;
+  const visibleListed = useMemo(() => filterAndSortClients(listed, state, signIns), [listed, state, signIns]);
+  const visibleDisabled = useMemo(() => filterAndSortClients(disabled, { ...state, statuses: [] }, signIns), [disabled, state, signIns]);
   const searchActive = state.query !== '' || state.services.length > 0;
   const openMenu = (row: ClientRow, e: MouseEvent<HTMLTableRowElement>) => {
     // The keyboard menu key reports no pointer position; open beside the row instead.
@@ -200,6 +204,7 @@ function ClientGrid({ rows, empty, widths, state, sortBy, onMenu }: {
   onMenu: (row: ClientRow, e: MouseEvent<HTMLTableRowElement>) => void;
 }) {
   const navigate = useNavigate();
+  const signIns = useClientSignIns().data;
   // The table scrolls inside its own frame on narrow screens; the page itself never overflows.
   return (
     <div className="overflow-x-auto rounded-card border border-line bg-surface">
@@ -265,6 +270,7 @@ function ClientGrid({ rows, empty, widths, state, sortBy, onMenu }: {
                 </div>
               </td>
               <td className="truncate px-3 py-2.5">{statusBadge(row.status)}</td>
+              <td className="truncate px-3 py-2.5 text-muted"><LastSignIn at={signIns?.get(row.id)} loaded={!!signIns} /></td>
               <td className="truncate px-3 py-2.5 text-muted" title={formatDate(row.created_at)}>{formatDate(row.created_at)}</td>
               <td className="truncate px-3 py-2.5 text-muted">
                 <time dateTime={lastEditedAt(row)} title={new Date(lastEditedAt(row)).toLocaleString()}>{formatDateTime(lastEditedAt(row))}</time>
@@ -294,4 +300,11 @@ function ServiceTag({ service, paused }: { service: ServiceKind; paused: boolean
       {paused ? ' · paused' : ''}
     </span>
   );
+}
+
+function LastSignIn({ at, loaded }: { at: string | null | undefined; loaded: boolean }) {
+  const now = useNow(60_000);
+  if (!loaded) return <span aria-hidden>…</span>;
+  if (!at) return <>Never</>;
+  return <time dateTime={at} title={new Date(at).toLocaleString()}>{relativeTime(at, new Date(now), formatDate)}</time>;
 }

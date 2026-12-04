@@ -10,7 +10,7 @@ import { MeetingRowsSkeleton } from '@/features/scheduling/MeetingSkeletons';
 import { ActivityRow } from '@/features/activity/ActivityViews';
 import { useLatestUnread, useUnreadCount } from '@/features/activity/api';
 import { schedulingError, useMeetingsToday } from '@/features/scheduling/api';
-import { topicLabel } from '@/features/scheduling/MeetingTopic';
+import { meetingLabel } from '@/features/scheduling/MeetingTopic';
 import { RequestBadge } from '@/features/scheduling/RequestBadge';
 import { MeetingDialogHost } from '@/features/scheduling/MeetingDialogHost';
 import { useMeetingToast } from '@/features/scheduling/useMeetingToast';
@@ -120,7 +120,7 @@ function UpcomingSessionsPanel() {
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium">{meeting.clientName}</span>
                   <span className="block truncate text-xs text-muted">
-                    {[`${meeting.durationMinutes} min`, topicLabel(meeting.services), meeting.scheduleId ? '↻ Repeating' : 'One-off'].join(' · ')}
+                    {[`${meeting.durationMinutes} min`, meetingLabel(meeting), meeting.scheduleId ? '↻ Repeating' : 'One-off'].join(' · ')}
                   </span>
                 </span>
                 <RequestBadge request={meeting.request} />

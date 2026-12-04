@@ -29,7 +29,7 @@ import { ConflictCard } from './ConflictCard';
 import type { MeetingStart } from './formFrame';
 import type { SavedOptions } from '@/components/Toast';
 import { RecordAttendance } from './RecordAttendance';
-import { topicLabel } from './MeetingTopic';
+import { meetingLabel } from './MeetingTopic';
 import { RequestBadge } from './RequestBadge';
 import { sessionDay, sessionMoment, sessionRange, sessionTime, todayIn, zoneLabel } from './time';
 import { isCancelled, useHideCancelled } from './useHideCancelled';
@@ -182,7 +182,7 @@ function MeetingRequests({ requests, timeZone }: { requests: PendingRequest[]; t
                     <span className="min-w-0 truncate text-sm font-medium text-text">{meeting.clientName}</span>
                     <Badge tone="gold">{request.kind === 'reschedule' ? 'Reschedule request' : 'Cancellation request'}</Badge>
                   </span>
-                  <span className="mt-1 block text-xs text-muted">{sessionMoment(meeting.startsAt, timeZone)} · {topicLabel(meeting.services)}</span>
+                  <span className="mt-1 block text-xs text-muted">{sessionMoment(meeting.startsAt, timeZone)} · {meetingLabel(meeting)}</span>
                   {request.preferredStartsAt ? <span className="mt-0.5 block text-xs text-muted">Prefers {sessionMoment(request.preferredStartsAt, timeZone)}</span> : null}
                   {request.message.trim() ? <span className="mt-2.5 line-clamp-2 break-words text-xs leading-relaxed text-muted">“{request.message}”</span> : null}
                 </span>
@@ -289,7 +289,7 @@ function AtAGlance({ timeZone }: { timeZone: string }) {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium">{meeting.clientName}</span>
-                  <span className="block truncate text-xs text-muted">{meeting.durationMinutes} min · {topicLabel(meeting.services)}</span>
+                  <span className="block truncate text-xs text-muted">{meeting.durationMinutes} min · {meetingLabel(meeting)}</span>
                 </span>
                 <RequestBadge request={meeting.request} />
                 <span aria-hidden className="text-xs text-muted group-hover:text-text">→</span>
@@ -328,7 +328,7 @@ function MeetingSummary({ meeting, timeZone }: { meeting: Meeting; timeZone: str
           <Link to={`/coach/clients/${meeting.clientId}`} className="font-semibold text-text hover:text-gold-fg">{meeting.clientName}</Link>
           <p className={`text-sm ${status && meeting.status !== 'completed' ? 'text-muted line-through' : ''}`}>{sessionDay(meeting.startsAt, timeZone)} · {sessionRange(meeting.startsAt, meeting.durationMinutes, timeZone)}</p>
           <p className="mt-0.5 text-xs text-muted">
-            {[`${meeting.durationMinutes} min`, topicLabel(meeting.services), meeting.scheduleId ? '↻ Repeating' : 'One-off', meeting.billable ? '' : 'Not billed'].filter(Boolean).join(' · ')}
+            {[`${meeting.durationMinutes} min`, meetingLabel(meeting), meeting.scheduleId ? '↻ Repeating' : 'One-off', meeting.billable ? '' : 'Not billed'].filter(Boolean).join(' · ')}
           </p>
         </div>
         <span className="flex shrink-0 flex-col items-end gap-1">
@@ -521,7 +521,7 @@ function MonthGrid({ days, month, today, byDay, timeOff, timeZone, onDay, onMeet
               <ul className="grid gap-0.5">
                 {items.slice(0, MONTH_CHIPS).map((meeting) => (
                   <li key={meeting.id}>
-                    <button type="button" onClick={() => onMeeting(meeting)} title={`${sessionTime(meeting.startsAt, timeZone)} ${meeting.clientName} · ${topicLabel(meeting.services)}`}
+                    <button type="button" onClick={() => onMeeting(meeting)} title={`${sessionTime(meeting.startsAt, timeZone)} ${meeting.clientName} · ${meetingLabel(meeting)}`}
                       className={`block w-full truncate text-left rounded-[4px] border-l-2 px-1 py-0.5 text-[11px] leading-tight hover:brightness-110 ${chipTone(meeting)} ${isCancelled(meeting) ? 'text-muted line-through' : ''}`}>
                       <span className="hidden tabular-nums text-muted sm:inline">{sessionTime(meeting.startsAt, timeZone)} </span>{meeting.clientName}
                     </button>
@@ -663,11 +663,11 @@ function TimeGrid({ days, today, byDay, available, timeZone, now, onDay, onMeeti
                         width: `calc(${100 / lane.lanes}% - 4px)`,
                       }}>
                       <button type="button" onClick={() => onMeeting(meeting)}
-                        title={`${sessionRange(meeting.startsAt, meeting.durationMinutes, timeZone)} · ${meeting.clientName} · ${topicLabel(meeting.services)}`}
+                        title={`${sessionRange(meeting.startsAt, meeting.durationMinutes, timeZone)} · ${meeting.clientName} · ${meetingLabel(meeting)}`}
                         className={`block size-full overflow-hidden rounded-inner border-l-[3px] px-1.5 text-left py-0.5 text-[11px] leading-tight hover:brightness-110 ${chipTone(meeting)} ${isCancelled(meeting) ? 'opacity-60' : ''}`}>
                         <span className={`block truncate font-medium ${isCancelled(meeting) ? 'line-through' : ''}`}>{meeting.clientName}</span>
                         <span className="block truncate text-muted">{sessionRange(meeting.startsAt, meeting.durationMinutes, timeZone)}</span>
-                        {days.length === 1 ? <span className="block truncate text-muted">{topicLabel(meeting.services)}</span> : null}
+                        {days.length === 1 ? <span className="block truncate text-muted">{meetingLabel(meeting)}</span> : null}
                       </button>
                     </div>
                   );

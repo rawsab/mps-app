@@ -1,3 +1,4 @@
+import { ActionItem, ActionsMenu } from '@/components/ActionsMenu';
 import { useState, type ReactNode } from 'react';
 import { ConfirmDialog, DialogBody } from '@/components/Dialog';
 import { Alert, Badge, Button } from '@/components/ui';
@@ -37,10 +38,19 @@ export function useMeetingChange(meeting: Meeting, timeZone: string, onSent: (me
 /** Reschedule and Cancel meeting, while the meeting can still be changed. */
 export function ChangeButtons({ meeting, now, onChange, className = '' }: { meeting: Meeting; now: number; onChange: (kind: ChangeKind) => void; className?: string }) {
   if (!canRequestChange(meeting, now)) return null;
+  // On a phone the two actions fold into a ⋯ menu, so they don't take a line of their own.
   return (
     <div className={`flex flex-wrap justify-end gap-1 ${className}`}>
-      <Button variant="ghost" onClick={() => onChange('reschedule')}>Reschedule</Button>
-      <Button variant="ghost-danger" onClick={() => onChange('cancel')}>Cancel meeting</Button>
+      <div className="sm:hidden">
+        <ActionsMenu label="Meeting options">
+          <ActionItem onClick={() => onChange('reschedule')}>Reschedule</ActionItem>
+          <ActionItem danger onClick={() => onChange('cancel')}>Cancel meeting</ActionItem>
+        </ActionsMenu>
+      </div>
+      <div className="hidden gap-1 sm:flex">
+        <Button variant="ghost" onClick={() => onChange('reschedule')}>Reschedule</Button>
+        <Button variant="ghost-danger" onClick={() => onChange('cancel')}>Cancel meeting</Button>
+      </div>
     </div>
   );
 }

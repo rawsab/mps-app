@@ -12,7 +12,7 @@ import { JoinCall, useCoachPhoto } from '@/features/home/UpcomingMeeting';
 import { clientProgramPath, SERVICE_SHORT_LABELS } from '@/lib/services';
 import { schedulingError, type Meeting } from './api';
 import { ChangeButtons, useMeetingChange } from './MeetingRequestControls';
-import { topicLabel } from './MeetingTopic';
+import { meetingLabel, topicLabel } from './MeetingTopic';
 import { sessionMoment, sessionRange, zoneLabel } from './time';
 import { useMeetingToast } from './useMeetingToast';
 
@@ -98,15 +98,20 @@ function MeetingItem({ meeting, timeZone, now, onSent }: { meeting: Meeting; tim
   const programs = meeting.programs.filter((p) => p.programId);
   return (
     <li className={`min-w-0 border-l-2 pl-4 ${cancelled ? 'border-line opacity-60' : 'border-gold'}`}>
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-          <span className={`font-semibold tabular-nums ${cancelled ? 'text-muted line-through' : ''}`}>{sessionRange(meeting.startsAt, meeting.durationMinutes, timeZone)}</span>
-          {live ? <Badge tone="gold">Now</Badge> : null}
-          {!cancelled && !live && wait ? <span className="text-sm text-muted">In {wait.split(', ')[0]}</span> : null}
-          {meeting.status === 'cancelled' ? <Badge>Cancelled</Badge> : null}
-          {meeting.status === 'late_cancelled' ? <Badge tone="danger">Late cancellation</Badge> : null}
-          {pending ? <Badge tone="gold">{pending.kind === 'cancel' ? 'Cancellation requested' : 'Reschedule requested'}</Badge> : null}
-        </p>
+      {/* The meeting's name leads: its title, else what it's about (decision 0071). The title and time
+          sit together, with the actions beside both, so the taller buttons never push them apart. */}
+      <div className="flex items-center justify-between gap-x-3 gap-y-1 sm:flex-wrap">
+        <div className="min-w-0 flex-1 sm:flex-initial">
+          <h3 className={`break-words text-lg font-semibold leading-snug ${cancelled ? 'text-muted line-through' : ''}`}>{meetingLabel(meeting)}</h3>
+          <p className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+            <span className={`font-semibold tabular-nums ${cancelled ? 'text-muted line-through' : ''}`}>{sessionRange(meeting.startsAt, meeting.durationMinutes, timeZone)}</span>
+            {live ? <Badge tone="gold">Now</Badge> : null}
+            {!cancelled && !live && wait ? <span className="text-sm text-muted">In {wait.split(', ')[0]}</span> : null}
+            {meeting.status === 'cancelled' ? <Badge>Cancelled</Badge> : null}
+            {meeting.status === 'late_cancelled' ? <Badge tone="danger">Late cancellation</Badge> : null}
+            {pending ? <Badge tone="gold">{pending.kind === 'cancel' ? 'Cancellation requested' : 'Reschedule requested'}</Badge> : null}
+          </p>
+        </div>
         {!cancelled ? (
           <div className="-mr-3 ml-auto flex flex-wrap items-center justify-end gap-1">
             {meeting.meetingUrl && meeting.status === 'scheduled' ? <JoinCall meeting={meeting} now={now} /> : null}
@@ -114,11 +119,11 @@ function MeetingItem({ meeting, timeZone, now, onSent }: { meeting: Meeting; tim
           </div>
         ) : null}
       </div>
-      <dl className="mt-2 grid grid-cols-2 gap-x-6 gap-y-2.5 rounded-card border border-line bg-ink px-3 py-2.5 sm:grid-cols-[repeat(auto-fill,minmax(10rem,1fr))]">
+      <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2.5 rounded-card border border-line bg-ink px-3 py-2.5 sm:grid-cols-[repeat(auto-fill,minmax(10rem,1fr))]">
         <Fact label="Coach">
           <span className="flex items-center gap-1.5"><Avatar url={photo.data} name={coach} className="size-5 shrink-0" /><span className="min-w-0 truncate">{coach}</span></span>
         </Fact>
-        {meeting.services.length ? <Fact label="Topic">{topicLabel(meeting.services)}</Fact> : null}
+        {meeting.title && meeting.services.length ? <Fact label="Topic">{topicLabel(meeting.services)}</Fact> : null}
         <Fact label="Length">{meeting.durationMinutes} min</Fact>
         <Fact label="Repeats">{meeting.scheduleId ? '↻ Repeating' : 'One-off'}</Fact>
         {!cancelled && !meeting.meetingUrl ? <Fact label="Call link">Your coach will share it.</Fact> : null}

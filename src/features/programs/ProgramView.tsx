@@ -516,7 +516,7 @@ function ExerciseEditor({
         {TARGET_FIELDS.slice(0, 2).map((f) => (
           <CommitField key={f.column} label={f.label} value={cell(f.column)} rejectKey={cellKey(exercise.id, f.column)} placeholder={f.placeholder} onCommit={(t) => commitCell(exercise.id, f.column, t)} />
         ))}
-        <CommitField label={`${mode === 'Band' ? 'Band' : mode === 'Bodyweight' ? 'Added' : 'Load'}${unit && !unit.includes('/') ? ` (${unit})` : ''}`} value={cell('load')} rejectKey={cellKey(exercise.id, 'load')} onCommit={(t) => commitCell(exercise.id, 'load', t)} />
+        <CommitField label={`${mode === 'Band' ? 'Band' : mode === 'Bodyweight' ? 'Added' : mode === 'Stack' ? 'Pin' : 'Load'}${unit && !unit.includes('/') ? ` (${unit})` : ''}`} value={cell('load')} rejectKey={cellKey(exercise.id, 'load')} onCommit={(t) => commitCell(exercise.id, 'load', t)} />
         {TARGET_FIELDS.slice(3).map((f) => (
           <CommitField key={f.column} label={f.label} value={cell(f.column)} rejectKey={cellKey(exercise.id, f.column)} placeholder={f.placeholder} onCommit={(t) => commitCell(exercise.id, f.column, t)} />
         ))}
