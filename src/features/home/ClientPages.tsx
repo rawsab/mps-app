@@ -11,7 +11,7 @@ import { ServiceLinks } from './ServiceLinks';
 import { UpcomingMeeting } from './UpcomingMeeting';
 
 /**
- * Client Home (FR-03, decisions 0042 and 0074): this week at a glance, today's to-dos, the next meeting,
+ * Client Home (FR-03, decisions 0042 and 0074): today's to-dos, this week at a glance, the next meeting,
  * billing, stat cards for training, calories and weight, the coach's latest shared note, then the
  * client's services. Each section loads on its own, so one failure never blanks Home.
  */
@@ -31,8 +31,8 @@ export function ClientHomePage() {
         title={firstName ? `${hello}, ${firstName}` : hello}
         subtitle={new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric', timeZone: v.timezone }).format(new Date(now))}
       />
-      {v.client ? <Panel><ThisWeek clientId={v.client.id} nutrition={nutrition} mesocycle={mesocycle} today={today} timeZone={v.timezone} /></Panel> : null}
       {v.client && (nutrition || mesocycle) ? <Panel><ClientTodos clientId={v.client.id} nutrition={nutrition} mesocycle={mesocycle} today={today} /></Panel> : null}
+      {v.client ? <Panel><ThisWeek clientId={v.client.id} nutrition={nutrition} mesocycle={mesocycle} today={today} timeZone={v.timezone} /></Panel> : null}
       <Panel><UpcomingMeeting timeZone={v.timezone} now={now} dateTile /></Panel>
       {v.client ? <HomeBalanceCard clientId={v.client.id} /> : null}
       {v.client && (nutrition || mesocycle) ? (

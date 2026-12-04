@@ -7,8 +7,8 @@ The owner shared two AI-made mockups of a client dashboard and liked their widge
 ## Layout (FR-03)
 
 1. Greeting by time of day in the client's zone ("Good morning, Maya"), with the date.
-2. **This week** (Panel).
-3. **Your to-dos** stays its own section (owner, 2026-12-04).
+2. **Your to-dos**, its own section, first as in 0042 (owner, 2026-12-04).
+3. **This week** (Panel).
 4. Next meeting, full width and led by a date tile (moved above billing, owner, 2026-12-04).
 5. Billing balance, as before.
 6. Stat cards: **Training** (mesocycle), **Calories** and **Body weight** (nutrition). Three columns from `lg` when both services, two from `sm`.
