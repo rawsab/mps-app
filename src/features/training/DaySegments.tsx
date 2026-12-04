@@ -20,17 +20,6 @@ export function DaySegment({ state, className = '' }: { state: MapDayState; clas
   return <span className={`block h-3 rounded-[4px] ${DAY_SEGMENT_STYLES[state]} ${className}`} />;
 }
 
-/** The states as a key, since colour isn't the only difference worth knowing. */
-export function DaySegmentKey({ className = '' }: { className?: string }) {
-  return (
-    <ul aria-hidden className={`flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted ${className}`}>
-      {(['completed', 'in_progress', 'next', 'skipped', 'open'] as const).map((state) => (
-        <li key={state} className="flex items-center gap-1.5"><span className={`h-2.5 w-5 rounded-[3px] ${DAY_SEGMENT_STYLES[state]}`} />{DAY_STATE_LABELS[state]}</li>
-      ))}
-    </ul>
-  );
-}
-
 /** Narrowest a day can be before the timeline scrolls sideways instead. */
 const MIN_SEGMENT_PX = 6;
 

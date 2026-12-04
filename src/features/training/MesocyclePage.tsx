@@ -15,7 +15,7 @@ import { useCurrentMesocycle } from '@/features/home/api';
 import { todayIn } from '@/features/scheduling/time';
 import { clientProgramPath } from '@/lib/services';
 import { trainingErrorMessage, usePublishedPrograms } from './api';
-import { DAY_SEGMENT_STYLES, DAY_STATE_LABELS, DaySegmentKey, ProgramTimeline } from './DaySegments';
+import { DAY_SEGMENT_STYLES, DAY_STATE_LABELS, ProgramTimeline } from './DaySegments';
 import { ProgramListPage, ProgramsPanel } from './TrainingPages';
 
 // The client's Mesocycle dashboard (decision 0075): the next workout, this week's figures, the
@@ -193,7 +193,6 @@ function ProgramWeeks({ programId, program, sessions, today }: { programId: stri
         <span className="text-sm text-muted">Week {overall.week} of {overall.weekCount} · {overall.completed} of {plural(overall.total, 'workout')}</span>
       </div>
       <ProgramTimeline weeks={programMap(program, sessions, today)} dayPath={(weekId, dayId) => dayPath(programId, weekId, dayId)} />
-      <DaySegmentKey className="mt-3" />
     </section>
   );
 }
