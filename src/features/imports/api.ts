@@ -92,8 +92,8 @@ export function usePendingImportHistory(programId: string | undefined) {
     queryFn: async () => {
       const { data, error } = await requireSupabase().from('import_pending_history').select('sessions').eq('program_id', programId!).maybeSingle();
       if (error) throw error;
-      const sessions = (data?.sessions ?? []) as { sets?: unknown[] }[];
-      return sessions.length ? { workouts: sessions.length, sets: sessions.reduce((n, s) => n + (s.sets?.length ?? 0), 0) } : null;
+      const sessions = (data?.sessions ?? []) as CommitSession[];
+      return sessions.length ? { sessions, workouts: sessions.length, sets: sessions.reduce((n, s) => n + (s.sets?.length ?? 0), 0) } : null;
     },
   });
 }

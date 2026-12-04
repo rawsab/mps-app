@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { NormalizedImport } from '@/domain/imports/contract';
 import { importFile } from '@/domain/imports/importFile';
-import { addDays, commitPayload, defaultReview, reviewForCommit, reviewImport, type ImportReview } from '@/domain/imports/review';
+import { addDays, commitPayload, defaultReview, pastSetKey, reviewForCommit, reviewImport, type ImportReview } from '@/domain/imports/review';
 import { buildXlsx, mesocycleDay } from './fixtures/build';
 
 // Decision 0084: placement, program dates and past mesocycle results.
@@ -66,7 +66,7 @@ describe('past results (decision 0084)', () => {
     expect(legs.startTime).toBe('18:00');
     expect(legs.notes).toBe('Leg Curl, set 1: ds');
     const curl = reviewed.program!.weeks[0]!.days[0]!.sections[0]!.exercises[2]!;
-    expect(legs.sets.filter((s) => s.exerciseId === curl.id)).toEqual([{ exerciseId: curl.id, fromExerciseId: curl.id, setNumber: 1, load: { mode: 'external', value: { min: 90, max: 90 }, unit: 'lb' }, reps: 10 }]);
+    expect(legs.sets.filter((s) => s.exerciseId === curl.id)).toEqual([expect.objectContaining({ exerciseId: curl.id, fromExerciseId: curl.id, setNumber: 1, load: { mode: 'external', value: { min: 90, max: 90 }, unit: 'lb' }, reps: 10, edited: false, removed: false })]);
     expect(reviewed.program!.weeks.map((w) => w.startDate)).toEqual(['2026-11-02', '2026-11-09']);
   });
 
@@ -121,6 +121,32 @@ describe('past results (decision 0084)', () => {
     const noCounts = reviewImport(r, { ...decided(r), placement: 'past', setCountsFromLogs: false });
     expect(noCounts.saveProblems.join(' ')).toContain('set count is missing');
     expect(reviewImport(r, { ...decided(r), placement: 'past' }).saveProblems).toEqual([]);
+  });
+
+  it('takes corrections to logged sets before saving, and leaves removed sets out', async () => {
+    const r = await twoWeeks();
+    const base = reviewImport(r, decided(r));
+    const [first, second] = base.history[0]!.sets;
+    const review = decided(r, { setEdits: { [first!.key]: { load: '460', reps: '11' }, [second!.key]: { removed: true } } });
+    const reviewed = reviewImport(r, review);
+    const sets = reviewed.history[0]!.sets;
+    expect(sets[0]).toMatchObject({ load: { mode: 'external', value: { min: 460, max: 460 }, unit: 'lb' }, reps: 11, edited: true, original: { reps: 12 } });
+    expect(sets[1]).toMatchObject({ removed: true });
+    // The slot's set count follows the sets kept.
+    expect(reviewed.program!.weeks[0]!.days[0]!.sections[0]!.exercises[0]!.prescription.setCount).toEqual({ min: 1, max: 1 });
+    const payload = commitPayload(review, reviewed, ids())!;
+    expect(payload.history[0]!.sets.length).toBe(base.history[0]!.sets.length - 1);
+    expect(payload.history[0]!.sets[0]).toMatchObject({ loadValue: 460, loadUnit: 'lb', reps: 11 });
+    expect(first!.key).toBe(pastSetKey('weeks.0.days.0', first!.fromExerciseId, 1));
+  });
+
+  it('keeps a correction that doesn’t read from being saved', async () => {
+    const r = await twoWeeks();
+    const key = reviewImport(r, decided(r)).history[0]!.sets[0]!.key;
+    const reviewed = reviewImport(r, decided(r, { setEdits: { [key]: { load: 'heavy' } } }));
+    expect(reviewed.history[0]!.sets[0]).toMatchObject({ error: expect.any(String), load: { value: { min: 450 } } });
+    expect(reviewed.saveProblems.join(' ')).toContain('doesn’t read');
+    expect(commitPayload(decided(r), reviewed)).toBeNull();
   });
 
   it('adds days without shifting across time zones', () => {

@@ -4,6 +4,7 @@ import { ProgramDraft, validateForPublish, type Exercise, type Section } from '.
 import { planEdits } from '../programs/grid';
 import type { Load, WeightUnit } from '../measurements/load';
 import type { ImportIssue, NormalizedImport, SourceItem } from './contract';
+import { parseLoad } from './notation';
 
 /**
  * Review and resolve for an import (decisions 0083, 0084; FR-13 to FR-15). Matt's choices are data
@@ -43,6 +44,15 @@ export const ImportReview = z.object({
   dayDates: z.record(z.string().max(40), z.iso.date()).default({}),
   /** Missing set counts take the number of sets logged for that exercise. */
   setCountsFromLogs: z.boolean().default(true),
+  /**
+   * Corrections to logged sets before they're saved, by `pastSetKey`: a typed load or reps (read as
+   * in the Spreadsheet, bare numbers in the file's unit), or the set removed (decision 0084).
+   */
+  setEdits: z.record(z.string().max(200), z.object({
+    removed: z.boolean().optional(),
+    load: z.string().max(60).optional(),
+    reps: z.string().max(20).optional(),
+  })).default({}),
   decisions: z.array(ImportDecision).max(2000),
 });
 export type ImportReview = z.infer<typeof ImportReview>;
@@ -59,9 +69,46 @@ export type ReviewedSession = {
   startTime: string | null;
   endTime: string | null;
   notes: string;
-  /** `fromExerciseId` is the row the set was logged on; it differs when that row became an alternative. */
-  sets: { exerciseId: string; fromExerciseId: string; setNumber: number; load: Load | null; reps: number | null }[];
+  /**
+   * `fromExerciseId` is the row the set was logged on; it differs when that row became an
+   * alternative. Removed sets stay listed so they can be restored, but aren't saved.
+   */
+  sets: PastSet[];
 };
+
+export type PastSet = {
+  key: string; exerciseId: string; fromExerciseId: string; setNumber: number; load: Load | null; reps: number | null;
+  /** As read from the file, before any edit. */
+  original: { load: Load | null; reps: number | null };
+  edited: boolean; removed: boolean;
+  /** An edit that doesn't read; the set keeps its file values until it's fixed. */
+  error: string | null;
+};
+
+/** A logged set's lasting name: its day, the row it was logged on and its place in that row. */
+export const pastSetKey = (dayPath: string, fromExerciseId: string, setIndex: number) => `${dayPath}:${fromExerciseId}:${setIndex}`;
+
+/** Reads typed corrections to a logged set. */
+function editedSet(edit: ImportReview['setEdits'][string] | undefined, load: Load | null, reps: number | null, unit: WeightUnit): { load: Load | null; reps: number | null; error: string | null } {
+  if (!edit) return { load, reps, error: null };
+  let error: string | null = null;
+  let nextLoad = load;
+  let nextReps = reps;
+  if (edit.load !== undefined) {
+    const parsed = parseLoad(edit.load);
+    if (!parsed.recognized || parsed.annotation) error = `“${edit.load}” isn’t a load the log can hold.`;
+    else if (parsed.load?.mode === 'band' || parsed.load?.mode === 'not_applicable') error = 'Logged sets hold a weight, bodyweight or pin number.';
+    else nextLoad = withUnit(parsed.load, unit);
+  }
+  if (edit.reps !== undefined) {
+    const t = edit.reps.trim();
+    const n = Number(t);
+    if (t === '') nextReps = null;
+    else if (!/^\d+(\.\d+)?$/.test(t) || n > 1000) error = error ?? `“${edit.reps}” isn’t a number of reps.`;
+    else nextReps = n;
+  }
+  return error ? { load, reps, error } : { load: nextLoad, reps: nextReps, error: null };
+}
 
 export type IssueState = 'open' | 'resolved' | 'not_needed' | 'note';
 export type ReviewedIssue = {
@@ -101,7 +148,7 @@ export function defaultReview(result: NormalizedImport, options: { hasCurrentPro
     scope: hasResults ? 'program_and_results' : 'program',
     // A new current program when the service has none; otherwise beside it (decision 0068).
     placement: options.hasCurrentProgram ? 'another' : 'current',
-    loadUnit: 'lb', title: suggestedTitle(result), startDate: null, dayDates: {}, setCountsFromLogs: true, decisions: [],
+    loadUnit: 'lb', title: suggestedTitle(result), startDate: null, dayDates: {}, setCountsFromLogs: true, setEdits: {}, decisions: [],
   };
 }
 
@@ -330,7 +377,7 @@ export function reviewImport(result: NormalizedImport, review: ImportReview): Re
     // don't add to the exercise that keeps the slot.
     const own = new Map<string, { setNumber: number }[]>();
     for (const s of sessions) for (const set of s.sets) {
-      if (set.fromExerciseId !== set.exerciseId) continue;
+      if (set.fromExerciseId !== set.exerciseId || set.removed) continue;
       own.set(set.exerciseId, [...(own.get(set.exerciseId) ?? []), set]);
     }
     for (const section of [...program.sharedSections, ...program.weeks.flatMap((w) => w.days.flatMap((d) => d.sections))]) {
@@ -348,6 +395,8 @@ export function reviewImport(result: NormalizedImport, review: ImportReview): Re
   const saveProblems: string[] = [];
   if (!review.title.trim()) saveProblems.push('Give the program a name.');
   if (history.some((s) => !s.date)) saveProblems.push('Choose when Week 1 started, so each past workout has a date.');
+  const badEdits = history.reduce((n, s) => n + s.sets.filter((set) => set.error && !set.removed).length, 0);
+  if (badEdits) saveProblems.push(`${badEdits} corrected set${badEdits === 1 ? ' doesn’t' : 's don’t'} read. Fix or undo ${badEdits === 1 ? 'it' : 'them'} under Past workouts.`);
   if (review.placement === 'past') {
     if (!review.startDate) saveProblems.push('Choose when Week 1 started, so the past program sorts by when it ran.');
     const missing = final ? validateForPublish(final) : [];
@@ -396,8 +445,13 @@ function pastWorkouts(result: NormalizedImport, review: ImportReview, parsed: Pr
         const setNumber = used.has(set.setIndex) ? Math.max(...used) + 1 : set.setIndex;
         used.add(setNumber); taken.set(id, used);
         const reps = set.effort?.kind === 'reps' ? set.effort.reps.min : null;
-        sets.push({ exerciseId: id, fromExerciseId: parsedId!, setNumber, load: withUnit(set.load, review.loadUnit), reps });
-        if (set.annotations.length) notes.push(`${exercise.exerciseName}, set ${setNumber}: ${set.annotations.join(', ')}`);
+        const load = withUnit(set.load, review.loadUnit);
+        const key = pastSetKey(session.dayPath, parsedId!, set.setIndex);
+        const edit = review.setEdits[key];
+        const next = editedSet(edit, load, reps, review.loadUnit);
+        sets.push({ key, exerciseId: id, fromExerciseId: parsedId!, setNumber, load: next.load, reps: next.reps, original: { load, reps },
+          edited: !!edit && (edit.load !== undefined || edit.reps !== undefined), removed: !!edit?.removed, error: next.error });
+        if (set.annotations.length && !edit?.removed) notes.push(`${exercise.exerciseName}, set ${setNumber}: ${set.annotations.join(', ')}`);
       }
     }
     if (!sets.length) continue;
@@ -447,9 +501,9 @@ export function commitPayload(review: ImportReview, reviewed: ReviewResult, newI
     ids.set(d.id, copy.id);
     pair(d.sections, copy.sections);
   }));
-  const history = review.scope === 'program_and_results' ? reviewed.history.map((s): CommitSession => ({
+  const history = review.scope === 'program_and_results' ? reviewed.history.filter((s) => s.sets.some((set) => !set.removed)).map((s): CommitSession => ({
     dayId: ids.get(s.dayId)!, performedOn: s.date!, startTime: s.startTime, endTime: s.endTime, notes: s.notes.slice(0, 5000),
-    sets: s.sets.map((set) => ({ exerciseId: ids.get(set.exerciseId)!, setNumber: set.setNumber, ...loggedLoad(set.load), reps: set.reps })),
+    sets: s.sets.filter((set) => !set.removed).map((set) => ({ exerciseId: ids.get(set.exerciseId)!, setNumber: set.setNumber, ...loggedLoad(set.load), reps: set.reps })),
   })) : [];
   return { draft, history };
 }

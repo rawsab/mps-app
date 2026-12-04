@@ -5,7 +5,7 @@ import { DraftSaveIndicator as SaveIndicator } from '@/components/DraftSaveIndic
 import { ArrowUpRightIcon, CautionIcon, CopyIcon, DayIcon, SectionIcon, SpreadsheetIcon, UserIcon } from '@/components/icons';
 import { ClientProgramPreview } from '@/features/training/TrainingPages';
 import { scrollBehavior } from './useWeekMotion';
-import { Dialog } from '@/components/Dialog';
+import { Dialog, DialogBody } from '@/components/Dialog';
 import { IconButton, Tabs } from '@/components/controls';
 import { Alert, Badge, Button, EmptyState, PageHeader } from '@/components/ui';
 import { EditableText } from '@/components/EditableText';
@@ -15,7 +15,9 @@ import { downloadProgram } from './download';
 import { ActionItem, ActionsMenu } from '@/components/ActionsMenu';
 import { LoadingRegion, SkeletonText, SkeletonHeader, SkeletonTable } from '@/components/Skeleton';
 import { gridRows } from '@/domain/programs/grid';
-import { validateForPublish } from '@/domain/programs/contract';
+import { validateForPublish, type ProgramDraft } from '@/domain/programs/contract';
+import { dayHeading, weekTitle } from '@/domain/programs/labels';
+import type { CommitSession } from '@/domain/imports/review';
 import { formatDate } from '@/lib/format';
 import { SERVICE_SHORT_LABELS } from '@/lib/services';
 import { friendlyError } from '@/features/clients/api';
@@ -310,12 +312,14 @@ function Editor({ program, clientName }: { program: NonNullable<ReturnType<typeo
 function Banners({ programId, editor, archived, rejectedCount }: { programId: string; editor: DraftEditor; archived: boolean; rejectedCount: number }) {
   const { state } = editor;
   const pending = usePendingImportHistory(programId).data;
+  const [showingPending, setShowingPending] = useState(false);
   // Set by Save as draft on an import's review page (decision 0083).
   const imported = useLocation().state as { importedFrom?: string; past?: boolean } | null;
   const importedFrom = imported?.importedFrom;
   return (
     <>
-      <Alert visible={!!pending} tone="info" title="Past workouts waiting">{pending ? `${pending.workouts} imported workout${pending.workouts === 1 ? '' : 's'} with ${pending.sets} logged set${pending.sets === 1 ? '' : 's'} go into the client’s log when you first publish this program.` : null}</Alert>
+      <Alert visible={!!pending} tone="info" title="Past workouts waiting">{pending ? <>{`${pending.workouts} imported workout${pending.workouts === 1 ? '' : 's'} with ${pending.sets} logged set${pending.sets === 1 ? '' : 's'} go into the client’s log when you first publish this program. `}<button type="button" className="link" onClick={() => setShowingPending(true)}>Show them</button></> : null}</Alert>
+      {showingPending && pending && state.draft ? <PendingWorkoutsDialog sessions={pending.sessions} draft={state.draft} onClose={() => setShowingPending(false)} /> : null}
       <Alert visible={!!importedFrom} tone="success" title={`Imported from ${importedFrom}`}>{imported?.past ? 'Saved as a past program: published and archived, with its workouts in the client’s log.' : 'This is a new draft. Fill in set counts, muscles and anything left empty, then publish when it’s ready.'}</Alert>
       <Alert visible={!!archived} tone="info" title="Archived">This program is archived. Its history is kept, and it can no longer be edited or published.</Alert>
       <Alert visible={!!state.recovery} tone="info" title="Unsaved edits found on this device">
@@ -447,4 +451,32 @@ function SessionWindow({ program, clientName }: { program: NonNullable<ReturnTyp
       </div>
     </DraftEditorContext.Provider>
   );
+}
+
+/** Imported workouts waiting for the first publish, read-only (decision 0084). Fixes happen in the import review, or in the log once published. */
+function PendingWorkoutsDialog({ sessions, draft, onClose }: { sessions: CommitSession[]; draft: ProgramDraft; onClose: () => void }) {
+  const days = new Map(draft.weeks.flatMap((w, wi) => w.days.map((d, di) => [d.id, `${weekTitle(draft, w, wi)} · ${dayHeading(d, di)}`] as const)));
+  const names = new Map([...draft.sharedSections, ...draft.weeks.flatMap((w) => w.days.flatMap((d) => d.sections))].flatMap((s) => s.exercises.map((e) => [e.id, e.name] as const)));
+  const load = (s: CommitSession['sets'][number]) => s.loadMode === 'stack' ? `Pin ${s.loadValue}` : s.loadMode === 'bodyweight' ? (s.loadValue === null ? 'BW' : `BW +${s.loadValue} ${s.loadUnit}`)
+    : s.loadValue === null ? '—' : `${s.loadMode === 'assisted' ? 'Assisted ' : ''}${s.loadValue} ${s.loadUnit ?? ''}`.trim();
+  return <Dialog title="Past workouts waiting" wide onClose={onClose} description="From the import. They go into the client’s log when you first publish. After that, correct any set in the program’s log."
+    footer={<Button variant="secondary" onClick={onClose}>Close</Button>}>
+    <DialogBody className="grid gap-5 text-sm">
+      {sessions.map((s, k) => <section key={k} className="grid gap-2">
+        <h3 className="font-medium">{days.get(s.dayId) ?? 'A removed day'} <span className="font-normal text-muted">· {formatDate(s.performedOn)}</span></h3>
+        <div className="w-fit max-w-full overflow-x-auto rounded-card border border-line">
+          <table className="border-separate border-spacing-0">
+            <thead><tr>{['Exercise', 'Set', 'Load', 'Reps'].map((h) => <th key={h} scope="col" className="border-b border-line bg-surface-raised px-3 py-1.5 text-left font-normal text-muted">{h}</th>)}</tr></thead>
+            <tbody>{s.sets.map((set, n) => <tr key={n}>
+              <td className="border-b border-line px-3 py-1.5">{names.get(set.exerciseId) ?? 'A removed exercise'}</td>
+              <td className="border-b border-line px-3 py-1.5 tabular-nums">{set.setNumber}</td>
+              <td className="border-b border-line px-3 py-1.5 tabular-nums">{load(set)}</td>
+              <td className="border-b border-line px-3 py-1.5 tabular-nums">{set.reps ?? '—'}</td>
+            </tr>)}</tbody>
+          </table>
+        </div>
+        {s.notes ? <p className="whitespace-pre-wrap text-muted">{s.notes}</p> : null}
+      </section>)}
+    </DialogBody>
+  </Dialog>;
 }

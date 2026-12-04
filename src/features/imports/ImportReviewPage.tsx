@@ -2,12 +2,12 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { ActionItem, ActionsMenu } from '@/components/ActionsMenu';
 import { ConfirmDialog } from '@/components/Dialog';
-import { UndoIcon } from '@/components/icons';
+import { TrashIcon, UndoIcon } from '@/components/icons';
 import { DisclosureSummary } from '@/components/DisclosureSummary';
 import { EditableText } from '@/components/EditableText';
 import { Checkbox, IconButton, SegmentedControl, Tabs } from '@/components/controls';
 import { LoadingRegion, SkeletonHeader, SkeletonRows } from '@/components/Skeleton';
-import { Alert, Badge, Button, Card, PageHeader, Panel, TextField } from '@/components/ui';
+import { Alert, Badge, Button, Card, controlClass, PageHeader, Panel, TextField } from '@/components/ui';
 import { NormalizedImport, summarize, type IssueCode, type SourceItem } from '@/domain/imports/contract';
 import { buildExcerpts, columnLetter, type Excerpt } from '@/domain/imports/excerpt';
 import { commitPayload, ImportReview, reviewForCommit, reviewImport, type ImportAction, type ImportDecision, type ImportPlacement, type ReviewedIssue, type ReviewedSession } from '@/domain/imports/review';
@@ -74,6 +74,14 @@ function ImportReviewWorkspace({ batch, result, clientName }: { batch: ImportBat
   const decide = (decision: ImportDecision | null, issueId: string) => setReview((current) => ({
     ...current, decisions: [...current.decisions.filter((d) => d.issueId !== issueId), ...(decision ? [decision] : [])],
   }));
+  // Corrections to a logged set: a patch merges into its edit; null takes the edit away.
+  const editSet = (key: string, patch: SetEdit | null) => setReview((current) => {
+    const setEdits = { ...current.setEdits };
+    const next = patch === null ? {} : { ...setEdits[key], ...patch };
+    for (const k of Object.keys(next) as (keyof SetEdit)[]) if (next[k] === undefined || next[k] === false) delete next[k];
+    if (Object.keys(next).length) setEdits[key] = next; else delete setEdits[key];
+    return { ...current, setEdits };
+  });
   // Open items with a suggestion: the gold first choice. Ones that need a typed value are left alone.
   const suggested = reviewed.issues.filter((i) => i.state === 'open' && ['accept', 'keep', 'notes'].includes(i.actions[0] ?? ''));
   const decideAll = (accept: boolean) => setReview((current) => {
@@ -186,7 +194,7 @@ function ImportReviewWorkspace({ batch, result, clientName }: { batch: ImportBat
             <p className="text-sm text-muted">Each day with logged sets becomes a completed workout. Dates follow from Week 1’s start, one day apart; change any that differ. They show in {clientName}’s log {review.placement === 'past' ? 'when you save' : 'when you first publish the program'}.</p></div>
           <ul className="divide-y divide-line">
             {reviewed.history.map((s) => <li key={s.dayPath} className="grid gap-2 py-2"><div className="flex flex-wrap items-end justify-between gap-3">
-              <div className="min-w-0"><p className="font-medium">{s.label}</p><p className="text-sm text-muted">{plural(s.sets.length, 'set')}{s.startTime ? ` · ${s.startTime}${s.endTime ? `–${s.endTime}` : ''}` : ''}{s.notes ? ' · notes' : ''}</p></div>
+              <div className="min-w-0"><p className="font-medium">{s.label}</p><p className="text-sm text-muted">{plural(s.sets.filter((set) => !set.removed).length, 'set')}{s.startTime ? ` · ${s.startTime}${s.endTime ? `–${s.endTime}` : ''}` : ''}{s.notes ? ' · notes' : ''}</p></div>
               <TextField label={`Date for ${s.label}`} type="date" min="1900-01-01" max="9998-01-01" value={s.date ?? ''} className="w-44"
                 onChange={(event) => setReview((r) => {
                   const dayDates = { ...r.dayDates };
@@ -195,7 +203,7 @@ function ImportReviewWorkspace({ batch, result, clientName }: { batch: ImportBat
                   return { ...r, dayDates };
                 })} />
               </div>
-              <PastWorkoutSets session={s} program={reviewed.program} />
+              <PastWorkoutSets session={s} program={reviewed.program} onEdit={editSet} />
             </li>)}
           </ul>
         </Panel> : null}
@@ -204,7 +212,7 @@ function ImportReviewWorkspace({ batch, result, clientName }: { batch: ImportBat
           <ul className="list-inside list-disc text-sm">
             <li>A new {review.placement === 'past' ? 'past' : 'draft'} program for {clientName}, on their {batch.service === 'mesocycle' ? 'mesocycle' : 'personal training'} service: {plural(counts.weeks, 'week')}, {plural(counts.days, 'day')} and {plural(reviewed.program ? reviewed.program.weeks.reduce((n, w) => n + w.days.reduce((m, d) => m + d.sections.reduce((k, s) => k + s.exercises.length, 0), 0), 0) + reviewed.program.sharedSections.reduce((n, s) => n + s.exercises.length, 0) : 0, 'exercise')}.</li>
             <li>{plural(review.decisions.length, 'choice')} made in Resolve. Loads without a unit use {review.loadUnit}.{reviewed.setCountsFilled ? ` ${plural(reviewed.setCountsFilled, 'set count')} filled from the logged sets.` : ''}</li>
-            {withResults ? <li>{plural(reviewed.history.length, 'past workout')} with {plural(reviewed.history.reduce((n, s) => n + s.sets.length, 0), 'logged set')}, added to {clientName}’s log as your entries {review.placement === 'past' ? 'now' : 'when the program is first published'}.</li>
+            {withResults ? <li>{plural(reviewed.history.length, 'past workout')} with {plural(reviewed.history.reduce((n, s) => n + s.sets.filter((set) => !set.removed).length, 0), 'logged set')}, added to {clientName}’s log as your entries {review.placement === 'past' ? 'now' : 'when the program is first published'}.</li>
               : reviewed.logged.sets ? <li>Past results aren’t imported: {plural(reviewed.logged.sets, 'logged set')}.</li> : null}
             <li>{PLACEMENT_SUMMARY[review.placement](clientName)}</li>
           </ul>
@@ -232,23 +240,44 @@ function ImportReviewWorkspace({ batch, result, clientName }: { batch: ImportBat
   </div>;
 }
 
-/** The weights and reps read for one past workout, so Matt can see what the log will get. */
-function PastWorkoutSets({ session, program }: { session: ReviewedSession; program: ProgramDraft | null }) {
+type SetEdit = ImportReview['setEdits'][string];
+
+/**
+ * The weights and reps read for one past workout, to check and correct before saving (decision
+ * 0084): type over a load or reps (read as in the Spreadsheet), remove a set, or undo either.
+ */
+function PastWorkoutSets({ session, program, onEdit }: { session: ReviewedSession; program: ProgramDraft | null; onEdit: (key: string, patch: SetEdit | null) => void }) {
   const names = new Map((program ? [...program.sharedSections, ...program.weeks.flatMap((w) => w.days.flatMap((d) => d.sections))] : [])
     .flatMap((s) => s.exercises.map((e) => [e.id, e.name] as const)));
-  return <details>
-    <DisclosureSummary className="cursor-pointer list-none text-sm text-gold-fg">Show weights and reps</DisclosureSummary>
+  const changed = session.sets.filter((set) => set.edited || set.removed).length;
+  const cell = 'border-b border-line px-2 py-1';
+  const input = `${controlClass} h-9 border-line px-2 text-sm`;
+  return <details open={changed > 0 || session.sets.some((set) => set.error) || undefined}>
+    <DisclosureSummary className="cursor-pointer list-none text-sm text-gold-fg">Check weights and reps{changed ? ` · ${changed} changed` : ''}</DisclosureSummary>
     <div className="mt-2 w-fit max-w-full overflow-x-auto rounded-card border border-line">
       <table className="border-separate border-spacing-0 text-sm">
-        <thead><tr>{['Exercise', 'Set', 'Load', 'Reps'].map((h) => <th key={h} scope="col" className="border-b border-line bg-surface-raised px-3 py-1.5 text-left font-normal text-muted">{h}</th>)}</tr></thead>
-        <tbody>{session.sets.map((set, k) => <tr key={k}>
-          <td className="border-b border-line px-3 py-1.5">{names.get(set.exerciseId) ?? 'Exercise'}</td>
-          <td className="border-b border-line px-3 py-1.5 tabular-nums">{set.setNumber}</td>
-          <td className="border-b border-line px-3 py-1.5 tabular-nums">{loadText(set.load)}</td>
-          <td className="border-b border-line px-3 py-1.5 tabular-nums">{set.reps ?? '—'}</td>
+        <thead><tr>{['Exercise', 'Set', 'Load', 'Reps', ''].map((h, k) => <th key={k} scope="col" className="border-b border-line bg-surface-raised px-2 py-1.5 text-left font-normal text-muted">{h}</th>)}</tr></thead>
+        <tbody>{session.sets.map((set) => <tr key={set.key} className={set.removed ? 'text-muted line-through' : ''}>
+          <td className={`${cell} min-w-40`}>{names.get(set.exerciseId) ?? 'Exercise'}{set.fromExerciseId !== set.exerciseId ? <span className="block text-xs text-muted no-underline">logged as its alternative</span> : null}</td>
+          <td className={`${cell} tabular-nums`}>{set.setNumber}</td>
+          <td className={cell}>{set.removed ? loadText(set.load) : <input aria-label={`Load, ${names.get(set.exerciseId)} set ${set.setNumber}`} key={`${set.key}:${loadText(set.load)}`}
+            defaultValue={set.load ? loadText(set.load) : ''} placeholder="—" className={`${input} w-28 ${set.error ? 'border-danger' : ''}`}
+            onBlur={(e) => { const v = e.target.value.trim(); if (v !== (set.original.load ? loadText(set.original.load) : '') || set.edited) onEdit(set.key, { load: v === (set.original.load ? loadText(set.original.load) : '') ? undefined : v }); }}
+            onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} />}</td>
+          <td className={cell}>{set.removed ? set.reps ?? '—' : <input aria-label={`Reps, ${names.get(set.exerciseId)} set ${set.setNumber}`} key={`${set.key}:${set.reps}`} inputMode="decimal"
+            defaultValue={set.reps ?? ''} placeholder="—" className={`${input} w-20 ${set.error ? 'border-danger' : ''}`}
+            onBlur={(e) => { const v = e.target.value.trim(); const was = set.original.reps === null ? '' : String(set.original.reps); if (v !== was || set.edited) onEdit(set.key, { reps: v === was ? undefined : v }); }}
+            onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} />}</td>
+          <td className={`${cell} whitespace-nowrap`}>
+            {set.edited || set.error ? <IconButton label="Undo correction" title="Undo correction" size="sm" onClick={() => onEdit(set.key, { load: undefined, reps: undefined })}><UndoIcon /></IconButton> : null}
+            {set.removed
+              ? <Button variant="ghost" onClick={() => onEdit(set.key, { removed: undefined })}>Restore</Button>
+              : <IconButton label="Remove set" title="Remove set" size="sm" tone="danger" onClick={() => onEdit(set.key, { removed: true })}><TrashIcon /></IconButton>}
+          </td>
         </tr>)}</tbody>
       </table>
     </div>
+    {session.sets.filter((set) => set.error && !set.removed).map((set) => <p key={set.key} role="alert" className="mt-1 text-sm text-danger">Set {set.setNumber} of {names.get(set.exerciseId)}: {set.error}</p>)}
   </details>;
 }
 
