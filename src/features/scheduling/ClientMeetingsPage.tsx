@@ -230,7 +230,7 @@ function YourSchedule({ clientId, timeZone, now, onOpen }: { clientId: string | 
           <Alert visible={!!schedules.error} title="Could not load repeating meetings">{schedulingError(schedules.error)}</Alert>
           {schedules.data && !schedules.data.length ? <p className="text-sm text-muted">No repeating meetings. Your coach sets these up.</p> : null}
           {schedules.data?.length ? (
-            <ul className={`grid gap-3 ${split ? '' : 'md:grid-cols-2'}`}>
+            <ul className="grid gap-3">
               {schedules.data.map((schedule) => (
                 <PatternCard key={schedule.id} schedule={schedule} next={upcoming.find((m) => m.scheduleId === schedule.id)} viewerZone={timeZone} onOpen={onOpen} />
               ))}
