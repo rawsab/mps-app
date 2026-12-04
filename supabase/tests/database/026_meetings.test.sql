@@ -1,7 +1,7 @@
 -- Meetings tagged with services, programs, current programs and notes (decision 0039). Run with: pnpm test:db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(38);
+select plan(41);
 
 create function pg_temp.act_as(uid uuid) returns void language plpgsql as $$
 begin
@@ -149,6 +149,11 @@ select pg_temp.act_as(:user_grace);
 select is((select e->>'patternNotes' from jsonb_array_elements(public.list_meetings(now(), now() + interval '30 days')) e where e->>'patternNotes' is not null limit 1), null,
   'clients never see pattern notes');
 select throws_ok(format('select public.save_meeting_schedule_notes(%L, ''hi'')', :'noted'), '42501', null, 'clients cannot write them');
+-- The client's Meetings page reads patterns straight from the tables (decision 0076).
+select ok((select count(*) from public.meeting_schedules s join public.meeting_schedule_slots t on t.schedule_id = s.id where s.id = :'noted') > 0,
+  'clients read their own patterns and slots');
+select is((select count(*)::int from public.meeting_schedules where client_id <> :grace), 0, 'but no other client''s');
+select is((select count(*)::int from public.meeting_schedule_notes), 0, 'and never the pattern notes');
 select pg_temp.act_as(:coach);
 select is((select e->>'notes' from jsonb_array_elements(public.get_meeting_schedules(:grace)) e where e->>'replacesId' = :'noted'), 'Bring food log and scale photo',
   'a this-and-following change carries them over');

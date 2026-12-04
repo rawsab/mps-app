@@ -1,76 +1,203 @@
-import { useMemo, type ReactNode } from 'react';
-import { Link } from 'react-router';
+import { useMemo, useState, type ReactNode } from 'react';
+import { Link, useSearchParams } from 'react-router';
 import { useViewer } from '@/app/auth';
 import { Avatar } from '@/components/Avatar';
-import { Alert, Badge, Button, EmptyState, PageHeader, Panel } from '@/components/ui';
-import { LoadingRegion, Skeleton, SkeletonText } from '@/components/Skeleton';
-import { countdown } from '@/domain/scheduling/calendar';
-import { upcomingByZonedDay } from '@/domain/scheduling/upcoming';
+import { Checkbox, SegmentedControl } from '@/components/controls';
+import { Dialog, DialogBody } from '@/components/Dialog';
+import { CalendarIcon, HistoryIcon, StepIcon } from '@/components/icons';
+import { Alert, Badge, Button, PageHeader, Panel, SectionHeading } from '@/components/ui';
+import { LoadingRegion, Skeleton } from '@/components/Skeleton';
+import { CALENDAR_VIEWS, countdown, stepDate, viewDays, type CalendarView } from '@/domain/scheduling/calendar';
+import { addDays, cycleWeekOf, describePattern, zonedDateTime, zonedToInstant } from '@/domain/scheduling/pattern';
 import { useNextMeeting, useNow } from '@/features/home/api';
 import { programServiceIcon, programServiceIconStyle } from '@/features/programs/ProgramsCard';
-import { JoinCall, useCoachPhoto } from '@/features/home/UpcomingMeeting';
+import { JoinCall, UpcomingMeeting, useCoachPhoto } from '@/features/home/UpcomingMeeting';
+import { capitalize, formatDate } from '@/lib/format';
 import { clientProgramPath, SERVICE_SHORT_LABELS } from '@/lib/services';
-import { schedulingError, type Meeting } from './api';
+import { schedulingError, useMeetingsBetween, useMySchedules, type Meeting, type MySchedule } from './api';
+import { calendarTitle, MonthGrid, TimeGrid } from './CalendarGrids';
 import { ChangeButtons, useMeetingChange } from './MeetingRequestControls';
+import { FadedDurations, MeetingRow, SERVICE_TONES } from './MeetingsCard';
+import { MeetingRowsSkeleton } from './MeetingSkeletons';
 import { meetingLabel, topicLabel } from './MeetingTopic';
-import { sessionMoment, sessionRange, zoneLabel } from './time';
+import { sessionDay, sessionMoment, sessionRange, todayIn, zoneLabel } from './time';
+import { isCancelled, useHideCancelled } from './useHideCancelled';
 import { useMeetingToast } from './useMeetingToast';
 
-const longDay = new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
-const dayName = (date: string) => longDay.format(new Date(`${date}T00:00:00Z`));
+/** Meetings in Upcoming, after the next one. */
+const UPCOMING_COUNT = 5;
 
 /**
- * The client's upcoming meetings across services, by day in their zone (decision 0050, phase C).
- * Each scheduled one can be rescheduled or cancelled like Home's next meeting. Cancelled meetings
- * stay listed, struck through, so a cancellation never looks like a missing meeting.
+ * The client's Meetings page (decision 0076): the next meeting beside the ones after it, a calendar
+ * of past and upcoming meetings, then their repeating patterns and one-off meetings. Any meeting
+ * opens its details, where a scheduled one can be rescheduled or cancelled (decision 0050).
  */
 export function ClientMeetingsPage() {
   const viewer = useViewer().data!;
   const now = useNow();
-  // Home's query (the next 60 days), so both pages share one cache entry.
-  const meetings = useNextMeeting(now);
   const toast = useMeetingToast();
-  const days = useMemo(() => upcomingByZonedDay(meetings.data ?? [], now, viewer.timezone), [meetings.data, now, viewer.timezone]);
+  const [open, setOpen] = useState<Meeting | null>(null);
+  const onSent = (message: string) => { setOpen(null); toast.show(message); };
 
   return (
-    <div>
-      <PageHeader title="Meetings" subtitle={`The next 60 days. Times are in ${zoneLabel(viewer.timezone)}.`} />
+    <div className="grid gap-5">
+      <PageHeader title="Meetings" subtitle={`Times are in ${zoneLabel(viewer.timezone)}.`} />
       {toast.element}
-      {meetings.isPending ? (
-        <LoadingRegion label="Loading meetings" className="grid gap-5">
-          {[2, 1].map((count, i) => (
-            <Panel key={i}>
-              <SkeletonText size="base" width="w-36" className="mb-3" />
-              <div className="grid gap-5">
-                {Array.from({ length: count }, (_, j) => (
-                  <div key={j} className="border-l-2 border-line pl-4"><SkeletonText width="w-32" /><Skeleton className="mt-2 h-14" /></div>
-                ))}
-              </div>
-            </Panel>
-          ))}
-        </LoadingRegion>
-      ) : null}
-      <Alert visible={!!meetings.error} title="Could not load meetings">{schedulingError(meetings.error)}</Alert>
-      {meetings.data && !days.length ? <EmptyState title="No upcoming meetings">Your coach will add them here.</EmptyState> : null}
-      {days.length ? (
-        <div className="grid gap-5">
-          {/* One box per day (decision 0073). */}
-          {days.map((day) => (
-            <Panel key={day.date}>
-              <section aria-labelledby={`day-${day.date}`}>
-                <h2 id={`day-${day.date}`} className="mb-3 text-base font-semibold">
-                  {day.offset === 0 ? 'Today' : day.offset === 1 ? 'Tomorrow' : dayName(day.date)}
-                  {day.offset === 0 || day.offset === 1 ? <span className="font-normal text-muted"> · {dayName(day.date)}</span> : null}
-                </h2>
-                <ul className="grid gap-5">
-                  {day.sessions.map((m) => <MeetingItem key={m.id} meeting={m} timeZone={viewer.timezone} now={now} onSent={(message) => toast.show(message)} />)}
-                </ul>
-              </section>
-            </Panel>
-          ))}
-        </div>
+      <div className="grid gap-5 md:grid-cols-2">
+        <Panel><UpcomingMeeting timeZone={viewer.timezone} now={now} title="Next meeting" dateTile allLink={false} /></Panel>
+        <Panel><Upcoming timeZone={viewer.timezone} now={now} onOpen={setOpen} /></Panel>
+      </div>
+      <Panel><ClientCalendar timeZone={viewer.timezone} now={now} onOpen={setOpen} /></Panel>
+      <Panel><YourSchedule clientId={viewer.client?.id} timeZone={viewer.timezone} now={now} onOpen={setOpen} /></Panel>
+      {open ? (
+        <Dialog title={sessionDay(open.startsAt, viewer.timezone)} onClose={() => setOpen(null)} wide>
+          <DialogBody><ul><MeetingItem meeting={open} timeZone={viewer.timezone} now={now} onSent={onSent} /></ul></DialogBody>
+        </Dialog>
       ) : null}
     </div>
+  );
+}
+
+/** The scheduled meetings after the next one, soonest first. */
+function Upcoming({ timeZone, now, onOpen }: { timeZone: string; now: number; onOpen: (meeting: Meeting) => void }) {
+  // Home's query (the next 60 days), so the pages share one cache entry.
+  const meetings = useNextMeeting(now);
+  const later = (meetings.data ?? []).filter((m) => m.status === 'scheduled' && m.id !== meetings.next?.id && Date.parse(m.startsAt) > now).slice(0, UPCOMING_COUNT);
+  return (
+    <section aria-labelledby="meetings-upcoming" className="min-w-0">
+      <SectionHeading id="meetings-upcoming" icon={<CalendarIcon />} className="mb-2">After that</SectionHeading>
+      {meetings.isPending ? <LoadingRegion label="Loading meetings"><MeetingRowsSkeleton count={3} /></LoadingRegion> : null}
+      <Alert visible={!!meetings.error} title="Could not load meetings">{schedulingError(meetings.error)}</Alert>
+      {meetings.data && !later.length ? <p className="text-sm text-muted">Nothing else in the next 60 days.</p> : null}
+      {later.length ? <ul className="-mb-2">{later.map((m) => <MeetingRow key={m.id} meeting={m} timeZone={timeZone} client onOpen={() => onOpen(m)} />)}</ul> : null}
+    </section>
+  );
+}
+
+/** What a meeting's block says after its name: how it went, once it has started. */
+function meetingOutcome(meeting: Meeting): string {
+  return meeting.status === 'completed' ? 'Attended' : meeting.status === 'no_show' ? 'Missed'
+    : meeting.status === 'cancelled' ? 'Cancelled' : meeting.status === 'late_cancelled' ? 'Late cancellation'
+    : meeting.coachName ? `With ${meeting.coachName}` : topicLabel(meeting.services);
+}
+
+/** A read-only calendar of the client's meetings, past and upcoming (month, week or day). */
+function ClientCalendar({ timeZone, now, onOpen }: { timeZone: string; now: number; onOpen: (meeting: Meeting) => void }) {
+  const today = todayIn(timeZone);
+  // View and date live in the URL so reloads and back/forward keep the place.
+  const [params, setParams] = useSearchParams();
+  const view: CalendarView = CALENDAR_VIEWS.includes(params.get('view') as CalendarView) ? params.get('view') as CalendarView
+    : typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches ? 'day' : 'month';
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(params.get('date') ?? '') ? params.get('date')! : today;
+  const go = (next: { view?: CalendarView; date?: string }) =>
+    setParams((p) => { p.set('view', next.view ?? view); p.set('date', next.date ?? date); return p; }, { replace: true, preventScrollReset: true });
+  const [hideCancelled, setHideCancelled] = useHideCancelled();
+  const days = viewDays(view, date);
+  const range = useMemo(() => ({
+    from: zonedToInstant(days[0]!, '00:00', timeZone),
+    to: zonedToInstant(addDays(days.at(-1)!, 1), '00:00', timeZone),
+  }), [days[0], days.at(-1), timeZone]);
+  const meetings = useMeetingsBetween(range.from, range.to);
+  const byDay = useMemo(() => {
+    const map = new Map<string, Meeting[]>();
+    for (const meeting of meetings.data ?? []) {
+      if (hideCancelled && isCancelled(meeting)) continue;
+      const day = zonedDateTime(meeting.startsAt, timeZone).date;
+      map.set(day, [...(map.get(day) ?? []), meeting]);
+    }
+    return map;
+  }, [meetings.data, hideCancelled, timeZone]);
+  const title = calendarTitle(view, date, days);
+
+  return (
+    <section aria-labelledby="meetings-calendar" className="min-w-0">
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <SectionHeading id="meetings-calendar" icon={<CalendarIcon />} className="mr-2">Calendar</SectionHeading>
+        <Button variant="secondary" onClick={() => go({ date: today })}>Today</Button>
+        <div className="flex">
+          <Button variant="ghost" aria-label={`Previous ${view}`} className="px-1.5!" onClick={() => go({ date: stepDate(view, date, -1) })}><StepIcon direction="previous" /></Button>
+          <Button variant="ghost" aria-label={`Next ${view}`} className="px-1.5!" onClick={() => go({ date: stepDate(view, date, 1) })}><StepIcon direction="next" /></Button>
+        </div>
+        <p className="min-w-0 flex-1 text-base font-semibold" aria-live="polite">{title}</p>
+        <Checkbox className="sm:mr-2" label="Hide cancelled" checked={hideCancelled} onChange={(event) => setHideCancelled(event.target.checked)} />
+        <div className="w-full sm:w-auto">
+          <SegmentedControl label="Calendar view" size="md" optionClassName="flex-1 sm:flex-none" value={view} onChange={(option) => go({ view: option })}
+            options={CALENDAR_VIEWS.map((option) => ({ value: option, label: capitalize(option) }))} />
+        </div>
+      </div>
+      <Alert visible={!!meetings.error} className="mb-3" title="Could not load meetings">{schedulingError(meetings.error)}</Alert>
+      {view === 'month'
+        ? <MonthGrid days={days} month={date.slice(0, 7)} today={today} byDay={byDay} timeZone={timeZone} label={meetingLabel} detail={meetingOutcome}
+          onDay={(day) => go({ view: 'day', date: day })} onMeeting={onOpen} />
+        : <TimeGrid days={days} today={today} byDay={byDay} timeZone={timeZone} now={now} label={meetingLabel} detail={meetingOutcome}
+          onDay={(day) => go({ view: 'day', date: day })} onMeeting={onOpen} />}
+      {meetings.isFetching && !meetings.data ? <p role="status" className="sr-only">Loading meetings</p> : null}
+    </section>
+  );
+}
+
+/** Repeating patterns (each with its coach and next meeting), then one-off meetings coming up. */
+function YourSchedule({ clientId, timeZone, now, onOpen }: { clientId: string | undefined; timeZone: string; now: number; onOpen: (meeting: Meeting) => void }) {
+  const today = todayIn(timeZone);
+  const schedules = useMySchedules(clientId, today);
+  const meetings = useNextMeeting(now);
+  const upcoming = (meetings.data ?? []).filter((m) => m.status === 'scheduled' && Date.parse(m.startsAt) + m.durationMinutes * 60_000 > now);
+  const oneOffs = upcoming.filter((m) => !m.scheduleId);
+  return (
+    <section aria-labelledby="meetings-schedule" className="min-w-0">
+      <SectionHeading id="meetings-schedule" icon={<HistoryIcon />} className="mb-3">Your schedule</SectionHeading>
+      <div className="grid gap-x-8 gap-y-6 lg:grid-cols-2">
+        <div className="min-w-0">
+          <h3 className="mb-2 text-sm font-medium text-muted">Repeating</h3>
+          {schedules.isPending ? <LoadingRegion label="Loading repeating meetings"><Skeleton className="h-24" /></LoadingRegion> : null}
+          <Alert visible={!!schedules.error} title="Could not load repeating meetings">{schedulingError(schedules.error)}</Alert>
+          {schedules.data && !schedules.data.length ? <p className="text-sm text-muted">No repeating meetings. Your coach sets these up.</p> : null}
+          {schedules.data?.length ? (
+            <ul className="grid gap-3">
+              {schedules.data.map((schedule) => {
+                const next = upcoming.find((m) => m.scheduleId === schedule.id);
+                return <PatternCard key={schedule.id} schedule={schedule} next={next} coach={next?.coachName ?? null} today={today} viewerZone={timeZone} onOpen={onOpen} />;
+              })}
+            </ul>
+          ) : null}
+        </div>
+        <div className="min-w-0">
+          <h3 className="mb-2 text-sm font-medium text-muted">One-off</h3>
+          {meetings.data && !oneOffs.length ? <p className="text-sm text-muted">No one-off meetings in the next 60 days.</p> : null}
+          {oneOffs.length ? <ul className="-my-2">{oneOffs.map((m) => <MeetingRow key={m.id} meeting={m} timeZone={timeZone} client onOpen={() => onOpen(m)} />)}</ul> : null}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function PatternCard({ schedule, next, coach, today, viewerZone, onOpen }: {
+  schedule: MySchedule; next: Meeting | undefined; coach: string | null; today: string; viewerZone: string; onOpen: (meeting: Meeting) => void;
+}) {
+  const description = describePattern(schedule);
+  const thisWeek = schedule.cycleWeeks > 1 ? cycleWeekOf(today, schedule.anchorOn, schedule.cycleWeeks) : null;
+  return (
+    <li className="flex items-start gap-3 rounded-card border border-line bg-ink p-3.5">
+      <span aria-hidden className="pt-0.5 text-gold-fg">↻</span>
+      <div className="min-w-0 flex-1 text-sm">
+        <p className="font-semibold">{meetingLabel(schedule)}</p>
+        <p className="mt-0.5"><FadedDurations text={description.summary} />{thisWeek ? <span className="text-muted"> · this is week {thisWeek}</span> : null}</p>
+        {description.weeks.map((week) => <p key={week} className="text-muted"><FadedDurations text={week} /></p>)}
+        {schedule.timezone !== viewerZone ? <p className="text-xs text-muted">Times in {zoneLabel(schedule.timezone)}</p> : null}
+        <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+          {schedule.services.map((service) => <Badge key={service} tone={SERVICE_TONES[service]}>{SERVICE_SHORT_LABELS[service]}</Badge>)}
+          <span>
+            {[coach ? `With ${coach}` : '', schedule.startsOn > today ? `Starts ${formatDate(schedule.startsOn)}` : `Since ${formatDate(schedule.startsOn)}`,
+              schedule.endsOn ? `until ${formatDate(schedule.endsOn)}` : ''].filter(Boolean).join(' · ')}
+          </span>
+        </p>
+        {next ? (
+          <button type="button" onClick={() => onOpen(next)} className="mt-2 text-xs text-gold-fg underline-offset-2 hover:underline">
+            Next: {sessionMoment(next.startsAt, viewerZone)}
+          </button>
+        ) : null}
+      </div>
+    </li>
   );
 }
 
@@ -94,7 +221,8 @@ function MeetingItem({ meeting, timeZone, now, onSent }: { meeting: Meeting; tim
   const cancelled = meeting.status === 'cancelled' || meeting.status === 'late_cancelled';
   const pending = meeting.request?.status === 'pending' ? meeting.request : null;
   const start = Date.parse(meeting.startsAt);
-  const live = !cancelled && start <= now;
+  const ended = start + meeting.durationMinutes * 60_000 <= now;
+  const live = !cancelled && !ended && start <= now;
   const wait = countdown(now, start);
   const coach = meeting.coachName ?? 'Your coach';
   const photo = useCoachPhoto(meeting.coachAvatarPath);
@@ -112,10 +240,13 @@ function MeetingItem({ meeting, timeZone, now, onSent }: { meeting: Meeting; tim
             {!cancelled && !live && wait ? <span className="text-sm text-muted">In {wait.split(', ')[0]}</span> : null}
             {meeting.status === 'cancelled' ? <Badge>Cancelled</Badge> : null}
             {meeting.status === 'late_cancelled' ? <Badge tone="danger">Late cancellation</Badge> : null}
+            {meeting.status === 'completed' ? <Badge tone="success">Attended</Badge> : null}
+            {meeting.status === 'no_show' ? <Badge tone="danger">Missed</Badge> : null}
+            {meeting.status === 'scheduled' && ended ? <Badge>Past</Badge> : null}
             {pending ? <Badge tone="gold">{pending.kind === 'cancel' ? 'Cancellation requested' : 'Reschedule requested'}</Badge> : null}
           </p>
         </div>
-        {!cancelled ? (
+        {!cancelled && !ended ? (
           <div className="-mr-3 ml-auto flex flex-wrap items-center justify-end gap-1">
             {meeting.meetingUrl && meeting.status === 'scheduled' ? <JoinCall meeting={meeting} now={now} /> : null}
             <ChangeButtons meeting={meeting} now={now} onChange={change.change} />
@@ -129,7 +260,7 @@ function MeetingItem({ meeting, timeZone, now, onSent }: { meeting: Meeting; tim
         {meeting.title && meeting.services.length ? <Fact label="Topic">{topicLabel(meeting.services)}</Fact> : null}
         <Fact label="Length">{meeting.durationMinutes} min</Fact>
         <Fact label="Repeats">{meeting.scheduleId ? '↻ Repeating' : 'One-off'}</Fact>
-        {!cancelled && !meeting.meetingUrl ? <Fact label="Call link">Your coach will share it.</Fact> : null}
+        {!cancelled && !ended && !meeting.meetingUrl ? <Fact label="Call link">Your coach will share it.</Fact> : null}
         {programs.length ? (
           <Fact label={programs.length === 1 ? 'Program' : 'Programs'} wide={programs.length > 1}>
             {/* Each program in its own box: the service's icon, then the name. */}
@@ -144,6 +275,9 @@ function MeetingItem({ meeting, timeZone, now, onSent }: { meeting: Meeting; tim
               ))}
             </span>
           </Fact>
+        ) : null}
+        {meeting.sharedNotes?.trim() ? (
+          <Fact label="Notes from your coach" wide><span className="block whitespace-pre-wrap">{meeting.sharedNotes.trim()}</span></Fact>
         ) : null}
         {pending && !cancelled ? (
           <Fact label="Your request" wide>

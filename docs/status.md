@@ -887,3 +887,8 @@ Decision 0055, "Owner follow-ups".
 - **Verification.** `pnpm verify` passes (503 tests). No browser checks.
 - Owner redesign the same day (one round of screenshots, approved): the Mesocycle dashboard's top is one box (Next workout beside Program week, This week and Sets this week); **Week by week** (renamed from Your program) draws each week as one bar of day segments, with wider gaps; Sets per muscle shows the 6 most worked muscles with **Show all** in a dialog. Home's This week gains a bar per part of the plan, the Training card shows the week's days as one bar, and the calories ring is smaller. Help updated.
 - Second owner pass: Mesocycle's top is Next workout (with the workout's first 5 exercises beside it from `lg`), then three compact tiles in their own row, each with its own picture: a ring (Program week), day squares (This week) and six weekly columns with a red/green change label (Sets this week). **Week by week** is now one timeline of every workout, grouped by week, with "You are here". `pnpm verify` passes (506 tests). No browser checks.
+
+## Client Meetings page (2026-12-04, branch `client-home-widgets`)
+
+- Decision 0076. Next meeting beside After that (the next 5), a read-only calendar of past and upcoming meetings (Month, Week, Day) built on the coach's grids (now shared in `CalendarGrids.tsx`), then Your schedule: repeating patterns and one-off meetings. Every meeting opens its details; past ones show attendance and shared notes. No migration; 3 new pgTAP checks that clients read their own patterns but not pattern notes. Help updated.
+- **Verification.** `pnpm verify` passes (506 tests). `026_meetings.test.sql` passes (41). No browser checks.

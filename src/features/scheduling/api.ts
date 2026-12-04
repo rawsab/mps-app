@@ -201,6 +201,34 @@ export function useAllPastMeetings(clientId: string | undefined) {
   });
 }
 
+const MyScheduleSchema = z.object({
+  id: z.string(), cycle_weeks: z.number().int(), anchor_on: z.string(), starts_on: z.string(), ends_on: z.string().nullable(),
+  timezone: z.string(), services: z.array(Service), title: z.string().nullable(),
+  meeting_schedule_slots: z.array(z.object({ cycle_week: z.number().int(), weekday: z.number().int(), start_time: z.string(), duration_minutes: z.number().int() })),
+});
+export type MySchedule = { id: string; cycleWeeks: number; anchorOn: string; startsOn: string; endsOn: string | null; timezone: string; services: z.infer<typeof Service>[]; title: string | null; slots: PatternSlot[] };
+
+/**
+ * The client's repeating patterns that haven't ended (decision 0076), read straight from the tables:
+ * RLS limits them to their own, and the coach's pattern notes live in a staff-only table.
+ */
+export function useMySchedules(clientId: string | undefined, today: string) {
+  return useQuery({
+    queryKey: [...meetingsKey, 'my-schedules', clientId, today],
+    enabled: !!clientId,
+    queryFn: async (): Promise<MySchedule[]> => {
+      const { data, error } = await requireSupabase().from('meeting_schedules')
+        .select('id, cycle_weeks, anchor_on, starts_on, ends_on, timezone, services, title, meeting_schedule_slots(cycle_week, weekday, start_time, duration_minutes)')
+        .eq('client_id', clientId!).or(`ends_on.is.null,ends_on.gte.${today}`).order('starts_on');
+      if (error) throw error;
+      return z.array(MyScheduleSchema).parse(data).map((s) => ({
+        id: s.id, cycleWeeks: s.cycle_weeks, anchorOn: s.anchor_on, startsOn: s.starts_on, endsOn: s.ends_on, timezone: s.timezone, services: s.services, title: s.title,
+        slots: s.meeting_schedule_slots.map((slot) => ({ cycleWeek: slot.cycle_week, weekday: slot.weekday, startTime: slot.start_time.slice(0, 5), durationMinutes: slot.duration_minutes })),
+      }));
+    },
+  });
+}
+
 const NeedsAttendanceSchema =MeetingSchema.pick({ id: true, clientId: true, clientName: true, startsAt: true, durationMinutes: true, services: true });
 export type NeedsAttendance = z.infer<typeof NeedsAttendanceSchema>;
 

@@ -1,0 +1,28 @@
+# 0076 — Client Meetings page: next, after that, calendar, schedule
+
+Date: 2026-12-04 · Status: implemented on branch `client-home-widgets` (owner request), manual UI checks pending · Replaces the day-by-day list from 0050 phase C and 0073
+
+## Layout
+
+1. **Next meeting** (Home's card with the date tile, without "All meetings") beside **After that**: the next 5 scheduled meetings after it, as the PT dashboard's rows (`MeetingRow`, client).
+2. **Calendar**: Month, Week or Day (Month from `sm` up, Day on phones by default), view and date in the URL. Read-only: no click-to-create. Past meetings show too (owner), with their outcome (Attended, Missed, Cancelled, Late cancellation) in the tooltip and the day view; upcoming ones say who they're with. **Hide cancelled** shares the coach's setting key.
+3. **Your schedule** (owner first chose it above the calendar, then below): **Repeating** patterns that haven't ended, each with `describePattern`'s text, "this is week N" for multi-week cycles, services, coach, since/until and a link to its next meeting; **One-off** scheduled meetings in the next 60 days.
+
+Any meeting opens a dialog with the page's meeting details. Scheduled meetings that haven't ended keep Join, Reschedule and Cancel meeting; ended ones show Attended, Missed or Past instead, and the coach's shared notes.
+
+The long list of every meeting by day is gone: the calendar covers browsing, and After that the next few.
+
+## Data
+
+- No migration. Patterns come straight from `meeting_schedules` and `meeting_schedule_slots` (`useMySchedules`): RLS already limits clients to their own, and pattern notes live in the staff-only `meeting_schedule_notes`. Three pgTAP checks in `026_meetings.test.sql` pin that down.
+- The coach's name comes from the pattern's next meeting, since patterns don't store one.
+- The calendar uses `list_meetings` for the visible range (at most 42 days).
+
+## Code
+
+- The month and time grids move from the coach's `MeetingsPage.tsx` into `CalendarGrids.tsx` with `calendarTitle`. They take `label` and `detail` (the client's name and the meeting's name for coaches; the meeting's name and its outcome for clients), and `onCreate` is optional (read-only without it).
+- `FadedDurations` and `SERVICE_TONES` are exported from `MeetingsCard.tsx` for the pattern cards.
+
+## Verification
+
+- `pnpm verify` passes. `026_meetings.test.sql` passes (41). No browser checks.

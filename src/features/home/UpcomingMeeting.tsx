@@ -27,7 +27,11 @@ const JOIN_EARLY_MS = 15 * 60_000;
  * The client's next meeting (decision 0042), with the coach's call link. `service` narrows it to that service's meetings.
  * `dateTile` leads with the date instead of the coach's picture (Home, decision 0074).
  */
-export function UpcomingMeeting({ timeZone, now, service, title = 'Upcoming meeting', dateTile = false }: { timeZone: string; now: number; service?: ServiceKind; title?: string; dateTile?: boolean }) {
+export function UpcomingMeeting({ timeZone, now, service, title = 'Upcoming meeting', dateTile = false, allLink = !service }: {
+  timeZone: string; now: number; service?: ServiceKind; title?: string; dateTile?: boolean;
+  /** "All meetings", to the Meetings page; off on that page and the PT dashboard. */
+  allLink?: boolean;
+}) {
   const meetings = useNextMeeting(now, service);
   const meeting = meetings.next;
   const toast = useMeetingToast();
@@ -38,7 +42,7 @@ export function UpcomingMeeting({ timeZone, now, service, title = 'Upcoming meet
       <div className="mb-3 flex items-center justify-between gap-3">
         <SectionHeading id="home-meeting" icon={<CalendarIcon />}>{title}</SectionHeading>
         {/* Every upcoming meeting, across services (decision 0050, phase C). The PT page lists its own. */}
-        {service ? null : <TextLink to="/meetings" className="-my-3 shrink-0">All meetings</TextLink>}
+        {allLink ? <TextLink to="/meetings" className="-my-3 shrink-0">All meetings</TextLink> : null}
       </div>
       {toast.element}
       <Alert visible={!!outcome && outcome.request.id !== dismissed} tone={outcome?.request.status === 'accepted' ? 'success' : 'note'} className="mb-3"
