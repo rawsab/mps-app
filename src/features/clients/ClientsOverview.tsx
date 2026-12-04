@@ -61,12 +61,12 @@ function ToReviewPanel() {
           <div className="min-w-0">
             {count > 0 ? (
               <Link to="/coach/reviews?filter=unread" className="group block rounded-inner">
-                <span className="block text-6xl font-medium leading-none tracking-[-0.065em] wrap-anywhere tabular-nums @4xl:text-7xl">{count.toLocaleString()}</span>
+                <span className="block text-6xl font-medium leading-none tracking-[-0.085em] wrap-anywhere tabular-nums @4xl:text-7xl">{count.toLocaleString()}</span>
                 <span className="link mt-1.5 inline-block text-sm text-muted">Unread activity</span>
               </Link>
             ) : (
               <div>
-                <p className="text-6xl font-medium leading-none tracking-[-0.065em] tabular-nums @4xl:text-7xl">0</p>
+                <p className="text-6xl font-medium leading-none tracking-[-0.085em] tabular-nums @4xl:text-7xl">0</p>
                 <p className="mt-1.5 text-sm text-muted">Unread activity</p>
               </div>
             )}
@@ -175,7 +175,7 @@ export function ClientsOverview({ rows, canInvite, timeZone }: { rows: ClientRow
           </Panel>
           <Panel padding="sm">
             <h3 className="text-sm font-semibold">New this month</h3>
-            <p className="mt-2 text-4xl font-medium leading-none tracking-tight tabular-nums">{additions.count.toLocaleString()}</p>
+            <p className="mt-2 text-4xl font-medium leading-none tracking-[-0.06em] tabular-nums">{additions.count.toLocaleString()}</p>
             <p className="mt-1.5 text-xs text-muted">{additions.label}</p>
           </Panel>
           <Panel className={WIDE_CARD}><UpcomingSessionsPanel /></Panel>

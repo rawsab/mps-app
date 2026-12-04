@@ -958,3 +958,4 @@ Decision 0055, "Owner follow-ups".
 - Both overview rows use the same four-column grid on wide screens. A seven-day Client activity chart is proposed for the New this month slot.
 - The To review preview uses tighter rows and borderless labels tinted with their text color.
 - The To review card returned to a warm tint with lower saturation.
+- The large numbers in the Clients overview use tighter letter spacing.
