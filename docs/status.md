@@ -919,3 +919,8 @@ Decision 0055, "Owner follow-ups".
 
 - Decision 0081, migration 00067. **Dated notes** on a nutrition program, newest first, shared with the client once published (an assumption for Matt to confirm). Help updated. API test files now run serially to stop a race on client A.
 - **Verification.** `pnpm verify` passes. pgTAP `050` (14) passes. `pnpm test:api` passes (27). No browser checks.
+
+## Restore a program from its file (2026-12-04)
+
+- Decision 0082, migration 00068. **+ New → From a program file (.json)…** on the client's page makes a new draft from a downloaded program file (fresh ids, dates kept). `create_program_with_draft` creates the program and its draft in one transaction. Help updated.
+- **Verification.** `pnpm verify` passes (524 tests). pgTAP `051` (7) passes. `pnpm test:api` passes (27). No browser checks.

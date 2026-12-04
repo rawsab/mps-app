@@ -412,13 +412,14 @@ function placeAt(draft: ProgramDraft, container: Path, index: number | undefined
 
 /**
  * A whole program copied for a new program (decision 0061), with fresh ids throughout as Duplicate
- * gives one week. Exercises keep `logicalKey`; week and day dates are cleared for the new slot.
+ * gives one week. Exercises keep `logicalKey`; week and day dates are cleared for the new slot
+ * unless `keepDates` (a program restored from its file, decision 0082).
  */
-export function copyProgramDraft(draft: ProgramDraft, newId: () => string = defaultNewId): ProgramDraft {
+export function copyProgramDraft(draft: ProgramDraft, newId: () => string = defaultNewId, { keepDates = false } = {}): ProgramDraft {
   return {
     ...draft,
     sharedSections: draft.sharedSections.map((value) => copyWithFreshIds({ kind: 'section', value }, newId).value as Section),
-    weeks: draft.weeks.map((value) => copyWithFreshIds({ kind: 'week', value }, newId).value as ProgramWeek),
+    weeks: draft.weeks.map((value) => copyWithFreshIds({ kind: 'week', value }, newId, keepDates).value as ProgramWeek),
     resources: draft.resources.map((value) => copyWithFreshIds({ kind: 'resource', value }, newId).value as ResourceNode),
   };
 }
@@ -428,7 +429,7 @@ export function copyProgramDraft(draft: ProgramDraft, newId: () => string = defa
  * Groups inside the copy get new group ids so they don't merge with the original's; a single
  * duplicated exercise stays in its group. Dates are cleared because the copy is a different slot.
  */
-function copyWithFreshIds(node: DraftNode, newId: () => string): DraftNode {
+function copyWithFreshIds(node: DraftNode, newId: () => string, keepDates = false): DraftNode {
   const groups = new Map<string, string>();
   const regroup = (groupId: string | null) => {
     if (groupId === null || node.kind === 'exercise') return groupId;
@@ -442,10 +443,10 @@ function copyWithFreshIds(node: DraftNode, newId: () => string): DraftNode {
     alternatives: e.alternatives.map((a) => ({ ...a, id: newId() })),
   });
   const section = (s: Section): Section => ({ ...s, id: newId(), exercises: s.exercises.map(exercise) });
-  const day = (d: WorkoutDay): WorkoutDay => ({ ...d, id: newId(), scheduledDate: null, sections: d.sections.map(section) });
+  const day = (d: WorkoutDay): WorkoutDay => ({ ...d, id: newId(), scheduledDate: keepDates ? d.scheduledDate : null, sections: d.sections.map(section) });
   switch (node.kind) {
     case 'week':
-      return { kind: 'week', value: { ...node.value, id: newId(), startDate: null, days: node.value.days.map(day) } };
+      return { kind: 'week', value: { ...node.value, id: newId(), startDate: keepDates ? node.value.startDate : null, days: node.value.days.map(day) } };
     case 'day':
       return { kind: 'day', value: day(node.value) };
     case 'section':

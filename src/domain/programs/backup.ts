@@ -1,5 +1,6 @@
 import type { XlsxSheet } from '@/lib/xlsx';
-import type { ProgramDraft } from './contract';
+import { copyProgramDraft } from './commands';
+import { ProgramDraft, type ServiceKind } from './contract';
 import { cellText, gridColumns, gridRows, type GridRow } from './grid';
 import { dayFocus, dayName, weekTitle } from './labels';
 
@@ -51,4 +52,35 @@ export function backupFileName(clientName: string, draft: Pick<ProgramDraft, 'ti
   const title = draft.title.trim() || (draft.service === 'mesocycle' ? 'Untitled program style' : 'Untitled program');
   const name = [clientName.trim(), title].filter(Boolean).join(' - ');
   return `${name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120)}.${extension}`;
+}
+
+/** Larger than any real program file; a bigger file is something else. */
+export const PROGRAM_FILE_MAX_BYTES = 5 * 1024 * 1024;
+
+export type RestoredProgram =
+  | { ok: true; draft: ProgramDraft; service: Exclude<ServiceKind, 'nutrition'> }
+  | { ok: false; message: string };
+
+/**
+ * Reads a program file (.json) written by Download program file (decision 0062) into a new draft
+ * (decision 0082). The document goes through `ProgramDraft.parse`, so files from older versions
+ * load as the editor would load them, and gets fresh ids, keeping its dates, so it never collides
+ * with the program it came from.
+ */
+export function restoreProgramFile(text: string, newId?: () => string): RestoredProgram {
+  let json: unknown;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    return { ok: false, message: 'This file isn’t a program file. Choose a .json file saved with Download program file.' };
+  }
+  const parsed = ProgramDraft.safeParse(json);
+  if (!parsed.success) {
+    const version = (json as { schemaVersion?: unknown } | null)?.schemaVersion;
+    return { ok: false, message: typeof version === 'number' && version !== 1
+      ? 'This program file is from a newer version of the app and can’t be opened here.'
+      : 'This file isn’t a program file, or it has been changed. Choose a .json file saved with Download program file.' };
+  }
+  if (parsed.data.service === 'nutrition') return { ok: false, message: 'Nutritional programs can’t be restored from a file.' };
+  return { ok: true, draft: copyProgramDraft(parsed.data, newId, { keepDates: true }), service: parsed.data.service };
 }

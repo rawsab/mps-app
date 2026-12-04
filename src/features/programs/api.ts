@@ -124,6 +124,19 @@ export function useCreateProgram() {
   });
 }
 
+/** A new draft program holding a restored program file's document, in one transaction (decision 0082). */
+export function useCreateProgramWithDraft() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ enrollmentId, draft }: { enrollmentId: string; draft: ProgramDraft }) => {
+      const { data, error } = await requireSupabase().rpc('create_program_with_draft', { p_enrollment_id: enrollmentId, p_draft: draft });
+      if (error) throw rpcError(error);
+      return data as string;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['programs'] }),
+  });
+}
+
 /** The working draft, or the published revision to start one from (decision 0005). */
 export type DraftSnapshot = {
   revisionNumber: number | null;
