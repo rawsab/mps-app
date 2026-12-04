@@ -56,7 +56,7 @@ export function ProgramTimeline({ weeks, dayPath }: { weeks: MapWeek[]; dayPath:
               style={{ flex: `${Math.max(week.days.length, 1)} 1 0`, minWidth: Math.max(week.days.length * (MIN_SEGMENT_PX + 4), MIN_LABEL_PX) + 24 }}>
               <div className="relative">
                 {here ? (
-                  <span aria-hidden className={`absolute bottom-full mb-1 flex flex-col whitespace-nowrap text-xs ${markerAlign((here.dayIndex + 0.5) / week.days.length)}`}
+                  <span aria-hidden className={`absolute bottom-full mb-3 flex flex-col whitespace-nowrap text-xs ${markerAlign((here.dayIndex + 0.5) / week.days.length)}`}
                     style={{ left: `${((here.dayIndex + 0.5) / week.days.length) * 100}%` }}>
                     <span><span className="font-medium text-gold-fg">You are here</span><span className="text-muted"> · {here.label}</span></span>
                   </span>
@@ -71,7 +71,7 @@ export function ProgramTimeline({ weeks, dayPath }: { weeks: MapWeek[]; dayPath:
                       <Link to={dayPath(week.id, day.id)} aria-label={`${week.title} · ${day.label}: ${DAY_STATE_LABELS[day.state]}${here?.dayIndex === d ? ' (you are here)' : ''}`}
                         className="group block rounded-[4px] py-1.5">
                         <span className={`relative block h-4 rounded-[4px] transition-[filter] group-hover:brightness-125 ${DAY_SEGMENT_STYLES[day.state]}`}>
-                          {here?.dayIndex === d ? <span aria-hidden className="absolute -top-2 left-1/2 size-0 -translate-x-1/2 border-x-4 border-t-[5px] border-x-transparent border-t-gold" /> : null}
+                          {here?.dayIndex === d ? <span aria-hidden className="absolute -top-3.5 left-1/2 size-0 -translate-x-1/2 border-x-4 border-t-[5px] border-x-transparent border-t-gold" /> : null}
                         </span>
                       </Link>
                     </li>
