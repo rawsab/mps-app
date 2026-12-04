@@ -110,32 +110,24 @@ function weekLabelFor(sheet: Sheet, row: number): Cell | undefined {
 }
 
 /**
- * Recovers RIR from a cell. The cell sits under an RIR heading, so a date there is a range that
- * spreadsheet software converted ("1-2" became 2 January): it is read back as month-day and listed
- * as a note in Review (owner request, 2026-12-04, decision 0083). A date that can't be a sensible
- * range (12-25, 3-1) still needs a choice.
+ * Recovers RIR from a cell. The cell sits under an RIR heading, so a date there is always a range
+ * that spreadsheet software converted ("1-2" became 2 January): it is read back as month-day, low
+ * number first, without asking (owner request, 2026-12-04, decision 0083).
  */
 function readRir(cell: Cell, wb: Workbook, acc: ImportAccumulator, exerciseName: string, exerciseId: string): NumericRange | null {
   const id = cellId(cell);
   const target = { exerciseId, column: 'rir' as const };
   if (cell.isDate) {
-    const iso = serialToIsoDate(Number(cell.value), wb.date1904);
-    const [, mo, d] = (iso ?? '').split('-').map(Number);
-    const plausible = mo !== undefined && d !== undefined && mo <= d && d <= RIR_REVIEW_CEILING;
-    if (plausible) {
+    const [, mo, d] = (serialToIsoDate(Number(cell.value), wb.date1904) ?? '').split('-').map(Number);
+    if (mo !== undefined && d !== undefined && Number.isFinite(mo) && Number.isFinite(d)) {
+      const range = { min: Math.min(mo, d), max: Math.max(mo, d) };
       acc.map(id, 'prescription', 'target.rir');
-      acc.issue('RIR_DATE_CONVERTED', 'info',
-        `RIR for "${exerciseName}" was stored as a date (shown as "${cell.displayText ?? iso}") and was read as the range ${mo}-${d}.`, [id], null, target);
-      return { min: mo, max: d };
+      if (range.max > RIR_REVIEW_CEILING) {
+        acc.issue('RANGE_UNRECOGNIZED', 'warning', `RIR ${range.min}-${range.max} for "${exerciseName}" is unusually high.`, [id], null, target);
+      }
+      return range;
     }
-    acc.issue(
-      'RIR_DATE_CONVERTED',
-      'blocking',
-      `RIR for "${exerciseName}" is stored as a date (serial ${cell.value}, shown as "${cell.displayText ?? iso}") that doesn't read as an RIR range.`,
-      [id],
-      null,
-      target,
-    );
+    acc.issue('RANGE_UNRECOGNIZED', 'blocking', `RIR for "${exerciseName}" is stored as a date that can't be read.`, [id], null, target);
     acc.setRole(id, 'prescription');
     return null;
   }

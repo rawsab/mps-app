@@ -56,7 +56,7 @@ describe('importing a program over HTTP', () => {
     const batchId = created.data as string;
     expect((await client.from('import_batches').select('id').eq('id', batchId)).data).toEqual([]);
 
-    expect(result.issues.find((i) => i.code === 'RIR_DATE_CONVERTED')!.severity).toBe('info');
+    expect(result.issues.some((i) => i.code === 'RIR_DATE_CONVERTED')).toBe(false);
     const review = { ...defaultReview(result), title: 'Imported legs' };
     expect((await coach.rpc('save_import_review', { p_batch_id: batchId, p_expected_version: 1, p_review: review })).data).toBe(2);
 

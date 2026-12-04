@@ -26,11 +26,10 @@ describe('mesocycle profile (synthetic fixtures)', () => {
     const [legPress, hack, curl] = exercisesOf(r);
     expect(legPress!.prescription.targets[0]!.rir).toEqual({ min: 2, max: 2 });
     expect(curl!.prescription.targets[0]!.rir).toEqual({ min: 1, max: 2 });
-    // Under an RIR heading, a date is a converted range: read back as 1-2 and noted for Review.
+    // Under an RIR heading, a date is always a converted range: read back as 1-2 without asking.
     expect(hack!.prescription.targets[0]!.rir).toEqual({ min: 1, max: 2 });
-    const rirIssue = r.issues.find((i) => i.code === 'RIR_DATE_CONVERTED')!;
-    expect(rirIssue).toMatchObject({ severity: 'info', proposal: null });
-    expect(rirIssue.message).toContain('range 1-2');
+    expect(r.issues.some((i) => i.code === 'RIR_DATE_CONVERTED')).toBe(false);
+    expect(r.sourceItems.find((i) => i.id === 'Week 1!C10')!.disposition).toMatchObject({ status: 'mapped' });
     expect(r.sourceItems.find((i) => i.id === 'Week 1!C10')!.displayText).toBe('1-2');
 
     // Logged weights/reps are history, not future targets (FR-15).
@@ -44,7 +43,7 @@ describe('mesocycle profile (synthetic fixtures)', () => {
     expect(hackSets[1]).toMatchObject({ annotations: ['ds'], effort: { kind: 'reps', reps: { min: 8.5, max: 8.5 } } });
     expect(session.exercises.find((e) => e.exerciseName === 'Leg Curl')!.sets[0]!.status).toBe('skipped');
 
-    expect(issueCodes(r)).toEqual(expect.arrayContaining(['RIR_DATE_CONVERTED', 'LOAD_ANNOTATION', 'LOAD_UNIT_UNKNOWN', 'HISTORY_DATE_REQUIRED']));
+    expect(issueCodes(r)).toEqual(expect.arrayContaining(['LOAD_ANNOTATION', 'LOAD_UNIT_UNKNOWN', 'HISTORY_DATE_REQUIRED']));
     expect(canCommit(r)).toBe(false);
   });
 
@@ -98,17 +97,18 @@ describe('mesocycle profile (synthetic fixtures)', () => {
   it('decodes the 1904 date system', async () => {
     const rows = [{ name: 'Leg Press', rir: { n: 44562, style: 'date' } as XCell, sets: [[1, 1]] as [string | number, string | number][] }];
     const r = await importFile(buildXlsx([{ name: 'W', cells: mesocycleDay({ originRow: 3, title: 'Day 1', rows }) }], { date1904: true }), 'mac.xlsx');
-    expect(r.issues.find((i) => i.code === 'RIR_DATE_CONVERTED')!.message).toContain('range 1-2');
     expect(r.program!.weeks[0]!.days[0]!.sections[0]!.exercises[0]!.prescription.targets[0]!.rir).toEqual({ min: 1, max: 2 });
   });
 });
 
 describe('RIR stored as a date', () => {
-  it('still asks when the date cannot be an RIR range', async () => {
-    const rows = [{ name: 'Leg Press', rir: { n: 46381, style: 'date' } as XCell, sets: [[1, 1]] as [string | number, string | number][] }]; // 25 December
+  it('reads any date in the RIR column as a range, low number first', async () => {
+    const rows = [
+      { name: 'Leg Press', rir: { n: 46084, style: 'date' } as XCell, sets: [[1, 1]] as [string | number, string | number][] }, // 3 March → 3-3
+      { name: 'Leg Curl', rir: { n: 46082, style: 'date' } as XCell, sets: [[1, 1]] as [string | number, string | number][] }, // 1 March → 1-3
+    ];
     const r = await importFile(buildXlsx([{ name: 'W', cells: mesocycleDay({ originRow: 3, title: 'Day 1', rows }) }]), 'odd.xlsx');
-    const issue = r.issues.find((i) => i.code === 'RIR_DATE_CONVERTED')!;
-    expect(issue.severity).toBe('blocking');
-    expect(exercisesOf(r)[0]!.prescription.targets[0]!.rir).toBeNull();
+    expect(exercisesOf(r).map((e) => e.prescription.targets[0]!.rir)).toEqual([{ min: 3, max: 3 }, { min: 1, max: 3 }]);
+    expect(r.issues.filter((i) => i.severity === 'blocking' && i.message.includes('RIR'))).toEqual([]);
   });
 });
