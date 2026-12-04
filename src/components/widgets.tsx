@@ -6,8 +6,9 @@ import { SectionTitle } from './ui';
 // Home widgets (decision 0074): a stat card and the small marks drawn inside one.
 
 /**
- * A boxed headline number with its caption, like a Panel. With `to`, the heading row links on (with a
- * chevron). `children` sits beside the number from `sm` up when `aside`, else below it.
+ * A boxed headline number with its caption, like a Panel. With `to`, the whole card is one link (named
+ * by its title) with a chevron in the heading row. `children` sits beside the number from `sm` up when
+ * `aside`, else below it.
  */
 export function StatCard({ id, icon, title, to, value, unit, caption, aside = false, children, className = '' }: {
   id: string; icon: ReactNode; title: string; to?: string;
@@ -15,24 +16,27 @@ export function StatCard({ id, icon, title, to, value, unit, caption, aside = fa
   value: ReactNode; unit?: ReactNode; caption?: ReactNode; aside?: boolean; children?: ReactNode; className?: string;
 }) {
   const heading = <h2 id={id} className="flex min-w-0 items-center gap-2 text-base font-semibold"><SectionTitle icon={icon}>{title}</SectionTitle></h2>;
-  return (
-    <section aria-labelledby={id} className={`flex min-w-0 flex-col rounded-card border border-line bg-surface/50 p-4 sm:p-5 ${className}`}>
-      {to ? (
-        <Link to={to} className="group -mx-2 -mt-2 mb-1 flex min-h-11 items-center justify-between gap-2 rounded-card px-2 hover:bg-surface-raised">
-          {heading}<span aria-hidden className="text-muted group-hover:text-text"><StepIcon direction="next" /></span>
-        </Link>
-      ) : <div className="mb-2 flex min-h-7 items-center">{heading}</div>}
-      <div className={`flex flex-1 gap-4 ${aside ? 'flex-wrap items-center justify-between' : 'flex-col'}`}>
-        <div className="min-w-0">
-          <p className="text-3xl font-semibold leading-tight tabular-nums">
-            {value ?? '—'}{unit ? <span className="ml-1 text-base font-medium text-muted">{unit}</span> : null}
-          </p>
-          {caption ? <p className="mt-0.5 text-sm text-muted">{caption}</p> : null}
-        </div>
-        {children ? <div className={aside ? 'shrink-0' : 'mt-auto'}>{children}</div> : null}
+  const box = `flex min-w-0 flex-col rounded-card border border-line bg-surface/50 p-4 sm:p-5 ${className}`;
+  const body = <>
+    <div className="mb-2 flex min-h-7 items-center justify-between gap-2">
+      {heading}{to ? <span aria-hidden className="text-muted transition-colors group-hover:text-text"><StepIcon direction="next" /></span> : null}
+    </div>
+    <div className={`flex flex-1 gap-4 ${aside ? 'flex-wrap items-center justify-between' : 'flex-col'}`}>
+      <div className="min-w-0">
+        <p className="text-3xl font-semibold leading-tight tabular-nums">
+          {value ?? '—'}{unit ? <span className="ml-1 text-base font-medium text-muted">{unit}</span> : null}
+        </p>
+        {caption ? <p className="mt-0.5 text-sm text-muted">{caption}</p> : null}
       </div>
-    </section>
-  );
+      {children ? <div className={aside ? 'shrink-0' : 'mt-auto'}>{children}</div> : null}
+    </div>
+  </>;
+  if (to) {
+    return (
+      <Link to={to} aria-labelledby={id} className={`group transition-colors hover:border-muted/70 hover:bg-surface-raised ${box}`}>{body}</Link>
+    );
+  }
+  return <section aria-labelledby={id} className={box}>{body}</section>;
 }
 
 /** A thin gold bar for a count against its total. `label` names it for screen readers. */

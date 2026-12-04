@@ -29,6 +29,7 @@ The Progress section (mesocycle bar and the full nutrition chart) is gone from H
 
 ## Stat cards
 
+- With a link, the whole card is the link (owner, 2026-12-04), named by its title, with a chevron by the heading and a hover fill.
 - **Training:** "2 / 4 workouts this week" with a thin bar, then the program title and "Week 3 of 6". Links to the current mesocycle.
 - **Calories:** the average daily calories consumed on this week's dates up to today, over logged days only (missing days are never zero). The ring compares it with the program's **starting** calorie goal, the only goal stored. A per-week goal is an open to-do. Links to Nutrition.
 - **Body weight:** the latest weekly average (3 weigh-ins per week, as in the spreadsheet), the change since the first week shown and a sparkline of up to 8 weeks. The change is in text colour, not green or red, because gaining can be the goal. Links to Progress.
