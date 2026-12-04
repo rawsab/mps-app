@@ -22,6 +22,8 @@ export function DaySegment({ state, className = '' }: { state: MapDayState; clas
 
 /** Narrowest a day can be before the timeline scrolls sideways instead. */
 const MIN_SEGMENT_PX = 6;
+/** Room for "Week 12  6/6" under a week, so labels are never cut off; the track scrolls instead. */
+const MIN_LABEL_PX = 84;
 
 /**
  * The whole program as one track of workouts, grouped by week (decision 0075), with "You are here"
@@ -51,7 +53,7 @@ export function ProgramTimeline({ weeks, dayPath }: { weeks: MapWeek[]; dayPath:
           return (
             // Weeks are split by a divider in a wide gap (owner).
             <li key={week.id} ref={week.current ? currentRef : undefined} className="relative min-w-0 border-l border-line px-3 first:border-l-0 first:pl-0 last:pr-0 sm:px-4"
-              style={{ flex: `${Math.max(week.days.length, 1)} 1 0`, minWidth: week.days.length * (MIN_SEGMENT_PX + 4) + 24 }}>
+              style={{ flex: `${Math.max(week.days.length, 1)} 1 0`, minWidth: Math.max(week.days.length * (MIN_SEGMENT_PX + 4), MIN_LABEL_PX) + 24 }}>
               <div className="relative">
                 {here ? (
                   <span aria-hidden className={`absolute bottom-full mb-1 flex flex-col whitespace-nowrap text-xs ${markerAlign((here.dayIndex + 0.5) / week.days.length)}`}
@@ -79,7 +81,7 @@ export function ProgramTimeline({ weeks, dayPath }: { weeks: MapWeek[]; dayPath:
               {/* On phones a day is too thin to tap, so the whole week opens its first unfinished day. */}
               {opens ? <Link to={dayPath(week.id, opens.id)} aria-hidden tabIndex={-1} className="absolute inset-x-0 top-0 h-7 sm:hidden" /> : null}
               <p className={`mt-1 flex items-baseline justify-between gap-1 whitespace-nowrap text-xs ${week.current ? 'font-semibold text-gold-fg' : 'text-muted'}`}>
-                <span className="truncate">{week.title}</span>
+                <span>{week.title}</span>
                 <span className="tabular-nums">{done}/{week.days.length}</span>
               </p>
             </li>
