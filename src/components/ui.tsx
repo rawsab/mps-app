@@ -71,7 +71,8 @@ export function Card({ children, className = '', padding = 'md', fill = 'surface
  */
 export function Panel({ children, padding = 'md', className = '' }: { children: ReactNode; padding?: 'md' | 'disclosure'; className?: string }) {
   const space = { md: 'p-4 sm:p-5', disclosure: 'px-4 py-1 sm:px-5' }[padding];
-  return <div className={`min-w-0 rounded-card border border-line bg-surface/50 ${space} ${className}`}>{children}</div>;
+  // No border (owner request, 2026-12-04): the full surface fill sets the section apart from the page.
+  return <div className={`min-w-0 rounded-card bg-surface ${space} ${className}`}>{children}</div>;
 }
 
 /** The look shared by every text control: ink fill, gold border and ring on focus. Add height, padding and a border colour. */

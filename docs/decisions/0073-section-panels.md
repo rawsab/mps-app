@@ -3,7 +3,7 @@
 Date: 2026-12-03 · Status: implemented (owner request), manual UI verification pending
 
 - **Goal:** most pages split their sections with thin divider lines (a top rule when stacked, a vertical rule between columns). Sections are hard to tell apart at a glance. Each top-level section now sits in its own box, so the page reads as separate areas.
-- **Component:** `Panel` in `src/components/ui.tsx`. It wraps a whole section, heading included: `surface` fill at 50% (owner feedback), `line` border, `rounded-card`. Panels are spaced with a grid gap (`gap-5`), not divider lines. Padding `md` matches `Card`; `disclosure` suits a collapsible section such as Client settings.
+- **Component:** `Panel` in `src/components/ui.tsx`. It wraps a whole section, heading included: `surface` fill, no border, `rounded-card` (2026-12-04: the owner asked to drop the border; the fill went from 50% to full so the box still stands apart from the page). Panels are spaced with a grid gap (`gap-5`), not divider lines. Padding `md` matches `Card`; `disclosure` suits a collapsible section such as Client settings.
 - **Rules:**
   - Rows inside a panel keep their divider lines (`divide-y`), with no box of their own. This keeps 0009 ("repeated lists use dividers instead of nested cards") and 0048 (Record attendance rows have no surrounding box).
   - No new boxes inside a panel. Existing outlined blocks inside a section (repeating-meeting patterns, the billing summary and statements) are kept for now and reviewed with the owner.
