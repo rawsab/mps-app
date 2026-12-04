@@ -249,7 +249,7 @@ function Editor({ program, clientName }: { program: NonNullable<ReturnType<typeo
           </>}
         </div>
 
-        {duplicating ? <DuplicateProgramDialog clientId={program.client_id} programId={program.id} onClose={() => setDuplicating(false)}
+        {duplicating ? <DuplicateProgramDialog clientId={program.client_id} programId={program.id} service={program.service} onClose={() => setDuplicating(false)}
           title={state.draft.title.trim() || 'Untitled program'} canReplace={!archived && program.current_revision_id !== null} /> : null}
         {reviewing ? <Dialog title="Publish readiness" onClose={() => setReviewing(false)} footer={<Button variant="secondary" onClick={() => setReviewing(false)}>Close review</Button>}>
           <ReadinessPanel problems={reviewProblems} fromServer={state.publishProblems !== null} onNavigate={(path) => {

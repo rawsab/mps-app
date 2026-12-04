@@ -909,3 +909,8 @@ Decision 0055, "Owner follow-ups".
 
 - Decision 0079, migration 00065. A program setting, **Show the client Compact load**, published with the program; the client's Spreadsheet tab then folds Per side, Load mode and Unit into Reps / time and Load. Help updated.
 - **Verification.** `pnpm verify` passes. pgTAP `048` (6) passes. `pnpm test:api` passes (27). No browser checks.
+
+## Copy a program for another client (2026-12-04)
+
+- Decision 0080, migration 00066. The Duplicate dialog's **Copy for** picks another client with the same live service; the copy is a draft on their page. Help updated (program editor, Personal training).
+- **Verification.** `pnpm verify` passes. pgTAP `049` (8) passes. `pnpm test:api` passes (27). No browser checks.

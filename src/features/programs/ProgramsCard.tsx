@@ -161,7 +161,7 @@ export function ProgramList({ clientId, clientName, enrollments, all, programs }
       </ul>
     ) : null}
     {removal ? <RemoveProgramDialog program={removal} onClose={() => setRemoval(null)} /> : null}
-    {duplicating ? <DuplicateProgramDialog clientId={clientId} programId={duplicating.id} title={programTitle(duplicating)} onClose={() => setDuplicating(null)}
+    {duplicating ? <DuplicateProgramDialog clientId={clientId} programId={duplicating.id} service={duplicating.service} title={programTitle(duplicating)} onClose={() => setDuplicating(null)}
       canReplace={!duplicating.archived_at && duplicating.program_revisions.some((r) => r.status === 'published')} /> : null}
     {deleting ? <DeleteArchivedProgramDialog program={deleting} title={programTitle(deleting)} onClose={() => setDeleting(null)} /> : null}
   </>;

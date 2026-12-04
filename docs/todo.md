@@ -7,7 +7,7 @@ Triaged against the code on 2026-12-03. Matt is non-technical: questions back to
 **Already there or partly there (tell Matt, small fix where noted)**
 - [x] (built 2026-12-03, decision 0071) Repeating meetings with no end already work (leave **Ends on** blank), but only the next 12 weeks are generated (`pt_horizon_days`, topped up hourly), so the calendar looks like it stops. Show patterns further ahead.
 - [x] (built 2026-12-03, decision 0070; calendar click and drag kept at 15) 5-minute times: the meeting and pattern dialogs already allow them. Calendar click and drag (`SNAP_MINUTES`) and working hours (`step={900}`) still snap to 15.
-- [ ] Copy a program for another client: duplicate exists for the same client only (0061); Templates is a placeholder.
+- [x] (built 2026-12-04, decision 0080) Copy a program for another client: **Copy for** in the Duplicate dialog. Templates is still a placeholder.
 - [x] (2026-12-04) Google Calendar (0064): seven questions reworded in the "Questions for Matt" doc.
 
 **Sections in panels (decision 0073)**

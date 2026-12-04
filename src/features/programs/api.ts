@@ -244,6 +244,29 @@ export function useDuplicateProgram() {
   });
 }
 
+/**
+ * Copies a training program's latest content into a new draft for another client, on their
+ * enrollment of the same service (decision 0080). The source is untouched. Returns the copy's id.
+ */
+export function useCopyProgramToClient() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ programId, enrollmentId }: { programId: string; enrollmentId: string }) => {
+      const snapshot = await fetchProgramDraft(programId);
+      if (!snapshot.draft) throw new Error('This program has nothing to copy yet.');
+      const { data, error } = await requireSupabase().rpc('copy_program_to_client', {
+        p_program_id: programId, p_enrollment_id: enrollmentId, p_draft: copyProgramDraft(snapshot.draft),
+      });
+      if (error) throw rpcError(error);
+      return data as string;
+    },
+    onSuccess: () => Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['programs'] }),
+      queryClient.invalidateQueries({ queryKey: ['clients'] }),
+    ]),
+  });
+}
+
 /** Unarchives a program whose service is still live (decision 0045). */
 export function useRestoreProgram() {
   const queryClient = useQueryClient();
