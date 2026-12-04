@@ -65,10 +65,10 @@ export function ClientDetailPage() {
   const c = client.data;
 
   return (
-    <div className="@container grid gap-5">
+    <div className="grid gap-5">
       <BackToClients />
       <PageHeader leading={<Avatar url={photo.data} name={c.full_name} className="size-14 sm:size-16" />} title={c.full_name} subtitle={<><span className="break-all">{c.email}</span><SignedIn clientId={c.id} /></>} actions={statusBadge(c.status)} />
-      <div className="grid min-w-0 items-start gap-5 @4xl:grid-cols-[minmax(0,1fr)_23rem] @4xl:gap-6">
+      <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_23rem]">
         <div className="grid min-w-0 gap-5">
           <Panel><ProgramsCard clientId={c.id} clientName={c.full_name} enrollments={c.service_enrollments} /></Panel>
           <Panel><RecentUpdatesCard client={c} /></Panel>
@@ -91,23 +91,23 @@ export function ClientDetailPage() {
 
 function BackToClients() {
   return (
-    <nav aria-label="Breadcrumb">
+    <div>
       <Link to="/coach/clients" className="-my-3 inline-flex min-h-11 items-center gap-1.5 text-sm text-muted hover:text-text">
         <span aria-hidden className="arrow-back">←</span>
         <span>Clients</span>
       </Link>
-    </nav>
+    </div>
   );
 }
 
 /** The page's two columns while the client loads; each section fills in from its own query after. */
 function ClientDetailSkeleton({ back }: { back: ReactNode }) {
   return (
-    <div className="@container grid gap-5">
+    <div className="grid gap-5">
       {back}
       <LoadingRegion label="Loading client" className="grid gap-5">
         <SkeletonHeader avatar subtitle titleWidth="w-56" />
-        <div className="grid min-w-0 items-start gap-5 @4xl:grid-cols-[minmax(0,1fr)_23rem] @4xl:gap-6">
+        <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_23rem]">
           <div className="grid min-w-0 gap-5">
             <Panel>
               <SkeletonText size="lg" width="w-40" className="mb-3" />

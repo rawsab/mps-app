@@ -69,13 +69,10 @@ export function Card({ children, className = '', padding = 'md', fill = 'surface
  * with a grid gap instead of divider lines. Rows inside keep their dividers, with no boxes of their own.
  * `disclosure` is for an AnimatedDisclosure, whose trigger brings its own height.
  */
-export function Panel({ children, padding = 'md', tone = 'default', className = '' }: {
-  children: ReactNode; padding?: 'sm' | 'md' | 'disclosure'; tone?: 'default' | 'featured'; className?: string;
-}) {
-  const space = { sm: 'p-3 sm:p-4', md: 'p-4 sm:p-5', disclosure: 'px-4 py-1 sm:px-5' }[padding];
-  const surface = tone === 'featured' ? 'bg-surface-raised' : 'bg-surface';
+export function Panel({ children, padding = 'md', className = '' }: { children: ReactNode; padding?: 'md' | 'disclosure'; className?: string }) {
+  const space = { md: 'p-4 sm:p-5', disclosure: 'px-4 py-1 sm:px-5' }[padding];
   // No border (owner request, 2026-12-04): the full surface fill sets the section apart from the page.
-  return <div className={`min-w-0 rounded-card ${surface} ${space} ${className}`}>{children}</div>;
+  return <div className={`min-w-0 rounded-card bg-surface ${space} ${className}`}>{children}</div>;
 }
 
 /** The look shared by every text control: ink fill, gold border and ring on focus. Add height, padding and a border colour. */
@@ -233,24 +230,15 @@ export function EmptyState({ title, children, action }: { title: string; childre
   );
 }
 
-export function PageHeader({ title, subtitle, actions, leading, count }: {
-  title: ReactNode; subtitle?: ReactNode; actions?: ReactNode; leading?: ReactNode; count?: { value: number; label: string };
-}) {
+export function PageHeader({ title, subtitle, actions, leading }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode; leading?: ReactNode }) {
   return (
     // min-h-11 matches a header button, so the title doesn't shift when an action hides.
-    <header className="mb-6 flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-3">
-      <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+    <header className="mb-6 flex min-h-11 flex-wrap items-end justify-between gap-3">
+      <div className="flex min-w-0 items-center gap-4">
         {leading}
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-            <h1 className="min-w-0 break-words text-[1.75rem] font-semibold leading-tight tracking-[-0.03em] text-text sm:text-[2rem]">{title}</h1>
-            {count ? (
-              <span className="rounded-full bg-surface-raised px-2 py-0.5 text-xs font-medium tabular-nums text-muted">
-                {count.value.toLocaleString()}<span className="sr-only"> {count.label}</span>
-              </span>
-            ) : null}
-          </div>
-          {subtitle ? <div className="mt-1 text-sm leading-normal text-muted">{subtitle}</div> : null}
+          <h1 className="break-words text-[1.75rem] font-medium leading-tight tracking-[-0.025em] text-text sm:text-[2rem]">{title}</h1>
+          {subtitle ? <p className="mt-1 text-sm text-muted">{subtitle}</p> : null}
         </div>
       </div>
       {actions}

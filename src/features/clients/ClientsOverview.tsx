@@ -28,7 +28,7 @@ type FollowUp = 'notInvited' | 'inviteUnaccepted';
 /** Theme tokens, so each status keeps its color in light and dark mode. Labels name every bar too. */
 const STATUS_BAR_COLORS: Record<ClientStatus, string> = {
   active: 'var(--color-success)',
-  invited: 'var(--color-info)',
+  invited: 'var(--color-gold)',
   pending: 'var(--color-muted)',
   disabled: 'var(--color-danger)',
 };
@@ -56,10 +56,10 @@ const SESSION_TIME = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minut
 const UPCOMING_LIMIT = 3;
 
 /** Half for client activity (decision 0025), half for today's meetings (decisions 0026, 0039). */
-export function ClientsActivityAndMeetings() {
+function ActivityAndSessions() {
   return (
     // mb-3.5 plus the charts' own py-3 makes a 26px gap, as above the Meetings page to-dos.
-    <div className="mt-6 grid min-w-0 gap-4 md:grid-cols-2">
+    <div className="mb-3.5 grid min-w-0 gap-5 md:grid-cols-2">
       <Panel><ToReviewPanel /></Panel>
       <Panel><UpcomingSessionsPanel /></Panel>
     </div>
@@ -75,7 +75,7 @@ function ToReviewPanel() {
   return (
     <section aria-labelledby="clients-to-review" className="min-w-0">
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="clients-to-review" className="text-sm font-semibold text-text">
+        <h2 id="clients-to-review" className="text-xs font-medium text-muted">
           To review
           {count > 0 ? <Link to="/coach/reviews?filter=unread" className="ml-2 text-gold-fg"><span className="link">{count} unread</span></Link> : null}
         </h2>
@@ -105,7 +105,7 @@ function UpcomingSessionsPanel() {
   return (
     <section aria-labelledby="clients-upcoming" className="min-w-0">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <h2 id="clients-upcoming" className="text-sm font-semibold text-text">Upcoming today</h2>
+        <h2 id="clients-upcoming" className="text-xs font-medium text-muted">Upcoming today</h2>
         <TextLink to="/coach/meetings" className="-my-3">View calendar</TextLink>
       </div>
       {meetings.isPending ? <LoadingRegion label="Loading meetings"><MeetingRowsSkeleton count={UPCOMING_LIMIT} dayColumn={false} /></LoadingRegion> : null}
@@ -148,21 +148,26 @@ export function ClientsOverview({ rows, canInvite }: { rows: ClientRow[]; canInv
   const [open, setOpen] = useState<{ kind: FollowUp; ids: string[] } | null>(null);
 
   return (
-    <div className="mb-5 grid gap-3 @sm:grid-cols-[minmax(0,5fr)_minmax(0,4fr)] @4xl:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_minmax(0,4fr)]">
-      <OverviewPanel title="Status" featured>
-        <ColumnChart total={overview.total} items={ALL_STATUSES.map((s) => ({ label: STATUS_LABELS[s], count: overview.statuses[s], color: STATUS_BAR_COLORS[s], badge: statusBadge(s) }))} />
-      </OverviewPanel>
+    <>
+    <ActivityAndSessions />
+    <div className="mb-5 grid grid-cols-[3fr_4fr] gap-x-4 gap-y-3 sm:grid-cols-[auto_auto] sm:justify-start sm:gap-x-9 lg:justify-stretch lg:grid-cols-[3fr_4fr_minmax(16rem,3fr)]">
       <OverviewPanel title="Services">
         <ColumnChart total={overview.total} items={SERVICES.map((s) => ({ label: SERVICE_SHORT_LABELS[s], count: overview.services[s] }))} />
       </OverviewPanel>
-      <OverviewPanel title="Follow up" id="clients-follow-up" className="@sm:col-span-2 @4xl:col-span-1">
+      <OverviewPanel title="Status">
+        <ColumnChart total={overview.total} items={ALL_STATUSES.map((s) => ({ label: STATUS_LABELS[s], count: overview.statuses[s], color: STATUS_BAR_COLORS[s], badge: statusBadge(s) }))} />
+      </OverviewPanel>
+      <OverviewPanel title="Follow up" id="clients-follow-up" className="col-span-2 lg:col-span-1">
         {overview.notInvited.length === 0 && overview.inviteUnaccepted.length === 0 ? (
-          <div role="status" className="flex min-h-11 items-center gap-2.5 text-sm text-muted">
-            <InboxIcon className="size-5 shrink-0" />
-            <p>No invitations waiting.</p>
+          <div role="status" className="flex items-center gap-3 py-1">
+            <span className="text-muted opacity-50"><InboxIcon className="size-11 shrink-0" /></span>
+            <div className="min-w-0">
+              <p className="text-xl font-semibold leading-tight text-text">All done here.</p>
+              <p className="mt-0.5 text-xs text-muted">No invitations left to send, and none waiting to be accepted.</p>
+            </div>
           </div>
         ) : (
-          <ul className="grid divide-y divide-line @sm:grid-cols-2 @sm:divide-x @sm:divide-y-0 @4xl:grid-cols-1 @4xl:divide-x-0 @4xl:divide-y">
+          <ul className="grid gap-2">
             {(['notInvited', 'inviteUnaccepted'] as const).map((kind) => {
               const list = overview[kind];
               return (
@@ -180,19 +185,18 @@ export function ClientsOverview({ rows, canInvite }: { rows: ClientRow[]; canInv
       </OverviewPanel>
       {open ? <FollowUpDialog kind={open.kind} ids={open.ids} rows={rows} canInvite={canInvite} onClose={() => setOpen(null)} /> : null}
     </div>
+    <ServiceRequestsPanel />
+    </>
   );
 }
 
-function OverviewPanel({ title, id, featured, className, children }: {
-  title: string; id?: string; featured?: boolean; className?: string; children: ReactNode;
-}) {
+/** One of the overview's charts or lists. Not boxed (owner choice, decision 0073). */
+function OverviewPanel({ title, id, className = '', children }: { title: string; id?: string; className?: string; children: ReactNode }) {
   return (
-    <Panel padding="sm" tone={featured ? 'featured' : 'default'} className={className}>
-      <section aria-label={title}>
-        <h2 id={id} className="mb-2 text-sm font-semibold text-text">{title}</h2>
-        {children}
-      </section>
-    </Panel>
+    <section aria-label={title} className={`min-w-0 py-3 ${className}`}>
+      <h2 id={id} className="mb-2 text-xs font-medium text-muted">{title}</h2>
+      {children}
+    </section>
   );
 }
 
@@ -200,7 +204,7 @@ function OverviewPanel({ title, id, featured, className, children }: {
  * Pending service requests across the coach's clients (decision 0044): their own row under the
  * charts, scrolling sideways, with ‹ › to reveal more.
  */
-export function ClientsServiceRequests() {
+function ServiceRequestsPanel() {
   const requests = usePendingServiceRequests();
   const list = requests.data ?? [];
   // While the row folds away after the last answer, it keeps showing the cards it had.
@@ -233,7 +237,7 @@ export function ClientsServiceRequests() {
 
 /**
  * Columns rising from a baseline, scaled to the largest count. Counts sit on top of each column and
- * labels underneath. Status bars are hatched in their status color.
+ * labels underneath, so color is never the only cue. Bars with a `color` are hatched in it; others are solid gold.
  */
 type Column = {
   label: string;
@@ -253,8 +257,10 @@ function ColumnChart({ items, total }: { items: Column[]; total: number }) {
 
   return (
     <div ref={chartRef} className="relative" onPointerLeave={() => setHover(null)}>
-      <span aria-hidden className="absolute inset-x-0 top-14 h-px bg-line" />
-      <ul className="flex gap-1">
+      {/* Axes: one vertical line beside the plot and one baseline under it, across the chart's width. */}
+      <span aria-hidden className="absolute left-0 top-0 h-20 w-px bg-line" />
+      <span aria-hidden className="absolute left-0 right-0 top-20 h-px bg-line" />
+      <ul className="flex gap-0.5 px-1 sm:gap-1 sm:px-2">
         {items.map(({ label, count, color }, index) => {
           const description = `${label}: ${count} of ${total} client${total === 1 ? '' : 's'}`;
           return (
@@ -266,14 +272,14 @@ function ColumnChart({ items, total }: { items: Column[]; total: number }) {
                 const box = chartRef.current!.getBoundingClientRect();
                 setHover({ index, x: e.clientX - box.left, y: e.clientY - box.top });
               }}
-              className="flex min-w-0 flex-1 flex-col items-center"
+              className="flex min-w-0 flex-1 flex-col items-center sm:w-16 sm:flex-none lg:w-auto lg:flex-1"
             >
-              <div aria-hidden className="flex h-14 w-full flex-col items-center justify-end">
+              <div aria-hidden className="flex h-20 w-full flex-col items-center justify-end">
                 <span className="mb-1 text-xs font-medium tabular-nums text-text">{count}</span>
                 <span
                   data-hover={hover?.index === index || undefined}
-                  className={`w-2/3 max-w-8 rounded-t-[4px] transition-[height,opacity] duration-300 ${color ? 'bar-hatched' : 'bg-muted opacity-75 data-[hover]:opacity-100'}`}
-                  style={{ height: `${(count / max) * 2}rem`, ...(color ? { '--bar': color } : {}) } as CSSProperties}
+                  className={`w-full max-w-10 rounded-t-[4px] transition-[height,opacity] duration-300 ${color ? 'bar-hatched' : 'bg-gold opacity-75 data-[hover]:opacity-100'}`}
+                  style={{ height: `${(count / max) * 3.5}rem`, ...(color ? { '--bar': color } : {}) } as CSSProperties}
                 />
               </div>
               <span aria-hidden className="mt-2 text-center text-[0.6875rem] leading-tight text-muted [overflow-wrap:anywhere] sm:text-xs">
@@ -298,7 +304,7 @@ function ColumnChart({ items, total }: { items: Column[]; total: number }) {
 function FollowUpButton({ count, label, onClick }: { count: number; label: string; onClick: () => void }) {
   if (count === 0) {
     return (
-      <p className="flex min-h-11 items-center gap-2 px-1 text-sm text-muted">
+      <p className="flex min-h-11 items-center gap-3 rounded-card border border-line bg-surface px-3 text-sm text-muted">
         <span aria-hidden className="w-6 text-center">✓</span>
         {label}
       </p>
@@ -309,7 +315,7 @@ function FollowUpButton({ count, label, onClick }: { count: number; label: strin
       type="button"
       onClick={onClick}
       aria-haspopup="dialog"
-      className="row-link group flex min-h-11 w-full items-center gap-2 rounded-inner px-1 text-left text-sm hover:bg-surface-raised"
+      className="row-link group flex min-h-11 w-full items-center gap-3 rounded-card border border-line bg-surface px-3 text-left text-sm hover:bg-surface-raised"
     >
       <span className="w-6 text-center text-lg font-semibold tabular-nums text-gold-fg">{count}</span>
       <span className="min-w-0 flex-1 text-text">{label}</span>

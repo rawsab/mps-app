@@ -17,7 +17,7 @@ export function StatCard({ id, icon, title, to, value, unit, caption, aside = fa
 }) {
   const sm = size === 'sm';
   const heading = <h2 id={id} className={`flex min-w-0 items-center gap-2 ${sm ? 'text-sm font-medium text-muted [&_svg]:size-4' : 'text-base font-semibold'}`}><SectionTitle icon={icon}>{title}</SectionTitle></h2>;
-  const box = `flex min-w-0 flex-col rounded-card bg-surface ${sm ? 'p-4' : 'p-4 sm:p-5'} ${className}`;
+  const box = `flex min-w-0 flex-col rounded-card border border-line bg-surface/50 ${sm ? 'p-4' : 'p-4 sm:p-5'} ${className}`;
   const body = <>
     <div className={`flex items-center justify-between gap-2 ${sm ? 'mb-1' : 'mb-2 min-h-7'}`}>
       {heading}{to ? <span aria-hidden className="text-muted transition-colors group-hover:text-text"><StepIcon direction="next" /></span> : null}
@@ -34,7 +34,7 @@ export function StatCard({ id, icon, title, to, value, unit, caption, aside = fa
   </>;
   if (to) {
     return (
-      <Link to={to} aria-labelledby={id} className={`group transition-colors hover:bg-surface-raised ${box}`}>{body}</Link>
+      <Link to={to} aria-labelledby={id} className={`group transition-colors hover:border-muted/70 hover:bg-surface-raised ${box}`}>{body}</Link>
     );
   }
   return <section aria-labelledby={id} className={box}>{body}</section>;
@@ -46,7 +46,7 @@ export function Meter({ value, max, label, className = '' }: { value: number; ma
   return (
     <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={Math.min(value, max)}
       className={`h-1.5 overflow-hidden rounded-full bg-line ${className}`}>
-      <div className="h-full rounded-full bg-chart-bar transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${Math.round(share * 100)}%` }} />
+      <div className="h-full rounded-full bg-gold transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${Math.round(share * 100)}%` }} />
     </div>
   );
 }

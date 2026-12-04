@@ -265,13 +265,13 @@ export function ReviewsPage() {
   const filters: { value: ReviewFilter; label: string }[] = [{ value: 'all', label: 'All' }, { value: 'focused', label: 'Focused' }, { value: 'unread', label: 'Unread' }];
 
   return (
-    <div className="@container">
+    <div>
       <PageHeader title="Activity" subtitle="Workouts, nutrition logs, and meeting and service requests from your clients, newest first."
         actions={<Button variant="secondary" busy={markAll.isPending} disabled={!items.some((item) => item.unread)} onClick={() => markAll.mutate(null)}><DoubleCheckIcon />Mark all as read</Button>} />
       {/* The feed in a box beside the trends on wide screens; the trends are a sidebar (decision 0073) and stay in view while the feed scrolls. */}
-      <div className="grid items-start gap-6 @4xl:grid-cols-[minmax(0,13fr)_minmax(0,7fr)]">
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,13fr)_minmax(0,7fr)]">
         <Panel>
-          <div role="group" aria-label="Filter activity" className="mb-4 flex flex-wrap gap-2 border-b border-line pb-3">
+          <div role="group" aria-label="Filter activity" className="mb-4 flex flex-wrap gap-1.5">
             {filters.map((option) => <Chip key={option.label} pressed={filter === option.value} onClick={() => setFilter(option.value)}>{option.label}</Chip>)}
           </div>
           <Alert visible={!!markAll.error} className="mb-4" title="Could not mark as read">{friendlyError(markAll.error)}</Alert>
@@ -292,7 +292,7 @@ export function ReviewsPage() {
             </div>
           ) : null}
         </Panel>
-        <aside className="min-w-0 @4xl:sticky @4xl:top-6 @4xl:self-start">
+        <aside className="min-w-0 lg:sticky lg:top-6 lg:self-start">
           <ActivityTrends range={range} onRange={(value) => setParam('range', value === 'week' ? null : value)} />
         </aside>
       </div>

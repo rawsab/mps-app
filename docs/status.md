@@ -945,9 +945,3 @@ Decision 0055, "Owner follow-ups".
 ## Client log buttons (2026-12-04)
 
 - Training and nutrition programs both say **Client log** (was "Client spreadsheet" for nutrition), with a shared log icon, drawn with `ButtonLink`. Nutrition Help updated.
-
-## Workspace redesign (2026-12-04)
-
-- Decision 0085. Coach navigation, Clients and Client Home use the new surface and type hierarchy. Client detail, Meetings, Activity, Billing and the program editor use the same styling. Clients Help and related pages describe the new roster links.
-- `pnpm verify` passed typechecking, 563 unit tests and the production build. Chart gold meets 3:1 against the progress tracks and panel backgrounds in both themes.
-- Owner visual review is pending. The manual checklist is in decision 0085.

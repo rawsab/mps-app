@@ -35,8 +35,10 @@
   /* Resource table headers: translucent gold, softer than a full gold fill. */
   --color-table-head: color-mix(in oklab, var(--color-gold) 38%, transparent);
   --color-on-table-head: #f5f3ee;
-  /* A deeper gold for the Help examples and thumbnails. */
-  --color-help-gold: color-mix(in oklab, var(--color-gold) 65%, #7a4f10);
+  /* Coach sidebar (.sidebar-glow): a deeper gold than the brand fill, its translucency, and grain strength. */
+  --color-sidebar-gold: color-mix(in oklab, var(--color-gold) 65%, #7a4f10);
+  --color-sidebar-glow: color-mix(in oklab, var(--color-sidebar-gold) 8%, transparent);
+  --sidebar-grain: 0.06;
   /* Help examples (.help-example): grain strength over the gradient. */
   --help-grain: 0.14;
   /* Help topic thumbnails (.help-thumb): the base the gold rises from. */
@@ -69,12 +71,14 @@ html[data-theme='light'] {
   --color-success: #1d7a3a;
   --color-info: #1e40af;
   --color-violet: #6d28d9;
-  --color-chart-bar: #937337;
+  --color-chart-bar: #a8853f;
   --color-good-fill: color-mix(in oklab, #5f8f3f 18%, transparent);
   --color-bad-fill: color-mix(in oklab, #b3442f 16%, transparent);
   --color-on-tone: #171717;
   --color-table-head: color-mix(in oklab, var(--color-gold) 45%, transparent);
   --color-on-table-head: #171717;
+  --color-sidebar-glow: color-mix(in oklab, var(--color-sidebar-gold) 11%, transparent);
+  --sidebar-grain: 0.08;
   --help-grain: 0.16;
   --color-help-thumb: #f6f5f1;
 }
@@ -486,8 +490,33 @@ html[data-theme='light'] .calendar-unavailable {
 }
 
 /*
+ * Coach sidebar: translucent gold rising at an angle from the bottom-left corner, with fine grain that
+ * fades out along with it. The grain sits on a pseudo-element behind the content (isolation keeps it
+ * inside the sidebar) so its strength can follow the theme.
+ */
+.sidebar-glow {
+  isolation: isolate;
+  background-image: linear-gradient(20deg, var(--color-sidebar-glow), transparent 75%);
+  /* Hover and current-item fills tint what's beneath instead of covering the gold with flat grey. */
+  --color-surface-raised: color-mix(in oklab, var(--color-text) 8%, transparent);
+}
+html[data-theme='light'] .sidebar-glow {
+  --color-surface-raised: color-mix(in oklab, var(--color-text) 5%, transparent);
+}
+.sidebar-glow::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1.6 -0.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: var(--sidebar-grain);
+  mask-image: linear-gradient(20deg, #000, transparent 80%);
+}
+
+/*
  * Help examples (decision 0057): a live component on a gold gradient with grain, so the backdrop shows
- * around it. Built from theme tokens, so it follows light and dark mode.
+ * around it. Built from theme tokens, so it follows light and dark mode. Same grain as the sidebar.
  */
 .help-example {
   position: relative;
@@ -496,7 +525,7 @@ html[data-theme='light'] .calendar-unavailable {
   background-color: var(--color-ink);
   background-image:
     radial-gradient(110% 90% at 0% 100%, color-mix(in oklab, var(--color-gold) 34%, transparent), transparent 62%),
-    radial-gradient(90% 80% at 100% 0%, color-mix(in oklab, var(--color-help-gold) 26%, transparent), transparent 66%),
+    radial-gradient(90% 80% at 100% 0%, color-mix(in oklab, var(--color-sidebar-gold) 26%, transparent), transparent 66%),
     linear-gradient(140deg, var(--color-surface-raised), var(--color-ink));
 }
 .help-example::before {
@@ -517,7 +546,7 @@ html[data-theme='light'] .calendar-unavailable {
   background-color: var(--color-help-thumb);
   background-image:
     radial-gradient(120% 140% at 100% 100%, color-mix(in oklab, var(--color-gold) 70%, transparent), transparent 60%),
-    linear-gradient(160deg, var(--color-help-thumb) 35%, color-mix(in oklab, var(--color-help-gold) 55%, var(--color-help-thumb)));
+    linear-gradient(160deg, var(--color-help-thumb) 35%, color-mix(in oklab, var(--color-sidebar-gold) 55%, var(--color-help-thumb)));
 }
 .help-thumb::before,
 .help-demo::before {

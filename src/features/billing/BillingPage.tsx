@@ -68,8 +68,8 @@ export function BillingPage() {
 
       {overview.data ? (
         <div className="grid gap-5">
-          <dl className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-            <Tile featured label="Outstanding" value={formatCents(owing.reduce((sum, c) => sum + c.summary.balanceCents, 0))}
+          <dl className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+            <Tile label="Outstanding" value={formatCents(owing.reduce((sum, c) => sum + c.summary.balanceCents, 0))}
               detail={`${owing.length} ${owing.length === 1 ? 'client' : 'clients'} owing`} />
             <Tile label="From previous months" value={formatCents(clients.reduce((sum, c) => sum + c.summary.carriedOverCents, 0))} detail="Unpaid before this month" />
             <Tile label={`Billed in ${periodLabel(overview.data.currentPeriod).split(' ')[0]}`} value={formatCents(overview.data.billedThisMonthCents)} detail="Charges this month" />
@@ -203,11 +203,11 @@ function NeedsPrice({ sessions }: { sessions: SessionNeedingPrice[] }) {
   );
 }
 
-function Tile({ label, value, detail, featured }: { label: string; value: string; detail: string; featured?: boolean }) {
+function Tile({ label, value, detail }: { label: string; value: string; detail: string }) {
   return (
-    <Panel tone={featured ? 'featured' : 'default'}>
+    <Panel>
       <dt className="text-sm text-muted">{label}</dt>
-      <dd className="mt-1 text-xl font-semibold tracking-tight wrap-anywhere tabular-nums sm:text-2xl">{value}</dd>
+      <dd className="mt-1 text-2xl font-semibold tabular-nums">{value}</dd>
       <dd className="mt-0.5 text-xs text-muted">{detail}</dd>
     </Panel>
   );
@@ -244,9 +244,9 @@ function ClientRow({ client, selected, onSelect }: { client: OverviewClient; sel
 function BillingOverviewSkeleton() {
   return (
     <LoadingRegion label="Loading billing" className="grid gap-5">
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        {['w-24', 'w-36', 'w-28', 'w-32'].map((width, index) => (
-          <Panel key={width} tone={index === 0 ? 'featured' : 'default'}>
+      <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+        {['w-24', 'w-36', 'w-28', 'w-32'].map((width) => (
+          <Panel key={width}>
             <SkeletonText width={width} />
             <SkeletonText size="xl" width="w-24" className="mt-1" />
             <SkeletonText size="xs" width="w-28" className="mt-0.5" />

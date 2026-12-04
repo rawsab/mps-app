@@ -52,8 +52,9 @@ export function MultiSelectFilter<T extends string>({ label, options, selected, 
         : `${selected.length} selected`;
 
   return (
-    // When the toolbar wraps, anchor to its left edge. On a single row, align with the trigger.
-    <div ref={root} className="flex max-w-36 flex-col gap-1 @lg:relative">
+    // Below sm the panel anchors to the parent filter row (which must be `relative`), so it opens
+    // from the row's left edge and can never run off a narrow screen; from sm up, under its button.
+    <div ref={root} className="flex flex-col gap-1 sm:relative">
       <span className="text-xs font-medium text-muted">{label}</span>
       <button
         ref={button}
@@ -63,7 +64,7 @@ export function MultiSelectFilter<T extends string>({ label, options, selected, 
         aria-controls={panelId}
         aria-label={`${label}: ${summary}`}
         onClick={() => setOpen((o) => !o)}
-        className={`btn-motion flex min-h-11 items-center gap-2 rounded-card border bg-surface px-3 text-sm ${
+        className={`btn-motion flex min-h-10 max-w-64 items-center gap-2 rounded-card border bg-surface px-3 text-sm ${
           selected.length ? 'border-gold/60 text-text' : 'border-line text-muted'
         } hover:border-muted/70`}
       >
@@ -81,7 +82,7 @@ export function MultiSelectFilter<T extends string>({ label, options, selected, 
           id={panelId}
           role="group"
           aria-label={label}
-          className="filter-panel absolute left-0 top-full z-20 mt-1.5 w-64 max-w-full rounded-card border border-line bg-surface p-1.5 shadow-popover @lg:right-0 @lg:left-auto @lg:max-w-none"
+          className="filter-panel absolute left-0 top-full z-20 mt-1.5 w-64 max-w-[calc(100vw-2rem)] rounded-card border border-line bg-surface p-1.5 shadow-popover"
         >
           {options.map((o) => (
             <label
