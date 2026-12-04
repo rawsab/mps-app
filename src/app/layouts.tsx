@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
-import { NavLink, Outlet, useLocation, useMatches } from 'react-router';
+import { Link, NavLink, Outlet, useLocation, useMatches } from 'react-router';
 import {
   ChevronIcon,
   ClientsIcon,
@@ -75,13 +75,22 @@ function RouteContent() {
   );
 }
 
+/** The logo, linking to the signed-in person's home ("/" redirects by role). `src` and `className` style the picture. */
+function BrandLink({ src = '/logo/mps-full-logo.png', className, onClick }: { src?: string; className: string; onClick?: () => void }) {
+  return (
+    <Link to="/" onClick={onClick} aria-label="Modern Physique Systems, home" className="inline-flex shrink-0 rounded-card">
+      <img src={src} alt="" className={`brand-logo ${className}`} />
+    </Link>
+  );
+}
+
 function TopBar({ children, leading, className = '', contentWidth = 'max-w-5xl' }: { children?: ReactNode; leading?: ReactNode; className?: string; contentWidth?: string }) {
   return (
     <header className={`sticky top-0 z-10 border-b border-line bg-ink/90 backdrop-blur-md ${className}`}>
       <div className={`mx-auto flex ${contentWidth} items-center justify-between gap-3 px-4`}>
         <div className="flex min-w-0 items-center gap-1">
           {leading}
-          <img src="/logo/mps-full-logo.png" alt="Modern Physique Systems" className="brand-logo my-3 h-8 w-auto max-w-[45vw] sm:max-w-none" />
+          <BrandLink className="my-3 h-8 w-auto max-w-[45vw] sm:max-w-none" />
         </div>
         <div className="flex items-center gap-1 self-stretch">
           {children}
@@ -526,7 +535,7 @@ function CoachDrawer({ onClose, onSearch, clientsOpen, onToggleClients }: { onCl
     >
       <div className="flex h-full flex-col gap-4 p-3">
         <div className="flex items-center justify-between gap-2 pl-2">
-          <img src="/logo/mps-full-logo.png" alt="Modern Physique Systems" className="brand-logo h-7 w-auto" />
+          <BrandLink className="h-7 w-auto" onClick={dismiss} />
           <IconButton label="Close navigation" lift onClick={dismiss}>
             <CloseIcon />
           </IconButton>
@@ -593,9 +602,9 @@ export function CoachLayout() {
         {collapsed ? null : <SidebarResizeHandle width={width} onResize={resize} onDragging={setResizing} />}
         <div className={`flex min-h-11 items-center ${collapsed ? 'justify-center' : 'pl-2'}`}>
           {collapsed ? (
-            <img src="/logo/mps-logo-gold.png" alt="Modern Physique Systems" className="brand-logo w-10" />
+            <BrandLink src="/logo/mps-logo-gold.png" className="w-10" />
           ) : (
-            <img src="/logo/mps-full-logo.png" alt="Modern Physique Systems" className="brand-logo h-7 w-auto" />
+            <BrandLink className="h-7 w-auto" />
           )}
         </div>
         <SearchButton collapsed={collapsed} onOpen={() => setSearchOpen(true)} />
