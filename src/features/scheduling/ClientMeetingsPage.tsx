@@ -17,7 +17,6 @@ import { clientProgramPath, SERVICE_SHORT_LABELS } from '@/lib/services';
 import { schedulingError, useMeetingsBetween, useMySchedules, type Meeting, type MySchedule } from './api';
 import { calendarTitle, MonthGrid, TimeGrid } from './CalendarGrids';
 import { ChangeButtons, PendingRequestNotice, useMeetingChange } from './MeetingRequestControls';
-import { MeetingRow } from './MeetingsCard';
 import { MeetingCardSkeleton, MeetingRowsSkeleton } from './MeetingSkeletons';
 import { RequestBadge } from './RequestBadge';
 import { meetingLabel, topicLabel } from './MeetingTopic';
@@ -240,7 +239,7 @@ function YourSchedule({ clientId, timeZone, now, onOpen }: { clientId: string | 
         {split ? (
           <div className="min-w-0">
             <h3 className="mb-2 text-sm font-medium text-muted">One-off</h3>
-            <ul className="-my-2">{oneOffs.map((m) => <MeetingRow key={m.id} meeting={m} timeZone={timeZone} client onOpen={() => onOpen(m)} />)}</ul>
+            <ul className="grid gap-3">{oneOffs.map((m) => <OneOffCard key={m.id} meeting={m} timeZone={timeZone} onOpen={() => onOpen(m)} />)}</ul>
           </div>
         ) : null}
       </div>
@@ -251,6 +250,30 @@ function YourSchedule({ clientId, timeZone, now, onOpen }: { clientId: string | 
 const WEEKDAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 const shortDay = (at: string, timeZone: string) => new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric', timeZone }).format(new Date(at));
 
+/** A Your schedule card: name and time on the left, an optional picture, then a date on the right. Opens a meeting when given one. */
+function ScheduleCard({ title, line, picture, dateLabel, date, badge, onOpen }: {
+  title: string; line: string; picture?: ReactNode; dateLabel: string; date: string | null; badge?: ReactNode; onOpen?: () => void;
+}) {
+  const body = <>
+    <span className="min-w-0 flex-1">
+      <span className="flex min-w-0 items-center gap-2"><span className="truncate font-semibold">{title}</span>{badge}</span>
+      <span className="block text-sm text-muted">{line}</span>
+    </span>
+    {picture}
+    {date ? (
+      <span className="w-full text-xs text-muted sm:w-24 sm:shrink-0 sm:text-right">
+        {dateLabel} <span className="font-medium text-text sm:block">{date}</span>
+      </span>
+    ) : null}
+  </>;
+  const box = 'flex w-full flex-wrap items-center gap-x-4 gap-y-2 rounded-card border border-line bg-ink p-4 text-left sm:flex-nowrap';
+  return (
+    <li className="min-w-0">
+      {onOpen ? <button type="button" onClick={onOpen} className={`${box} transition-colors hover:border-muted/70`}>{body}</button> : <div className={box}>{body}</div>}
+    </li>
+  );
+}
+
 /**
  * One repeating pattern, kept brief (owner): its name, time and how often, the week's days with its
  * own lit in gold, and the next meeting, which opens its details.
@@ -258,30 +281,25 @@ const shortDay = (at: string, timeZone: string) => new Intl.DateTimeFormat(undef
 function PatternCard({ schedule, next, viewerZone, onOpen }: { schedule: MySchedule; next: Meeting | undefined; viewerZone: string; onOpen: (meeting: Meeting) => void }) {
   const brief = briefPattern(schedule);
   const days = brief.weekdays.map((d) => weekdayName(d)).join(', ');
-  const body = <>
-    <span className="min-w-0 flex-1">
-      <span className="block truncate font-semibold">{meetingLabel(schedule)}</span>
-      <span className="block text-sm text-muted">
-        {[brief.times, brief.often].filter(Boolean).join(' · ')}
-        {schedule.timezone !== viewerZone ? ` (${zoneLabel(schedule.timezone)})` : ''}
-      </span>
-    </span>
-    <span className="flex shrink-0 gap-1" aria-label={`On ${days}`} role="img">
-      {WEEKDAY_LETTERS.map((letter, i) => (
-        <span key={i} aria-hidden className={`grid size-6 place-items-center rounded-full text-[0.6875rem] font-medium ${brief.weekdays.includes(i + 1) ? 'bg-gold text-on-gold' : 'bg-surface-raised text-muted'}`}>{letter}</span>
-      ))}
-    </span>
-    {next ? (
-      <span className="w-full text-xs text-muted sm:w-24 sm:shrink-0 sm:text-right">
-        Next <span className="font-medium text-text sm:block">{shortDay(next.startsAt, viewerZone)}</span>
-      </span>
-    ) : null}
-  </>;
-  const box = 'flex w-full flex-wrap items-center gap-x-4 gap-y-2 rounded-card border border-line bg-ink p-4 text-left sm:flex-nowrap';
   return (
-    <li className="min-w-0">
-      {next ? <button type="button" onClick={() => onOpen(next)} className={`${box} transition-colors hover:border-muted/70`}>{body}</button> : <div className={box}>{body}</div>}
-    </li>
+    <ScheduleCard title={meetingLabel(schedule)}
+      line={`${[brief.times, brief.often].filter(Boolean).join(' · ')}${schedule.timezone !== viewerZone ? ` (${zoneLabel(schedule.timezone)})` : ''}`}
+      picture={(
+        <span className="flex shrink-0 gap-1" aria-label={`On ${days}`} role="img">
+          {WEEKDAY_LETTERS.map((letter, i) => (
+            <span key={i} aria-hidden className={`grid size-6 place-items-center rounded-full text-[0.6875rem] font-medium ${brief.weekdays.includes(i + 1) ? 'bg-gold text-on-gold' : 'bg-surface-raised text-muted'}`}>{letter}</span>
+          ))}
+        </span>
+      )}
+      dateLabel="Next" date={next ? shortDay(next.startsAt, viewerZone) : null} onOpen={next ? () => onOpen(next) : undefined} />
+  );
+}
+
+/** A one-off meeting, shaped like a pattern card without the weekdays (owner). */
+function OneOffCard({ meeting, timeZone, onOpen }: { meeting: Meeting; timeZone: string; onOpen: () => void }) {
+  return (
+    <ScheduleCard title={meetingLabel(meeting)} line={`${sessionTime(meeting.startsAt, timeZone)} · ${meeting.durationMinutes} min`}
+      badge={<RequestBadge request={meeting.request} />} dateLabel="On" date={shortDay(meeting.startsAt, timeZone)} onOpen={onOpen} />
   );
 }
 
