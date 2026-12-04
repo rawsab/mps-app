@@ -2,12 +2,12 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useBlocker, useLocation, useParams, useSearchParams } from 'react-router';
 import { DismissibleNotice } from '@/components/DismissibleNotice';
 import { DraftSaveIndicator as SaveIndicator } from '@/components/DraftSaveIndicator';
-import { ArrowUpRightIcon, CautionIcon, CopyIcon, DayIcon, SectionIcon, SpreadsheetIcon, UserIcon } from '@/components/icons';
+import { ArrowUpRightIcon, CautionIcon, CopyIcon, DayIcon, LogIcon, SectionIcon, SpreadsheetIcon, UserIcon } from '@/components/icons';
 import { ClientProgramPreview } from '@/features/training/TrainingPages';
 import { scrollBehavior } from './useWeekMotion';
 import { Dialog, DialogBody } from '@/components/Dialog';
 import { IconButton, Tabs } from '@/components/controls';
-import { Alert, Badge, Button, EmptyState, PageHeader } from '@/components/ui';
+import { Alert, Badge, Button, ButtonLink, EmptyState, PageHeader } from '@/components/ui';
 import { EditableText } from '@/components/EditableText';
 import { DuplicateProgramDialog } from './DuplicateProgramDialog';
 import { usePendingImportHistory } from '@/features/imports/api';
@@ -182,9 +182,7 @@ function Editor({ program, clientName }: { program: NonNullable<ReturnType<typeo
           }
           actions={program.service === 'mesocycle' && program.current_revision_id ? (
             // Logs belong to the published program, so the link appears once something is published.
-            <Link to={`/coach/clients/${program.client_id}/programs/${program.id}/log`} className="inline-flex min-h-11 items-center gap-1.5 rounded-card border border-line px-4 text-sm font-medium hover:border-muted/70">
-              Client log <span aria-hidden>→</span>
-            </Link>
+            <ButtonLink to={`/coach/clients/${program.client_id}/programs/${program.id}/log`}><LogIcon /> Client log</ButtonLink>
           ) : undefined}
         />
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-y border-line py-2">

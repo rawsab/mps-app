@@ -5,8 +5,8 @@ import { Dialog } from '@/components/Dialog';
 import { DisclosureSummary } from '@/components/DisclosureSummary';
 import { DraftSaveIndicator, type DraftSaveState } from '@/components/DraftSaveIndicator';
 import { UseNotice } from '@/components/LegalFooter';
-import { SpreadsheetIcon } from '@/components/icons';
-import { Alert, Badge, Card, Button, PageHeader, RequiredNote, SelectField, TextAreaField, TextField } from '@/components/ui';
+import { LogIcon, SpreadsheetIcon } from '@/components/icons';
+import { Alert, Badge, Card, Button, ButtonLink, PageHeader, RequiredNote, SelectField, TextAreaField, TextField } from '@/components/ui';
 import { LoadingRegion, SkeletonHeader, SkeletonTable } from '@/components/Skeleton';
 import { optionalNumber, shiftDate } from '@/domain/nutrition';
 import { NutritionDailyEntry } from './NutritionDailyEntry';
@@ -125,7 +125,7 @@ function NutritionWorkspace({ snapshot, coach, published, embedded }: { snapshot
     </div>} />
     {dailyActive ? <NutritionDailyEntry key={revision.id} snapshot={sheetSnapshot} onDirty={trackDirty} /> : null}
     {coach ? <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3 text-sm">{editable ? <DraftSaveIndicator state={saveState} onRetry={retrySave} /> : <span className="text-muted">Published program</span>}
-      {snapshot.current_revision_id ? <Link className="inline-flex min-h-11 items-center gap-1.5 rounded-card border border-line px-4 text-sm font-medium hover:border-muted/70" to={`/coach/clients/${snapshot.client_id}/nutrition/${snapshot.id}${published ? '' : '/log'}`}>{published ? 'Edit program' : 'Client spreadsheet'} <span aria-hidden>→</span></Link> : null}</div> : null}
+      {snapshot.current_revision_id ? <ButtonLink to={`/coach/clients/${snapshot.client_id}/nutrition/${snapshot.id}${published ? '' : '/log'}`}>{published ? <>Edit program <span aria-hidden>→</span></> : <><LogIcon /> Client log</>}</ButtonLink> : null}</div> : null}
     {overlaps.length ? <Alert tone="note" title="Overlapping nutritional programs">This program overlaps {overlaps.map((p) => p.program_style.trim() || 'Untitled nutritional program').join(', ')}. You can keep both. Daily entries for the same dates are shared.</Alert> : null}
     {snapshot.archived_at ? <Alert tone="note">This program is archived. Its spreadsheet and saved history are read-only.</Alert> : null}
     {snapshot.revision.id !== revision.id && cellsDirty && !busy ? <Alert tone="note">The program changed while you had unsaved entries. Discard those entries to load the current program, then enter them again.</Alert> : null}
@@ -148,7 +148,7 @@ function NutritionWorkspace({ snapshot, coach, published, embedded }: { snapshot
       <TextAreaField label="Program notes" rows={2} maxLength={5000} value={draft.notes} onChange={(e) => changeDraft({ notes: e.target.value })} />
     </fieldset> : <ReadonlyDetails draft={draft} />}
     <NutritionNotes programId={snapshot.id} today={snapshot.today} coach={coach} editable={coach && !snapshot.archived_at} />
-    {published && coach && snapshot.can_log ? <Alert tone="note">Client spreadsheet. Your changes are recorded as coach corrections.</Alert> : null}
+    {published && coach && snapshot.can_log ? <Alert tone="note">Client log. Your changes are recorded as coach corrections.</Alert> : null}
     <h2 className="flex min-h-11 items-center gap-2 border-b border-line text-sm font-medium text-gold-fg"><SpreadsheetIcon /> Spreadsheet</h2>
     <NutritionSpreadsheet snapshot={sheetSnapshot} draft={preview} onDirty={trackDirty} />
     <p className="text-xs text-muted/60">Calorie balance = calories consumed − caloric output. Predicted weight change uses 3,500 kcal per lb and is an estimate. Average Weight uses up to seven days, with at least three weigh-ins. Weekly changes compare weekly averages; Week 1 compares against the first recorded weigh-in.</p>

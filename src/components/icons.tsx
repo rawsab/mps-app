@@ -166,6 +166,8 @@ export const DayIcon = () => <Icon><rect x="4" y="5" width="16" height="16" rx="
 export const SectionIcon = () => <Icon><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" /></Icon>;
 /** Two headed groups of indented rows: exercises grouped into sections. */
 export const SectionsIcon = () => <Icon className="size-4 shrink-0"><path d="M4 5h9M8 9h12M4 14h9M8 18h12" /></Icon>;
+/** A notebook with a tick: what the client has logged. */
+export const LogIcon = () => <Icon className="size-4 shrink-0"><path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" /><path d="M8 3v18M11 12l2 2 3.5-4" /></Icon>;
 export const UndoIcon = () => <Icon className="size-4 shrink-0"><path d="m8 4-5 5 5 5M3 9h11a6 6 0 0 1 0 12" /></Icon>;
 /** A file going up into a tray: importing (decision 0083). */
 export const ImportIcon = ({ className = 'size-5 shrink-0' }: { className?: string }) => <Icon className={className}><path d="M12 15V3m-5 5 5-5 5 5" /><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" /></Icon>;

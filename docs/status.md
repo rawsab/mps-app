@@ -941,3 +941,7 @@ Decision 0055, "Owner follow-ups".
 - Decision 0084, migration 00070. Review: Program only or Program and past results. Resolve: choices for logged sets, set counts from the logs. Save: Current / Another / Past program, Week 1's start, editable dates for each past workout. Workouts wait in `import_pending_history` and reach the client's log on first publish; a past program publishes and archives in the commit. Help updated.
 - Also: section panels lost their border (decision 0073); decided import items keep their choices in a ⋯ menu with an undo icon.
 - **Verification.** `pnpm verify` passes (555). pgTAP `053` (16) passes. `pnpm test:api` passes (31). `038` test 28 still fails on unchanged code (time of day). No browser checks.
+
+## Client log buttons (2026-12-04)
+
+- Training and nutrition programs both say **Client log** (was "Client spreadsheet" for nutrition), with a shared log icon, drawn with `ButtonLink`. Nutrition Help updated.
