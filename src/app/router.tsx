@@ -15,9 +15,10 @@ import { ClientDetailPage } from '@/features/clients/ClientDetailPage';
 import { ClientsPage } from '@/features/clients/ClientsPage';
 import { ProgramEditorPage, SessionWindowPage } from '@/features/programs/ProgramEditorPage';
 import { ClientProgramsPage } from '@/features/programs/ClientProgramsPage';
+import { MesocyclePage } from '@/features/training/MesocyclePage';
 import { ClientHomePage, CoachPlaceholderPage } from '@/features/home/ClientPages';
 import { ServicesPage } from '@/features/home/ServicesPage';
-import { CoachTrainingLogPage, LegacyTrainingRedirect, ProgramListPage, TrainingProgramPage } from '@/features/training/TrainingPages';
+import { CoachTrainingLogPage, LegacyTrainingRedirect, TrainingProgramPage } from '@/features/training/TrainingPages';
 import { UseNoticePage } from '@/components/LegalFooter';
 import { USE_NOTICE_PATH } from '@/lib/legal';
 import { HomeRedirect, RequireClient, RequireSignedIn, RequireStaff } from './guards';
@@ -46,7 +47,7 @@ export const router = createBrowserRouter([
               {
                 element: <RequireClient section="mesocycle" />,
                 children: [
-                  { path: '/mesocycle', element: <ProgramListPage service="mesocycle" /> },
+                  { path: '/mesocycle', element: <MesocyclePage /> },
                   { path: '/mesocycle/:programId', element: <TrainingProgramPage service="mesocycle" /> },
                 ],
               },

@@ -879,3 +879,9 @@ Decision 0055, "Owner follow-ups".
 - Decision 0074, from two mockups the owner liked. Home now opens with **This week**: a percentage of the week's plan done (workouts in the current mesocycle week, daily nutrition entries, meetings) and a column for each day. To-dos stay their own section. Then stat cards for Training (workouts this week), Calories (this week's daily average in a ring against the starting goal) and Body weight (weekly average, change, sparkline), **From your coach** (the latest shared meeting notes, in place of chat), and the next meeting with a date tile. Owner follow-ups: to-dos first again, then This week; the next meeting moved above billing, and Your services is full width at the bottom. The Progress section left Home; the full chart stays on Progress.
 - New components: `StatCard`, `Meter`, `Ring`, `DateTile`, `Sparkline`. "What clients see" Help updated.
 - **Verification.** `pnpm verify` passes (498 tests, 8 new in `tests/domain/clientHome.test.ts`). No database changes. No browser checks.
+
+## Logo links home; Mesocycle dashboard (2026-12-04, branch `client-home-widgets`)
+
+- The MPS logo (top bar, coach sidebar collapsed and open, coach drawer) links to `/`, which sends coaches to Clients and clients to Home.
+- Decision 0075. With a current mesocycle, the client's Mesocycle page is a dashboard: Next workout, Program / This week / Sets this week cards, the program at a glance (day pills by state), sets per muscle for the current week, recent workouts, then Your programs. Help (Mesocycle and What clients see) updated.
+- **Verification.** `pnpm verify` passes (503 tests). No browser checks.

@@ -45,21 +45,26 @@ export function ProgramListPage({ service }: { service: TrainingService }) {
           <ArchivedPrograms service={service} className="mt-6" />
         </>
       ) : null}
-      {listed?.length ? (
-        <Panel>
-          <section aria-labelledby="program-list">
-            <SectionHeading id="program-list" icon={<ProgramIcon />} className="mb-2">Your programs</SectionHeading>
-            {/* The last row's own padding stands in for the box's at the bottom. */}
-            <div className="-mb-3">
-              <ul className="divide-y divide-line">
-                {listed.map((p) => <PublishedProgramRow key={p.programId} program={p} />)}
-              </ul>
-              <ArchivedPrograms service={service} className="mt-3" />
-            </div>
-          </section>
-        </Panel>
-      ) : null}
+      {listed?.length ? <ProgramsPanel service={service} programs={listed} /> : null}
     </div>
+  );
+}
+
+/** "Your programs": a service's published programs, then its archived ones. Also on the Mesocycle dashboard (decision 0075). */
+export function ProgramsPanel({ service, programs }: { service: TrainingService; programs: PublishedProgramSummary[] }) {
+  return (
+    <Panel>
+      <section aria-labelledby="program-list">
+        <SectionHeading id="program-list" icon={<ProgramIcon />} className="mb-2">Your programs</SectionHeading>
+        {/* The last row's own padding stands in for the box's at the bottom. */}
+        <div className="-mb-3">
+          <ul className="divide-y divide-line">
+            {programs.map((p) => <PublishedProgramRow key={p.programId} program={p} />)}
+          </ul>
+          <ArchivedPrograms service={service} className="mt-3" />
+        </div>
+      </section>
+    </Panel>
   );
 }
 

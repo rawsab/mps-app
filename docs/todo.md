@@ -17,6 +17,7 @@ Triaged against the code on 2026-12-03. Matt is non-technical: questions back to
 
 **Client Home widgets (decision 0074, owner request 2026-12-04)**
 - [x] (built 2026-12-04 on branch `client-home-widgets`) This week percentage and day columns, Training, Calories and Body weight cards, From your coach, date tile on the next meeting.
+- [x] (built 2026-12-04, decision 0075) Mesocycle dashboard with the same widgets; the logo links home.
 - [ ] Owner review in the browser, then merge to `main`.
 - [ ] Later: protein, carbs and fat (after Nutrition measures); a per-week calorie goal for the ring.
 
