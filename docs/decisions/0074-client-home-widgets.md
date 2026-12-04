@@ -9,10 +9,11 @@ The owner shared two AI-made mockups of a client dashboard and liked their widge
 1. Greeting by time of day in the client's zone ("Good morning, Maya"), with the date.
 2. **This week** (Panel).
 3. **Your to-dos** stays its own section (owner, 2026-12-04).
-4. Billing balance, as before.
-5. Stat cards: **Training** (mesocycle), **Calories** and **Body weight** (nutrition). Three columns from `lg` when both services, two from `sm`.
-6. **From your coach**, only when a past meeting has shared notes.
-7. Next meeting (now led by a date tile) beside Your services.
+4. Next meeting, full width and led by a date tile (moved above billing, owner, 2026-12-04).
+5. Billing balance, as before.
+6. Stat cards: **Training** (mesocycle), **Calories** and **Body weight** (nutrition). Three columns from `lg` when both services, two from `sm`.
+7. **From your coach**, only when a past meeting has shared notes.
+8. Your services, full width.
 
 The Progress section (mesocycle bar and the full nutrition chart) is gone from Home; the chart stays on the Progress page. `ProgressGlance.tsx` is removed.
 

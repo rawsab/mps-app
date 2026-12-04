@@ -11,8 +11,8 @@ import { ServiceLinks } from './ServiceLinks';
 import { UpcomingMeeting } from './UpcomingMeeting';
 
 /**
- * Client Home (FR-03, decisions 0042 and 0074): this week at a glance, today's to-dos, stat cards for
- * training, calories and weight, the coach's latest shared note, then the next meeting beside the
+ * Client Home (FR-03, decisions 0042 and 0074): this week at a glance, today's to-dos, the next meeting,
+ * billing, stat cards for training, calories and weight, the coach's latest shared note, then the
  * client's services. Each section loads on its own, so one failure never blanks Home.
  */
 export function ClientHomePage() {
@@ -33,6 +33,7 @@ export function ClientHomePage() {
       />
       {v.client ? <Panel><ThisWeek clientId={v.client.id} nutrition={nutrition} mesocycle={mesocycle} today={today} timeZone={v.timezone} /></Panel> : null}
       {v.client && (nutrition || mesocycle) ? <Panel><ClientTodos clientId={v.client.id} nutrition={nutrition} mesocycle={mesocycle} today={today} /></Panel> : null}
+      <Panel><UpcomingMeeting timeZone={v.timezone} now={now} dateTile /></Panel>
       {v.client ? <HomeBalanceCard clientId={v.client.id} /> : null}
       {v.client && (nutrition || mesocycle) ? (
         <div className={`grid gap-5 ${nutrition ? 'sm:grid-cols-2' : ''} ${mesocycle && nutrition ? 'lg:grid-cols-3' : ''}`}>
@@ -42,10 +43,7 @@ export function ClientHomePage() {
         </div>
       ) : null}
       {v.client ? <CoachNote clientId={v.client.id} timeZone={v.timezone} /> : null}
-      <div className="grid gap-5 md:grid-cols-2">
-        <Panel><UpcomingMeeting timeZone={v.timezone} now={now} dateTile /></Panel>
-        <Panel><ServiceLinks services={v.services} /></Panel>
-      </div>
+      <Panel><ServiceLinks services={v.services} /></Panel>
     </div>
   );
 }
