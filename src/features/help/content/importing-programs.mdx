@@ -1,0 +1,65 @@
+import { Callout, Example } from '../blocks';
+import { Badge } from '@/components/ui';
+
+You can bring a client's program in from the MPS Excel or Word templates instead of typing it again. The file is read on your computer and is never uploaded. You check what was read, make a few choices, and it's saved as a new draft program.
+
+This first version imports the **program only**: weeks, days, exercises and their targets, notes and resources. Past results in the file, such as logged weights and reps, aren't imported yet. Nutrition files come later too.
+
+## What you can import
+
+- A **mesocycle spreadsheet** (.xlsx) made from the MPS template, with one sheet per week or several weeks on a sheet.
+- A **personal training document** (.docx) made from the MPS template, with a table for each day and for warm-ups or finishers.
+
+The number of weeks, days and exercises can be anything. Google Sheets and Google Docs files need to be downloaded as .xlsx or .docx first. Older .xls and .doc files, and files with a password, can't be read.
+
+## Importing a file
+
+1. On the client's page, find **Programs**, select **New** and choose **Import from Excel or Word…**.
+2. Choose the file, or drop it on the box. It's read in a few seconds. Select **Cancel** to stop; reading also stops by itself after 30 seconds.
+3. The review opens on its own page. Your choices save as you go, so you can leave and come back.
+
+The program always goes to the client whose page you started from. If the file has a different name in its **Name** line, you'll see a note, but the program still goes to this client.
+
+The client needs a live service of the same type: a mesocycle spreadsheet needs the Mesocycle service, and a personal training document needs Personal training.
+
+<Callout tone="note">
+If you import the same file twice for a client, you're asked first. You can open the earlier import or import the file again as a separate program.
+</Callout>
+
+## 1. Review
+
+Review shows what was read: the number of weeks, days and exercises, a preview of the program, and the file's details, such as who last edited it and when. Only staff see these details.
+
+Every filled cell or paragraph in the file is accounted for. Each one is used, left out with a reason, or waiting for your choice. Branding, contact details and the template's own calculations are left out on purpose.
+
+## 2. Resolve
+
+Resolve lists anything the app couldn't read with certainty. Nothing is changed until you choose.
+
+<Example caption="Each item shows its state.">
+  <Badge tone="gold">Needs a choice</Badge>
+  <Badge tone="success">Done</Badge>
+  <Badge>Note</Badge>
+  <Badge tone="raised">Set aside</Badge>
+</Example>
+
+For each item you'll see where it is in the file, what the cell says, and the choices that fit:
+
+- **Use the suggestion**, for example "RIR range 1-2" when a spreadsheet turned 1-2 into a date.
+- **Type the value**, written as in the Spreadsheet: `1-2`, `10 / 8 / 6`, `40 lb`.
+- **Keep as separate exercises**, or use the suggestion to make the second exercise an alternative for the first, when a row ends in "or".
+- **Put in exercise notes**, for text or a column the template doesn't have, such as Tempo.
+- **Keep as read**, for a load with extra text.
+- **Leave out**, with a short reason.
+
+**Undo choice** takes a choice back. **Set aside** lists items that don't need a choice in this version, such as past results.
+
+At the top, choose **lb** or **kg** for loads written as a bare number. lb is chosen to start with. Loads that already say lb or kg keep their unit.
+
+## 3. Save
+
+Check the name and select **Save as draft**. The new program opens in the editor. Fill in anything left empty, such as set counts and muscles for a mesocycle, then publish when it's ready.
+
+Saving never changes the client's other programs. The client sees the new program only once you publish it.
+
+To stop without saving, select **Cancel import**. Unfinished imports are cleared after 7 days.

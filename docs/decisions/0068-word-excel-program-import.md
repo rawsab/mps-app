@@ -1,6 +1,6 @@
 # 0068 — Importing Word and Excel programs (plan)
 
-Date: 2026-11-27 · Status: **proposed plan, not built** (owner answers 2026-11-27) · Roadmap M7; PRD FR-12 to FR-17 · Builds on 0003, 0039, 0060, 0061, 0062
+Date: 2026-11-27 · Status: **plan; Phase A built 2026-12-04 (decision 0083)**, phases B to D not built (owner answers 2026-11-27) · Roadmap M7; PRD FR-12 to FR-17 · Builds on 0003, 0039, 0060, 0061, 0062
 
 ## Purpose
 

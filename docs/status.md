@@ -924,3 +924,9 @@ Decision 0055, "Owner follow-ups".
 
 - Decision 0082, migration 00068. **+ New → From a program file (.json)…** on the client's page makes a new draft from a downloaded program file (fresh ids, dates kept). `create_program_with_draft` creates the program and its draft in one transaction. Help updated.
 - **Verification.** `pnpm verify` passes (524 tests). pgTAP `051` (7) passes. `pnpm test:api` passes (27). No browser checks.
+
+## Word/Excel import, Phase A (2026-12-04)
+
+- Decision 0083, migration 00069. + New → **Import from Excel or Word…** reads a mesocycle .xlsx or personal training .docx in a Web Worker (Cancel, 30-second stop), then a full-page review (Review, Resolve, Save) saves a draft program. Program only; past results, placement and nutrition are phases B to D. Reader fixes: Program Theme, file properties, issue targets. New Help page: Importing programs.
+- **Verification.** `pnpm verify` passes (542). pgTAP `052` (19) passes. `pnpm test:api` passes (30). No browser checks.
+- **Next.** Phase B (placement, program dates, replaced-program link), then C (past mesocycle results). Drop-on-page and ⌘K import entries.

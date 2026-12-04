@@ -23,6 +23,7 @@ export const HELP_PAGES: readonly HelpPage[] = [
   { slug: 'activity', title: 'Activity', summary: 'Workouts, logs and requests from your clients.', group: 'clients' },
   { slug: 'mesocycle', title: 'Mesocycle', summary: 'Training blocks the client logs set by set, with muscle totals.', group: 'programs' },
   { slug: 'personal-training', title: 'Personal training', summary: 'Programs for your sessions, and how attendance tracks progress.', group: 'programs' },
+  { slug: 'importing-programs', title: 'Importing programs', summary: 'Bring a program in from the MPS Excel and Word templates.', group: 'programs' },
   { slug: 'nutrition', title: 'Nutrition', summary: 'Nutritional programs, daily entries and corrections.', group: 'programs' },
   { slug: 'meetings', title: 'Meetings', summary: 'Scheduling, repeating sessions, requests and attendance.', group: 'business' },
   { slug: 'availability', title: 'Availability and open times', summary: 'Working hours, time off and the times clients can pick.', group: 'business' },
