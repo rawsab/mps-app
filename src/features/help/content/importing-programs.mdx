@@ -1,9 +1,9 @@
 import { Callout, Example } from '../blocks';
 import { Badge } from '@/components/ui';
 
-You can bring a client's program in from the MPS Excel or Word templates instead of typing it again. The file is read on your computer and is never uploaded. You check what was read, make a few choices, and it's saved as a new draft program.
+You can bring a client's program in from the MPS Excel or Word templates instead of typing it again. The file is read on your computer and is never uploaded. You check what was read, make a few choices, and it's saved as a new program.
 
-This first version imports the **program only**: weeks, days, exercises and their targets, notes and resources. Past results in the file, such as logged weights and reps, aren't imported yet. Nutrition files come later too.
+An import brings in the program: weeks, days, exercises and their targets, notes and resources. From a mesocycle spreadsheet it can also bring in the weights and reps the client logged, as past workouts. Nutrition files can't be imported yet.
 
 ## What you can import
 
@@ -32,6 +32,11 @@ The page's title is the program's name. It starts as the file's name, without .x
 
 Review shows what was read: the number of weeks, days and exercises, a preview of the program, and the file's details, such as who last edited it and when. Only staff see these details.
 
+Under **What to import**, choose:
+
+- **Program only**.
+- **Program and past results**: also the logged weights and reps, as completed workouts in the client's log. It's chosen to start with when the file has logged sets. Muscle feedback scores aren't imported.
+
 Every filled cell or paragraph in the file is accounted for. Each one is used, left out with a reason, or waiting for your choice. Branding, contact details and the template's own calculations are left out on purpose.
 
 ## 2. Resolve
@@ -51,19 +56,31 @@ For each item you'll see a small piece of the sheet or table around it, with the
 - **Type the value**, written as in the Spreadsheet: `1-2`, `10 / 8 / 6`, `40 lb`.
 - **Keep as separate exercises**, or use the suggestion to make the second exercise an alternative for the first, when a row ends in "or".
 - **Put in exercise notes**, for text or a column the template doesn't have, such as Tempo.
-- **Keep as read**, for a load with extra text.
-- **Leave out**, with a short reason.
+- **Keep as read**, for a load with extra text. For a logged set, like "90 ds", the load is kept and the note goes in that workout's notes.
+- **Leave out**, with a short reason. For a logged set, the set is left out of the workout.
 
-Once an item is decided, its choices move to the **⋯** menu beside **Done**, and the undo arrow takes the choice back. **Set aside** lists items that don't need a choice in this version, such as past results.
+Once an item is decided, its choices move to the **⋯** menu beside **Done**, and the undo arrow takes the choice back. **Set aside** lists items that don't need a choice, such as past results when you import the program only.
 
 When a spreadsheet has turned an RIR range like 1-2 into a date, the import reads it back as 1-2 on its own.
 
 At the top, choose **lb** or **kg** for loads written as a bare number. lb is chosen to start with. Loads that already say lb or kg keep their unit.
 
+The mesocycle template has no set counts. When the file has logged sets, **Fill in missing set counts from the logged sets** gives each exercise the most sets logged for it in one workout. Untick it to fill them in yourself.
+
 ## 3. Save
 
-Check the name (it's the same one as the page title) and select **Save as draft**. The new program opens in the editor. Fill in anything left empty, such as set counts and muscles for a mesocycle, then publish when it's ready.
+Check the name (it's the same one as the page title), then choose where the program goes:
 
-Saving never changes the client's other programs. The client sees the new program only once you publish it.
+- **Current program**: a draft that becomes the current program when you first publish it. The program that's current now is archived at that point, and stays current until then. This is chosen to start with when the service has no current program.
+- **Another program**: a draft beside the current program, which stays current.
+- **Past program**: published and archived straight away, so the client can look back at it under **Archived programs**. Use it for a block the client has finished. It needs publishing rights, and the program must be complete, set counts included.
+
+**Week 1 started on** sets each week's start date. The file has no dates of its own, so it's needed for past results and for a past program.
+
+With past results, **Past workouts** lists each day that has logged sets. Its date follows from Week 1's start, one day apart. Change any that were different. A workout's date is never taken from a "Date received" line.
+
+Select **Save as draft**, or **Save as past program**. The program opens in the editor. Fill in anything left empty, such as muscles for a mesocycle, then publish when it's ready.
+
+Past workouts go into the client's log, as your entries, when you first publish the program. For a past program, that happens when you save. The client sees a draft only once you publish it.
 
 To stop without saving, select **Cancel import**. Unfinished imports are cleared after 7 days.

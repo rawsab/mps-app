@@ -935,3 +935,9 @@ Decision 0055, "Owner follow-ups".
 
 - Action menus widen to fit their items on one line (still capped at the screen width).
 - **From a program file (.json)…** removed from + New at the owner's request (Matt doesn't use .json files). The code behind it stays (decision 0082); Download program file (.json) is unchanged.
+
+## Import phases B and C (2026-12-04)
+
+- Decision 0084, migration 00070. Review: Program only or Program and past results. Resolve: choices for logged sets, set counts from the logs. Save: Current / Another / Past program, Week 1's start, editable dates for each past workout. Workouts wait in `import_pending_history` and reach the client's log on first publish; a past program publishes and archives in the commit. Help updated.
+- Also: section panels lost their border (decision 0073); decided import items keep their choices in a ⋯ menu with an undo icon.
+- **Verification.** `pnpm verify` passes (555). pgTAP `053` (16) passes. `pnpm test:api` passes (31). `038` test 28 still fails on unchanged code (time of day). No browser checks.

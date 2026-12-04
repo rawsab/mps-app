@@ -307,10 +307,11 @@ function Editor({ program, clientName }: { program: NonNullable<ReturnType<typeo
 function Banners({ editor, archived, rejectedCount }: { editor: DraftEditor; archived: boolean; rejectedCount: number }) {
   const { state } = editor;
   // Set by Save as draft on an import's review page (decision 0083).
-  const importedFrom = (useLocation().state as { importedFrom?: string } | null)?.importedFrom;
+  const imported = useLocation().state as { importedFrom?: string; past?: boolean } | null;
+  const importedFrom = imported?.importedFrom;
   return (
     <>
-      <Alert visible={!!importedFrom} tone="success" title={`Imported from ${importedFrom}`}>This is a new draft. Fill in set counts, muscles and anything left empty, then publish when it’s ready.</Alert>
+      <Alert visible={!!importedFrom} tone="success" title={`Imported from ${importedFrom}`}>{imported?.past ? 'Saved as a past program: published and archived, with its workouts in the client’s log.' : 'This is a new draft. Fill in set counts, muscles and anything left empty, then publish when it’s ready.'}</Alert>
       <Alert visible={!!archived} tone="info" title="Archived">This program is archived. Its history is kept, and it can no longer be edited or published.</Alert>
       <Alert visible={!!state.recovery} tone="info" title="Unsaved edits found on this device">
         <p>From {state.recovery ? formatDate(state.recovery.at) : ''}. They were never saved to the server.</p>

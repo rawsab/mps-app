@@ -7,7 +7,9 @@ import { buildDocx, buildXlsx, fileProperties, mesocycleDay } from './fixtures/b
 // Decision 0083: Phase A review replays Matt's choices over the parsed file.
 const exercises = (p: NonNullable<ReturnType<typeof reviewImport>['program']>) => p.weeks.flatMap((w) => w.days.flatMap((d) => d.sections.flatMap((s) => s.exercises)));
 const issue = (r: NormalizedImport, code: string) => r.issues.find((i) => i.code === code)!;
-const decide = (r: NormalizedImport, decisions: ImportDecision[]) => reviewImport(r, { ...defaultReview(r), decisions });
+/** These cases look at the program alone; past results have their own tests below. */
+const programOnly = (r: NormalizedImport) => ({ ...defaultReview(r), scope: 'program' as const });
+const decide = (r: NormalizedImport, decisions: ImportDecision[]) => reviewImport(r, { ...programOnly(r), decisions });
 
 async function mesocycle() {
   const rows = [
@@ -22,14 +24,15 @@ async function mesocycle() {
 describe('import review (Phase A, program only)', () => {
   it('sets past-result issues aside and leaves program issues open', async () => {
     const r = await mesocycle();
-    const reviewed = reviewImport(r, defaultReview(r));
+    const reviewed = reviewImport(r, programOnly(r));
     const state = (code: string) => reviewed.issues.find((i) => i.issue.code === code)!.state;
     expect(state('LOAD_ANNOTATION')).toBe('not_needed');
     expect(state('HISTORY_DATE_REQUIRED')).toBe('not_needed');
     expect(state('RANGE_UNRECOGNIZED')).toBe('open');
     expect(state('EXERCISE_ALTERNATIVE')).toBe('open');
     expect(reviewed.open).toBe(3);
-    expect(reviewed.leftOut).toEqual({ sessions: 1, sets: 3 });
+    expect(reviewed.logged).toEqual({ sessions: 1, sets: 3, feedback: 0 });
+    expect(reviewed.history).toEqual([]);
     expect(draftForSave(reviewed)).toBeNull();
   });
 
@@ -49,7 +52,7 @@ describe('import review (Phase A, program only)', () => {
     const rir = reviewed.issues.find((i) => i.issue.code === 'RANGE_UNRECOGNIZED')!;
     expect(rir.state).toBe('not_needed');
     // Saved choices record why each set-aside blocking issue needs nothing, for the server's check.
-    const forCommit = reviewForCommit({ ...defaultReview(r), decisions: [
+    const forCommit = reviewForCommit({ ...programOnly(r), decisions: [
       { issueId: rir.issue.id, action: 'edit', text: '1-2' }, { issueId: issue(r, 'EXERCISE_ALTERNATIVE').id, action: 'accept' }, { issueId: tempo.id, action: 'notes' },
     ] }, reviewed);
     const blocking = r.issues.filter((i) => i.severity === 'blocking' && !['HISTORY_DATE_REQUIRED', 'LOAD_UNIT_UNKNOWN'].includes(i.code));
@@ -93,12 +96,12 @@ describe('import review (Phase A, program only)', () => {
   it('uses the chosen unit for loads written without one', async () => {
     const doc = buildDocx([{ table: [['Day 1', 'Sets', 'Reps', 'Weight'], ['Squat', '3', '8', '40'], ['Row', '3', '10', '20 kg']] }]);
     const r = await importFile(doc, 'session.docx');
-    const lb = reviewImport(r, defaultReview(r));
+    const lb = reviewImport(r, programOnly(r));
     expect(lb.issues.find((i) => i.issue.code === 'LOAD_UNIT_UNKNOWN')!.state).toBe('resolved');
     expect(exercises(lb.program!).map((e) => e.prescription.targets[0]!.load)).toEqual([
       { mode: 'external', value: { min: 40, max: 40 }, unit: 'lb' }, { mode: 'external', value: { min: 20, max: 20 }, unit: 'kg' },
     ]);
-    const kg = reviewImport(r, { ...defaultReview(r), loadUnit: 'kg' });
+    const kg = reviewImport(r, { ...programOnly(r), loadUnit: 'kg' });
     expect(exercises(kg.program!)[0]!.prescription.targets[0]!.load).toMatchObject({ unit: 'kg' });
     expect(draftForSave(lb)).not.toBeNull();
   });

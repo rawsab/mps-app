@@ -84,7 +84,8 @@ export function ProgramsCard({ clientId, clientName, enrollments }: { clientId: 
       </div>
       <Alert visible={!!create.error} className="mt-3" title="Program not created">{programErrorMessage(create.error)}</Alert>
       <Alert visible={!!createNutrition.error} className="mt-3" title="Program not created">{programErrorMessage(createNutrition.error)}</Alert>
-      {importing ? <ImportProgramDialog clientId={clientId} clientName={clientName} enrollments={enrollments} onClose={() => setImporting(false)} /> : null}
+      {importing ? <ImportProgramDialog clientId={clientId} clientName={clientName} enrollments={enrollments} onClose={() => setImporting(false)}
+        hasCurrentProgram={(id) => { const e = enrollments.find((x) => x.id === id); return !!e && currentProgramId(e, programs.data ?? []) !== null; }} /> : null}
     </section>
   );
 }

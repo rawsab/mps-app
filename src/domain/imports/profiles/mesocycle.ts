@@ -215,7 +215,7 @@ export function parseMesocycle(wb: Workbook, acc: ImportAccumulator): MesocycleR
         id: `${week.id}d${dayIdx + 1}`,
         label: titleCell ? cellText(titleCell) : `Day ${dayIdx + 1}`,
         scheduledDate: null,
-        sections: [{ id: `${week.id}d${dayIdx + 1}s1`, kind: 'main', title: '', instructions: '', exercises: [] }],
+        sections: [{ id: `${week.id}d${dayIdx + 1}s1`, kind: 'main', title: 'Main', instructions: '', exercises: [] }],
       };
       week.days.push(day);
       if (titleCell) acc.map(cellId(titleCell), 'heading', `${dayPath}.label`);

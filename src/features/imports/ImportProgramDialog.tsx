@@ -24,8 +24,11 @@ const SERVICE_NAMES = { mesocycle: 'mesocycle', personal_training: 'personal tra
  * Cancel, then open the full-page review. The client is the page's client; the file's own name
  * labels never pick one. The file is never uploaded.
  */
-export function ImportProgramDialog({ clientId, clientName, enrollments, onClose }: {
-  clientId: string; clientName: string; enrollments: EnrollmentRow[]; onClose: () => void;
+export function ImportProgramDialog({ clientId, clientName, enrollments, hasCurrentProgram, onClose }: {
+  clientId: string; clientName: string; enrollments: EnrollmentRow[];
+  /** Whether an enrollment already has a current program; the import then defaults to sitting beside it. */
+  hasCurrentProgram: (enrollmentId: string) => boolean;
+  onClose: () => void;
 }) {
   const navigate = useNavigate();
   const create = useCreateImportBatch();
@@ -39,7 +42,7 @@ export function ImportProgramDialog({ clientId, clientName, enrollments, onClose
 
   const start = (result: NormalizedImport, enrollmentId: string) => {
     setPhase({ step: 'creating' });
-    create.mutate({ enrollmentId, result, review: defaultReview(result) }, {
+    create.mutate({ enrollmentId, result, review: defaultReview(result, { hasCurrentProgram: hasCurrentProgram(enrollmentId) }) }, {
       onSuccess: (id) => { onClose(); navigate(`/coach/clients/${clientId}/imports/${id}`); },
       onError: () => setPhase({ step: 'choose' }),
     });

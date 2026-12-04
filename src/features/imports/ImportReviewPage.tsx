@@ -4,12 +4,12 @@ import { ActionItem, ActionsMenu } from '@/components/ActionsMenu';
 import { ConfirmDialog } from '@/components/Dialog';
 import { UndoIcon } from '@/components/icons';
 import { EditableText } from '@/components/EditableText';
-import { IconButton, SegmentedControl, Tabs } from '@/components/controls';
+import { Checkbox, IconButton, SegmentedControl, Tabs } from '@/components/controls';
 import { LoadingRegion, SkeletonHeader, SkeletonRows } from '@/components/Skeleton';
 import { Alert, Badge, Button, Card, PageHeader, Panel, TextField } from '@/components/ui';
 import { NormalizedImport, summarize, type IssueCode, type SourceItem } from '@/domain/imports/contract';
 import { buildExcerpts, columnLetter, type Excerpt } from '@/domain/imports/excerpt';
-import { draftForSave, reviewForCommit, reviewImport, type ImportAction, type ImportDecision, type ImportReview, type ReviewedIssue } from '@/domain/imports/review';
+import { commitPayload, ImportReview, reviewForCommit, reviewImport, type ImportAction, type ImportDecision, type ImportPlacement, type ReviewedIssue } from '@/domain/imports/review';
 import { useClient } from '@/features/clients/api';
 import { ProgramSpreadsheet } from '@/features/training/ProgramSpreadsheet';
 import { formatDateTime } from '@/lib/format';
@@ -44,7 +44,8 @@ export function ImportReviewPage() {
 function ImportReviewWorkspace({ batch, result, clientName }: { batch: ImportBatch; result: NormalizedImport; clientName: string }) {
   const navigate = useNavigate();
   const [step, setStep] = useState<Step>('review');
-  const [review, setReview] = useState<ImportReview>(batch.review);
+  // Choices saved before phases B and C lack the newer fields; parsing fills their defaults.
+  const [review, setReview] = useState<ImportReview>(() => ImportReview.parse(batch.review));
   const [version, setVersion] = useState(batch.review_version);
   const [saveState, setSaveState] = useState<'saved' | 'saving' | 'error'>('saved');
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -71,8 +72,12 @@ function ImportReviewWorkspace({ batch, result, clientName }: { batch: ImportBat
     ...current, decisions: [...current.decisions.filter((d) => d.issueId !== issueId), ...(decision ? [decision] : [])],
   }));
   const counts = summarize(result);
-  const draft = draftForSave(reviewed);
+  const payload = commitPayload(review, reviewed);
   const titleMissing = !review.title.trim();
+  const withResults = review.scope === 'program_and_results';
+  const missingSetCounts = reviewed.program ? [...reviewed.program.sharedSections, ...reviewed.program.weeks.flatMap((w) => w.days.flatMap((d) => d.sections))]
+    .reduce((n, s) => n + s.exercises.filter((e) => !e.prescription.setCount).length, 0) : 0;
+  const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
   return <div className="grid min-w-0 gap-5">
     <Link to={`/coach/clients/${batch.client_id}`} className="-my-3 inline-flex min-h-11 w-fit items-center gap-1.5 text-sm text-muted hover:text-text"><span aria-hidden>←</span>{clientName}</Link>
@@ -100,11 +105,14 @@ function ImportReviewWorkspace({ batch, result, clientName }: { batch: ImportBat
         <NameCheck result={result} clientName={clientName} />
         <Panel className="grid gap-3">
           <h2 className="text-lg font-semibold">What to import</h2>
-          <label className="flex items-start gap-3 rounded-card border border-gold/50 p-3">
-            <input type="radio" checked readOnly className="mt-1 size-4 accent-gold" />
-            <span><span className="block font-medium">Program only</span><span className="text-sm text-muted">Weeks, days, exercises and their targets, notes and resources. Saved as a draft.</span></span>
-          </label>
-          {reviewed.leftOut.sets > 0 ? <p className="text-sm text-muted">The file also holds past results: {reviewed.leftOut.sets} logged set{reviewed.leftOut.sets === 1 ? '' : 's'} on {reviewed.leftOut.sessions} day{reviewed.leftOut.sessions === 1 ? '' : 's'}. Importing past results comes in a later step, so they’re left out for now.</p> : null}
+          <div role="radiogroup" aria-label="What to import" className="grid gap-2">
+            <RadioOption name="scope" checked={!withResults} onChange={() => setReview((r) => ({ ...r, scope: 'program' }))}
+              title="Program only" description="Weeks, days, exercises and their targets, notes and resources." />
+            {reviewed.logged.sets > 0 ? <RadioOption name="scope" checked={withResults} onChange={() => setReview((r) => ({ ...r, scope: 'program_and_results' }))}
+              title="Program and past results"
+              description={`Also the logged weights and reps: ${plural(reviewed.logged.sets, 'set')} on ${plural(reviewed.logged.sessions, 'day')}, as completed workouts in ${clientName}’s log. Each workout needs a date, which you confirm in Save.`} /> : null}
+          </div>
+          {withResults && reviewed.logged.feedback ? <p className="text-sm text-muted">Muscle feedback scores in the file ({reviewed.logged.feedback}) aren’t imported.</p> : null}
         </Panel>
         <FileDetails batch={batch} result={result} />
         {reviewed.program ? <Panel className="grid gap-4">
@@ -121,6 +129,13 @@ function ImportReviewWorkspace({ batch, result, clientName }: { batch: ImportBat
           <SegmentedControl label="Unit for loads without one" value={review.loadUnit} onChange={(loadUnit) => setReview((r) => ({ ...r, loadUnit }))}
             options={[{ value: 'lb', label: 'lb' }, { value: 'kg', label: 'kg' }]} />
         </Panel>
+        {reviewed.logged.sets > 0 && (missingSetCounts > 0 || reviewed.setCountsFilled > 0) ? <Panel className="grid gap-1">
+          <Checkbox label={<span className="text-text">Fill in missing set counts from the logged sets</span>} checked={review.setCountsFromLogs}
+            onChange={(event) => setReview((r) => ({ ...r, setCountsFromLogs: event.target.checked }))} />
+          <p className="text-sm text-muted">{review.setCountsFromLogs
+            ? `${plural(reviewed.setCountsFilled, 'exercise')} take the most sets logged for them in one workout.`
+            : 'The template has no set counts, so they stay empty for you to fill in the editor.'}{missingSetCounts ? ` ${plural(missingSetCounts, 'exercise')} still without one.` : ''}</p>
+        </Panel> : null}
         {reviewed.open === 0 ? <Alert tone="success" title="Nothing left to decide">Everything that needs a choice has one.</Alert> : null}
         <IssueList title="Needs a choice" issues={reviewed.issues.filter((i) => i.state === 'open')} items={result.sourceItems} onDecide={decide} />
         <IssueList title="Decided" issues={reviewed.issues.filter((i) => i.state === 'resolved')} items={result.sourceItems} onDecide={decide} />
@@ -129,29 +144,58 @@ function ImportReviewWorkspace({ batch, result, clientName }: { batch: ImportBat
         <div><Button onClick={() => setStep('save')}>Next: Save</Button></div>
       </> : null}
 
-      {step === 'save' ? <Panel className="grid gap-4">
-        <h2 className="text-lg font-semibold">Save as a draft</h2>
-        <TextField label={batch.service === 'mesocycle' ? 'Program Style' : 'Title'} required maxLength={160} value={review.title}
-          onChange={(event) => setReview((r) => ({ ...r, title: event.target.value }))} error={titleMissing ? 'Give the program a name.' : undefined} />
-        <ul className="list-inside list-disc text-sm">
-          <li>A new draft program for {clientName}, on their {batch.service === 'mesocycle' ? 'mesocycle' : 'personal training'} service, with {counts.weeks} week{counts.weeks === 1 ? '' : 's'}, {counts.days} day{counts.days === 1 ? '' : 's'} and {reviewed.program ? reviewed.program.weeks.reduce((n, w) => n + w.days.reduce((m, d) => m + d.sections.reduce((k, s) => k + s.exercises.length, 0), 0), 0) + reviewed.program.sharedSections.reduce((n, s) => n + s.exercises.length, 0) : 0} exercises.</li>
-          <li>{review.decisions.length} choice{review.decisions.length === 1 ? '' : 's'} made in Resolve. Loads without a unit use {review.loadUnit}.</li>
-          {reviewed.leftOut.sets ? <li>Past results aren’t imported: {reviewed.leftOut.sets} logged set{reviewed.leftOut.sets === 1 ? '' : 's'}.</li> : null}
-          <li>Only staff see the draft. {clientName} sees the program once you publish it. Your current programs don’t change.</li>
-          <li>Set counts, muscles and anything left empty can be filled in the editor before publishing.</li>
-        </ul>
-        {reviewed.open ? <Alert tone="note">{reviewed.open} item{reviewed.open === 1 ? '' : 's'} in Resolve still need{reviewed.open === 1 ? 's' : ''} a choice.</Alert> : null}
-        <Alert visible={!!commit.error} title="Program not saved">{importErrorMessage(commit.error)}</Alert>
-        <div className="flex flex-wrap gap-2">
-          <Button busy={commit.isPending} disabled={!draft || titleMissing || commit.isPending || saveState === 'error'} onClick={() => {
-            const final = reviewForCommit(review, reviewed);
-            commit.mutate({ key: key.current, review: final, draft: draft! }, {
-              onSuccess: (programId) => navigate(`/coach/clients/${batch.client_id}/programs/${programId}`, { state: { importedFrom: batch.file_name } }),
-            });
-          }}>Save as draft</Button>
-          {reviewed.open ? <Button variant="secondary" onClick={() => setStep('resolve')}>Go to Resolve</Button> : null}
-        </div>
-      </Panel> : null}
+      {step === 'save' ? <>
+        <Panel className="grid gap-4">
+          <h2 className="text-lg font-semibold">Name and place</h2>
+          <TextField label={batch.service === 'mesocycle' ? 'Program Style' : 'Title'} required maxLength={160} value={review.title}
+            onChange={(event) => setReview((r) => ({ ...r, title: event.target.value }))} error={titleMissing ? 'Give the program a name.' : undefined} />
+          <div role="radiogroup" aria-label="Where it goes" className="grid gap-2">
+            {PLACEMENTS.map((p) => <RadioOption key={p.value} name="placement" checked={review.placement === p.value}
+              onChange={() => setReview((r) => ({ ...r, placement: p.value }))} title={p.title} description={p.description(clientName)} />)}
+          </div>
+          <TextField label="Week 1 started on" type="date" min="1900-01-01" max="9998-01-01" required={withResults || review.placement === 'past'} value={review.startDate ?? ''}
+            onChange={(event) => setReview((r) => ({ ...r, startDate: event.target.value || null }))} className="sm:max-w-56"
+            hint={withResults ? 'Sets each week’s start date and each past workout’s date. The file has no dates of its own.' : 'Sets each week’s start date. Optional for a draft.'} />
+        </Panel>
+        {withResults && reviewed.history.length ? <Panel className="grid gap-3">
+          <div><h2 className="text-lg font-semibold">Past workouts</h2>
+            <p className="text-sm text-muted">Each day with logged sets becomes a completed workout. Dates follow from Week 1’s start, one day apart; change any that differ. They show in {clientName}’s log {review.placement === 'past' ? 'when you save' : 'when you first publish the program'}.</p></div>
+          <ul className="divide-y divide-line">
+            {reviewed.history.map((s) => <li key={s.dayPath} className="flex flex-wrap items-end justify-between gap-3 py-2">
+              <div className="min-w-0"><p className="font-medium">{s.label}</p><p className="text-sm text-muted">{plural(s.sets.length, 'set')}{s.startTime ? ` · ${s.startTime}${s.endTime ? `–${s.endTime}` : ''}` : ''}{s.notes ? ' · notes' : ''}</p></div>
+              <TextField label={`Date for ${s.label}`} type="date" min="1900-01-01" max="9998-01-01" value={s.date ?? ''} className="w-44"
+                onChange={(event) => setReview((r) => {
+                  const dayDates = { ...r.dayDates };
+                  if (!event.target.value || event.target.value === s.suggestedDate) delete dayDates[s.dayPath];
+                  else dayDates[s.dayPath] = event.target.value;
+                  return { ...r, dayDates };
+                })} />
+            </li>)}
+          </ul>
+        </Panel> : null}
+        <Panel className="grid gap-4">
+          <h2 className="text-lg font-semibold">Summary</h2>
+          <ul className="list-inside list-disc text-sm">
+            <li>A new {review.placement === 'past' ? 'past' : 'draft'} program for {clientName}, on their {batch.service === 'mesocycle' ? 'mesocycle' : 'personal training'} service: {plural(counts.weeks, 'week')}, {plural(counts.days, 'day')} and {plural(reviewed.program ? reviewed.program.weeks.reduce((n, w) => n + w.days.reduce((m, d) => m + d.sections.reduce((k, s) => k + s.exercises.length, 0), 0), 0) + reviewed.program.sharedSections.reduce((n, s) => n + s.exercises.length, 0) : 0, 'exercise')}.</li>
+            <li>{plural(review.decisions.length, 'choice')} made in Resolve. Loads without a unit use {review.loadUnit}.{reviewed.setCountsFilled ? ` ${plural(reviewed.setCountsFilled, 'set count')} filled from the logged sets.` : ''}</li>
+            {withResults ? <li>{plural(reviewed.history.length, 'past workout')} with {plural(reviewed.history.reduce((n, s) => n + s.sets.length, 0), 'logged set')}, added to {clientName}’s log as your entries {review.placement === 'past' ? 'now' : 'when the program is first published'}.</li>
+              : reviewed.logged.sets ? <li>Past results aren’t imported: {plural(reviewed.logged.sets, 'logged set')}.</li> : null}
+            <li>{PLACEMENT_SUMMARY[review.placement](clientName)}</li>
+          </ul>
+          {reviewed.open ? <Alert tone="note">{plural(reviewed.open, 'item')} in Resolve still need{reviewed.open === 1 ? 's' : ''} a choice.</Alert> : null}
+          {reviewed.saveProblems.filter((p) => p !== 'Give the program a name.').map((problem) => <Alert key={problem} tone="note">{problem}</Alert>)}
+          <Alert visible={!!commit.error} title="Program not saved">{importErrorMessage(commit.error)}</Alert>
+          <div className="flex flex-wrap gap-2">
+            <Button busy={commit.isPending} disabled={!payload || commit.isPending || saveState === 'error'} onClick={() => {
+              const final = reviewForCommit(review, reviewed);
+              commit.mutate({ key: key.current, review: final, draft: payload!.draft, history: payload!.history }, {
+                onSuccess: (programId) => navigate(`/coach/clients/${batch.client_id}/programs/${programId}`, { state: { importedFrom: batch.file_name, past: review.placement === 'past' } }),
+              });
+            }}>{review.placement === 'past' ? 'Save as past program' : 'Save as draft'}</Button>
+            {reviewed.open ? <Button variant="secondary" onClick={() => setStep('resolve')}>Go to Resolve</Button> : null}
+          </div>
+        </Panel>
+      </> : null}
     </div>
     {cancelling ? <ConfirmDialog title="Cancel this import?" tone="danger" confirmLabel="Cancel import" cancelLabel="Keep reviewing" pending={cancel.isPending}
       description="Your choices are discarded and nothing is saved. You can import the file again later."
@@ -160,6 +204,25 @@ function ImportReviewWorkspace({ batch, result, clientName }: { batch: ImportBat
       <Alert visible={!!cancel.error} title="Not cancelled">{importErrorMessage(cancel.error)}</Alert>
     </ConfirmDialog> : null}
   </div>;
+}
+
+const PLACEMENTS: { value: ImportPlacement; title: string; description: (client: string) => string }[] = [
+  { value: 'current', title: 'Current program', description: () => 'A draft that becomes the current program when you first publish it. The program that’s current now is archived then, and stays current until you publish.' },
+  { value: 'another', title: 'Another program', description: () => 'A draft beside the current program, which stays current.' },
+  { value: 'past', title: 'Past program', description: (client) => `Published and archived now, so ${client} can look back at it under Archived programs. Needs publishing rights and a complete program.` },
+];
+
+const PLACEMENT_SUMMARY: Record<ImportPlacement, (client: string) => string> = {
+  current: (client) => `Only staff see the draft. When you first publish it, ${client} sees it as their current program, and the program that’s current now is archived.`,
+  another: (client) => `Only staff see the draft. ${client}’s current program stays current.`,
+  past: (client) => `${client} can see it under Archived programs straight away. Their current program stays current.`,
+};
+
+function RadioOption({ name, checked, onChange, title, description }: { name: string; checked: boolean; onChange: () => void; title: string; description: string }) {
+  return <label className={`flex cursor-pointer items-start gap-3 rounded-card border p-3 ${checked ? 'border-gold/50' : 'border-line hover:border-muted'}`}>
+    <input type="radio" name={name} checked={checked} onChange={onChange} className="mt-1 size-4 accent-gold" />
+    <span><span className="block font-medium">{title}</span><span className="text-sm text-muted">{description}</span></span>
+  </label>;
 }
 
 /** A Name label that doesn't match the client is only a warning; the file never picks the client. */

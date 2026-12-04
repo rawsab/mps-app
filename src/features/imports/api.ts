@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { NormalizedImport } from '@/domain/imports/contract';
-import type { ImportReview } from '@/domain/imports/review';
+import type { CommitSession, ImportReview } from '@/domain/imports/review';
 import type { ProgramDraft, ServiceKind } from '@/domain/programs/contract';
 import { requireSupabase } from '@/lib/supabase';
 
@@ -55,8 +55,8 @@ export async function saveImportReview(batchId: string, version: number, review:
 export function useCommitImport(batchId: string) {
   const cache = useQueryClient();
   return useMutation({
-    mutationFn: async ({ key, review, draft }: { key: string; review: ImportReview; draft: ProgramDraft }) => {
-      const { data, error } = await requireSupabase().rpc('commit_import', { p_batch_id: batchId, p_idempotency_key: key, p_review: review, p_draft: draft });
+    mutationFn: async ({ key, review, draft, history }: { key: string; review: ImportReview; draft: ProgramDraft; history: CommitSession[] }) => {
+      const { data, error } = await requireSupabase().rpc('commit_import', { p_batch_id: batchId, p_idempotency_key: key, p_review: review, p_draft: draft, p_history: history });
       if (error) throw error;
       return data as string;
     },

@@ -67,7 +67,7 @@ export function parsePersonalTraining(doc: WordDocument, acc: ImportAccumulator)
   const startSection = (title: string, kind: Section['kind'] | 'day'): { section: Section; path: string } => {
     if (kind === 'day') {
       const dayIdx = week.days.length;
-      const section: Section = { id: `w1d${dayIdx + 1}s1`, kind: 'main', title: '', instructions: '', exercises: [] };
+      const section: Section = { id: `w1d${dayIdx + 1}s1`, kind: 'main', title: 'Main', instructions: '', exercises: [] };
       week.days.push({ id: `w1d${dayIdx + 1}`, label: title, scheduledDate: null, sections: [section] });
       return { section, path: `weeks.0.days.${dayIdx}.sections.0` };
     }

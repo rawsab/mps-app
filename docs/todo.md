@@ -63,8 +63,8 @@ Triaged against the code on 2026-12-03. Matt is non-technical: questions back to
 3. Keep in mind: every import creates a new program; source files are never uploaded or kept; lb is preselected but the coach can choose kg.
 
 - [x] (built 2026-12-04, decision 0083; drop-on-page and ⌘K entry not yet) **Phase A.** Import dialog, worker with cancel and timeout, full-page review and resolve, save as draft (mesocycle and PT, program only), `import_batches`, duplicate warning, load unit choice (lb preselected), reader drift fixes and file properties.
-- [ ] **Phase B.** Current / Another / Past program placement, program dates, replaced-program link (also closes 0061's follow-up).
-- [ ] **Phase C.** Past mesocycle results: pending history released at first publish, or in the commit for Past program.
+- [x] (built 2026-12-04, decision 0084) **Phase B.** Current / Another / Past program placement, program dates, replaced-program link (also closes 0061's follow-up).
+- [x] (built 2026-12-04, decision 0084) **Phase C.** Past mesocycle results: pending history released at first publish, or in the commit for Past program.
 - [ ] **Phase D.** Nutrition import with weigh-ins and calorie logs; restore from backup .xlsx and .json; multi-file queue.
 
 ## Next up (2026-11-25)
