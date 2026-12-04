@@ -39,10 +39,10 @@ Publishing again later replaces what the client sees with your new version. Anyt
 If Publish is refused, you may not have permission to publish for this client. Ask an administrator.
 </Callout>
 
-## Three views
+## Four views
 
 <Example caption="Switch between the views at the top of the editor." interactive width="sm">
-  <SegmentedControl label="Editor view example" value="grid" onChange={() => {}} options={[{ value: 'grid', label: 'Spreadsheet' }, { value: 'program', label: 'List View' }, { value: 'session', label: 'Session' }]} />
+  <SegmentedControl label="Editor view example" value="grid" onChange={() => {}} options={[{ value: 'grid', label: 'Spreadsheet' }, { value: 'program', label: 'List View' }, { value: 'session', label: 'Session' }, { value: 'preview', label: 'Client preview' }]} />
 </Example>
 
 All three views edit the same draft, so you can switch at any time. Anything you change in one shows in the others.
@@ -77,6 +77,10 @@ Session shows one day at a time, from top to bottom, so it fits in a narrow wind
 - Move between days with the arrows, the day list, or the **[** and **]** keys.
 
 Select the arrow button beside the day to **open Session in its own window**. The window has no sidebar, so you can place it beside your video call. Edit in one window at a time. Changes made in the separate window show in the main editor after you reload it.
+
+### Client preview
+
+Client preview shows the program the way your client will see it in their app, with the Workout and Spreadsheet tabs and the week and day pickers. It includes changes you haven't published yet, so you can check them before you publish. It's read-only, and logging is turned off.
 
 ### Zoom and Compact load
 

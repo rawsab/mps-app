@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, Navigate, useLocation, useParams, useSearchParams } from 'react-router';
 import { useViewer } from '@/app/auth';
 import { DisclosureSummary } from '@/components/DisclosureSummary';
@@ -234,6 +235,38 @@ export function TrainingProgramView({ programId, backTo, backLabel, staff = fals
 
       {doc.resources.length ? <Resources program={doc} /> : null}
       <UseNotice className="mt-16 border-t border-line pt-6" />
+    </div>
+  );
+}
+
+/**
+ * The client's program view for an unpublished draft, read-only (FR-05 "preview the client experience
+ * before publishing", decision 0077): the same notes, Workout and Spreadsheet tabs, week and day
+ * pickers and exercise cards, with no logging. Week, day and tab live in local state, so the editor's
+ * own URL parameters stay untouched.
+ */
+export function ClientProgramPreview({ program: doc, service, clientName }: { program: ProgramDraft; service: TrainingService; clientName: string }) {
+  const [place, setPlace] = useState<{ weekId: string | null; dayId: string | null; sheet: boolean }>({ weekId: null, dayId: null, sheet: false });
+  const located = locateDay(doc, place.weekId, place.dayId);
+  const select = (weekId: string, dayId: string | null, sheet = place.sheet) => setPlace({ weekId, dayId, sheet });
+  return (
+    <div className="max-w-3xl">
+      <Alert tone="note" className="mb-5" title={`What ${clientName} will see`}>This preview includes changes you haven’t published. The client sees them once you publish. Logging is turned off here.</Alert>
+      <header className="mb-6">
+        <h2 className="text-2xl font-semibold">{programName(doc.title)}</h2>
+        {service === 'mesocycle' && doc.programTheme?.trim() ? <p className="text-base">{doc.programTheme}</p> : null}
+        <p className="text-sm text-muted">{SERVICE_LABELS[service]}</p>
+      </header>
+      {doc.coachNotes.trim() ? <Notes title="Program notes" body={doc.coachNotes} /> : null}
+      {located ? <ViewTabs sheet={place.sheet} onSelect={(sheet) => select(located.week.id, located.day?.id ?? null, sheet)} /> : null}
+      {located ? <div id="training-view-panel" role="tabpanel" aria-labelledby={`training-view-${place.sheet ? 'sheet' : 'workout'}`} tabIndex={0}>
+        <WeekPicker program={doc} weekId={located.week.id} onSelect={(weekId) => select(weekId, null)} />
+        {place.sheet ? <ProgramSpreadsheet program={doc} service={service} weekId={located.week.id} /> : <>
+          <DayPicker program={doc} weekId={located.week.id} dayId={located.day?.id ?? null} completed={new Set()} onSelect={(dayId) => select(located.week.id, dayId)} />
+          {located.day ? <Day view={dayView(doc, located.week, located.day)} log={null} /> : <p className="mt-6 text-sm text-muted">This week has no workouts.</p>}
+        </>}
+      </div> : <EmptyState title="No workouts yet">This program doesn’t have any weeks yet.</EmptyState>}
+      {doc.resources.length ? <Resources program={doc} /> : null}
     </div>
   );
 }

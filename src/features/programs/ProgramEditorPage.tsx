@@ -2,7 +2,8 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useBlocker, useParams, useSearchParams } from 'react-router';
 import { DismissibleNotice } from '@/components/DismissibleNotice';
 import { DraftSaveIndicator as SaveIndicator } from '@/components/DraftSaveIndicator';
-import { ArrowUpRightIcon, CautionIcon, CopyIcon, DayIcon, SectionIcon, SpreadsheetIcon } from '@/components/icons';
+import { ArrowUpRightIcon, CautionIcon, CopyIcon, DayIcon, SectionIcon, SpreadsheetIcon, UserIcon } from '@/components/icons';
+import { ClientProgramPreview } from '@/features/training/TrainingPages';
 import { scrollBehavior } from './useWeekMotion';
 import { Dialog } from '@/components/Dialog';
 import { IconButton, Tabs } from '@/components/controls';
@@ -28,7 +29,7 @@ import { SessionView } from './SessionView';
 import { useProgramZoom, ZoomControl } from './ProgramZoom';
 import { DraftEditorContext, useDraftEditor, type DraftEditor } from './useDraftEditor';
 
-type View = 'program' | 'grid' | 'session';
+type View = 'program' | 'grid' | 'session' | 'preview';
 
 export function ProgramEditorPage() {
   const { clientId, programId } = useParams();
@@ -73,8 +74,9 @@ function BackLink({ to, label }: { to: string; label: string }) {
 function Editor({ program, clientName }: { program: NonNullable<ReturnType<typeof useProgram>['data']>; clientName: string }) {
   const editor = useDraftEditor({ id: program.id, service: program.service });
   const [params, setParams] = useSearchParams();
-  // Spreadsheet is the default; List View and Session are opt-in via ?view=program or ?view=session.
-  const view: View = params.get('view') === 'program' ? 'program' : params.get('view') === 'session' ? 'session' : 'grid';
+  // Spreadsheet is the default; List View, Session and Client preview are opt-in via ?view=.
+  const requested = params.get('view');
+  const view: View = requested === 'program' || requested === 'session' || requested === 'preview' ? requested : 'grid';
   const { state } = editor;
   const [reviewing, setReviewing] = useState(false);
   const [duplicating, setDuplicating] = useState(false);
@@ -217,18 +219,19 @@ function Editor({ program, clientName }: { program: NonNullable<ReturnType<typeo
         <div className="flex flex-wrap items-end justify-between gap-2">
         <Tabs label="Editor view" idPrefix="editor-tab" panelId="editor-panel" value={view}
           options={[{ value: 'grid', label: 'Spreadsheet', icon: <SpreadsheetIcon /> }, { value: 'program', label: 'List View', icon: <SectionIcon /> },
-            { value: 'session', label: 'Session', icon: <DayIcon /> }]}
+            { value: 'session', label: 'Session', icon: <DayIcon /> }, { value: 'preview', label: 'Client preview', icon: <UserIcon /> }]}
           onChange={(next) => setParams((previous) => {
             const params = new URLSearchParams(previous);
             params.set('view', next);
             params.delete('focus');
             return params;
           }, { replace: true })} />
-          {view !== 'program' ? <ZoomControl zoom={zoom.zoom} onChange={zoom.setZoom} /> : null}
+          {view === 'grid' || view === 'session' ? <ZoomControl zoom={zoom.zoom} onChange={zoom.setZoom} /> : null}
         </div>
 
         <div id="editor-panel" role="tabpanel" aria-labelledby={`editor-tab-${view}`} className="min-w-0" tabIndex={0}>
-          {view === 'program' ? <ProgramView readOnly={archived} /> : view === 'session' ? <div className="grid max-w-2xl gap-3" style={zoom.style}>
+          {view === 'preview' ? <ClientProgramPreview program={state.draft} service={program.service} clientName={clientName} />
+            : view === 'program' ? <ProgramView readOnly={archived} /> : view === 'session' ? <div className="grid max-w-2xl gap-3" style={zoom.style}>
             {sessionWindow ? <Alert tone="info" title="Session is open in its own window">Edit in one window at a time. Changes made there show here after you reload this page.</Alert> : null}
             <SessionView readOnly={archived} header={
               <IconButton label="Open in its own window" title="Open in its own window, to put beside a video call" onClick={() => {
