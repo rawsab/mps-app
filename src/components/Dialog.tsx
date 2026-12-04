@@ -16,8 +16,11 @@ export function Dialog({
   footer,
   wide = false,
   bare = false,
+  icon,
 }: {
   title: string;
+  /** A gold icon before the title, as on page section headings. */
+  icon?: ReactNode;
   description?: ReactNode;
   onClose: () => void;
   children: ReactNode;
@@ -68,7 +71,8 @@ export function Dialog({
         {/* The title sits on the close button's centre line; a description goes underneath. */}
         <header className="flex items-start justify-between gap-3 border-b border-line py-1.5 pl-4 pr-2 sm:pl-5">
           <div className={`min-w-0 ${description ? 'pb-1.5' : ''}`}>
-            <h2 id={`${id}-title`} className="flex min-h-9 items-center text-base font-semibold">
+            <h2 id={`${id}-title`} className="flex min-h-9 items-center gap-2 text-base font-semibold">
+              {icon ? <span aria-hidden className="inline-flex shrink-0 text-gold-fg">{icon}</span> : null}
               {title}
             </h2>
             {description ? (

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Dialog, DialogBody } from '@/components/Dialog';
+import { ImportIcon } from '@/components/icons';
 import { Alert, Button, Spinner } from '@/components/ui';
 import type { NormalizedImport } from '@/domain/imports/contract';
 import { defaultReview } from '@/domain/imports/review';
@@ -75,8 +76,8 @@ export function ImportProgramDialog({ clientId, clientName, enrollments, onClose
 
   const busy = phase.step === 'reading' || phase.step === 'creating';
   return (
-    <Dialog title={`Import a program for ${clientName}`} onClose={() => { if (!busy) onClose(); }}
-      description="Choose a mesocycle spreadsheet (.xlsx) or a personal training document (.docx) made from the MPS templates. The file stays on this device; only the program you review is saved."
+    <Dialog title="Import a program" icon={<ImportIcon />} onClose={() => { if (!busy) onClose(); }}
+      description={`For ${clientName}, from an MPS mesocycle spreadsheet or personal training document.`}
       footer={phase.step === 'duplicate' ? <>
         <Button variant="secondary" onClick={onClose}>Cancel</Button>
         <Button variant="secondary" onClick={() => openEarlier(phase.earlier[0]!)}>Open that one</Button>
@@ -91,12 +92,13 @@ export function ImportProgramDialog({ clientId, clientName, enrollments, onClose
             className={`grid cursor-pointer place-items-center gap-1 rounded-card border border-dashed px-4 py-8 text-center transition-colors ${dragging ? 'border-gold bg-gold/5' : 'border-line hover:border-muted'}`}
             onDragOver={(event) => { event.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)}
             onDrop={(event) => { event.preventDefault(); setDragging(false); const file = event.dataTransfer.files[0]; if (file) void read(file); }}>
+            <ImportIcon className="mb-1 size-7 text-gold-fg" />
             <span className="font-medium">Choose a file, or drop it here</span>
-            <span className="text-muted">.xlsx or .docx, up to 10 MB</span>
+            <span className="text-muted">Excel (.xlsx) or Word (.docx), up to 10 MB</span>
             <input ref={input} type="file" accept=".xlsx,.docx" className="sr-only"
               onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ''; if (file) void read(file); }} />
           </label>
-          <p className="text-muted">It becomes a new draft program for {clientName}. You review it before anything is saved, and the client sees it only when you publish.</p>
+          <p className="text-muted">The file stays on this device. It becomes a new draft program for {clientName}: you review it before anything is saved, and {clientName} sees it only when you publish.</p>
         </> : null}
         {phase.step === 'reading' ? <div className="flex items-center gap-3"><Spinner small label="Reading the file" /><span>Reading {phase.fileName}… This can take a few seconds.</span></div> : null}
         {phase.step === 'creating' ? <div className="flex items-center gap-3"><Spinner small label="Opening the review" /><span>Opening the review…</span></div> : null}
