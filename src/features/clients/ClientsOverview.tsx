@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { AllClear } from '@/components/AllClear';
+import { ColumnTrend } from '@/components/ColumnTrend';
 import { Dialog } from '@/components/Dialog';
 import { ScrollStripButtons, useScrollStrip } from '@/components/ScrollStrip';
 import { CheckIcon, CopyIcon, SendIcon, StepIcon } from '@/components/icons';
@@ -8,19 +9,20 @@ import { Alert, Button, Panel, TextLink } from '@/components/ui';
 import { LoadingRegion, Skeleton, SkeletonRows, SkeletonText } from '@/components/Skeleton';
 import { MeetingRowsSkeleton } from '@/features/scheduling/MeetingSkeletons';
 import { ActivityRow } from '@/features/activity/ActivityViews';
-import { useLatestUnread, useUnreadCount } from '@/features/activity/api';
+import { useActivityStats, useLatestUnread, useUnreadCount } from '@/features/activity/api';
 import { schedulingError, useMeetingsToday } from '@/features/scheduling/api';
 import { meetingLabel } from '@/features/scheduling/MeetingTopic';
 import { RequestBadge } from '@/features/scheduling/RequestBadge';
 import { MeetingDialogHost } from '@/features/scheduling/MeetingDialogHost';
 import { useMeetingToast } from '@/features/scheduling/useMeetingToast';
 import { useNow } from '@/features/home/api';
+import { fillSlots, trendWindow } from '@/domain/activity/trends';
 import { upcomingByDay } from '@/domain/scheduling/upcoming';
 import { formatDate } from '@/lib/format';
 import { SERVICE_SHORT_LABELS, SERVICES } from '@/lib/services';
 import { friendlyError, useInviteClient, usePendingServiceRequests, type ClientRow } from './api';
 import { ServiceRequestRows } from './ServiceRequests';
-import { clientAdditionsThisMonth, clientOverview, STATUS_LABELS } from './clientTable';
+import { clientOverview, STATUS_LABELS } from './clientTable';
 
 type FollowUp = 'notInvited' | 'inviteUnaccepted';
 
@@ -144,11 +146,46 @@ const WIDE_CARD = '@3xl:col-span-2';
 const REVIEW_CARD = 'flex min-h-40 flex-col @md:col-span-2';
 const FOLLOW_UP_KINDS: readonly FollowUp[] = ['notInvited', 'inviteUnaccepted'];
 
+/** Recent Activity feed items across the same clients the viewer can access in Activity. */
+function ClientActivityPanel() {
+  const day = new Date(useNow(60_000)).toDateString();
+  const window = useMemo(() => trendWindow('week', new Date(day)), [day]);
+  const stats = useActivityStats(window);
+  const data = stats.isPlaceholderData ? undefined : stats.data;
+
+  return (
+    <section aria-labelledby="clients-activity">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <div className="flex flex-wrap items-baseline gap-x-2.5">
+          <h3 id="clients-activity" className="text-sm font-semibold">Client activity</h3>
+          <span className="text-xs text-muted">Last 7 days</span>
+        </div>
+        <TextLink to="/coach/reviews" className="-my-3">View activity</TextLink>
+      </div>
+      <Alert visible={!!stats.error} title="Could not load client activity">{friendlyError(stats.error)}</Alert>
+      {stats.isPending || stats.isPlaceholderData ? (
+        <LoadingRegion label="Loading client activity" className="mt-3">
+          <SkeletonText size="lg" width="w-24" className="mb-2" />
+          <Skeleton className="h-[4.5rem]" />
+        </LoadingRegion>
+      ) : null}
+      {data && data.total > 0 ? (
+        <>
+          <p className="mb-3 mt-2 flex items-baseline gap-2">
+            <span className="text-2xl font-medium leading-none tracking-[-0.06em] tabular-nums">{data.total.toLocaleString()}</span>
+            <span className="text-xs text-muted">{data.total === 1 ? 'activity item' : 'activity items'}</span>
+          </p>
+          <ColumnTrend size="compact" slots={window.slots} counts={fillSlots(window.slots, data.buckets)}
+            noun="activity item" caption="Client activity items per day over the last 7 days" slotHeading="Day" />
+        </>
+      ) : data ? <p className="mt-3 text-sm text-muted">No client activity in the last 7 days.</p> : null}
+    </section>
+  );
+}
+
 /** Account and enrollment summaries over the same records the viewer can see in the roster. */
-export function ClientsOverview({ rows, canInvite, timeZone }: { rows: ClientRow[]; canInvite: boolean; timeZone: string }) {
+export function ClientsOverview({ rows, canInvite }: { rows: ClientRow[]; canInvite: boolean }) {
   const overview = useMemo(() => clientOverview(rows), [rows]);
-  const now = useNow(60_000);
-  const additions = useMemo(() => clientAdditionsThisMonth(rows, new Date(now), timeZone), [rows, now, timeZone]);
   // Keep the list the dialog opened with, so an invitation doesn't remove the client mid-action.
   const [open, setOpen] = useState<{ kind: FollowUp; ids: string[] } | null>(null);
 
@@ -175,12 +212,6 @@ export function ClientsOverview({ rows, canInvite, timeZone }: { rows: ClientRow
             </dl>
           </Panel>
           <Panel padding="sm">
-            <h3 className="text-sm font-semibold">New this month</h3>
-            <p className="mt-2 text-4xl font-medium leading-none tracking-[-0.06em] tabular-nums">{additions.count.toLocaleString()}</p>
-            <p className="mt-1.5 text-xs text-muted">{additions.label}</p>
-          </Panel>
-          <Panel className={WIDE_CARD}><UpcomingSessionsPanel /></Panel>
-          <Panel className={WIDE_CARD}>
             <section aria-labelledby="clients-follow-up">
               <h3 id="clients-follow-up" className="text-sm font-semibold">Invitations</h3>
               {overview.notInvited.length || overview.inviteUnaccepted.length ? (
@@ -206,6 +237,8 @@ export function ClientsOverview({ rows, canInvite, timeZone }: { rows: ClientRow
               ) : <p className="mt-2 text-sm text-muted">No invitations to follow up.</p>}
             </section>
           </Panel>
+          <Panel className={WIDE_CARD}><UpcomingSessionsPanel /></Panel>
+          <Panel className={WIDE_CARD}><ClientActivityPanel /></Panel>
         </div>
       </section>
       {open ? <FollowUpDialog kind={open.kind} ids={open.ids} rows={rows} canInvite={canInvite} onClose={() => setOpen(null)} /> : null}
@@ -230,8 +263,9 @@ export function ClientsOverviewSkeleton() {
           <MeetingRowsSkeleton count={UPCOMING_LIMIT} dayColumn={false} />
         </Panel>
         <Panel className={WIDE_CARD}>
-          <SkeletonText size="xs" width="w-16" className="mb-2" />
-          <SkeletonText width="w-40" />
+          <SkeletonText size="xs" width="w-24" className="mb-2" />
+          <SkeletonText size="lg" width="w-24" className="mb-2" />
+          <Skeleton className="h-[4.5rem]" />
         </Panel>
       </div>
     </div>

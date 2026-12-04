@@ -960,3 +960,4 @@ Decision 0055, "Owner follow-ups".
 - The To review card returned to a warm tint with lower saturation.
 - The large numbers in the Clients overview use tighter letter spacing.
 - The To review preview shows elapsed time for notifications from today or the past 24 hours, with an exact timestamp available on hover.
+- Invitations moved to the smaller New this month slot. Client activity fills the wider card with the last seven days of Activity feed items. `pnpm verify` passed (565 unit tests).

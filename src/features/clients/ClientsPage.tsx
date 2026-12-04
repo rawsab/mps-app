@@ -93,7 +93,7 @@ export function ClientsPage() {
             inert={creating}
           >
             <div className="min-h-0 min-w-0 overflow-hidden">
-              <ClientsOverview rows={clients.data} canInvite={isAdmin} timeZone={viewer.data?.timezone ?? 'UTC'} />
+              <ClientsOverview rows={clients.data} canInvite={isAdmin} />
             </div>
           </div>
           <ClientsTable rows={clients.data} isAdmin={isAdmin} />

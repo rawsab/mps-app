@@ -16,13 +16,14 @@ const plural = (n: number, one: string) => `${n.toLocaleString()} ${one}${n === 
  * labels the top gridline; hovering a column shows its slot and count, and a hidden table carries
  * the same numbers for screen readers.
  */
-export function ColumnTrend({ slots, counts, noun, caption, slotHeading }: {
+export function ColumnTrend({ slots, counts, noun, caption, slotHeading, size = 'default' }: {
   slots: ColumnSlot[]; counts: number[];
   /** Singular, e.g. "notification". */
   noun: string;
   /** The screen-reader table's caption and its first column's heading. */
-  caption: string; slotHeading: string;
+  caption: string; slotHeading: string; size?: 'default' | 'compact';
 }) {
+  const compact = size === 'compact';
   const max = Math.max(1, ...counts);
   const [hover, setHover] = useState<number | null>(null);
   // The pointer inside the plot, so the tooltip sits just above the cursor.
@@ -34,10 +35,12 @@ export function ColumnTrend({ slots, counts, noun, caption, slotHeading }: {
   return (
     <div className="min-w-0">
       <div className="flex gap-2">
-        <div ref={plotRef} className="relative h-32 min-w-0 flex-1" onPointerLeave={() => { setHover(null); setPointer(null); }}
+        <div ref={plotRef} className={`relative min-w-0 flex-1 ${compact ? 'h-[4.5rem]' : 'h-32'}`} onPointerLeave={() => { setHover(null); setPointer(null); }}
           onPointerMove={(event) => {
             const box = event.currentTarget.getBoundingClientRect();
-            setPointer({ x: event.clientX - box.left, y: event.clientY - box.top });
+            const inset = compact ? Math.min(54, box.width / 2) : 0;
+            const x = Math.min(box.width - inset, Math.max(inset, event.clientX - box.left));
+            setPointer({ x, y: event.clientY - box.top });
           }}>
           {/* Recessive grid: the top line marks the tallest count, the baseline closes the bars. */}
           <span aria-hidden className="absolute inset-x-0 top-0 border-t border-dashed border-line" />
