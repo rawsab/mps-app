@@ -9,6 +9,7 @@ import { formatDate } from '@/lib/format';
 import { SERVICE_LABELS } from '@/lib/services';
 import { programErrorMessage, useClientPrograms, useCreateProgram, useCreateProgramWithDraft, type ProgramRow, type TitledProgram } from './api';
 import { PROGRAM_FILE_MAX_BYTES, restoreProgramFile } from '@/domain/programs/backup';
+import { ImportProgramDialog } from '@/features/imports/ImportProgramDialog';
 
 import { ActionItem, ActionsMenu } from '@/components/ActionsMenu';
 import { DeleteArchivedProgramDialog, RemoveProgramDialog } from './RemoveProgramDialog';
@@ -40,6 +41,7 @@ export function ProgramsCard({ clientId, clientName, enrollments }: { clientId: 
   const restore = useCreateProgramWithDraft();
   const fileInput = useRef<HTMLInputElement>(null);
   const [fileError, setFileError] = useState<string | null>(null);
+  const [importing, setImporting] = useState(false);
   const navigate = useNavigate();
   const [filter, setFilter] = useState<ProgramFilter>('all');
   const active = enrollments.filter((e) => e.status !== 'ended' && !e.archived_at);
@@ -88,7 +90,10 @@ export function ProgramsCard({ clientId, clientName, enrollments }: { clientId: 
                   {e.service === 'mesocycle' ? 'Mesocycle program' : e.service === 'nutrition' ? 'Nutritional program' : 'Personal training program'}
                 </ActionItem>
               ))}
-              {active.some((e) => e.service !== 'nutrition') ? <ActionItem onClick={() => fileInput.current?.click()}>From a program file (.json)…</ActionItem> : null}
+              {active.some((e) => e.service !== 'nutrition') ? <>
+                <ActionItem onClick={() => setImporting(true)}>Import from Excel or Word…</ActionItem>
+                <ActionItem onClick={() => fileInput.current?.click()}>From a program file (.json)…</ActionItem>
+              </> : null}
             </ActionsMenu>
             <input ref={fileInput} type="file" accept=".json,application/json" className="hidden" tabIndex={-1} aria-hidden
               onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ''; if (file) void restoreFile(file); }} />
@@ -98,6 +103,7 @@ export function ProgramsCard({ clientId, clientName, enrollments }: { clientId: 
       <Alert visible={!!create.error} className="mt-3" title="Program not created">{programErrorMessage(create.error)}</Alert>
       <Alert visible={!!createNutrition.error} className="mt-3" title="Program not created">{programErrorMessage(createNutrition.error)}</Alert>
       <Alert visible={!!fileError || !!restore.error} className="mt-3" title="Program not restored">{fileError ?? programErrorMessage(restore.error)}</Alert>
+      {importing ? <ImportProgramDialog clientId={clientId} clientName={clientName} enrollments={enrollments} onClose={() => setImporting(false)} /> : null}
     </section>
   );
 }

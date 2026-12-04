@@ -11,6 +11,9 @@ const ALLOWED_SPINNER_LABELS = new Set([
   'Loading open times',
   'Saving',
   'One moment',
+  // Importing (decision 0083): reading the chosen file, then starting its review.
+  'Reading the file',
+  'Opening the review',
 ]);
 
 function sources(dir: string): string[] {

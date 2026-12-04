@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Link, useBlocker, useParams, useSearchParams } from 'react-router';
+import { Link, useBlocker, useLocation, useParams, useSearchParams } from 'react-router';
 import { DismissibleNotice } from '@/components/DismissibleNotice';
 import { DraftSaveIndicator as SaveIndicator } from '@/components/DraftSaveIndicator';
 import { ArrowUpRightIcon, CautionIcon, CopyIcon, DayIcon, SectionIcon, SpreadsheetIcon, UserIcon } from '@/components/icons';
@@ -306,8 +306,11 @@ function Editor({ program, clientName }: { program: NonNullable<ReturnType<typeo
 
 function Banners({ editor, archived, rejectedCount }: { editor: DraftEditor; archived: boolean; rejectedCount: number }) {
   const { state } = editor;
+  // Set by Save as draft on an import's review page (decision 0083).
+  const importedFrom = (useLocation().state as { importedFrom?: string } | null)?.importedFrom;
   return (
     <>
+      <Alert visible={!!importedFrom} tone="success" title={`Imported from ${importedFrom}`}>This is a new draft. Fill in set counts, muscles and anything left empty, then publish when it’s ready.</Alert>
       <Alert visible={!!archived} tone="info" title="Archived">This program is archived. Its history is kept, and it can no longer be edited or published.</Alert>
       <Alert visible={!!state.recovery} tone="info" title="Unsaved edits found on this device">
         <p>From {state.recovery ? formatDate(state.recovery.at) : ''}. They were never saved to the server.</p>
