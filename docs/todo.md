@@ -11,6 +11,7 @@
 - [x] Move Invitations into the smaller slot and add the seven-day Client activity chart.
 - [x] Make the Upcoming today overflow count open the full list for today.
 - [ ] Owner visual review of the Clients pilot before using the card and roster treatments elsewhere.
+- [ ] Roll out the Clients pilot design to the remaining coach and client pages. Reuse the header, card, filter, and table treatments where they fit each page (decision 0085, NFR-06).
 
 ## Owner requests, 2026-12-03 (Matt's list: app requests, bugs)
 
