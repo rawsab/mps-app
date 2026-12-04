@@ -62,11 +62,11 @@ export function NutritionProgressPage() {
 /** ProgramProgress's shape: title, the at-a-glance summary and the trend chart. */
 function ProgramProgressSkeleton() {
   return (
-    <div className="grid gap-3">
+    <Panel className="grid gap-3">
       <SkeletonText size="lg" width="w-48" />
       <Skeleton className="h-24" />
       <Skeleton className="h-[276px]" />
-    </div>
+    </Panel>
   );
 }
 
@@ -75,9 +75,14 @@ function ProgramProgress({ id }: { id: string }) {
   if (query.isPending) return <LoadingRegion label="Loading program progress"><ProgramProgressSkeleton /></LoadingRegion>;
   if (query.error) return <Alert>{nutritionError(query.error)}</Alert>;
   const data = query.data;
-  return <section className="grid min-w-0 gap-3"><h2 className="text-lg font-semibold">{data.revision.program_style}</h2>
+  return <Panel><section className="grid min-w-0 gap-3"><h2 className="text-lg font-semibold">{data.revision.program_style}</h2>
     <NutritionAtAGlance weeks={nutritionWeeks(data.revision, data.weights, data.entries, data.today)} />
     <NutritionTrendChart weeks={nutritionWeeks(data.revision, data.weights, data.entries, data.today)} today={data.today} weightUnit={data.revision.weight_unit} />
-    <Link className="link inline-flex min-h-11 items-center" to={`/nutrition/${id}`}>View spreadsheet →</Link>
-  </section>;
+    <div>
+      {/* The underline sits on the text, not the bottom of the 44px target. */}
+      <Link to={`/nutrition/${id}`} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-gold-fg">
+        <span className="link">View spreadsheet</span> <span aria-hidden>→</span>
+      </Link>
+    </div>
+  </section></Panel>;
 }

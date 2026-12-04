@@ -32,7 +32,7 @@ export function ProgramListPage({ service }: { service: TrainingService }) {
   return (
     <div>
       <PageHeader title={SERVICE_SHORT_LABELS[service]} />
-      {programs.isPending ? <LoadingRegion label="Loading programs"><Panel><SkeletonRows count={2} leading="avatar" size="lg" divided /></Panel></LoadingRegion> : null}
+      {programs.isPending ? <LoadingRegion label="Loading programs"><Panel><div className="-my-3"><SkeletonRows count={2} leading="avatar" size="lg" divided /></div></Panel></LoadingRegion> : null}
       <Alert visible={!!programs.error} title="Could not load your programs">{trainingErrorMessage(programs.error)}</Alert>
       {listed?.length === 0 ? (
         <>
@@ -42,10 +42,13 @@ export function ProgramListPage({ service }: { service: TrainingService }) {
       ) : null}
       {listed?.length ? (
         <Panel>
-          <ul className="divide-y divide-line">
-            {listed.map((p) => <PublishedProgramRow key={p.programId} program={p} />)}
-          </ul>
-          <ArchivedPrograms service={service} className="mt-3" />
+          {/* No heading in this box, so the rows' own padding stands in for the box's at the top and bottom. */}
+          <div className="-my-3">
+            <ul className="divide-y divide-line">
+              {listed.map((p) => <PublishedProgramRow key={p.programId} program={p} />)}
+            </ul>
+            <ArchivedPrograms service={service} className="mt-3" />
+          </div>
         </Panel>
       ) : null}
     </div>
@@ -64,7 +67,7 @@ export function ArchivedPrograms({ service, className = '' }: { service: Trainin
   return (
     <details className={`rounded-card ${className}`}>
       <DisclosureSummary className="flex min-h-11 cursor-pointer list-none items-center gap-2 py-2 text-sm font-medium text-muted hover:text-text [&::-webkit-details-marker]:hidden">
-        Archived programs<span className="font-normal">· {listed.length}</span>
+        Archived programs<Badge size="sm">{listed.length}</Badge>
       </DisclosureSummary>
       <ul className="divide-y divide-line">
         {listed.map((p) => <PublishedProgramRow key={p.programId} program={p} />)}

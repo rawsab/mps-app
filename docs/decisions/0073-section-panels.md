@@ -18,5 +18,6 @@ Date: 2026-12-03 · Status: implemented (owner request), manual UI verification 
   - Training and Nutrition: the program list (archived programs inside it) and Resources. The workout and spreadsheet views are not boxed. The "how to use" notice at the bottom keeps its line: it's a footnote, not a section.
   - Billing (coach): one box per stat tile (owner's choice, can change later), the client list (rows no longer outlined) and the selected client's billing. All statements is boxed too. Client billing: Balance, Statements, Your prices and Payments (rows no longer outlined).
   - Profile settings: its cards are now panels, so they share the lighter fill.
+  - Client Progress: one box per nutritional program. Client Meetings: one box per day; each meeting keeps its gold rule and its details box (owner request, 2026-12-04).
 - **Inner boxes:** the coach's next meeting and the client's upcoming meeting were cards inside the new boxes and are now plain. Kept for owner review: the item cards in the Conflicts grid, the repeating-meeting patterns, and the billing summary and statement list (clients see the same statement rows).
 - Help is unchanged: no Help page shows the dividers, and no section moved.

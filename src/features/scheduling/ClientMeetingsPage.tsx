@@ -2,7 +2,7 @@ import { useMemo, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useViewer } from '@/app/auth';
 import { Avatar } from '@/components/Avatar';
-import { Alert, Badge, Button, EmptyState, PageHeader } from '@/components/ui';
+import { Alert, Badge, Button, EmptyState, PageHeader, Panel } from '@/components/ui';
 import { LoadingRegion, Skeleton, SkeletonText } from '@/components/Skeleton';
 import { countdown } from '@/domain/scheduling/calendar';
 import { upcomingByZonedDay } from '@/domain/scheduling/upcoming';
@@ -37,33 +37,36 @@ export function ClientMeetingsPage() {
       <PageHeader title="Meetings" subtitle={`The next 60 days. Times are in ${zoneLabel(viewer.timezone)}.`} />
       {toast.element}
       {meetings.isPending ? (
-        <LoadingRegion label="Loading meetings" className="grid gap-6">
+        <LoadingRegion label="Loading meetings" className="grid gap-5">
           {[2, 1].map((count, i) => (
-            <div key={i}>
+            <Panel key={i}>
               <SkeletonText size="base" width="w-36" className="mb-3" />
               <div className="grid gap-5">
                 {Array.from({ length: count }, (_, j) => (
                   <div key={j} className="border-l-2 border-line pl-4"><SkeletonText width="w-32" /><Skeleton className="mt-2 h-14" /></div>
                 ))}
               </div>
-            </div>
+            </Panel>
           ))}
         </LoadingRegion>
       ) : null}
       <Alert visible={!!meetings.error} title="Could not load meetings">{schedulingError(meetings.error)}</Alert>
       {meetings.data && !days.length ? <EmptyState title="No upcoming meetings">Your coach will add them here.</EmptyState> : null}
       {days.length ? (
-        <div className="grid gap-7">
+        <div className="grid gap-5">
+          {/* One box per day (decision 0073). */}
           {days.map((day) => (
-            <section key={day.date} aria-labelledby={`day-${day.date}`}>
-              <h2 id={`day-${day.date}`} className="mb-3 text-base font-semibold">
-                {day.offset === 0 ? 'Today' : day.offset === 1 ? 'Tomorrow' : dayName(day.date)}
-                {day.offset === 0 || day.offset === 1 ? <span className="font-normal text-muted"> · {dayName(day.date)}</span> : null}
-              </h2>
-              <ul className="grid gap-5">
-                {day.sessions.map((m) => <MeetingItem key={m.id} meeting={m} timeZone={viewer.timezone} now={now} onSent={(message) => toast.show(message)} />)}
-              </ul>
-            </section>
+            <Panel key={day.date}>
+              <section aria-labelledby={`day-${day.date}`}>
+                <h2 id={`day-${day.date}`} className="mb-3 text-base font-semibold">
+                  {day.offset === 0 ? 'Today' : day.offset === 1 ? 'Tomorrow' : dayName(day.date)}
+                  {day.offset === 0 || day.offset === 1 ? <span className="font-normal text-muted"> · {dayName(day.date)}</span> : null}
+                </h2>
+                <ul className="grid gap-5">
+                  {day.sessions.map((m) => <MeetingItem key={m.id} meeting={m} timeZone={viewer.timezone} now={now} onSent={(message) => toast.show(message)} />)}
+                </ul>
+              </section>
+            </Panel>
           ))}
         </div>
       ) : null}
