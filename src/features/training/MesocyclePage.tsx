@@ -86,8 +86,18 @@ function DashboardSkeleton() {
 function NextWorkout({ programId, program, sessions, today }: { programId: string; program: ProgramDraft; sessions: readonly TrainingSession[]; today: string }) {
   const next = nextWorkout(program, sessions, today);
   const exercises = next && next.state !== 'complete' ? workoutExercises(program, sessions, next.dayId) : [];
+  const actions = next && next.state !== 'complete' ? (
+    <div className="flex flex-wrap items-center gap-2">
+      <ButtonLink to={dayPath(programId, next.weekId, next.dayId)} variant={next.state === 'done_today' ? 'secondary' : 'primary'} className="flex-1 sm:flex-none">
+        {next.state === 'in_progress' ? 'Continue workout' : next.state === 'done_today' ? 'View workout' : 'Start workout'}
+      </ButtonLink>
+      <ButtonLink to={`${clientProgramPath('mesocycle', programId)}?view=sheet`} variant="ghost"><SpreadsheetIcon />Spreadsheet</ButtonLink>
+    </div>
+  ) : null;
+  // The buttons sit at the bottom of the box (owner): below the exercises on phones, and level with
+  // the end of the exercise list from `lg`, where the list fills the right column.
   return (
-    <section aria-labelledby="meso-next" className="grid min-w-0 gap-x-8 gap-y-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+    <section aria-labelledby="meso-next" className="grid min-w-0 gap-x-8 gap-y-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
       <div className="min-w-0">
         <SectionHeading id="meso-next" icon={<MesocycleIcon />} className="mb-2">{next?.state === 'complete' ? 'Program complete' : 'Next workout'}</SectionHeading>
         {!next ? <p className="text-sm text-muted">This program has no workouts yet.</p>
@@ -102,16 +112,10 @@ function NextWorkout({ programId, program, sessions, today }: { programId: strin
                 : `${next.logged} of ${plural(next.exercises, 'exercise')} logged`}
             </p>
             {next.state === 'in_progress' ? <Meter value={next.logged} max={next.exercises} label="Exercises logged" className="mt-2.5 max-w-xs" /> : null}
-            <div className="mt-4 flex flex-wrap items-center gap-2">
-              <ButtonLink to={dayPath(programId, next.weekId, next.dayId)} variant={next.state === 'done_today' ? 'secondary' : 'primary'} className="flex-1 sm:flex-none">
-                {next.state === 'in_progress' ? 'Continue workout' : next.state === 'done_today' ? 'View workout' : 'Start workout'}
-              </ButtonLink>
-              <ButtonLink to={`${clientProgramPath('mesocycle', programId)}?view=sheet`} variant="ghost"><SpreadsheetIcon />Spreadsheet</ButtonLink>
-            </div>
           </>}
       </div>
       {exercises.length ? (
-        <div className="min-w-0 border-t border-line pt-4 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+        <div className="min-w-0 border-t border-line pt-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
           <h3 className="mb-1.5 text-xs text-muted">In this workout</h3>
           <ul className="divide-y divide-line">
             {exercises.slice(0, TOP_EXERCISES).map((e) => (
@@ -125,6 +129,7 @@ function NextWorkout({ programId, program, sessions, today }: { programId: strin
           {exercises.length > TOP_EXERCISES ? <p className="mt-1.5 text-xs text-muted">+{exercises.length - TOP_EXERCISES} more</p> : null}
         </div>
       ) : null}
+      {actions ? <div className="min-w-0 lg:col-start-1 lg:row-start-2 lg:self-end">{actions}</div> : null}
     </section>
   );
 }
