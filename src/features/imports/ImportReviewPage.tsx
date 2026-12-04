@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { ActionItem, ActionsMenu } from '@/components/ActionsMenu';
 import { ConfirmDialog } from '@/components/Dialog';
@@ -74,6 +74,14 @@ function ImportReviewWorkspace({ batch, result, clientName }: { batch: ImportBat
   const decide = (decision: ImportDecision | null, issueId: string) => setReview((current) => ({
     ...current, decisions: [...current.decisions.filter((d) => d.issueId !== issueId), ...(decision ? [decision] : [])],
   }));
+  // Open items with a suggestion: the gold first choice. Ones that need a typed value are left alone.
+  const suggested = reviewed.issues.filter((i) => i.state === 'open' && ['accept', 'keep', 'notes'].includes(i.actions[0] ?? ''));
+  const decideAll = (accept: boolean) => setReview((current) => {
+    const ids = new Set(suggested.map((i) => i.issue.id));
+    const choices = suggested.map((i): ImportDecision => accept ? { issueId: i.issue.id, action: i.actions[0]! }
+      : i.actions.includes('separate') ? { issueId: i.issue.id, action: 'separate' } : { issueId: i.issue.id, action: 'exclude', reason: 'Suggestion declined' });
+    return { ...current, decisions: [...current.decisions.filter((d) => !ids.has(d.issueId)), ...choices] };
+  });
   const counts = summarize(result);
   const payload = commitPayload(review, reviewed);
   const titleMissing = !review.title.trim();
@@ -140,7 +148,20 @@ function ImportReviewWorkspace({ batch, result, clientName }: { batch: ImportBat
             : 'The template has no set counts, so they stay empty for you to fill in the editor.'}{missingSetCounts ? ` ${plural(missingSetCounts, 'exercise')} still without one.` : ''}</p>
         </Panel> : null}
         {reviewed.open === 0 ? <Alert tone="success" title="Nothing left to decide">Everything that needs a choice has one.</Alert> : null}
-        <IssueList title="Needs a choice" issues={reviewed.issues.filter((i) => i.state === 'open')} items={result.sourceItems} onDecide={decide} />
+        <IssueList title="Needs a choice" issues={reviewed.issues.filter((i) => i.state === 'open')} items={result.sourceItems} onDecide={decide}
+          actions={suggested.length ? <>
+            {/* Side by side when there's room, otherwise in a menu. */}
+            <div className="hidden flex-wrap gap-2 sm:flex">
+              <Button onClick={() => decideAll(true)}>Accept all suggestions</Button>
+              <Button variant="secondary" onClick={() => decideAll(false)}>Decline all suggestions</Button>
+            </div>
+            <div className="sm:hidden">
+              <ActionsMenu label="All suggestions">
+                <ActionItem onClick={() => decideAll(true)}>Accept all suggestions</ActionItem>
+                <ActionItem onClick={() => decideAll(false)}>Decline all suggestions</ActionItem>
+              </ActionsMenu>
+            </div>
+          </> : null} />
         <IssueList title="Decided" issues={reviewed.issues.filter((i) => i.state === 'resolved')} items={result.sourceItems} onDecide={decide} collapsed />
         <IssueList title="For your information" issues={reviewed.issues.filter((i) => i.state === 'note')} items={result.sourceItems} onDecide={decide} collapsed />
         <IssueList title="Set aside" issues={reviewed.issues.filter((i) => i.state === 'not_needed')} items={result.sourceItems} onDecide={decide} collapsed />
@@ -356,14 +377,19 @@ function SourceExcerpt({ excerpt }: { excerpt: Excerpt }) {
   </figure>;
 }
 
-function IssueList({ title, issues, items, onDecide, collapsed = false }: {
+function IssueList({ title, issues, items, onDecide, collapsed = false, actions }: {
   title: string; issues: ReviewedIssue[]; items: SourceItem[]; onDecide: (decision: ImportDecision | null, issueId: string) => void; collapsed?: boolean;
+  /** Shown on the heading's line, such as Accept all suggestions. */
+  actions?: ReactNode;
 }) {
   if (!issues.length) return null;
   const list = <ul className="grid gap-3">{issues.map((i) => <li key={i.issue.id}><IssueCard reviewed={i} items={items} onDecide={onDecide} /></li>)}</ul>;
   return collapsed
     ? <details><DisclosureSummary className="cursor-pointer list-none text-lg font-semibold">{title} <span className="text-muted">({issues.length})</span></DisclosureSummary><div className="mt-3">{list}</div></details>
-    : <section className="grid gap-3"><h2 className="text-lg font-semibold">{title} <span className="text-muted">({issues.length})</span></h2>{list}</section>;
+    : <section className="grid gap-3">
+      <div className="flex items-center justify-between gap-3"><h2 className="text-lg font-semibold">{title} <span className="text-muted">({issues.length})</span></h2>{actions}</div>
+      {list}
+    </section>;
 }
 
 function IssueCard({ reviewed, items, onDecide }: { reviewed: ReviewedIssue; items: SourceItem[]; onDecide: (decision: ImportDecision | null, issueId: string) => void }) {
