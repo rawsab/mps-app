@@ -165,10 +165,9 @@ export function ClientsTable({ rows, isAdmin }: { rows: ClientRow[]; isAdmin: bo
           options={QUICK_STATUSES}
           value={quickStatus}
           variant="pill"
-          size="md"
           onChange={(value) => update({ statuses: value === 'all' ? [] : [value] })}
         />
-        <label className="flex min-h-10 min-w-0 max-w-sm flex-1 basis-48 items-center gap-2 rounded-full bg-surface px-3 text-sm text-muted focus-within:ring-2 focus-within:ring-gold pointer-coarse:min-h-11">
+        <label className="flex min-h-[2.125rem] min-w-0 max-w-sm flex-1 basis-48 items-center gap-2 rounded-full bg-surface px-3 text-sm text-muted focus-within:ring-2 focus-within:ring-gold pointer-coarse:min-h-11">
           <SearchIcon className="size-4 shrink-0" />
           <span>Search</span>
           <input
@@ -194,7 +193,7 @@ export function ClientsTable({ rows, isAdmin }: { rows: ClientRow[]; isAdmin: bo
           hint="Clients with all of these"
         />
         {filtersActive ? (
-          <Button variant="ghost" onClick={() => update({ query: DEFAULT_TABLE_STATE.query, statuses: [], services: [] })}>
+          <Button variant="ghost" size="compact" onClick={() => update({ query: DEFAULT_TABLE_STATE.query, statuses: [], services: [] })}>
             Clear filters
           </Button>
         ) : null}

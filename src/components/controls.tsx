@@ -30,11 +30,12 @@ export function SegmentedControl<T extends string>({ label, options, value, onCh
   variant?: 'default' | 'pill'; optionClassName?: string;
 }) {
   const pill = variant === 'pill';
+  const height = size === 'md' ? 'min-h-10' : pill ? 'min-h-[1.875rem]' : 'min-h-9';
   return (
     <div role="group" aria-label={label} className={`flex p-0.5 ${pill ? 'rounded-full bg-surface' : 'rounded-card border border-line'}`}>
       {options.map((option) => (
         <button key={option.value} type="button" aria-pressed={value === option.value} onClick={() => onChange(option.value)}
-          className={`${size === 'md' ? 'min-h-10' : 'min-h-9'} px-3 text-sm transition-colors ${pill ? 'rounded-full pointer-coarse:min-h-11' : 'rounded-inner'} ${optionClassName} ${value === option.value ? `font-medium text-text ${pill ? 'bg-surface-selected' : 'bg-surface-raised'}` : 'text-muted hover:text-text'}`}>
+          className={`${height} px-3 text-sm transition-colors ${pill ? 'rounded-full pointer-coarse:min-h-11' : 'rounded-inner'} ${optionClassName} ${value === option.value ? `font-medium text-text ${pill ? 'bg-surface-selected' : 'bg-surface-raised'}` : 'text-muted hover:text-text'}`}>
           {option.label}
         </button>
       ))}

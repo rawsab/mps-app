@@ -5,7 +5,7 @@ import { CloseIcon, InfoIcon } from './icons';
 import { NoticePresence } from './NoticePresence';
 
 type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'ghost-danger' | 'ghost-gold' | 'danger';
-type ButtonProps = ComponentPropsWithRef<'button'> & { variant?: ButtonVariant; busy?: boolean };
+type ButtonProps = ComponentPropsWithRef<'button'> & { variant?: ButtonVariant; busy?: boolean; size?: 'default' | 'compact' };
 
 const BUTTON_STYLES: Record<ButtonVariant, string> = {
   primary: 'bg-gold text-on-gold font-semibold hover:bg-gold-hover',
@@ -17,7 +17,8 @@ const BUTTON_STYLES: Record<ButtonVariant, string> = {
   'ghost-gold': 'text-gold-fg hover:bg-gold/10',
   danger: 'border border-danger/50 bg-surface-raised text-danger hover:border-danger',
 };
-const buttonBase = 'btn-motion inline-flex min-h-11 items-center justify-center gap-2 rounded-card px-4 text-sm font-medium';
+const buttonBase = 'btn-motion inline-flex items-center justify-center gap-2 rounded-card text-sm font-medium';
+const defaultButtonSize = 'min-h-11 px-4';
 
 /**
  * A gold text link to another page in the app, 44px tall for touch, with the underline on the text
@@ -34,14 +35,15 @@ export function TextLink({ arrow = false, className = '', children, ...rest }: C
 
 /** A link that goes somewhere in the app, drawn as a Button. */
 export function ButtonLink({ variant = 'secondary', className = '', ...rest }: ComponentPropsWithRef<typeof Link> & { variant?: ButtonVariant }) {
-  return <Link className={`${buttonBase} ${BUTTON_STYLES[variant]} ${className}`} {...rest} />;
+  return <Link className={`${buttonBase} ${defaultButtonSize} ${BUTTON_STYLES[variant]} ${className}`} {...rest} />;
 }
 
-export function Button({ variant = 'primary', busy, className = '', children, disabled, ...rest }: ButtonProps) {
+export function Button({ variant = 'primary', size = 'default', busy, className = '', children, disabled, ...rest }: ButtonProps) {
   const styles = BUTTON_STYLES[variant];
+  const sizing = size === 'compact' ? 'min-h-[2.125rem] px-3 pointer-coarse:min-h-11' : defaultButtonSize;
   return (
     <button
-      className={`${buttonBase} disabled:cursor-not-allowed disabled:opacity-50 ${styles} ${className}`}
+      className={`${buttonBase} ${sizing} disabled:cursor-not-allowed disabled:opacity-50 ${styles} ${className}`}
       disabled={disabled || busy}
       aria-busy={busy || undefined}
       {...rest}

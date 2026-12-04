@@ -41,6 +41,13 @@ export function ClientsPage() {
 
   return (
     <div className="@container">
+      <ol role="list" aria-label="Breadcrumb" className="mb-4 inline-flex min-h-6 items-center gap-2 rounded-full bg-surface px-2.5 text-xs">
+        <li className="text-muted">Coach workspace</li>
+        <li className="flex items-center gap-2">
+          <span aria-hidden className="text-muted">/</span>
+          <span aria-current="page" className="font-medium text-text">Clients</span>
+        </li>
+      </ol>
       <PageHeader
         title="Clients"
         subtitle="Manage client access, services, and invitations."
@@ -104,10 +111,10 @@ function ClientsSkeleton() {
       <div className="grid gap-3">
         <SkeletonText size="base" width="w-32" />
         <div className="flex flex-wrap items-end gap-2">
-          <Skeleton shape="round" className="h-11 w-48" />
-          <Skeleton shape="round" className="h-11 max-w-xs flex-1 basis-48" />
-          <Skeleton shape="round" className="h-11 w-20" />
-          <Skeleton shape="round" className="h-11 w-24" />
+          <Skeleton shape="round" className="h-[2.125rem] w-48 pointer-coarse:h-12" />
+          <Skeleton shape="round" className="h-[2.125rem] max-w-xs flex-1 basis-48 pointer-coarse:h-11" />
+          <Skeleton shape="round" className="h-[2.125rem] w-20 pointer-coarse:h-11" />
+          <Skeleton shape="round" className="h-[2.125rem] w-24 pointer-coarse:h-11" />
         </div>
         <div className="rounded-card bg-surface px-2">
           <SkeletonRows count={6} leading="avatar" divided />

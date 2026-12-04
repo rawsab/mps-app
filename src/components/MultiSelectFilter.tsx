@@ -61,7 +61,7 @@ export function MultiSelectFilter<T extends string>({ label, options, selected, 
         aria-controls={open ? panelId : undefined}
         aria-label={`${label}: ${summary}`}
         onClick={() => setOpen((o) => !o)}
-        className={`flex min-h-10 items-center gap-2 rounded-full px-3 text-sm transition-colors hover:text-text pointer-coarse:min-h-11 ${
+        className={`flex min-h-[2.125rem] items-center gap-2 rounded-full px-3 text-sm transition-colors hover:text-text pointer-coarse:min-h-11 ${
           selected.length ? 'bg-surface-selected text-text' : 'bg-surface text-muted hover:bg-surface-raised'
         }`}
       >

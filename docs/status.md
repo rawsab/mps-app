@@ -951,3 +951,4 @@ Decision 0055, "Owner follow-ups".
 - Decision 0085. Shared page titles are larger. A light Active clients card leads the Clients overview, and the roster uses filled filters and labels with faint separators. Help reflects the new section names and filters.
 - `pnpm verify` passed typechecking, 564 unit tests and the production build. Text on the light card meets AA contrast in both themes.
 - Owner review of the pilot is pending.
+- Follow-up on 2026-12-04. The Clients header now has a breadcrumb pill. The roster controls are 34px tall on desktop and retain touch-sized targets. `pnpm verify` passed again.
