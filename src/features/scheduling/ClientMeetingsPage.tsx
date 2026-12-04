@@ -6,26 +6,27 @@ import { Checkbox, SegmentedControl } from '@/components/controls';
 import { Dialog, DialogBody } from '@/components/Dialog';
 import { CalendarIcon, HistoryIcon, StepIcon } from '@/components/icons';
 import { Alert, Badge, Button, PageHeader, Panel, SectionHeading } from '@/components/ui';
-import { LoadingRegion, Skeleton } from '@/components/Skeleton';
+import { LoadingRegion, Skeleton, SkeletonText } from '@/components/Skeleton';
 import { CALENDAR_VIEWS, countdown, stepDate, viewDays, type CalendarView } from '@/domain/scheduling/calendar';
 import { addDays, cycleWeekOf, describePattern, zonedDateTime, zonedToInstant } from '@/domain/scheduling/pattern';
 import { useNextMeeting, useNow } from '@/features/home/api';
 import { programServiceIcon, programServiceIconStyle } from '@/features/programs/ProgramsCard';
-import { JoinCall, UpcomingMeeting, useCoachPhoto } from '@/features/home/UpcomingMeeting';
+import { JoinCall, MeetingProgramLinks, useCoachPhoto } from '@/features/home/UpcomingMeeting';
 import { capitalize, formatDate } from '@/lib/format';
 import { clientProgramPath, SERVICE_SHORT_LABELS } from '@/lib/services';
 import { schedulingError, useMeetingsBetween, useMySchedules, type Meeting, type MySchedule } from './api';
 import { calendarTitle, MonthGrid, TimeGrid } from './CalendarGrids';
-import { ChangeButtons, useMeetingChange } from './MeetingRequestControls';
+import { ChangeButtons, PendingRequestNotice, useMeetingChange } from './MeetingRequestControls';
 import { FadedDurations, MeetingRow, SERVICE_TONES } from './MeetingsCard';
-import { MeetingRowsSkeleton } from './MeetingSkeletons';
+import { MeetingCardSkeleton, MeetingRowsSkeleton } from './MeetingSkeletons';
+import { RequestBadge } from './RequestBadge';
 import { meetingLabel, topicLabel } from './MeetingTopic';
-import { sessionDay, sessionMoment, sessionRange, todayIn, zoneLabel } from './time';
+import { sessionDay, sessionMoment, sessionRange, sessionTime, todayIn, zoneLabel } from './time';
 import { isCancelled, useHideCancelled } from './useHideCancelled';
 import { useMeetingToast } from './useMeetingToast';
 
-/** Meetings in Upcoming, after the next one. */
-const UPCOMING_COUNT = 5;
+/** Meetings in Upcoming, after the next one, as on the coach's Meetings page. */
+const UPCOMING_COUNT = 4;
 
 /**
  * The client's Meetings page (decision 0076): the next meeting beside the ones after it, a calendar
@@ -43,10 +44,7 @@ export function ClientMeetingsPage() {
     <div className="grid gap-5">
       <PageHeader title="Meetings" subtitle={`Times are in ${zoneLabel(viewer.timezone)}.`} />
       {toast.element}
-      <div className="grid gap-5 md:grid-cols-2">
-        <Panel><UpcomingMeeting timeZone={viewer.timezone} now={now} title="Next meeting" dateTile allLink={false} /></Panel>
-        <Panel><Upcoming timeZone={viewer.timezone} now={now} onOpen={setOpen} /></Panel>
-      </div>
+      <AtAGlance timeZone={viewer.timezone} now={now} onOpen={setOpen} onSent={toast.show} />
       <Panel><ClientCalendar timeZone={viewer.timezone} now={now} onOpen={setOpen} /></Panel>
       <Panel><YourSchedule clientId={viewer.client?.id} timeZone={viewer.timezone} now={now} onOpen={setOpen} /></Panel>
       {open ? (
@@ -58,19 +56,94 @@ export function ClientMeetingsPage() {
   );
 }
 
-/** The scheduled meetings after the next one, soonest first. */
-function Upcoming({ timeZone, now, onOpen }: { timeZone: string; now: number; onOpen: (meeting: Meeting) => void }) {
+/**
+ * The next meeting beside the ones after it, laid out like the coach's Meetings page: a countdown
+ * headline over the next meeting's details and actions, and a short Upcoming list.
+ */
+function AtAGlance({ timeZone, now, onOpen, onSent }: { timeZone: string; now: number; onOpen: (meeting: Meeting) => void; onSent: (message: string) => void }) {
   // Home's query (the next 60 days), so the pages share one cache entry.
   const meetings = useNextMeeting(now);
-  const later = (meetings.data ?? []).filter((m) => m.status === 'scheduled' && m.id !== meetings.next?.id && Date.parse(m.startsAt) > now).slice(0, UPCOMING_COUNT);
+  const next = meetings.next;
+  const ahead = (meetings.data ?? []).filter((m) => m.status === 'scheduled' && m.id !== next?.id && Date.parse(m.startsAt) > now);
+  const today = zonedDateTime(new Date(now), timeZone).date;
+  const moreToday = ahead.slice(UPCOMING_COUNT).filter((m) => zonedDateTime(m.startsAt, timeZone).date === today).length;
+  const wait = next ? countdown(now, Date.parse(next.startsAt)) : null;
   return (
-    <section aria-labelledby="meetings-upcoming" className="min-w-0">
-      <SectionHeading id="meetings-upcoming" icon={<CalendarIcon />} className="mb-2">After that</SectionHeading>
-      {meetings.isPending ? <LoadingRegion label="Loading meetings"><MeetingRowsSkeleton count={3} /></LoadingRegion> : null}
-      <Alert visible={!!meetings.error} title="Could not load meetings">{schedulingError(meetings.error)}</Alert>
-      {meetings.data && !later.length ? <p className="text-sm text-muted">Nothing else in the next 60 days.</p> : null}
-      {later.length ? <ul className="-mb-2">{later.map((m) => <MeetingRow key={m.id} meeting={m} timeZone={timeZone} client onOpen={() => onOpen(m)} />)}</ul> : null}
-    </section>
+    <div className="grid gap-5 md:grid-cols-2">
+      <Panel>
+        <section aria-labelledby="next-meeting" className="min-w-0">
+          <h2 id="next-meeting" className="mb-2 text-xs font-medium text-muted">Next meeting</h2>
+          {meetings.isPending ? (
+            <LoadingRegion label="Loading meetings"><SkeletonText size="xl" width="w-44" className="mb-3" /><MeetingCardSkeleton actions={2} /></LoadingRegion>
+          ) : null}
+          <Alert visible={!!meetings.error} title="Could not load meetings">{schedulingError(meetings.error)}</Alert>
+          {next ? (
+            <div role="status" aria-live="polite">
+              <p className="text-2xl font-semibold leading-tight">
+                {!wait ? 'Your meeting is on now' : wait === 'less than a minute' ? 'In less than a minute' : `In ${wait}`}
+              </p>
+              <NextMeetingCard meeting={next} timeZone={timeZone} now={now} onOpen={() => onOpen(next)} onSent={onSent} />
+            </div>
+          ) : null}
+          {meetings.data && !next ? <p className="text-sm text-muted">No meetings scheduled in the next 60 days. Your coach will add them here.</p> : null}
+        </section>
+      </Panel>
+      <Panel>
+        <section aria-labelledby="upcoming-meetings" className="min-w-0">
+          <h2 id="upcoming-meetings" className="mb-2 text-xs font-medium text-muted">Upcoming</h2>
+          {meetings.isPending ? <LoadingRegion label="Loading upcoming meetings"><MeetingRowsSkeleton count={UPCOMING_COUNT} /></LoadingRegion> : null}
+          {meetings.data && !ahead.length ? <p className="text-sm text-muted">Nothing else in the next 60 days.</p> : null}
+          <ul>
+            {ahead.slice(0, UPCOMING_COUNT).map((meeting) => (
+              <li key={meeting.id}>
+                <button type="button" onClick={() => onOpen(meeting)} className="row-link group flex min-h-11 w-full min-w-0 items-center gap-3 rounded-card py-2 pl-2 pr-2 text-left hover:bg-surface-raised">
+                  <span aria-hidden className="w-1 shrink-0 self-stretch rounded-full bg-gold" />
+                  <span className="w-24 shrink-0 text-sm">
+                    <span className="block font-medium">{sessionDay(meeting.startsAt, timeZone)}</span>
+                    <span className="block tabular-nums text-muted">{sessionTime(meeting.startsAt, timeZone)}</span>
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-medium">{meetingLabel(meeting)}</span>
+                    <span className="block truncate text-xs text-muted">{[`${meeting.durationMinutes} min`, meeting.coachName ? `With ${meeting.coachName}` : ''].filter(Boolean).join(' · ')}</span>
+                  </span>
+                  <RequestBadge request={meeting.request} />
+                  <span aria-hidden className="text-xs text-muted group-hover:text-text">→</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          {moreToday > 0 ? <p className="mt-1 pl-2 text-xs text-muted">+{moreToday} more {moreToday === 1 ? 'meeting' : 'meetings'} today</p> : null}
+        </section>
+      </Panel>
+    </div>
+  );
+}
+
+/** The next meeting in detail, as on the coach's page: who, when and what, its programs, then Details, the call and changes. */
+function NextMeetingCard({ meeting, timeZone, now, onOpen, onSent }: { meeting: Meeting; timeZone: string; now: number; onOpen: () => void; onSent: (message: string) => void }) {
+  const change = useMeetingChange(meeting, timeZone, onSent);
+  const coach = meeting.coachName ?? 'Your coach';
+  const photo = useCoachPhoto(meeting.coachAvatarPath);
+  return (
+    <div className="mt-3">
+      <div className="flex items-start gap-3">
+        <Avatar url={photo.data} name={coach} className="size-12 shrink-0" />
+        <div className="min-w-0 flex-1">
+          <p className="font-semibold">{meetingLabel(meeting)}</p>
+          <p className="text-sm">With {coach} · {sessionDay(meeting.startsAt, timeZone)} · {sessionRange(meeting.startsAt, meeting.durationMinutes, timeZone)}</p>
+          <p className="mt-0.5 text-xs text-muted">{[`${meeting.durationMinutes} min`, meeting.title ? topicLabel(meeting.services) : '', meeting.scheduleId ? '↻ Repeating' : 'One-off'].filter(Boolean).join(' · ')}</p>
+        </div>
+        <RequestBadge request={meeting.request} />
+      </div>
+      <PendingRequestNotice meeting={meeting} timeZone={timeZone} onWithdraw={change.withdraw} className="mt-3" />
+      <MeetingProgramLinks meeting={meeting} className="mt-3" />
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <Button variant="secondary" onClick={onOpen}>Details</Button>
+        <JoinCall meeting={meeting} now={now} />
+        <ChangeButtons meeting={meeting} now={now} onChange={change.change} className="-mr-3 ml-auto" />
+      </div>
+      {change.dialogs}
+    </div>
   );
 }
 

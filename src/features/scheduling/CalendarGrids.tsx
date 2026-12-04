@@ -52,9 +52,10 @@ export function MonthGrid({ days, month, today, byDay, timeOff, timeZone, label,
                 {Number(day.slice(8))}
               </button>
               {timeOff?.has(day) ? <p className="mb-0.5 truncate px-1 text-[11px] text-muted">Time off</p> : null}
-              <ul className="grid gap-0.5">
+              {/* minmax(0, 1fr) and min-w-0 let a chip shrink and truncate; an auto column grows to fit the whole name. */}
+              <ul className="grid grid-cols-[minmax(0,1fr)] gap-0.5">
                 {items.slice(0, MONTH_CHIPS).map((meeting) => (
-                  <li key={meeting.id}>
+                  <li key={meeting.id} className="min-w-0">
                     <button type="button" onClick={() => onMeeting(meeting)} title={`${sessionTime(meeting.startsAt, timeZone)} ${label(meeting)} · ${detail(meeting)}`}
                       className={`block w-full truncate text-left rounded-[4px] border-l-2 px-1 py-0.5 text-[11px] leading-tight hover:brightness-110 ${chipTone(meeting)} ${isCancelled(meeting) ? 'text-muted line-through' : ''}`}>
                       <span className="hidden tabular-nums text-muted sm:inline">{sessionTime(meeting.startsAt, timeZone)} </span>{label(meeting)}

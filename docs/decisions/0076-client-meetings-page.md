@@ -1,16 +1,16 @@
-# 0076 — Client Meetings page: next, after that, calendar, schedule
+# 0076 — Client Meetings page: next and upcoming, calendar, schedule
 
 Date: 2026-12-04 · Status: implemented on branch `client-home-widgets` (owner request), manual UI checks pending · Replaces the day-by-day list from 0050 phase C and 0073
 
 ## Layout
 
-1. **Next meeting** (Home's card with the date tile, without "All meetings") beside **After that**: the next 5 scheduled meetings after it, as the PT dashboard's rows (`MeetingRow`, client).
+1. **Next meeting** beside **Upcoming**, laid out like the coach's Meetings page (owner): small muted labels; a large countdown ("In 2 days", or "Your meeting is on now") over the meeting's name, coach, time, programs and any request, with Details, Join call, Reschedule and Cancel meeting; then the next 4 meetings as rows (day and time, name, length and coach, request badge) and "+N more today".
 2. **Calendar**: Month, Week or Day (Month from `sm` up, Day on phones by default), view and date in the URL. Read-only: no click-to-create. Past meetings show too (owner), with their outcome (Attended, Missed, Cancelled, Late cancellation) in the tooltip and the day view; upcoming ones say who they're with. **Hide cancelled** shares the coach's setting key.
 3. **Your schedule** (owner first chose it above the calendar, then below): **Repeating** patterns that haven't ended, each with `describePattern`'s text, "this is week N" for multi-week cycles, services, coach, since/until and a link to its next meeting; **One-off** scheduled meetings in the next 60 days.
 
 Any meeting opens a dialog with the page's meeting details. Scheduled meetings that haven't ended keep Join, Reschedule and Cancel meeting; ended ones show Attended, Missed or Past instead, and the coach's shared notes.
 
-The long list of every meeting by day is gone: the calendar covers browsing, and After that the next few.
+The long list of every meeting by day is gone: the calendar covers browsing, and Upcoming the next few.
 
 ## Data
 
@@ -21,6 +21,7 @@ The long list of every meeting by day is gone: the calendar covers browsing, and
 ## Code
 
 - The month and time grids move from the coach's `MeetingsPage.tsx` into `CalendarGrids.tsx` with `calendarTitle`. They take `label` and `detail` (the client's name and the meeting's name for coaches; the meeting's name and its outcome for clients), and `onCreate` is optional (read-only without it).
+- Month chips sit in a `minmax(0, 1fr)` column so long names truncate inside their day instead of running into the next (owner bug report; the coach calendar had it too).
 - `FadedDurations` and `SERVICE_TONES` are exported from `MeetingsCard.tsx` for the pattern cards.
 
 ## Verification

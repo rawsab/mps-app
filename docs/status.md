@@ -890,5 +890,5 @@ Decision 0055, "Owner follow-ups".
 
 ## Client Meetings page (2026-12-04, branch `client-home-widgets`)
 
-- Decision 0076. Next meeting beside After that (the next 5), a read-only calendar of past and upcoming meetings (Month, Week, Day) built on the coach's grids (now shared in `CalendarGrids.tsx`), then Your schedule: repeating patterns and one-off meetings. Every meeting opens its details; past ones show attendance and shared notes. No migration; 3 new pgTAP checks that clients read their own patterns but not pattern notes. Help updated.
+- Decision 0076. Next meeting beside Upcoming (the next 4), laid out like the coach's Meetings page, a read-only calendar of past and upcoming meetings (Month, Week, Day) built on the coach's grids (now shared in `CalendarGrids.tsx`), then Your schedule: repeating patterns and one-off meetings. Every meeting opens its details; past ones show attendance and shared notes. No migration; 3 new pgTAP checks that clients read their own patterns but not pattern notes. Help updated.
 - **Verification.** `pnpm verify` passes (506 tests). `026_meetings.test.sql` passes (41). No browser checks.
