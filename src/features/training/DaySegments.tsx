@@ -42,9 +42,25 @@ export function ProgramTimeline({ weeks, dayPath }: { weeks: MapWeek[]; dayPath:
     if (track && current && track.scrollWidth > track.clientWidth) track.scrollLeft = current.offsetLeft - (track.clientWidth - current.clientWidth) / 2;
   }, []);
 
+  // Fade whichever side has more to scroll to (owner), like ScrollStrip's edges.
+  const [edges, setEdges] = useState({ back: false, forward: false });
+  useEffect(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    const measure = () => setEdges({ back: el.scrollLeft > 1, forward: el.scrollLeft + el.clientWidth < el.scrollWidth - 1 });
+    measure();
+    el.addEventListener('scroll', measure, { passive: true });
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => { el.removeEventListener('scroll', measure); observer.disconnect(); };
+  }, []);
+  // A mask rather than a coloured overlay, so the fade matches whatever is behind the panel.
+  const fade = `linear-gradient(to right, ${edges.back ? 'transparent, #000 2.5rem' : '#000'}, ${edges.forward ? '#000 calc(100% - 2.5rem), transparent' : '#000'})`;
+
   const hovered = hover ? weeks[hover.week]!.days[hover.day]! : null;
   return (
-    <div ref={trackRef} className="relative -mx-1 overflow-x-auto px-1 pb-1" onPointerLeave={() => setHover(null)}>
+    <div ref={trackRef} className="relative -mx-1 overflow-x-auto px-1 pb-1" onPointerLeave={() => setHover(null)}
+      style={edges.back || edges.forward ? { maskImage: fade, WebkitMaskImage: fade } : undefined}>
       <ol className="flex min-w-full pt-10">
         {weeks.map((week, w) => {
           const done = week.days.filter((d) => d.state === 'completed').length;
