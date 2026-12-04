@@ -43,7 +43,7 @@ export function ActionsMenu({ label, size = 'md', button, children }: {
         onClick={(event) => { event.currentTarget.focus(); setOpen((value) => !value); }}>
         <MoreIcon />
       </IconButton>}
-      {open ? <div id={id} aria-label={label} className={`absolute ${button ? `${button.alignEnd ? 'right-0' : 'left-0'} mt-1` : 'right-0'} top-full z-30 grid w-52 max-w-[calc(100vw-2rem)] rounded-card border border-line bg-surface p-1 shadow-lg`}
+      {open ? <div id={id} aria-label={label} className={`absolute ${button ? `${button.alignEnd ? 'right-0' : 'left-0'} mt-1` : 'right-0'} top-full z-30 grid w-max min-w-52 max-w-[calc(100vw-2rem)] rounded-card border border-line bg-surface p-1 shadow-lg`}
         onClick={(event) => {
           if ((event.target as HTMLElement).closest('button')) {
             // Return focus before an action can open a dialog, so its opener remains mounted.
