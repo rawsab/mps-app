@@ -531,7 +531,7 @@ function CoachDrawer({ onClose, onSearch, clientsOpen, onToggleClients }: { onCl
       onClick={(e) => {
         if (e.target === e.currentTarget) dismiss();
       }}
-      className="drawer m-0 h-dvh max-h-none w-72 max-w-[85vw] border-r border-line sidebar-glow bg-ink p-0 text-text backdrop:bg-ink/75"
+      className="drawer m-0 h-dvh max-h-none w-72 max-w-[85vw] border-r border-line bg-sidebar p-0 text-text backdrop:bg-ink/75"
     >
       <div className="flex h-full flex-col gap-4 p-3">
         <div className="flex items-center justify-between gap-2 pl-2">
@@ -597,7 +597,7 @@ export function CoachLayout() {
         data-stagger={staggering || undefined}
         style={collapsed ? undefined : { width }}
         // The width eases when collapsing, but follows the pointer directly while dragging.
-        className={`sticky top-0 hidden h-dvh shrink-0 flex-col gap-4 border-r border-line sidebar-glow bg-ink py-3 lg:flex ${resizing ? 'select-none' : 'transition-[width] duration-200'} ${collapsed ? 'w-[4.5rem] px-3.5' : 'px-3'}`}
+        className={`sticky top-0 hidden h-dvh shrink-0 flex-col gap-4 border-r border-line bg-sidebar py-3 lg:flex ${resizing ? 'select-none' : 'transition-[width] duration-200'} ${collapsed ? 'w-[4.5rem] px-3.5' : 'px-3'}`}
       >
         {collapsed ? null : <SidebarResizeHandle width={width} onResize={resize} onDragging={setResizing} />}
         <div className={`flex min-h-11 items-center ${collapsed ? 'justify-center' : 'pl-2'}`}>

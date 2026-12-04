@@ -75,7 +75,7 @@ export function Panel({ children, padding = 'md', tone = 'default', className = 
   children: ReactNode; padding?: 'sm' | 'md' | 'disclosure'; tone?: 'default' | 'light'; className?: string;
 }) {
   const space = { sm: 'p-3 sm:p-4', md: 'p-4 sm:p-5', disclosure: 'px-4 py-1 sm:px-5' }[padding];
-  const surface = tone === 'light' ? 'bg-highlight text-on-highlight' : 'bg-surface';
+  const surface = tone === 'light' ? 'panel-light bg-highlight text-on-highlight' : 'bg-surface';
   // No border (owner request, 2026-12-04): the full surface fill sets the section apart from the page.
   return <div className={`min-w-0 rounded-card ${surface} ${space} ${className}`}>{children}</div>;
 }

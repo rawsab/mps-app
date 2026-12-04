@@ -42,39 +42,50 @@ const SESSION_TIME = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minut
 /** Today's next meetings shown before "+N more today". */
 const UPCOMING_LIMIT = 3;
 
-/** Half for client activity (decision 0025), half for today's meetings (decisions 0026, 0039). */
-function ActivityAndSessions() {
-  return (
-    <div className="grid min-w-0 gap-3 @2xl:grid-cols-2">
-      <Panel><ToReviewPanel /></Panel>
-      <Panel><UpcomingSessionsPanel /></Panel>
-    </div>
-  );
-}
-
+/** Unread activity and its latest items share one entry point above the roster. */
 function ToReviewPanel() {
   const unread = useUnreadCount();
   const latest = useLatestUnread(LATEST_REVIEWS);
   const from = { backTo: '/coach/clients', backLabel: 'Clients' };
-  const count = unread.data ?? 0;
+  const count = unread.data;
 
   return (
-    <section aria-labelledby="clients-to-review" className="min-w-0">
-      <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="clients-to-review" className="text-sm font-semibold text-text">
-          To review
-          {count > 0 ? <Link to="/coach/reviews?filter=unread" className="ml-2 text-gold-fg"><span className="link">{count} unread</span></Link> : null}
-        </h2>
+    <section aria-labelledby="clients-to-review" className="flex min-h-40 min-w-0 flex-1 flex-col gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 id="clients-to-review" className="text-sm font-medium">To review</h3>
         <TextLink to="/coach/reviews" className="-my-3">View all</TextLink>
       </div>
       <Alert visible={!!(unread.error || latest.error)} title="Could not load activity">{friendlyError(unread.error ?? latest.error)}</Alert>
-      {latest.isPending ? <LoadingRegion label="Loading activity"><SkeletonRows count={LATEST_REVIEWS} leading="avatar" divided /></LoadingRegion> : null}
-      {latest.data?.length === 0 ? <AllClear title="All caught up." detail="No unread workouts or logs from your clients." /> : null}
-      {latest.data?.length ? (
-        <ul className="min-w-0 divide-y divide-line">
-          {latest.data.map((item) => <ActivityRow key={item.id} clientId={item.clientId} item={item} from={from} review={item} compact />)}
-        </ul>
-      ) : null}
+      <div className="flex flex-1 flex-wrap items-end gap-x-5 gap-y-3">
+        {count !== undefined ? (
+          <div className="min-w-0">
+            {count > 0 ? (
+              <Link to="/coach/reviews?filter=unread" className="group block rounded-inner">
+                <span className="block text-6xl font-medium leading-none tracking-[-0.065em] wrap-anywhere tabular-nums @4xl:text-7xl">{count.toLocaleString()}</span>
+                <span className="link mt-1.5 inline-block text-sm text-muted">Unread activity</span>
+              </Link>
+            ) : (
+              <div>
+                <p className="text-6xl font-medium leading-none tracking-[-0.065em] tabular-nums @4xl:text-7xl">0</p>
+                <p className="mt-1.5 text-sm text-muted">Unread activity</p>
+              </div>
+            )}
+          </div>
+        ) : unread.isPending ? (
+          <LoadingRegion label="Loading unread count">
+            <Skeleton className="h-12 w-20" /><SkeletonText width="w-24" className="mt-2" />
+          </LoadingRegion>
+        ) : null}
+        {latest.isPending ? (
+          <LoadingRegion label="Loading recent activity" className="min-w-0 flex-1 basis-56">
+            <SkeletonRows count={LATEST_REVIEWS} leading="avatar" divided />
+          </LoadingRegion>
+        ) : latest.data?.length ? (
+          <ul className="min-w-0 flex-1 basis-56 divide-y divide-line">
+            {latest.data.map((item) => <ActivityRow key={item.id} clientId={item.clientId} item={item} from={from} review={item} compact />)}
+          </ul>
+        ) : null}
+      </div>
     </section>
   );
 }
@@ -128,13 +139,12 @@ function UpcomingSessionsPanel() {
 }
 
 const OVERVIEW_GRID = 'grid gap-3 @md:grid-cols-2 @4xl:grid-cols-[minmax(0,2fr)_repeat(2,minmax(0,1fr))]';
-const INVITE_CARD = 'flex min-h-40 flex-col gap-3 @md:col-span-2 @4xl:col-span-1';
+const REVIEW_CARD = 'flex min-h-40 flex-col @md:col-span-2 @4xl:col-span-1';
 const FOLLOW_UP_KINDS: readonly FollowUp[] = ['notInvited', 'inviteUnaccepted'];
 
 /** Account and enrollment summaries over the same records the viewer can see in the roster. */
 export function ClientsOverview({ rows, canInvite, timeZone }: { rows: ClientRow[]; canInvite: boolean; timeZone: string }) {
   const overview = useMemo(() => clientOverview(rows), [rows]);
-  const invitationCount = overview.notInvited.length + overview.inviteUnaccepted.length;
   const now = useNow(60_000);
   const additions = useMemo(() => clientAdditionsThisMonth(rows, new Date(now), timeZone), [rows, now, timeZone]);
   // Keep the list the dialog opened with, so an invitation doesn't remove the client mid-action.
@@ -150,36 +160,7 @@ export function ClientsOverview({ rows, canInvite, timeZone }: { rows: ClientRow
           </p>
         </div>
         <div className={OVERVIEW_GRID}>
-          <Panel tone="light" className={INVITE_CARD}>
-            <h3 id="clients-follow-up" className="text-sm font-medium">Invitations</h3>
-            <div className="flex flex-1 flex-wrap items-end justify-between gap-x-5 gap-y-2">
-              <div className="min-w-0">
-                <p className="text-6xl font-medium leading-none tracking-[-0.065em] wrap-anywhere tabular-nums @4xl:text-7xl">{invitationCount.toLocaleString()}</p>
-                <p className="mt-1.5 text-sm text-highlight-muted">to follow up</p>
-              </div>
-              {invitationCount > 0 ? (
-                <ul className="w-full max-w-64 flex-1 basis-40">
-                  {FOLLOW_UP_KINDS.map((kind) => {
-                    const list = overview[kind];
-                    return list.length ? (
-                      <li key={kind}>
-                        <button
-                          type="button"
-                          aria-haspopup="dialog"
-                          onClick={() => setOpen({ kind, ids: list.map((row) => row.id) })}
-                          className="row-link flex min-h-10 w-full items-center gap-2 rounded-inner px-2 text-left text-sm text-on-highlight hover:bg-on-highlight/10 focus-visible:outline-on-highlight! pointer-coarse:min-h-11"
-                        >
-                          <span className="font-semibold tabular-nums">{list.length.toLocaleString()}</span>
-                          <span className="flex-1">{FOLLOW_UP_COPY[kind].title}</span>
-                          <StepIcon direction="next" />
-                        </button>
-                      </li>
-                    ) : null;
-                  })}
-                </ul>
-              ) : null}
-            </div>
-          </Panel>
+          <Panel tone="light" className={REVIEW_CARD}><ToReviewPanel /></Panel>
           <Panel padding="sm">
             <h3 className="text-sm font-semibold">Services</h3>
             <dl className="mt-2.5 grid gap-2 text-sm">
@@ -199,7 +180,35 @@ export function ClientsOverview({ rows, canInvite, timeZone }: { rows: ClientRow
         </div>
       </section>
       {open ? <FollowUpDialog kind={open.kind} ids={open.ids} rows={rows} canInvite={canInvite} onClose={() => setOpen(null)} /> : null}
-      <ActivityAndSessions />
+      <div className="grid min-w-0 gap-3 @2xl:grid-cols-2">
+        <Panel><UpcomingSessionsPanel /></Panel>
+        <Panel>
+          <section aria-labelledby="clients-follow-up">
+            <h2 id="clients-follow-up" className="text-sm font-semibold">Invitations</h2>
+            {overview.notInvited.length || overview.inviteUnaccepted.length ? (
+              <ul className="mt-2 divide-y divide-line">
+                {FOLLOW_UP_KINDS.map((kind) => {
+                  const list = overview[kind];
+                  return list.length ? (
+                    <li key={kind}>
+                      <button
+                        type="button"
+                        aria-haspopup="dialog"
+                        onClick={() => setOpen({ kind, ids: list.map((row) => row.id) })}
+                        className="row-link flex min-h-11 w-full items-center gap-2 rounded-inner px-2 text-left text-sm text-muted hover:bg-surface-raised hover:text-text"
+                      >
+                        <span className="font-semibold tabular-nums text-text">{list.length.toLocaleString()}</span>
+                        <span className="flex-1">{FOLLOW_UP_COPY[kind].title}</span>
+                        <StepIcon direction="next" />
+                      </button>
+                    </li>
+                  ) : null;
+                })}
+              </ul>
+            ) : <p className="mt-2 text-sm text-muted">No invitations to follow up.</p>}
+          </section>
+        </Panel>
+      </div>
       <ServiceRequestsPanel />
     </div>
   );
@@ -211,7 +220,7 @@ export function ClientsOverviewSkeleton() {
       <div>
         <SkeletonText size="base" width="w-20" className="mb-3" />
         <div className={OVERVIEW_GRID}>
-          <Panel className={INVITE_CARD}>
+          <Panel tone="light" className={REVIEW_CARD}>
             <SkeletonText width="w-24" />
             <div><Skeleton className="h-12 w-28" /><SkeletonText width="w-28" className="mt-2" /></div>
           </Panel>

@@ -228,86 +228,88 @@ function ClientGrid({ rows, caption, empty, widths, state, sortBy, onMenu }: {
   const signIns = useClientSignIns().data;
   // The table scrolls inside its own frame on narrow screens; the page itself never overflows.
   return (
-    <div className="overflow-x-auto rounded-card bg-surface">
-      {/* Fixed layout with pixel columns: resizing one column never reflows the others. */}
-      <table className="min-w-full table-fixed border-collapse text-sm" style={{ width: COLUMNS.reduce((sum, col) => sum + widths.widths[col.key], 0) }}>
-        <caption className="sr-only">{caption}</caption>
-        <colgroup>{COLUMNS.map((col) => <col key={col.key} style={{ width: widths.widths[col.key] }} />)}</colgroup>
-        <thead className="bg-surface-raised">
-          <tr className="text-left">
-            {COLUMNS.map((col) => {
-              const active = state.sort === col.key;
-              return (
-                <th
-                  key={col.key}
-                  scope="col"
-                  className="relative px-3 py-0 font-medium text-muted"
-                  aria-sort={active ? (state.dir === 'asc' ? 'ascending' : 'descending') : 'none'}
-                >
-                  <button
-                    type="button"
-                    onClick={() => sortBy(col.key)}
-                    className={`flex min-h-10 w-full min-w-0 items-center gap-1 text-left text-xs hover:text-text focus-visible:outline-offset-[-2px] pointer-coarse:min-h-11 ${active ? 'text-text' : ''}`}
+    <div className="min-w-0 overflow-hidden rounded-card bg-surface">
+      <div className="overflow-x-auto">
+        {/* Fixed layout with pixel columns: resizing one column never reflows the others. */}
+        <table className="min-w-full table-fixed border-collapse text-sm" style={{ width: COLUMNS.reduce((sum, col) => sum + widths.widths[col.key], 0) }}>
+          <caption className="sr-only">{caption}</caption>
+          <colgroup>{COLUMNS.map((col) => <col key={col.key} style={{ width: widths.widths[col.key] }} />)}</colgroup>
+          <thead className="bg-surface-raised">
+            <tr className="text-left">
+              {COLUMNS.map((col) => {
+                const active = state.sort === col.key;
+                return (
+                  <th
+                    key={col.key}
+                    scope="col"
+                    className="relative px-3 py-0 font-medium text-muted"
+                    aria-sort={active ? (state.dir === 'asc' ? 'ascending' : 'descending') : 'none'}
                   >
-                    <span className="truncate">{col.label}</span>
-                    <span aria-hidden className={`text-xs ${active ? 'text-gold-fg' : 'opacity-0'}`}>
-                      {active && state.dir === 'desc' ? '↓' : '↑'}
-                    </span>
-                  </button>
-                  <ResizeHandle label={col.label} width={widths.widths[col.key]} min={MIN_COLUMN_WIDTHS[col.key]}
-                    onResize={(width) => widths.resize(col.key, width)} onReset={() => widths.resize(col.key, DEFAULT_COLUMN_WIDTHS[col.key])} />
-                </th>
-              );
-            })}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr
-              key={row.id}
-              onClick={(e) => {
-                if (!(e.target as HTMLElement).closest('a')) navigate(`/coach/clients/${row.id}`);
-              }}
-              onContextMenu={(e) => {
-                e.preventDefault();
-                onMenu(row, e);
-              }}
-              className="row-link cursor-pointer border-b border-line/70 align-middle last:border-b-0 hover:bg-surface-raised focus-within:bg-surface-raised"
-            >
-              <td className="p-0">
-                <Link to={`/coach/clients/${row.id}`} className="flex min-h-11 items-center px-3 py-2 font-semibold text-text focus-visible:outline-offset-[-2px]" title={row.full_name}>
-                  <span className="link link--bare truncate">{row.full_name}</span>
-                </Link>
-              </td>
-              <td className="truncate px-3 py-2.5 text-muted" title={row.email}>
-                {row.email}
-              </td>
-              {/* Services may wrap onto more lines; every other cell stays on one line and ends in "…". */}
-              <td className="px-3 py-2.5">
-                <div className="flex flex-wrap gap-1">
-                  {liveServices(row).length === 0 ? <span className="text-muted">—</span> : null}
-                  {liveServices(row).map((e) => (
-                    <ServiceTag key={e.id} service={e.service} paused={e.status === 'paused'} />
-                  ))}
-                </div>
-              </td>
-              <td className="truncate px-3 py-2.5">{statusBadge(row.status, 'quiet')}</td>
-              <td className="truncate px-3 py-2.5 text-muted"><LastSignIn at={signIns?.get(row.id)} loaded={!!signIns} /></td>
-              <td className="truncate px-3 py-2.5 text-muted" title={formatDate(row.created_at)}>{formatDate(row.created_at)}</td>
-              <td className="truncate px-3 py-2.5 text-muted">
-                <time dateTime={lastEditedAt(row)} title={new Date(lastEditedAt(row)).toLocaleString()}>{formatDateTime(lastEditedAt(row))}</time>
-              </td>
+                    <button
+                      type="button"
+                      onClick={() => sortBy(col.key)}
+                      className={`flex min-h-10 w-full min-w-0 items-center gap-1 text-left text-xs hover:text-text focus-visible:outline-offset-[-2px] pointer-coarse:min-h-11 ${active ? 'text-text' : ''}`}
+                    >
+                      <span className="truncate">{col.label}</span>
+                      <span aria-hidden className={`text-xs ${active ? 'text-gold-fg' : 'opacity-0'}`}>
+                        {active && state.dir === 'desc' ? '↓' : '↑'}
+                      </span>
+                    </button>
+                    <ResizeHandle label={col.label} width={widths.widths[col.key]} min={MIN_COLUMN_WIDTHS[col.key]}
+                      onResize={(width) => widths.resize(col.key, width)} onReset={() => widths.resize(col.key, DEFAULT_COLUMN_WIDTHS[col.key])} />
+                  </th>
+                );
+              })}
             </tr>
-          ))}
-          {rows.length === 0 ? (
-            <tr>
-              <td colSpan={COLUMNS.length} className="px-3 py-8 text-center text-muted">
-                {empty}
-              </td>
-            </tr>
-          ) : null}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr
+                key={row.id}
+                onClick={(e) => {
+                  if (!(e.target as HTMLElement).closest('a')) navigate(`/coach/clients/${row.id}`);
+                }}
+                onContextMenu={(e) => {
+                  e.preventDefault();
+                  onMenu(row, e);
+                }}
+                className="row-link cursor-pointer border-b border-line/70 align-middle last:border-b-0 hover:bg-surface-raised focus-within:bg-surface-raised"
+              >
+                <td className="p-0">
+                  <Link to={`/coach/clients/${row.id}`} className="flex min-h-11 items-center px-3 py-2 font-semibold text-text focus-visible:outline-offset-[-2px]" title={row.full_name}>
+                    <span className="link link--bare truncate">{row.full_name}</span>
+                  </Link>
+                </td>
+                <td className="truncate px-3 py-2.5 text-muted" title={row.email}>
+                  {row.email}
+                </td>
+                {/* Services may wrap onto more lines; every other cell stays on one line and ends in "…". */}
+                <td className="px-3 py-2.5">
+                  <div className="flex flex-wrap gap-1">
+                    {liveServices(row).length === 0 ? <span className="text-muted">—</span> : null}
+                    {liveServices(row).map((e) => (
+                      <ServiceTag key={e.id} service={e.service} paused={e.status === 'paused'} />
+                    ))}
+                  </div>
+                </td>
+                <td className="truncate px-3 py-2.5">{statusBadge(row.status, 'quiet')}</td>
+                <td className="truncate px-3 py-2.5 text-muted"><LastSignIn at={signIns?.get(row.id)} loaded={!!signIns} /></td>
+                <td className="truncate px-3 py-2.5 text-muted" title={formatDate(row.created_at)}>{formatDate(row.created_at)}</td>
+                <td className="truncate px-3 py-2.5 text-muted">
+                  <time dateTime={lastEditedAt(row)} title={new Date(lastEditedAt(row)).toLocaleString()}>{formatDateTime(lastEditedAt(row))}</time>
+                </td>
+              </tr>
+            ))}
+            {rows.length === 0 ? (
+              <tr>
+                <td colSpan={COLUMNS.length} className="px-3 py-8 text-center text-muted">
+                  {empty}
+                </td>
+              </tr>
+            ) : null}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

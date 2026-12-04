@@ -5,6 +5,7 @@
 - [x] Build the Clients pilot and increase shared page title sizes (FR-02, NFR-06, decision 0085).
 - [x] Compact the Clients filters and add a workspace breadcrumb.
 - [x] Feature invitation follow-ups and refine typography, corners, and widget spacing.
+- [x] Highlight unread activity, refine the plus icon and breadcrumb, and update the sidebar and roster frame.
 - [ ] Owner visual review of the Clients pilot before using the card and roster treatments elsewhere.
 
 ## Owner requests, 2026-12-03 (Matt's list: app requests, bugs)

@@ -148,7 +148,11 @@ export const InfoIcon = ({ className = 'size-4 shrink-0' }: { className?: string
 /** The "more actions" glyph on menu triggers. */
 export const MoreIcon = () => <span aria-hidden className="text-xl leading-none">⋯</span>;
 export const PlusIcon = () => <Icon className="size-4 shrink-0"><path d="M12 5v14M5 12h14" /></Icon>;
-export const CirclePlusIcon = () => <Icon className="size-4 shrink-0"><circle cx="12" cy="12" r="9" /><path d="M12 8v8m-4-4h8" /></Icon>;
+export const CirclePlusIcon = () => (
+  <Icon className="size-4 shrink-0" fill="currentColor" stroke="none">
+    <path fillRule="evenodd" d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Zm-1-15h2v4h4v2h-4v4h-2v-4H7v-2h4V7Z" />
+  </Icon>
+);
 export const TrashIcon = () => <Icon className="size-4 shrink-0"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" /></Icon>;
 export const ArchiveIcon = () => <Icon className="size-4 shrink-0"><rect x="3" y="4" width="18" height="4" rx="1" /><path d="M5 8v12h14V8M10 12h4" /></Icon>;
 export const ArrowUpIcon = () => <Icon className="size-4 shrink-0"><path d="M12 20V4m-6 6 6-6 6 6" /></Icon>;

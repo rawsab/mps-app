@@ -41,9 +41,9 @@ export function ClientsPage() {
 
   return (
     <div className="@container">
-      <ol role="list" aria-label="Breadcrumb" className="mb-4 inline-flex min-h-6 items-center gap-2 rounded-full bg-surface px-2.5 text-xs">
+      <ol role="list" aria-label="Breadcrumb" className="mb-4 inline-flex items-center gap-2.5 rounded-full bg-surface px-3.5 py-2 text-xs">
         <li className="text-muted">Coach workspace</li>
-        <li className="flex items-center gap-2">
+        <li className="flex items-center gap-2.5">
           <span aria-hidden className="text-muted">/</span>
           <span aria-current="page" className="font-medium text-text">Clients</span>
         </li>
