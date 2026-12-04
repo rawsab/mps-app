@@ -92,7 +92,7 @@ export function ImportProgramDialog({ clientId, clientName, enrollments, onClose
             className={`grid cursor-pointer place-items-center gap-1 rounded-card border border-dashed px-4 py-8 text-center transition-colors ${dragging ? 'border-gold bg-gold/5' : 'border-line hover:border-muted'}`}
             onDragOver={(event) => { event.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)}
             onDrop={(event) => { event.preventDefault(); setDragging(false); const file = event.dataTransfer.files[0]; if (file) void read(file); }}>
-            <ImportIcon className="mb-1 size-7 text-gold-fg" />
+            <ImportIcon className="mb-1 size-7 text-text" />
             <span className="font-medium">Choose a file, or drop it here</span>
             <span className="text-muted">Excel (.xlsx) or Word (.docx), up to 10 MB</span>
             <input ref={input} type="file" accept=".xlsx,.docx" className="sr-only"
