@@ -20,9 +20,9 @@
   --color-surface: #171717;
   --color-surface-raised: #202020;
   --color-surface-selected: #2b2b2b;
-  --color-highlight: #d4d4d4;
-  --color-on-highlight: #1c1c1c;
-  --color-highlight-muted: #494949;
+  --color-highlight: #e7e4dd;
+  --color-on-highlight: #201d16;
+  --color-highlight-muted: #554f44;
   --color-line: #2e2e2e;
   --color-grid-edge: color-mix(in oklab, var(--color-ink) 85%, transparent);
   --color-muted: #a3a3a3;
@@ -67,6 +67,7 @@ html[data-theme='light'] {
   --color-surface: #ffffff;
   --color-surface-raised: #f0eee8;
   --color-surface-selected: #e9e5da;
+  --color-highlight: #e2ded2;
   --color-line: #e0dcd2;
   --color-grid-edge: color-mix(in oklab, var(--color-text) 15%, transparent);
   --color-muted: #5c5a55;
@@ -92,11 +93,10 @@ html[data-theme='light'] {
 
 .panel-light {
   color-scheme: light;
-  --color-gold-fg: #604313;
-  --color-danger: #881915;
-  --color-success: #14542b;
-  --color-info: #1b398f;
-  --color-violet: #551dae;
+  --color-gold-fg: #674a16;
+  --color-danger: #951d17;
+  --color-success: #185d31;
+  --color-violet: #6022c1;
   --color-text: var(--color-on-highlight);
   --color-muted: var(--color-highlight-muted);
   --color-surface: var(--color-highlight);
