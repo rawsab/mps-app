@@ -102,7 +102,7 @@ function UpcomingSessionsPanel() {
   return (
     <section aria-labelledby="clients-upcoming" className="min-w-0">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <h2 id="clients-upcoming" className="text-sm font-semibold text-text">Upcoming today</h2>
+        <h3 id="clients-upcoming" className="text-sm font-semibold text-text">Upcoming today</h3>
         <TextLink to="/coach/meetings" className="-my-3">View calendar</TextLink>
       </div>
       {meetings.isPending ? <LoadingRegion label="Loading meetings"><MeetingRowsSkeleton count={UPCOMING_LIMIT} dayColumn={false} /></LoadingRegion> : null}
@@ -138,8 +138,9 @@ function UpcomingSessionsPanel() {
   );
 }
 
-const OVERVIEW_GRID = 'grid gap-3 @md:grid-cols-2 @4xl:grid-cols-[minmax(0,2fr)_repeat(2,minmax(0,1fr))]';
-const REVIEW_CARD = 'flex min-h-40 flex-col @md:col-span-2 @4xl:col-span-1';
+const OVERVIEW_GRID = 'grid min-w-0 gap-3 @md:grid-cols-2 @3xl:grid-cols-4';
+const WIDE_CARD = '@3xl:col-span-2';
+const REVIEW_CARD = 'flex min-h-40 flex-col @md:col-span-2';
 const FOLLOW_UP_KINDS: readonly FollowUp[] = ['notInvited', 'inviteUnaccepted'];
 
 /** Account and enrollment summaries over the same records the viewer can see in the roster. */
@@ -152,7 +153,7 @@ export function ClientsOverview({ rows, canInvite, timeZone }: { rows: ClientRow
 
   return (
     <div className="mb-8">
-      <section aria-labelledby="clients-overview" className="mb-3">
+      <section aria-labelledby="clients-overview">
         <div className="mb-3 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
           <h2 id="clients-overview" className="text-base font-semibold">Overview</h2>
           <p className="text-sm tabular-nums text-muted">
@@ -177,38 +178,36 @@ export function ClientsOverview({ rows, canInvite, timeZone }: { rows: ClientRow
             <p className="mt-2 text-4xl font-medium leading-none tracking-tight tabular-nums">{additions.count.toLocaleString()}</p>
             <p className="mt-1.5 text-xs text-muted">{additions.label}</p>
           </Panel>
+          <Panel className={WIDE_CARD}><UpcomingSessionsPanel /></Panel>
+          <Panel className={WIDE_CARD}>
+            <section aria-labelledby="clients-follow-up">
+              <h3 id="clients-follow-up" className="text-sm font-semibold">Invitations</h3>
+              {overview.notInvited.length || overview.inviteUnaccepted.length ? (
+                <ul className="mt-2 divide-y divide-line">
+                  {FOLLOW_UP_KINDS.map((kind) => {
+                    const list = overview[kind];
+                    return list.length ? (
+                      <li key={kind}>
+                        <button
+                          type="button"
+                          aria-haspopup="dialog"
+                          onClick={() => setOpen({ kind, ids: list.map((row) => row.id) })}
+                          className="row-link flex min-h-11 w-full items-center gap-2 rounded-inner px-2 text-left text-sm text-muted hover:bg-surface-raised hover:text-text"
+                        >
+                          <span className="font-semibold tabular-nums text-text">{list.length.toLocaleString()}</span>
+                          <span className="flex-1">{FOLLOW_UP_COPY[kind].title}</span>
+                          <StepIcon direction="next" />
+                        </button>
+                      </li>
+                    ) : null;
+                  })}
+                </ul>
+              ) : <p className="mt-2 text-sm text-muted">No invitations to follow up.</p>}
+            </section>
+          </Panel>
         </div>
       </section>
       {open ? <FollowUpDialog kind={open.kind} ids={open.ids} rows={rows} canInvite={canInvite} onClose={() => setOpen(null)} /> : null}
-      <div className="grid min-w-0 gap-3 @2xl:grid-cols-2">
-        <Panel><UpcomingSessionsPanel /></Panel>
-        <Panel>
-          <section aria-labelledby="clients-follow-up">
-            <h2 id="clients-follow-up" className="text-sm font-semibold">Invitations</h2>
-            {overview.notInvited.length || overview.inviteUnaccepted.length ? (
-              <ul className="mt-2 divide-y divide-line">
-                {FOLLOW_UP_KINDS.map((kind) => {
-                  const list = overview[kind];
-                  return list.length ? (
-                    <li key={kind}>
-                      <button
-                        type="button"
-                        aria-haspopup="dialog"
-                        onClick={() => setOpen({ kind, ids: list.map((row) => row.id) })}
-                        className="row-link flex min-h-11 w-full items-center gap-2 rounded-inner px-2 text-left text-sm text-muted hover:bg-surface-raised hover:text-text"
-                      >
-                        <span className="font-semibold tabular-nums text-text">{list.length.toLocaleString()}</span>
-                        <span className="flex-1">{FOLLOW_UP_COPY[kind].title}</span>
-                        <StepIcon direction="next" />
-                      </button>
-                    </li>
-                  ) : null;
-                })}
-              </ul>
-            ) : <p className="mt-2 text-sm text-muted">No invitations to follow up.</p>}
-          </section>
-        </Panel>
-      </div>
       <ServiceRequestsPanel />
     </div>
   );
@@ -216,26 +215,22 @@ export function ClientsOverview({ rows, canInvite, timeZone }: { rows: ClientRow
 
 export function ClientsOverviewSkeleton() {
   return (
-    <div className="mb-8 grid gap-3">
-      <div>
-        <SkeletonText size="base" width="w-20" className="mb-3" />
-        <div className={OVERVIEW_GRID}>
-          <Panel tone="light" className={REVIEW_CARD}>
-            <SkeletonText width="w-24" />
-            <div><Skeleton className="h-12 w-28" /><SkeletonText width="w-28" className="mt-2" /></div>
-          </Panel>
-          <Panel padding="sm"><SkeletonText width="w-16" /><SkeletonText lines={3} className="mt-2.5" /></Panel>
-          <Panel padding="sm"><SkeletonText width="w-24" /><SkeletonText size="xl" width="w-12" className="mt-1" /></Panel>
-        </div>
-      </div>
-      <div className="grid min-w-0 gap-3 @2xl:grid-cols-2">
-        <Panel>
-          <SkeletonText size="xs" width="w-16" className="mb-2" />
-          <SkeletonRows count={3} leading="avatar" divided />
+    <div className="mb-8">
+      <SkeletonText size="base" width="w-20" className="mb-3" />
+      <div className={OVERVIEW_GRID}>
+        <Panel tone="light" className={REVIEW_CARD}>
+          <SkeletonText width="w-24" />
+          <div><Skeleton className="h-12 w-28" /><SkeletonText width="w-28" className="mt-2" /></div>
         </Panel>
-        <Panel>
+        <Panel padding="sm"><SkeletonText width="w-16" /><SkeletonText lines={3} className="mt-2.5" /></Panel>
+        <Panel padding="sm"><SkeletonText width="w-24" /><SkeletonText size="xl" width="w-12" className="mt-1" /></Panel>
+        <Panel className={WIDE_CARD}>
           <SkeletonText size="xs" width="w-24" className="mb-2" />
-          <MeetingRowsSkeleton count={3} dayColumn={false} />
+          <MeetingRowsSkeleton count={UPCOMING_LIMIT} dayColumn={false} />
+        </Panel>
+        <Panel className={WIDE_CARD}>
+          <SkeletonText size="xs" width="w-16" className="mb-2" />
+          <SkeletonText width="w-40" />
         </Panel>
       </div>
     </div>
