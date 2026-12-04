@@ -957,3 +957,4 @@ Decision 0055, "Owner follow-ups".
 - The featured card now shows unread activity and its latest items. Other refinements include a solid coach sidebar, more breadcrumb padding, a filled plus icon with a cutout, and a rounded frame around the roster scroll area.
 - Both overview rows use the same four-column grid on wide screens. A seven-day Client activity chart is proposed for the New this month slot.
 - The To review preview uses tighter rows and borderless labels tinted with their text color.
+- The To review card uses `#D4D4D4` in both themes.
