@@ -46,7 +46,7 @@ Build pages from `src/components/` before writing styles (decision 0049). A call
 
 - RIR/RPE `1-2` is a numeric min/max range, never a date. Scalars use equal endpoints.
 - Null = missing/unanswered; zero = an actual value. Never coerce one to the other.
-- Prescriptions and actual results are separate. Imported logged values are history, and become targets only through the import review's "Use the logged weights and reps as targets" option, which fills empty targets and never overwrites (owner request, decision 0084). History needs confirmed activity dates; a "date received" header is never one.
+- Prescriptions and actual results are separate. Imported logged values are history, never targets. History needs confirmed activity dates; a "date received" header is never one.
 - Published revisions and session target snapshots are immutable. Enforce this in the DB/function layer.
 - Program and Grid views share one canonical `ProgramDraft` (`src/domain/programs/contract.ts`) and one persistence path.
 - Every new table, view, function or bucket ships with RLS, explicit grants and pgTAP tests in the same migration. Policy helpers go in the `private` schema (`security definer`, `search_path = ''`). Route guards aren't authorization.

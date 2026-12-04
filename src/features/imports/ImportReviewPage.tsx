@@ -146,11 +146,6 @@ function ImportReviewWorkspace({ batch, result, clientName }: { batch: ImportBat
           <p className="text-sm text-muted">{review.setCountsFromLogs
             ? `${plural(reviewed.setCountsFilled, 'exercise')} take the most sets logged for them in one workout.`
             : 'The template has no set counts, so they stay empty for you to fill in the editor.'}{missingSetCounts ? ` ${plural(missingSetCounts, 'exercise')} still without one.` : ''}</p>
-          <Checkbox label={<span className="text-text">Use the logged weights and reps as targets</span>} checked={review.targetsFromLogs}
-            onChange={(event) => setReview((r) => ({ ...r, targetsFromLogs: event.target.checked }))} />
-          <p className="text-sm text-muted">{review.targetsFromLogs
-            ? `${plural(reviewed.targetsFilled, 'exercise')} take the Load and Reps logged for them that week, as one value or one per set. Targets already in the file are kept.`
-            : 'Load and Reps stay empty for the client to choose, as in the template.'}</p>
         </Panel> : null}
         {reviewed.open === 0 ? <Alert tone="success" title="Nothing left to decide">Everything that needs a choice has one.</Alert> : null}
         <IssueList title="Needs a choice" issues={reviewed.issues.filter((i) => i.state === 'open')} items={result.sourceItems} onDecide={decide}

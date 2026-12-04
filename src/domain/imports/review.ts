@@ -43,11 +43,6 @@ export const ImportReview = z.object({
   dayDates: z.record(z.string().max(40), z.iso.date()).default({}),
   /** Missing set counts take the number of sets logged for that exercise. */
   setCountsFromLogs: z.boolean().default(true),
-  /**
-   * Empty Load and Reps targets take the weights and reps logged for that exercise (owner request,
-   * 2026-12-04; departs from FR-15's "logged values are never targets", recorded in decision 0084).
-   */
-  targetsFromLogs: z.boolean().default(true),
   decisions: z.array(ImportDecision).max(2000),
 });
 export type ImportReview = z.infer<typeof ImportReview>;
@@ -93,8 +88,6 @@ export type ReviewResult = {
   history: ReviewedSession[];
   /** Exercises whose set count came from the logged sets. */
   setCountsFilled: number;
-  /** Exercises whose Load or Reps targets came from the logged sets. */
-  targetsFilled: number;
   /** What still stops saving, other than open issues, in plain words. */
   saveProblems: string[];
 };
@@ -108,7 +101,7 @@ export function defaultReview(result: NormalizedImport, options: { hasCurrentPro
     scope: hasResults ? 'program_and_results' : 'program',
     // A new current program when the service has none; otherwise beside it (decision 0068).
     placement: options.hasCurrentProgram ? 'another' : 'current',
-    loadUnit: 'lb', title: suggestedTitle(result), startDate: null, dayDates: {}, setCountsFromLogs: true, targetsFromLogs: true, decisions: [],
+    loadUnit: 'lb', title: suggestedTitle(result), startDate: null, dayDates: {}, setCountsFromLogs: true, decisions: [],
   };
 }
 
@@ -332,11 +325,10 @@ export function reviewImport(result: NormalizedImport, review: ImportReview): Re
 
   const sessions = program && parsed ? pastWorkouts(result, review, parsed, program, merged, dropped) : [];
   let setCountsFilled = 0;
-  let targetsFilled = 0;
   if (program) {
     // Each exercise's own logged sets, by the row they were logged on: an alternative's sets
     // don't add to the exercise that keeps the slot.
-    const own = new Map<string, { setNumber: number; load: Load | null; reps: number | null }[]>();
+    const own = new Map<string, { setNumber: number }[]>();
     for (const s of sessions) for (const set of s.sets) {
       if (set.fromExerciseId !== set.exerciseId) continue;
       own.set(set.exerciseId, [...(own.get(set.exerciseId) ?? []), set]);
@@ -346,7 +338,6 @@ export function reviewImport(result: NormalizedImport, review: ImportReview): Re
         const logged = (own.get(e.id) ?? []).sort((a, b) => a.setNumber - b.setNumber);
         if (!logged.length) continue;
         if (review.setCountsFromLogs && !e.prescription.setCount) { e.prescription.setCount = { min: logged.length, max: logged.length }; setCountsFilled += 1; }
-        if (review.targetsFromLogs && fillTargets(e, logged)) targetsFilled += 1;
       }
     }
   }
@@ -374,34 +365,8 @@ export function reviewImport(result: NormalizedImport, review: ImportReview): Re
     },
     history,
     setCountsFilled,
-    targetsFilled,
     saveProblems,
   };
-}
-
-/**
- * Fills an exercise's empty Load and Reps targets from its logged sets (decision 0084). The same
- * value on every set becomes one target; different values become one target per set, which needs
- * the set count to match. Targets the file already has are kept. Returns whether anything changed.
- */
-function fillTargets(e: Exercise, logged: { load: Load | null; reps: number | null }[]): boolean {
-  const base = e.prescription.targets[0] ?? { effort: null, load: null, rir: null, rpe: null, annotations: [] };
-  const loads = logged.map((s) => s.load);
-  const reps = logged.map((s) => s.reps);
-  const fillLoad = !e.prescription.targets.some((t) => t.load) && loads.some(Boolean);
-  const fillReps = !e.prescription.targets.some((t) => t.effort) && reps.some((r) => r !== null);
-  if (!fillLoad && !fillReps) return false;
-  const same = <T,>(values: T[]) => values.every((v) => JSON.stringify(v) === JSON.stringify(values[0]));
-  const effort = (r: number | null) => (r === null ? null : { kind: 'reps' as const, reps: { min: r, max: r }, perSide: false });
-  if ((!fillLoad || same(loads)) && (!fillReps || same(reps))) {
-    e.prescription.targets = e.prescription.targets.map((t) => ({ ...t, load: fillLoad ? loads[0]! : t.load, effort: fillReps ? effort(reps[0]!) : t.effort }));
-    return true;
-  }
-  // Per-set targets: one per logged set, so the set count follows the log.
-  if (e.prescription.targets.length > 1 || (e.prescription.setCount && e.prescription.setCount.max !== logged.length)) return false;
-  e.prescription.setCount = { min: logged.length, max: logged.length };
-  e.prescription.targets = logged.map((_, k) => ({ ...base, annotations: [...base.annotations], load: fillLoad ? loads[k]! : base.load, effort: fillReps ? effort(reps[k]!) : base.effort }));
-  return true;
 }
 
 /**
