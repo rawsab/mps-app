@@ -10,6 +10,7 @@ import { Alert, Badge, Card, Button, PageHeader, RequiredNote, SelectField, Text
 import { LoadingRegion, SkeletonHeader, SkeletonTable } from '@/components/Skeleton';
 import { optionalNumber, shiftDate } from '@/domain/nutrition';
 import { NutritionDailyEntry } from './NutritionDailyEntry';
+import { NutritionNotes } from './NutritionNotes';
 import { draftFromRevision, NutritionProgramDraft, nutritionHasUnpublishedChanges, nutritionPublishProblems, startingPrediction, type NutritionProgramSnapshot } from '@/domain/nutritionProgram';
 import { formatDate, formatDateTime } from '@/lib/format';
 import { nutritionError } from './api';
@@ -146,6 +147,7 @@ function NutritionWorkspace({ snapshot, coach, published, embedded }: { snapshot
       </div>
       <TextAreaField label="Program notes" rows={2} maxLength={5000} value={draft.notes} onChange={(e) => changeDraft({ notes: e.target.value })} />
     </fieldset> : <ReadonlyDetails draft={draft} />}
+    <NutritionNotes programId={snapshot.id} today={snapshot.today} coach={coach} editable={coach && !snapshot.archived_at} />
     {published && coach && snapshot.can_log ? <Alert tone="note">Client spreadsheet. Your changes are recorded as coach corrections.</Alert> : null}
     <h2 className="flex min-h-11 items-center gap-2 border-b border-line text-sm font-medium text-gold-fg"><SpreadsheetIcon /> Spreadsheet</h2>
     <NutritionSpreadsheet snapshot={sheetSnapshot} draft={preview} onDirty={trackDirty} />

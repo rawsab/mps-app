@@ -37,6 +37,8 @@ export default defineConfig({
           include: ['tests/policies/**/*.test.ts'],
           environment: 'node',
           testTimeout: 20_000,
+          // The files share one seeded database, and apiIsolation briefly disables client A.
+          fileParallelism: false,
         },
       },
     ],

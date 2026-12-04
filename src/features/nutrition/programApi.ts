@@ -51,3 +51,30 @@ export async function publishNutritionProgram(programId: string, version: number
   const { error } = await requireSupabase().rpc('publish_nutrition_program', { p_program_id: programId, p_expected_version: version });
   if (error) throw error;
 }
+
+/** Dated notes on a nutrition program, newest first (decision 0081). Clients read them once it's published. */
+export const NutritionNote = z.object({ id: z.string(), note_date: z.iso.date(), body: z.string(), created_at: z.string(), updated_at: z.string() });
+export type NutritionNote = z.infer<typeof NutritionNote>;
+const nutritionNotesKey = (programId: string) => [...nutritionProgramKey, programId, 'notes'];
+export function useNutritionNotes(programId: string) {
+  return useQuery({ queryKey: nutritionNotesKey(programId), queryFn: async () => {
+    const { data, error } = await requireSupabase().from('nutrition_notes').select('id, note_date, body, created_at, updated_at')
+      .eq('program_id', programId).order('note_date', { ascending: false }).order('created_at', { ascending: false });
+    if (error) throw error;
+    return z.array(NutritionNote).parse(data);
+  } });
+}
+export function useSaveNutritionNote(programId: string) {
+  const cache = useQueryClient();
+  return useMutation({ mutationFn: async ({ id, noteDate, body }: { id: string | null; noteDate: string; body: string }) => {
+    const { error } = await requireSupabase().rpc('save_nutrition_note', { p_program_id: programId, p_id: id, p_note_date: noteDate, p_body: body });
+    if (error) throw error;
+  }, onSuccess: () => cache.invalidateQueries({ queryKey: nutritionNotesKey(programId) }) });
+}
+export function useDeleteNutritionNote(programId: string) {
+  const cache = useQueryClient();
+  return useMutation({ mutationFn: async (id: string) => {
+    const { error } = await requireSupabase().rpc('delete_nutrition_note', { p_id: id });
+    if (error) throw error;
+  }, onSuccess: () => cache.invalidateQueries({ queryKey: nutritionNotesKey(programId) }) });
+}

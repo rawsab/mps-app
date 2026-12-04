@@ -914,3 +914,8 @@ Decision 0055, "Owner follow-ups".
 
 - Decision 0080, migration 00066. The Duplicate dialog's **Copy for** picks another client with the same live service; the copy is a draft on their page. Help updated (program editor, Personal training).
 - **Verification.** `pnpm verify` passes. pgTAP `049` (8) passes. `pnpm test:api` passes (27). No browser checks.
+
+## Dated nutrition notes (2026-12-04)
+
+- Decision 0081, migration 00067. **Dated notes** on a nutrition program, newest first, shared with the client once published (an assumption for Matt to confirm). Help updated. API test files now run serially to stop a race on client A.
+- **Verification.** `pnpm verify` passes. pgTAP `050` (14) passes. `pnpm test:api` passes (27). No browser checks.
