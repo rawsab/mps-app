@@ -154,7 +154,7 @@ function ProfileLink({ coach = false, collapsed = false, onNavigate }: { coach?:
     <NavLink to={coach ? '/coach/profile' : '/profile'} onClick={onNavigate} aria-label={label} title={label}
       className={`btn-motion flex min-h-11 min-w-11 items-center gap-3 rounded-card text-sm text-text ${coach ? 'hover:bg-surface-raised/60' : 'hover:bg-surface-raised'} ${collapsed ? 'justify-center' : coach ? 'px-2 py-2' : 'p-1'}`}>
       <Avatar url={viewer?.avatarUrl} name={viewer?.displayName ?? ''} />
-      {coach && !collapsed ? <span className="min-w-0"><span className="block truncate font-medium">{viewer?.displayName || 'Your profile'}</span>{setup ? <span className="block text-xs font-medium text-gold-fg">Setup required</span> : <span className="block text-xs text-muted">Profile settings</span>}</span> : null}
+      {coach && !collapsed ? <span className="min-w-0"><span className="block truncate font-medium">{viewer?.displayName || 'Your profile'}</span>{setup ? <span className="block text-xs font-medium text-gold-fg/70">Setup required</span> : <span className="block text-xs text-muted">Profile settings</span>}</span> : null}
     </NavLink>
   );
 }
