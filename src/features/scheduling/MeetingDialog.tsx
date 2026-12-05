@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Dialog } from '@/components/Dialog';
+import { CheckIcon } from '@/components/icons';
 import { Alert, Badge, Button, TextAreaField, TextField } from '@/components/ui';
 import { addDays, zonedDateTime, zonedToInstant } from '@/domain/scheduling/pattern';
 import type { ProgramRow } from '@/features/programs/api';
@@ -95,7 +96,7 @@ export function NewMeetingForm({ clientId, context, programs, onClose, onSaved, 
       <Button busy={add.isPending} onClick={save}>Add meeting</Button>
     </>,
     body: (
-      <div className="grid gap-5 p-4 sm:p-5">
+      <div className="grid gap-5 p-5 sm:p-6">
         <MeetingTitleField value={title} onChange={setTitle} />
         <WhenFields when={when} onChange={setWhen} pt={topic.services.includes('personal_training')} />
         <MeetingTopicFields context={context} programs={programs} value={topic} onChange={setTopic} />
@@ -122,7 +123,7 @@ export function MeetingDialog({ meetingId, context, programs, onClose, onSaved, 
   const meeting = useMeeting(meetingId);
   return meeting.data ? <MeetingDetails meeting={meeting.data} context={context} programs={programs} onClose={onClose} onSaved={onSaved} onChangePattern={onChangePattern} /> : (
     <Dialog title="Meeting" onClose={onClose}>
-      <div className="p-4 sm:p-5">
+      <div className="p-5 sm:p-6">
         {meeting.isPending ? <MeetingDialogSkeleton /> : null}
         <Alert visible={!!meeting.error} title="Could not load the meeting">{schedulingError(meeting.error)}</Alert>
         {meeting.data === null ? <p className="text-sm text-muted">This meeting no longer exists.</p> : null}
@@ -206,14 +207,16 @@ function MeetingDetails({ meeting, context, programs, onClose, onSaved, onChange
   }
 
   return (
-    <Dialog wide title={`${sessionDay(meeting.startsAt, timeZone)} · ${sessionRange(meeting.startsAt, meeting.durationMinutes, timeZone)}`}
+    <Dialog wide title={sessionDay(meeting.startsAt, timeZone)} titleAside={sessionRange(meeting.startsAt, meeting.durationMinutes, timeZone)}
       description={<>
         <Link to={`/coach/clients/${meeting.clientId}`} className="text-gold-fg"><span className="link">{meeting.clientName}</span></Link>
-        {` · ${meetingLabel(meeting)} · ${meeting.scheduleId ? 'Repeating' : 'One-off'} · Times in ${zoneLabel(timeZone)}`}
+        {[meetingLabel(meeting), meeting.scheduleId ? 'Repeating' : 'One-off', `Times in ${zoneLabel(timeZone)}`].map((part) => (
+          <span key={part}><span aria-hidden className="mx-2.5">·</span>{part}</span>
+        ))}
       </>}
       onClose={() => { if (!busy) onClose(); }}>
-      <div className="grid gap-5 p-4 sm:p-5">
-        <div className="flex flex-wrap items-center gap-2 text-sm">
+      <div className="grid gap-3 px-5 pb-6 pt-4 sm:px-6 sm:pb-7">
+        <div className="flex flex-wrap items-center gap-2 px-1 pb-1 text-sm">
           <Badge tone={status.tone}>{status.label}</Badge>
           {meeting.modified && meeting.scheduleId ? <Badge>Changed from the pattern</Badge> : null}
           {meeting.billable ? null : <Badge>Not billed</Badge>}
@@ -229,7 +232,7 @@ function MeetingDetails({ meeting, context, programs, onClose, onSaved, onChange
         ) : null}
 
         {pending ? (
-          <section aria-labelledby="meeting-request" className="grid gap-4 rounded-card border border-gold/50 bg-gold/5 p-4">
+          <section aria-labelledby="meeting-request" className="grid gap-4 rounded-card bg-gold/10 p-5">
             <div>
               <h3 id="meeting-request" className="font-medium">
                 {meeting.clientName} asked to {pending.kind === 'cancel' ? 'cancel' : 'reschedule'} this meeting
@@ -255,10 +258,10 @@ function MeetingDetails({ meeting, context, programs, onClose, onSaved, onChange
             <div className="flex flex-wrap gap-2">
               {pending.kind === 'cancel' || !started ? (
                 <Button busy={respond.isPending && respond.variables?.accept} disabled={busy} onClick={() => answer(true)}>
-                  {pending.kind === 'cancel' ? 'Accept cancellation' : 'Move meeting'}
+                  <CheckIcon />{pending.kind === 'cancel' ? 'Accept cancellation' : 'Move meeting'}
                 </Button>
               ) : null}
-              <Button variant="secondary" busy={respond.isPending && !respond.variables?.accept} disabled={busy} onClick={() => answer(false)}>Decline</Button>
+              <Button variant="ghost-gold" busy={respond.isPending && !respond.variables?.accept} disabled={busy} onClick={() => answer(false)}>Decline</Button>
             </div>
           </section>
         ) : request ? (
@@ -269,8 +272,7 @@ function MeetingDetails({ meeting, context, programs, onClose, onSaved, onChange
         ) : null}
 
         {meeting.status === 'scheduled' && !pending ? (
-          <section aria-labelledby="meeting-change" className="grid gap-4">
-            <h3 id="meeting-change" className="text-base font-semibold">Change this meeting only</h3>
+          <section aria-label="Edit this meeting" className="grid gap-4 rounded-card bg-surface-raised p-5">
             <WhenFields when={when} onChange={setWhen} pt={topic.services.includes('personal_training')} />
             <MeetingTitleField value={title} onChange={setTitle} />
             <MeetingTopicFields context={context} programs={programs} value={topic} onChange={setTopic} />
@@ -279,7 +281,7 @@ function MeetingDetails({ meeting, context, programs, onClose, onSaved, onChange
               {!cancelling ? <Button variant="danger" disabled={busy} onClick={() => setCancelling(true)}>Cancel meeting</Button> : null}
             </div>
             {cancelling ? (
-              <div className="grid gap-3 rounded-card border border-danger/40 p-3">
+              <div className="grid gap-3 rounded-card bg-danger/10 p-4">
                 <TextAreaField label="Reason (optional)" rows={2} maxLength={1000} value={reason} onChange={(event) => setReason(event.target.value)}
                   hint="The client sees this with the cancellation. A coach cancellation is never late." />
                 <div className="flex flex-wrap gap-2">
@@ -306,7 +308,7 @@ function MeetingDetails({ meeting, context, programs, onClose, onSaved, onChange
         {meeting.billable && meeting.status !== 'cancelled' ? <MeetingBillingSection meetingId={meeting.id} durationMinutes={meeting.durationMinutes} onSaved={onSaved} /> : null}
 
         {meeting.status === 'cancelled' || meeting.status === 'late_cancelled' ? (
-          <section className="grid gap-3">
+          <section className="grid gap-3 rounded-card bg-surface-raised p-5">
             <p className="text-sm">
               {meeting.cancelledByClient ? 'Cancelled at the client’s request' : 'Cancelled by staff'}
               {meeting.cancelledAt ? ` on ${sessionMoment(meeting.cancelledAt, timeZone)}` : ''}.
@@ -319,11 +321,11 @@ function MeetingDetails({ meeting, context, programs, onClose, onSaved, onChange
           </section>
         ) : null}
 
-        <section aria-labelledby="meeting-notes" className="grid gap-4 border-t border-line pt-4">
+        <section aria-labelledby="meeting-notes" className="grid gap-4 rounded-card bg-surface-raised p-5">
           <h3 id="meeting-notes" className="text-base font-semibold">Notes</h3>
           <SharedNotesField meeting={meeting} onSaved={onSaved} />
           {meeting.patternNotes ? (
-            <div className="rounded-card border border-line bg-ink p-3 text-sm">
+            <div className="rounded-card bg-surface p-3.5 text-sm">
               <p className="text-xs font-medium text-muted">Repeating pattern notes · Private to staff</p>
               <p className="mt-1 whitespace-pre-wrap break-words">{meeting.patternNotes}</p>
             </div>

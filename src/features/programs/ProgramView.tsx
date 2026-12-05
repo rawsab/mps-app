@@ -1,12 +1,12 @@
 import { useState, type DragEvent, type FormEvent, type ReactNode } from 'react';
 import { z } from 'zod';
 import { useSearchParams } from 'react-router';
-import { DayIcon, PlusIcon, TrainingIcon } from '@/components/icons';
+import { DayIcon, PlusIcon, ProgramIcon, TrainingIcon } from '@/components/icons';
 import { ActionItem, ActionsMenu } from '@/components/ActionsMenu';
 import { programDestinations, selectedProgramItem } from './programNavigation';
 import { DisclosureSummary } from '@/components/DisclosureSummary';
 import { Dialog } from '@/components/Dialog';
-import { Badge, Button, RequiredNote } from '@/components/ui';
+import { Badge, Button, Panel as Box, RequiredNote, SectionTitle } from '@/components/ui';
 import { newDay, newExercise, newResource, newSection, newWeek, type DraftCommand } from '@/domain/programs/commands';
 import { dayFocus, dayHeading, dayName, weekTitle } from '@/domain/programs/labels';
 import type { Exercise, ProgramWeek, Section, WorkoutDay } from '@/domain/programs/contract';
@@ -84,18 +84,18 @@ export function ProgramView({ readOnly = false }: { readOnly?: boolean }) {
     <button type="button" aria-current={selected === id ? 'page' : undefined} onClick={() => navigate(id)}
       className={`flex min-h-11 w-full min-w-0 items-center justify-between gap-2 rounded-card px-3 py-1.5 text-left text-sm transition-colors ${selected === id ? 'bg-gold/10 font-medium text-text' : 'text-muted hover:bg-surface-raised hover:text-text'}`}>
       <span className="min-w-0 break-words">{label}</span>
-      {issues > 0 ? <span className="shrink-0 text-xs text-danger">{issues} invalid</span> : count !== undefined ? <span className="text-xs tabular-nums text-muted">{count}</span> : null}
+      {issues > 0 ? <span className="shrink-0 text-xs text-danger">{issues} invalid</span> : count !== undefined ? <span className="text-xs tabular-nums text-muted/50">{count}</span> : null}
     </button>
   );
   const required = (what: string) => (text: string) => (text.trim() === '' ? `${what} can't be blank` : null);
 
   return (
-    <div className="grid min-w-0 gap-6 lg:grid-cols-[12rem_minmax(0,1fr)] lg:gap-8">
+    <div className="grid min-w-0 gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8">
       <nav aria-label="Program outline" onMouseDown={(event) => {
         if ((event.target as HTMLElement).closest('button')) event.preventDefault();
       }} onClickCapture={(event) => {
         (event.target as HTMLElement).closest<HTMLButtonElement>('button')?.focus();
-      }} className="min-w-0 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:self-start lg:overflow-y-auto lg:border-r lg:border-line lg:pr-4">
+      }} className="min-w-0 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:self-start lg:overflow-y-auto lg:rounded-card lg:bg-surface lg:p-3">
         <div className="lg:hidden">
           <label htmlFor="program-destination" className="sr-only">Program navigation</label>
           <select id="program-destination" className="min-h-11 w-full rounded-card border border-line bg-surface px-3 text-base" value={selected} onChange={(event) => navigate(event.target.value)}>
@@ -123,7 +123,7 @@ export function ProgramView({ readOnly = false }: { readOnly?: boolean }) {
         </div>
       </nav>
       <fieldset disabled={readOnly} className="min-w-0">
-      {selected === 'details' ? <Panel title="Program details">
+      {selected === 'details' ? <Panel title={<span className="flex items-center gap-2"><SectionTitle icon={<ProgramIcon />}>Program details</SectionTitle></span>}>
         <ProgramDetailsFields />
       </Panel> : null}
 
@@ -141,14 +141,14 @@ export function ProgramView({ readOnly = false }: { readOnly?: boolean }) {
       </Panel> : null}
 
       {selectedWeek && !selectedDay ? <WeekEditor key={selectedWeek.id} week={selectedWeek} index={draft.weeks.indexOf(selectedWeek)} count={draft.weeks.length} onRemove={setRemoval} onNavigate={navigate} /> : null}
-      {selectedWeek && selectedDay ? <div key={selectedDay.id}>
+      {selectedWeek && selectedDay ? <Box key={selectedDay.id}>
         <button type="button" onClick={() => navigate(selectedWeek.id)} className="mb-2 inline-flex min-h-11 items-center text-sm text-muted hover:text-text">{weekTitle(draft, selectedWeek, draft.weeks.indexOf(selectedWeek))} / Week settings</button>
         <h2 className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xl font-semibold">
           <span className="inline-flex shrink-0 items-center gap-2"><DayIcon />{dayName(selectedWeek.days.indexOf(selectedDay))}</span>
           {dayFocus(selectedDay) ? <span className="min-w-0 break-words text-sm font-normal text-muted/85">{dayFocus(selectedDay)}</span> : null}
         </h2>
         <DayEditor day={selectedDay} weekId={selectedWeek.id} index={selectedWeek.days.indexOf(selectedDay)} count={selectedWeek.days.length} rows={rows} onRemove={setRemoval} useSections={!!selectedDay.useSections} canDrag={!readOnly} draggedExercise={draggedExercise} onExerciseDragStart={startExerciseDrag} onExerciseDrop={dropExercise} onExerciseDragEnd={() => setDraggedExercise(null)} />
-      </div> : null}
+      </Box> : null}
 
       {selected === 'resources' ? <Panel
         title="Resources"
@@ -211,12 +211,14 @@ function commitUrl(text: string, apply: (url: string | null) => string | null): 
 
 function Panel({ title, description, children, footer }: { title: ReactNode; description?: string; children: ReactNode; footer?: ReactNode }) {
   return (
-    <section className="min-w-0">
-      <h2 className="text-xl font-semibold">{title}</h2>
-      {description ? <p className="mb-5 mt-1 text-sm text-muted">{description}</p> : <div className="mb-3" />}
-      {children}
-      {footer ? <div className="mt-3">{footer}</div> : null}
-    </section>
+    <Box>
+      <section className="min-w-0">
+        <h2 className="text-xl font-semibold">{title}</h2>
+        {description ? <p className="mb-5 mt-1 text-sm text-muted">{description}</p> : <div className="mb-3" />}
+        {children}
+        {footer ? <div className="mt-3">{footer}</div> : null}
+      </section>
+    </Box>
   );
 }
 

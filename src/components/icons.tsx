@@ -74,6 +74,14 @@ export const ReviewsIcon = () => (
   </Icon>
 );
 
+/** Filled, unlike the other glyphs: it's the bell button's only mark (decision 0088). */
+export const BellIcon = () => (
+  <Icon fill="currentColor">
+    <path d="M6 9.5a6 6 0 0 1 12 0c0 4 1.5 6 2 6.5H4c.5-.5 2-2.5 2-6.5" />
+    <path d="M10 19a2 2 0 0 0 4 0z" />
+  </Icon>
+);
+
 export const MenuIcon = () => (
   <Icon>
     <path d="M4 7h16M4 12h16M4 17h16" />
@@ -148,11 +156,6 @@ export const InfoIcon = ({ className = 'size-4 shrink-0' }: { className?: string
 /** The "more actions" glyph on menu triggers. */
 export const MoreIcon = () => <span aria-hidden className="text-xl leading-none">⋯</span>;
 export const PlusIcon = () => <Icon className="size-4 shrink-0"><path d="M12 5v14M5 12h14" /></Icon>;
-export const CirclePlusIcon = () => (
-  <Icon className="size-4 shrink-0" fill="currentColor" stroke="none">
-    <path fillRule="evenodd" d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Zm-1-15h2v4h4v2h-4v4h-2v-4H7v-2h4V7Z" />
-  </Icon>
-);
 export const TrashIcon = () => <Icon className="size-4 shrink-0"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" /></Icon>;
 export const ArchiveIcon = () => <Icon className="size-4 shrink-0"><rect x="3" y="4" width="18" height="4" rx="1" /><path d="M5 8v12h14V8M10 12h4" /></Icon>;
 export const ArrowUpIcon = () => <Icon className="size-4 shrink-0"><path d="M12 20V4m-6 6 6-6 6 6" /></Icon>;
@@ -194,6 +197,8 @@ export const ExtraHoursIcon = () => <Icon><circle cx="10.5" cy="13" r="7.5" /><p
 export const HistoryIcon = () => <Icon><path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.7" /><path d="M4 4v4.7h4.7M12 8v4.5l3 1.8" /></Icon>;
 /** Programs: a clipboard with lines. */
 export const ProgramIcon = () => <Icon><rect x="5" y="4.5" width="14" height="16" rx="2" /><path d="M9 4.5V3.5h6v1M8.5 10h7M8.5 13.5h7M8.5 17h4.5" /></Icon>;
+/** Overview: a grid of four tiles, for a page's summary widgets. */
+export const OverviewIcon = () => <Icon><rect x="4" y="4" width="7" height="7" rx="1.5" /><rect x="13" y="4" width="7" height="7" rx="1.5" /><rect x="4" y="13" width="7" height="7" rx="1.5" /><rect x="13" y="13" width="7" height="7" rx="1.5" /></Icon>;
 /** To-dos: a checklist. */
 export const TodoIcon = () => <Icon><path d="m4 6.5 1.5 1.5 3-3M4 12.5 5.5 14l3-3M4.5 18.5h3.5M11.5 7H20M11.5 13H20M11.5 18.5H20" /></Icon>;
 /** Services: stacked layers. */

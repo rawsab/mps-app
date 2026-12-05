@@ -1,10 +1,11 @@
-import { Link, useParams, useSearchParams } from 'react-router';
-import { Chip, SegmentedControl } from '@/components/controls';
-import { Alert, EmptyState, PageHeader, TextField, TextLink } from '@/components/ui';
+import { useParams, useSearchParams } from 'react-router';
+import { SegmentedControl } from '@/components/controls';
+import { Alert, Breadcrumb, EmptyState, PageHeader, TextField, TextLink } from '@/components/ui';
 import { LoadingRegion, SkeletonHeader, SkeletonRows } from '@/components/Skeleton';
 import { friendlyError, useClient } from '@/features/clients/api';
 import { programErrorMessage, useClientPrograms, type ProgramRow } from './api';
 import { ProgramList, programFilters, programTheme, programTitle, sortPrograms, type ProgramFilter } from './ProgramsCard';
+import { clientCrumbs } from '@/features/clients/crumbs';
 
 type StatusFilter = 'all' | 'current' | 'archived';
 const statusFilters: { value: StatusFilter; label: string }[] = [
@@ -32,12 +33,7 @@ export function ClientProgramsPage() {
     return next;
   }, { replace: true });
 
-  const back = (
-    <Link to={`/coach/clients/${clientId}`} className="-my-3 mb-1 inline-flex min-h-11 items-center gap-1.5 text-sm text-muted hover:text-text">
-      <span aria-hidden className="arrow-back">←</span>
-      <span>{client.data?.full_name ?? 'Client'}</span>
-    </Link>
-  );
+  const back = <Breadcrumb trail={clientCrumbs(clientId!, client.data?.full_name)} current="Programs" />;
   if (client.isPending || programs.isPending) return <div>{back}<LoadingRegion label="Loading programs"><SkeletonHeader titleWidth="w-40" subtitle /><SkeletonRows count={5} leading="avatar" divided /></LoadingRegion></div>;
   if (client.error) return <div>{back}<Alert title="Could not load client">{friendlyError(client.error)}</Alert></div>;
   if (!client.data) {
@@ -68,9 +64,7 @@ export function ClientProgramsPage() {
         <TextField label="Search programs" type="search" value={query} placeholder="Title or theme" autoComplete="off" className="max-w-md"
           onChange={(event) => set('q', event.target.value, '')} />
         <div className="flex flex-wrap items-center gap-3">
-          <div role="group" aria-label="Filter programs by type" className="flex flex-wrap gap-1.5">
-            {programFilters.map((option) => <Chip key={option.value} pressed={type === option.value} onClick={() => set('type', option.value, 'all')}>{option.label}</Chip>)}
-          </div>
+          <SegmentedControl label="Filter programs by type" options={programFilters} value={type} onChange={(value) => set('type', value, 'all')} />
           <SegmentedControl label="Filter by archived" value={status} onChange={(value) => set('status', value, 'all')} options={statusFilters} />
         </div>
       </div>

@@ -294,7 +294,7 @@ function PatternNotesDialog({ schedule, onClose, onSaved }: { schedule: MeetingS
         <Button busy={save.isPending} disabled={notes.trim() === (schedule.notes ?? '')}
           onClick={() => save.mutate({ scheduleId: schedule.id, notes }, { onSuccess: () => onSaved(notes.trim() ? 'Pattern notes saved.' : 'Pattern notes removed.') })}>Save notes</Button>
       </>}>
-      <div className="grid gap-3 p-4 sm:p-5">
+      <div className="grid gap-3 p-5 sm:p-6">
         <TextAreaField label="Notes" rows={5} maxLength={5000} value={notes} onChange={(event) => setNotes(event.target.value)}
           hint="Shown on every meeting in this pattern. Private to staff. Each meeting can also have its own notes." />
         <Alert visible={!!save.error} title="Not saved">{schedulingError(save.error)}</Alert>
@@ -319,7 +319,7 @@ function EndPatternDialog({ schedule, onClose, onSaved }: { schedule: MeetingSch
               ? ` ${result.keptMeetings} ${result.keptMeetings === 1 ? 'meeting you had changed is' : 'meetings you had changed are'} still scheduled.` : ''}`),
           })}><StopIcon />Stop repeating</Button>
       </>}>
-      <div className="grid gap-3 p-4 sm:p-5">
+      <div className="grid gap-3 p-5 sm:p-6">
         <TextField label="No meetings from" type="date" value={from} min={earliest} onChange={(event) => setFrom(event.target.value)}
           hint="Meetings before this date stay. Meetings you changed, or that have notes, resources, attendance or client requests, stay as they are." />
         <Alert visible={!!end.error} title="Not stopped">{schedulingError(end.error)}</Alert>

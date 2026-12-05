@@ -1,4 +1,4 @@
-import type { ChangeEvent, ComponentPropsWithRef, ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ChangeEvent, type ComponentPropsWithRef, type ReactNode } from 'react';
 
 type IconButtonProps = Omit<ComponentPropsWithRef<'button'>, 'aria-label'> & {
   /** The accessible name; icon buttons have no visible text. */
@@ -24,18 +24,55 @@ export function IconButton({ label, size = 'md', tone = 'default', lift = false,
 
 type Option<T extends string> = { value: T; label: ReactNode; icon?: ReactNode };
 
-/** One-of-a-few view switch in a bordered track. Use Tabs when the options swap a whole panel. */
-export function SegmentedControl<T extends string>({ label, options, value, onChange, size = 'sm', variant = 'default', optionClassName = '' }: {
-  label: string; options: readonly Option<T>[]; value: T | null; onChange: (value: T) => void; size?: 'sm' | 'md';
-  variant?: 'default' | 'pill'; optionClassName?: string;
+type ThumbBox = { left: number; top: number; width: number; height: number };
+
+/**
+ * One-of-a-few switch on a rounded track (decision 0086). The track is a tint of the text colour, so it
+ * shows on the page, in panels and in dialogs alike. A thumb slides and resizes to the chosen option.
+ * Use Tabs when the options swap a whole panel.
+ */
+export function SegmentedControl<T extends string>({ label, options, value, onChange, size = 'sm', optionClassName = '' }: {
+  label: string; options: readonly Option<T>[]; value: T | null; onChange: (value: T) => void; size?: 'sm' | 'md'; optionClassName?: string;
 }) {
-  const pill = variant === 'pill';
-  const height = size === 'md' ? 'min-h-10' : pill ? 'min-h-[1.875rem]' : 'min-h-9';
+  const height = size === 'md' ? 'min-h-10' : 'min-h-[1.875rem]';
+  const track = useRef<HTMLDivElement>(null);
+  const [thumb, setThumb] = useState<ThumbBox | null>(null);
+  // The thumb only animates once it has been placed, so it doesn't slide in from the left on mount.
+  const [placed, setPlaced] = useState(false);
+  const optionKey = options.map((option) => option.value).join('|');
+
+  useLayoutEffect(() => {
+    const el = track.current;
+    if (!el) return;
+    const measure = () => {
+      const selected = el.querySelector<HTMLElement>(':scope > button[aria-pressed="true"]');
+      const next = selected ? { left: selected.offsetLeft, top: selected.offsetTop, width: selected.offsetWidth, height: selected.offsetHeight } : null;
+      setThumb((current) => current && next && current.left === next.left && current.top === next.top
+        && current.width === next.width && current.height === next.height ? current : next);
+    };
+    measure();
+    // Fonts loading, wrapping and option labels changing all move the selected option.
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    for (const button of el.querySelectorAll(':scope > button')) observer.observe(button);
+    return () => observer.disconnect();
+  }, [value, optionKey]);
+
+  useLayoutEffect(() => {
+    if (!thumb || placed) return;
+    const frame = requestAnimationFrame(() => setPlaced(true));
+    return () => cancelAnimationFrame(frame);
+  }, [thumb, placed]);
+
   return (
-    <div role="group" aria-label={label} className={`flex p-0.5 ${pill ? 'rounded-full bg-surface' : 'rounded-card border border-line'}`}>
+    <div ref={track} role="group" aria-label={label} className="relative flex rounded-full bg-text/[0.06] p-0.5">
+      {thumb ? (
+        <span aria-hidden style={{ width: thumb.width, height: thumb.height, transform: `translate(${thumb.left}px, ${thumb.top}px)` }}
+          className={`pointer-events-none absolute left-0 top-0 rounded-full bg-text/10 ${placed ? 'transition-[transform,width,height] duration-200 ease-ui motion-reduce:transition-none' : ''}`} />
+      ) : null}
       {options.map((option) => (
         <button key={option.value} type="button" aria-pressed={value === option.value} onClick={() => onChange(option.value)}
-          className={`${height} px-3 text-sm transition-colors ${pill ? 'rounded-full pointer-coarse:min-h-11' : 'rounded-inner'} ${optionClassName} ${value === option.value ? `font-medium text-text ${pill ? 'bg-surface-selected' : 'bg-surface-raised'}` : 'text-muted hover:text-text'}`}>
+          className={`relative ${height} rounded-full px-3 text-sm transition-colors pointer-coarse:min-h-11 ${optionClassName} ${value === option.value ? 'font-medium text-text' : 'text-muted hover:text-text'}`}>
           {option.label}
         </button>
       ))}
@@ -68,8 +105,24 @@ export function ToggleButton({ pressed, className = '', type = 'button', ...rest
 export function Tabs<T extends string>({ label, options, value, onChange, idPrefix, panelId, className = '' }: {
   label: string; options: readonly Option<T>[]; value: T; onChange: (value: T) => void; idPrefix: string; panelId: string; className?: string;
 }) {
+  const list = useRef<HTMLDivElement>(null);
+  const [bar, setBar] = useState<{ left: number; width: number } | null>(null);
+  // The gold line slides to the selected tab; it appears in place on mount, so nothing animates then.
+  useLayoutEffect(() => {
+    const root = list.current;
+    if (!root) return;
+    const measure = () => {
+      const tab = root.querySelector<HTMLElement>('[aria-selected="true"]');
+      if (tab) setBar({ left: tab.offsetLeft, width: tab.offsetWidth });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(root);
+    return () => observer.disconnect();
+  }, [value, options]);
   return (
-    <div role="tablist" aria-label={label} className={`flex gap-1 border-b border-line ${className}`}>
+    <div ref={list} role="tablist" aria-label={label} className={`relative flex gap-1 border-b border-line ${className}`}>
+      {bar ? <span aria-hidden className="tab-bar pointer-events-none absolute -bottom-px left-0 h-0.5 bg-gold" style={{ width: bar.width, transform: `translateX(${bar.left}px)` }} /> : null}
       {options.map((option, index) => (
         <button
           key={option.value}
@@ -94,7 +147,7 @@ export function Tabs<T extends string>({ label, options, value, onChange, idPref
             event.currentTarget.focus();
             onChange(option.value);
           }}
-          className={`-mb-px inline-flex min-h-11 items-center gap-2 border-b-2 px-3 text-sm ${value === option.value ? 'border-gold font-medium text-text' : 'border-transparent text-muted hover:text-text'}`}
+          className={`inline-flex min-h-11 items-center gap-2 px-3 text-sm ${value === option.value ? 'font-medium text-text' : 'text-muted hover:text-text'}`}
         >
           {option.icon}
           {option.label}

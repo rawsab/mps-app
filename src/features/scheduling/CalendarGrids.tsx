@@ -20,7 +20,11 @@ export function calendarTitle(view: CalendarView, date: string, days: string[]) 
       : new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`));
 }
 
-/** Chip colours by the meeting's first service: Personal training gold, Nutrition green, Mesocycle neutral. */
+/**
+ * Chip colours by the meeting's first service: Personal training gold, Nutrition green, Mesocycle
+ * neutral. The bar down the left side and a faint fill. Corners stay small (owner request), so the
+ * rounding barely bends the bar on short meetings.
+ */
 export function chipTone(meeting: Meeting) {
   const service = meeting.services[0];
   return service === 'personal_training' ? 'border-gold bg-gold/15' : service === 'nutrition' ? 'border-success bg-success/10' : 'border-muted bg-surface-raised';
@@ -57,7 +61,7 @@ export function MonthGrid({ days, month, today, byDay, timeOff, timeZone, label,
                 {items.slice(0, MONTH_CHIPS).map((meeting) => (
                   <li key={meeting.id} className="min-w-0">
                     <button type="button" onClick={() => onMeeting(meeting)} title={`${sessionTime(meeting.startsAt, timeZone)} ${label(meeting)} · ${detail(meeting)}`}
-                      className={`block w-full truncate text-left rounded-[4px] border-l-2 px-1 py-0.5 text-[11px] leading-tight hover:brightness-110 ${chipTone(meeting)} ${isCancelled(meeting) ? 'text-muted line-through' : ''}`}>
+                      className={`block w-full truncate text-left rounded-[3px] border-l-2 px-1 py-0.5 text-[11px] leading-tight hover:brightness-110 ${chipTone(meeting)} ${isCancelled(meeting) ? 'text-muted line-through' : ''}`}>
                       <span className="hidden tabular-nums text-muted sm:inline">{sessionTime(meeting.startsAt, timeZone)} </span>{label(meeting)}
                     </button>
                   </li>
@@ -153,16 +157,17 @@ export function TimeGrid({ days, today, byDay, available = null, timeZone, now, 
 
   return (
     <div className="overflow-hidden rounded-card border border-line">
-      <div className="grid border-b border-line bg-surface" style={{ gridTemplateColumns: columns }}>
+      {/* Both rows reserve the scrollbar's width (scrollbar-gutter), so the header's columns line up with the grid's. */}
+      <div className="grid overflow-y-hidden border-b border-line bg-surface [scrollbar-gutter:stable]" style={{ gridTemplateColumns: columns }}>
         <div />
         {days.map((day) => (
           <button key={day} type="button" onClick={() => onDay(day)} className="min-w-0 border-l border-line px-1 py-2 text-center hover:bg-surface-raised">
             <span className="block text-xs text-muted">{weekdayShort(isoWeekday(day))}</span>
-            <span className={`mx-auto mt-0.5 grid size-7 place-items-center rounded-full text-sm tabular-nums ${day === today ? 'bg-gold font-semibold text-on-gold' : ''}`}>{Number(day.slice(8))}</span>
+            <span className={`mx-auto grid h-6 w-fit min-w-6 place-items-center rounded-full px-1.5 text-sm tabular-nums ${day === today ? 'bg-gold font-semibold text-on-gold' : ''}`}>{Number(day.slice(8))}</span>
           </button>
         ))}
       </div>
-      <div ref={scroller} className="max-h-[70vh] overflow-y-auto">
+      <div ref={scroller} className="max-h-[70vh] overflow-y-auto [scrollbar-gutter:stable]">
         <div className="grid" style={{ gridTemplateColumns: columns }}>
           <div className="relative" style={{ height: 24 * HOUR_PX }}>
             {Array.from({ length: 23 }, (_, i) => i + 1).map((hour) => (
@@ -192,7 +197,7 @@ export function TimeGrid({ days, today, byDay, available = null, timeZone, now, 
                   const lane = lanes.get(meeting.id) ?? { lane: 0, lanes: 1 };
                   return (
                     // Opaque page-coloured backing, so the translucent block hides unavailable stripes behind it.
-                    <div key={meeting.id} className="absolute rounded-inner bg-ink hover:z-10"
+                    <div key={meeting.id} className="absolute rounded-[4px] bg-ink hover:z-10"
                       style={{
                         top: (start / 60) * HOUR_PX + 1,
                         height: Math.max(((end - start) / 60) * HOUR_PX - 2, 18),
@@ -201,7 +206,7 @@ export function TimeGrid({ days, today, byDay, available = null, timeZone, now, 
                       }}>
                       <button type="button" onClick={() => onMeeting(meeting)}
                         title={`${sessionRange(meeting.startsAt, meeting.durationMinutes, timeZone)} · ${label(meeting)} · ${detail(meeting)}`}
-                        className={`block size-full overflow-hidden rounded-inner border-l-[3px] px-1.5 text-left py-0.5 text-[11px] leading-tight hover:brightness-110 ${chipTone(meeting)} ${isCancelled(meeting) ? 'opacity-60' : ''}`}>
+                        className={`block size-full overflow-hidden rounded-[4px] border-l-[3px] px-1.5 text-left py-0.5 text-[11px] leading-tight hover:brightness-110 ${chipTone(meeting)} ${isCancelled(meeting) ? 'opacity-60' : ''}`}>
                         <span className={`block truncate font-medium ${isCancelled(meeting) ? 'line-through' : ''}`}>{label(meeting)}</span>
                         <span className="block truncate text-muted">{sessionRange(meeting.startsAt, meeting.durationMinutes, timeZone)}</span>
                         {days.length === 1 ? <span className="block truncate text-muted">{detail(meeting)}</span> : null}

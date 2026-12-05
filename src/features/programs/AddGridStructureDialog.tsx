@@ -41,7 +41,7 @@ export function AddGridStructureDialog({ currentRow, initialWeekId, initialKind 
     <Button variant="secondary" onClick={onClose}>Cancel</Button>
     <Button type="submit" form={id}>Add {kind}</Button>
   </>}>
-    <form id={id} onSubmit={submit} className="grid gap-4 p-4 sm:p-5">
+    <form id={id} onSubmit={submit} className="grid gap-4 p-5 sm:p-6">
       <label className="grid gap-1 text-sm font-medium text-text">
         Add
         <select autoFocus value={kind} onChange={(e) => { setKind(e.target.value as GridStructureRequest['kind']); setLabel(null); setError(null); }} className={inputClass}>

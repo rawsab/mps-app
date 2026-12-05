@@ -22,6 +22,14 @@ describe('meeting conflicts (decision 0063)', () => {
     expect(ids(meetingConflicts(list, now))).toEqual([[list[0]!.id, list[1]!.id, list[2]!.id]]);
   });
 
+  it('gives the time when two or more meetings run at once', () => {
+    const [pair] = meetingConflicts([meeting('09:00', 60), meeting('09:30', 60)], now);
+    expect(pair).toMatchObject({ overlapStartsAt: at('09:30'), overlapEndsAt: at('10:00') });
+    // A long meeting holding two short ones: overlapping from the first short one to the end of the last.
+    const [held] = meetingConflicts([meeting('09:00', 180), meeting('09:30', 30), meeting('11:00', 30)], now);
+    expect(held).toMatchObject({ overlapStartsAt: at('09:30'), overlapEndsAt: at('11:30') });
+  });
+
   it('allows back-to-back meetings', () => {
     expect(meetingConflicts([meeting('09:00', 60), meeting('10:00', 60)], now)).toEqual([]);
   });

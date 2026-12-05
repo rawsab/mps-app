@@ -113,6 +113,8 @@ export type ClientOverview = {
   total: number;
   /** Clients with a live (active or paused) enrollment in each service. */
   services: Record<ServiceKind, number>;
+  /** Of those, clients whose enrollment in the service is paused, with none active. */
+  pausedServices: Record<ServiceKind, number>;
   statuses: Record<ClientStatus, number>;
   /** Follow-ups, by name. Disabled clients are left out on purpose. */
   notInvited: ClientRow[];
@@ -121,14 +123,29 @@ export type ClientOverview = {
 
 export function clientOverview(rows: ClientRow[]): ClientOverview {
   const services = Object.fromEntries(ALL_SERVICES.map((s) => [s, 0])) as Record<ServiceKind, number>;
+  const pausedServices = { ...services };
   const statuses = Object.fromEntries(ALL_STATUSES.map((s) => [s, 0])) as Record<ClientStatus, number>;
   for (const row of rows) {
     statuses[row.status] += 1;
-    for (const service of new Set(liveServices(row).map((e) => e.service))) services[service] += 1;
+    const live = liveServices(row);
+    for (const service of new Set(live.map((e) => e.service))) {
+      services[service] += 1;
+      if (!live.some((e) => e.service === service && e.status === 'active')) pausedServices[service] += 1;
+    }
   }
   const byName = (status: ClientStatus) =>
     rows.filter((r) => r.status === status).sort((a, b) => a.full_name.localeCompare(b.full_name));
-  return { total: rows.length, services, statuses, notInvited: byName('pending'), inviteUnaccepted: byName('invited') };
+  return { total: rows.length, services, pausedServices, statuses, notInvited: byName('pending'), inviteUnaccepted: byName('invited') };
+}
+
+/** The Clients page subtitle's parts: "7 clients", "4 active", "2 invitations to follow up" (decision 0086). Zero parts are left out. */
+export function clientSummary({ total, statuses, notInvited, inviteUnaccepted }: ClientOverview): string[] {
+  const followUp = notInvited.length + inviteUnaccepted.length;
+  return [
+    `${total.toLocaleString()} ${total === 1 ? 'client' : 'clients'}`,
+    statuses.active ? `${statuses.active.toLocaleString()} active` : null,
+    followUp ? `${followUp.toLocaleString()} ${followUp === 1 ? 'invitation' : 'invitations'} to follow up` : null,
+  ].filter((part): part is string => part !== null);
 }
 
 /** "Signed in 3d ago", "Signed in yesterday", "Never signed in" (decision 0071). */

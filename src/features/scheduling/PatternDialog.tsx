@@ -158,7 +158,7 @@ export function PatternForm({ clientId, context, programs, schedule, from, onClo
       <Button busy={saving} onClick={save}>{schedule ? 'Save changes' : 'Set up meetings'}</Button>
     </>,
     body: (
-      <div className="grid gap-5 p-4 sm:p-5">
+      <div className="grid gap-5 p-5 sm:p-6">
         <MeetingTitleField value={title} onChange={setTitle} />
         <MeetingTopicFields context={context} programs={programs} value={topic} onChange={setTopic} />
         {billed ? (
@@ -218,7 +218,7 @@ export function PatternForm({ clientId, context, programs, schedule, from, onClo
           );
         })}
 
-        <section aria-labelledby="pattern-preview" className="rounded-card border border-line bg-ink p-3 sm:p-4">
+        <section aria-labelledby="pattern-preview" className="rounded-card bg-surface-raised p-3 sm:p-4">
           <h3 id="pattern-preview" className="text-sm font-medium">Next meetings</h3>
           {input ? (
             preview.error ? <p className="mt-2 text-sm text-danger">{schedulingError(preview.error)}</p>

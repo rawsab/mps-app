@@ -1,5 +1,5 @@
 import { Callout, Example } from '../blocks';
-import { Chip } from '@/components/controls';
+import { SegmentedControl } from '@/components/controls';
 import { Badge } from '@/components/ui';
 
 Activity shows what your clients do, newest first: workouts, nutrition logs, meeting requests, service requests and payment notices. Items are grouped by day.
@@ -7,11 +7,7 @@ Activity shows what your clients do, newest first: workouts, nutrition logs, mee
 ## Filters
 
 <Example caption="Filters at the top of Activity." interactive>
-  <div role="group" aria-label="Filter activity example" className="flex gap-2">
-    <Chip pressed>All</Chip>
-    <Chip pressed={false}>Focused</Chip>
-    <Chip pressed={false}>Unread</Chip>
-  </div>
+  <SegmentedControl label="Filter activity example" value="all" onChange={() => {}} options={[{ value: 'all', label: 'All' }, { value: 'focused', label: 'Focused' }, { value: 'unread', label: 'Unread' }]} />
 </Example>
 
 - **All**: everything.
@@ -32,7 +28,7 @@ Requests and payment notices also appear on the Meetings, Clients and Billing pa
 
 ## Unread items
 
-The number beside Activity in the sidebar is how many unread items you have. Opening an item marks it as read. **Mark all as read** clears the whole list at once. Each staff member has their own read state.
+The number beside Activity in the sidebar is how many unread items you have. The same number shows in gold on the bell at the top right of every page. Select the bell to open Activity. Opening an item marks it as read. **Mark all as read** clears the whole list at once. Each staff member has their own read state.
 
 Answered requests are no longer unread for anyone. Once one coach accepts or declines a request, it drops out of Unread for everyone.
 

@@ -4,7 +4,7 @@ import { EditableText } from '@/components/EditableText';
 import { IconButton } from '@/components/controls';
 import { ArrowDownIcon, LinkIcon, PencilIcon, TrashIcon, UnlinkIcon } from '@/components/icons';
 import { PopupMenu } from '@/components/PopupMenu';
-import { Button } from '@/components/ui';
+import { Button, Panel } from '@/components/ui';
 import { newExercise, newSection, type DraftCommand } from '@/domain/programs/commands';
 import type { Section } from '@/domain/programs/contract';
 import { cellText, gridRows, planEdits, type CellEdit, type GridColumnKey, type GridRow } from '@/domain/programs/grid';
@@ -49,7 +49,7 @@ export function SessionView({ readOnly = false, header }: { readOnly?: boolean; 
       if (event.key === '[') { event.preventDefault(); goTo(index - 1); }
       if (event.key === ']') { event.preventDefault(); goTo(index + 1); }
     }}>
-      <div className="flex items-center gap-1 border-b border-line pb-3">
+      <Panel padding="sm" className="flex items-center gap-1">
         <IconButton label="Previous day" title="Previous day ([)" disabled={index === 0} onClick={() => goTo(index - 1)}><span aria-hidden>‹</span></IconButton>
         <div className="min-w-0 flex-1">
           <label className="sr-only" htmlFor="session-day">Day</label>
@@ -64,7 +64,7 @@ export function SessionView({ readOnly = false, header }: { readOnly?: boolean; 
         </div>
         <IconButton label="Next day" title="Next day (])" disabled={index === days.length - 1} onClick={() => goTo(index + 1)}><span aria-hidden>›</span></IconButton>
         {header}
-      </div>
+      </Panel>
 
       {editor.draft.sharedSections.some((section) => section.exercises.length) ? (
         <SessionBlock title="Every workout" sections={editor.draft.sharedSections} rows={sharedRows} showSections effortColumns={effortColumns} readOnly={readOnly} />
@@ -135,7 +135,7 @@ function SessionBlock({ title, sections, rows, showSections, effortColumns, read
     : [{ section: sections.at(-1)!, rows }];
 
   return (
-    <section ref={table} className="grid min-w-0 gap-3" aria-label={title}>
+    <Panel padding="sm"><section ref={table} className="grid min-w-0 gap-3" aria-label={title}>
       {title ? <h3 className="text-xs font-semibold uppercase tracking-wide text-muted">{title}</h3> : null}
       {groups.map(({ section, rows: sectionRows }) => (
         <div key={section.id} className="min-w-0">
@@ -207,7 +207,7 @@ function SessionBlock({ title, sections, rows, showSections, effortColumns, read
         { action: 'leave', label: 'Remove from superset', icon: <UnlinkIcon />, disabled: !menu.mark },
         { action: 'delete', label: 'Delete exercise', icon: <TrashIcon />, danger: true, separator: true },
       ]} /> : null}
-    </section>
+    </section></Panel>
   );
 }
 

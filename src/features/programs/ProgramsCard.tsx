@@ -1,7 +1,7 @@
 import { NutritionIcon, PlusIcon, ProgramIcon, ProgressIcon, TrainingIcon } from '@/components/icons';
 import { useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { Chip } from '@/components/controls';
+import { SegmentedControl } from '@/components/controls';
 import { Alert, Badge, SectionHeading, TextLink } from '@/components/ui';
 import { LoadingRegion, SkeletonRows } from '@/components/Skeleton';
 import type { EnrollmentRow } from '@/features/clients/api';
@@ -53,9 +53,7 @@ export function ProgramsCard({ clientId, clientName, enrollments }: { clientId: 
     <section className="min-w-0" aria-labelledby="client-programs">
       <SectionHeading id="client-programs" icon={<ProgramIcon />}>Programs</SectionHeading>
       <p className="mb-4 mt-1 text-sm text-muted">Drafts are visible to staff only. The client sees a program once it is published.</p>
-      <div role="group" aria-label="Filter programs by type" className="mb-4 flex flex-wrap gap-1.5">
-        {programFilters.map((option) => <Chip key={option.value} pressed={filter === option.value} onClick={() => setFilter(option.value)}>{option.label}</Chip>)}
-      </div>
+      <div className="mb-4 flex"><SegmentedControl label="Filter programs by type" options={programFilters} value={filter} onChange={setFilter} /></div>
       {programs.isPending ? <LoadingRegion label="Loading programs" className="mb-4"><SkeletonRows count={2} leading="avatar" divided /></LoadingRegion> : null}
       <Alert visible={!!programs.error} title="Could not load programs">{programErrorMessage(programs.error)}</Alert>
       {programs.data ? <ProgramList clientId={clientId} clientName={clientName} enrollments={enrollments} all={programs.data} programs={visiblePrograms} /> : null}
@@ -63,7 +61,7 @@ export function ProgramsCard({ clientId, clientName, enrollments }: { clientId: 
       {/* Show archived on the left, + New on the right; they wrap onto two lines when there's no room. */}
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         {archivedCount > 0 ? (
-          <TextLink to={`/coach/clients/${clientId}/programs${filter === 'all' ? '' : `?type=${filter}`}`} arrow>Show archived ({archivedCount})</TextLink>
+          <TextLink to={`/coach/clients/${clientId}/programs${filter === 'all' ? '' : `?type=${filter}`}`}>Show archived ({archivedCount})</TextLink>
         ) : null}
         {active.length === 0 ? (
           <p className="text-sm text-muted">Add a service to create a program.</p>

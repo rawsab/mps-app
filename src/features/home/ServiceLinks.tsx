@@ -88,7 +88,7 @@ function RequestServiceDialog({ services, onClose }: { services: ServiceKind[]; 
         <Button variant="ghost" onClick={onClose}>Cancel</Button>
         <Button busy={request.isPending} onClick={() => request.mutate({ id, service, message: message.trim() })}>Send request</Button>
       </>}>
-      <div className="grid gap-4 p-4 sm:p-5">
+      <div className="grid gap-4 p-5 sm:p-6">
         {sent ? <p className="text-sm">Request sent. Your coach will be in touch about {SERVICE_LABELS[service]}.</p> : <>
           <fieldset className="grid gap-2">
             <legend className="mb-2 text-sm font-medium">Service</legend>
@@ -120,7 +120,7 @@ function EditRequestDialog({ request, onClose }: { request: ServiceRequest; onCl
         <Button busy={update.isPending} disabled={message.trim() === request.message}
           onClick={() => update.mutate({ id: request.id, message: message.trim() }, { onSuccess: onClose })}>Save note</Button>
       </>}>
-      <div className="grid gap-4 p-4 sm:p-5">
+      <div className="grid gap-4 p-5 sm:p-6">
         <TextAreaField label="Message (optional)" value={message} maxLength={1000} rows={3} onChange={(e) => setMessage(e.target.value)} />
         <Alert visible={update.isError} title="Could not save the note">{schedulingError(update.error)}</Alert>
       </div>

@@ -1,8 +1,8 @@
 import { Fragment } from 'react';
 import { Avatar } from '@/components/Avatar';
 import { Link, useParams, useSearchParams } from 'react-router';
-import { Chip } from '@/components/controls';
-import { Alert, Badge, Button, EmptyState, PageHeader, Panel, SectionHeading, TextLink, type BadgeTone } from '@/components/ui';
+import { SegmentedControl } from '@/components/controls';
+import { Alert, Badge, Breadcrumb, Button, EmptyState, PageHeader, Panel, SectionHeading, TextLink, type BadgeTone } from '@/components/ui';
 import { LoadingRegion, Skeleton, SkeletonText, SkeletonHeader } from '@/components/Skeleton';
 import { DoubleCheckIcon, HistoryIcon } from '@/components/icons';
 import { activityDetails, activityFacts, activityTitle, activityWhere, groupByDay, relativeTime, reviewPreviewTime, type ActivityItem, type RequestActivity, type ReviewItem, type SessionActivity } from '@/domain/activity/feed';
@@ -11,6 +11,7 @@ import { formatDate, formatDateTime, formatTime } from '@/lib/format';
 import { ActivityTrends } from './ActivityTrends';
 import { TREND_RANGES, type TrendRange } from '@/domain/activity/trends';
 import { activityLink, READ_FADE_MS, useActivityHistory, useMarkActivityRead, useRecentActivity, useReviews, type ReviewFilter } from './api';
+import { clientCrumbs } from '@/features/clients/crumbs';
 
 type BadgeSpec = { label: string; tone: BadgeTone };
 
@@ -97,15 +98,17 @@ export function ActivityRow({ clientId, item, from, review, leaving = false, pre
     <li style={{ transitionDuration: `${READ_FADE_MS}ms` }}
       className={`transition-opacity motion-reduce:transition-none ${leaving ? 'opacity-0' : read ? 'opacity-60 hover:opacity-100 focus-within:opacity-100' : ''}`}>
       <Link to={activityLink(clientId, item)} state={from} onClick={() => markRead.mutate(item)}
-        // Square on the Activity page, so hovered rows meet the dividers edge to edge.
-        className={`row-link group flex min-w-0 items-start gap-3 pl-3 pr-2 hover:bg-surface-raised ${compact ? 'min-h-11 py-1.5' : 'min-h-14 py-3'} ${inline ? '' : 'rounded-card'}`}>
+        // Square on the Activity page, so hovered rows meet the dividers edge to edge. The Clients preview
+        // hovers with a translucent tint so the card's gradient shows through.
+        className={`row-link group flex min-w-0 items-start gap-3 pl-3 pr-2 ${compact ? 'min-h-11 py-1.5 hover:bg-text/[0.035]' : 'min-h-14 py-3 hover:bg-surface-raised'} ${inline ? '' : 'rounded-card'}`}>
         <ActivityAvatar clientId={clientId} name={review?.clientName} />
         <div className="min-w-0 flex-1">
           {review ? <p className="flex items-center gap-2 break-words text-sm font-semibold">
-            <UnreadDot unread={review.unread} />
+            {/* Everything in the Clients preview is unread, so it leaves the dot out. */}
+            {compact ? null : <UnreadDot unread={review.unread} />}
             <span className="min-w-0">
               {review.clientName}
-              <span className={`font-normal ${compact ? 'text-muted' : 'text-text/50'}`}>
+              <span className={`font-normal ${compact ? 'text-xs text-muted' : 'text-text/50'}`}>
                 {' · '}
                 <time dateTime={item.activityAt} title={formatDateTime(item.activityAt)}>
                   {previewNow ? reviewPreviewTime(item.activityAt, previewNow, formatDate) : formatTime(item.activityAt)}
@@ -116,7 +119,7 @@ export function ActivityRow({ clientId, item, from, review, leaving = false, pre
             {inline ? trailing : null}
           </p> : null}
           <p className={`flex flex-wrap items-center gap-x-2 ${compact ? 'gap-y-0.5' : 'gap-y-1'} ${review && !compact ? 'mt-1' : ''}`}>
-            <span className={review ? 'text-sm' : 'font-medium'}>{activityTitle(item)}</span>
+            <span className={review ? (compact ? 'text-xs text-text/70' : 'text-sm') : 'font-medium'}>{activityTitle(item)}</span>
             {category ? <Badge tone={category.tone} {...badgeStyle}>{category.label}</Badge> : null}
             {badge ? <Badge tone={badge.tone} {...badgeStyle}>{badge.label}</Badge> : null}
             {item.kind === 'request' && item.late ? (item.requestKind === 'cancel' ? <Badge tone="danger" {...badgeStyle}>Late cancellation</Badge> : <Badge tone="gold" {...badgeStyle}>Short notice</Badge>) : null}
@@ -212,12 +215,7 @@ export function ClientActivityPage() {
   const { clientId } = useParams();
   const client = useClient(clientId);
   const history = useActivityHistory(clientId!);
-  const back = (
-    <Link to={`/coach/clients/${clientId}`} className="-my-3 mb-1 inline-flex min-h-11 items-center gap-1.5 text-sm text-muted hover:text-text">
-      <span aria-hidden className="arrow-back">←</span>
-      <span>{client.data?.full_name ?? 'Client'}</span>
-    </Link>
-  );
+  const back = <Breadcrumb trail={clientCrumbs(clientId!, client.data?.full_name)} current="Activity history" />;
 
   if (client.isPending) return <div>{back}<LoadingRegion label="Loading client"><SkeletonHeader titleWidth="w-56" subtitle /><ActivityFeedSkeleton /></LoadingRegion></div>;
   if (client.error) return <div>{back}<Alert title="Could not load client">{friendlyError(client.error)}</Alert></div>;
@@ -275,14 +273,13 @@ export function ReviewsPage() {
 
   return (
     <div>
+      <Breadcrumb current="Activity" />
       <PageHeader title="Activity" subtitle="Workouts, nutrition logs, and meeting and service requests from your clients, newest first."
         actions={<Button variant="secondary" busy={markAll.isPending} disabled={!items.some((item) => item.unread)} onClick={() => markAll.mutate(null)}><DoubleCheckIcon />Mark all as read</Button>} />
       {/* The feed in a box beside the trends on wide screens; the trends are a sidebar (decision 0073) and stay in view while the feed scrolls. */}
       <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,13fr)_minmax(0,7fr)]">
         <Panel>
-          <div role="group" aria-label="Filter activity" className="mb-4 flex flex-wrap gap-1.5">
-            {filters.map((option) => <Chip key={option.label} pressed={filter === option.value} onClick={() => setFilter(option.value)}>{option.label}</Chip>)}
-          </div>
+          <div className="mb-4 flex"><SegmentedControl label="Filter activity" options={filters} value={filter} onChange={setFilter} /></div>
           <Alert visible={!!markAll.error} className="mb-4" title="Could not mark as read">{friendlyError(markAll.error)}</Alert>
           {reviews.isPending ? <LoadingRegion label="Loading activity"><ActivityFeedSkeleton facts /></LoadingRegion> : null}
           <Alert visible={!!reviews.error} title="Could not load activity">{friendlyError(reviews.error)}</Alert>

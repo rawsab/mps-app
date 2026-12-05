@@ -7,7 +7,8 @@ import { DisclosureSummary } from '@/components/DisclosureSummary';
 import { EditableText } from '@/components/EditableText';
 import { Checkbox, IconButton, SegmentedControl, Tabs } from '@/components/controls';
 import { LoadingRegion, SkeletonHeader, SkeletonRows } from '@/components/Skeleton';
-import { Alert, Badge, Button, Card, controlClass, PageHeader, Panel, TextField } from '@/components/ui';
+import { Alert, Badge, Breadcrumb, Button, controlClass, PageHeader, Panel, TextField } from '@/components/ui';
+import { clientCrumbs } from '@/features/clients/crumbs';
 import { NormalizedImport, summarize, type IssueCode, type SourceItem } from '@/domain/imports/contract';
 import { buildExcerpts, columnLetter, type Excerpt } from '@/domain/imports/excerpt';
 import { commitPayload, ImportReview, reviewForCommit, reviewImport, type ImportAction, type ImportDecision, type ImportPlacement, type ReviewedIssue, type ReviewedSession } from '@/domain/imports/review';
@@ -99,7 +100,7 @@ function ImportReviewWorkspace({ batch, result, clientName }: { batch: ImportBat
   const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
   return <div className="grid min-w-0 gap-5">
-    <Link to={`/coach/clients/${batch.client_id}`} className="-my-3 inline-flex min-h-11 w-fit items-center gap-1.5 text-sm text-muted hover:text-text"><span aria-hidden>←</span>{clientName}</Link>
+    <Breadcrumb trail={clientCrumbs(batch.client_id, clientName)} current={`Import ${batch.file_name}`} className="" />
     <PageHeader
       title={<EditableText value={review.title.trim() || (batch.service === 'mesocycle' ? 'Untitled program style' : 'Untitled program')} initial={review.title}
         label={batch.service === 'mesocycle' ? 'program style' : 'program name'} onSave={(text) => setReview((r) => ({ ...r, title: text.trim().slice(0, 160) }))} />}
@@ -117,9 +118,9 @@ function ImportReviewWorkspace({ batch, result, clientName }: { batch: ImportBat
     <div id="import-panel" role="tabpanel" aria-labelledby={`import-step-${step}`} className="grid min-w-0 gap-5" tabIndex={0}>
       {step === 'review' ? <>
         <div className="grid gap-3 sm:grid-cols-3">
-          <Card padding="md"><p className="text-sm text-muted">Weeks</p><p className="mt-1 text-2xl font-semibold tabular-nums">{counts.weeks}</p></Card>
-          <Card padding="md"><p className="text-sm text-muted">Days</p><p className="mt-1 text-2xl font-semibold tabular-nums">{counts.days}</p></Card>
-          <Card padding="md"><p className="text-sm text-muted">Exercises</p><p className="mt-1 text-2xl font-semibold tabular-nums">{counts.exercises}</p></Card>
+          <Panel><p className="text-sm text-muted">Weeks</p><p className="mt-1 text-2xl font-semibold tabular-nums">{counts.weeks}</p></Panel>
+          <Panel><p className="text-sm text-muted">Days</p><p className="mt-1 text-2xl font-semibold tabular-nums">{counts.days}</p></Panel>
+          <Panel><p className="text-sm text-muted">Exercises</p><p className="mt-1 text-2xl font-semibold tabular-nums">{counts.exercises}</p></Panel>
         </div>
         <NameCheck result={result} clientName={clientName} />
         <Panel className="grid gap-3">
@@ -432,7 +433,7 @@ function IssueCard({ reviewed, items, onDecide }: { reviewed: ReviewedIssue; ite
     if (action === 'edit' || action === 'exclude') { setChoosing(action); return; }
     onDecide({ issueId: issue.id, action }, issue.id);
   };
-  return <Card padding="md" className="grid gap-3">
+  return <div className="grid gap-3 rounded-card bg-surface-raised p-4">
     <div className="flex flex-wrap items-start justify-between gap-2">
       <div className="min-w-0">
         <p className="font-medium">{ISSUE_TITLES[issue.code]}</p>
@@ -471,5 +472,5 @@ function IssueCard({ reviewed, items, onDecide }: { reviewed: ReviewedIssue; ite
         <Button type="submit" disabled={!reason.trim()}>Leave out</Button>
       </form> : null}
     </div> : null}
-  </Card>;
+  </div>;
 }

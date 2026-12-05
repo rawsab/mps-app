@@ -65,3 +65,5 @@ One dialog (`CalendarMeetingDialog`) built from the existing parts, so creating 
 - On a client's page, Add meeting and Repeat still work as before.
 
 **Help (2026-11-24).** The Meetings page's "Adding a meeting from the calendar" guide has an animated demo (`calendar-create`, `CalendarCreateDemo`): hover, drag from 9:00 to 10:30, choose a client, Add meeting. It uses the calendar's own `snapDown` and `dragRange`, and tests check it.
+
+**5-minute steps (2026-12-04, owner request).** Hover, click, drag and the New meeting button now snap to 5 minutes instead of 15 (`SNAP_MINUTES`). A drag is at least 5 minutes long. The 15-minute wording above is history.

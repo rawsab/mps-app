@@ -18,7 +18,7 @@ export function MeetingDialogHost({ meetingId, onClose, onSaved }: { meetingId: 
   if (meeting.data) return <ClientMeetingDialog meetingId={meetingId} clientId={meeting.data.clientId} onClose={onClose} onSaved={onSaved} />;
   return (
     <Dialog title="Meeting" onClose={onClose}>
-      <div className="p-4 sm:p-5">
+      <div className="p-5 sm:p-6">
         {meeting.isPending ? <MeetingDialogSkeleton /> : null}
         <Alert visible={!!meeting.error} title="Could not load the meeting">{schedulingError(meeting.error)}</Alert>
         {meeting.data === null ? <p className="text-sm text-muted">This meeting no longer exists.</p> : null}
@@ -37,7 +37,7 @@ function ClientMeetingDialog({ meetingId, clientId, onClose, onSaved }: {
   if (!context.data) {
     return (
       <Dialog title="Meeting" onClose={onClose}>
-        <div className="p-4 sm:p-5">
+        <div className="p-5 sm:p-6">
           {context.isPending ? <MeetingDialogSkeleton /> : null}
           <Alert visible={!!context.error} title="Could not load the meeting">{schedulingError(context.error)}</Alert>
         </div>

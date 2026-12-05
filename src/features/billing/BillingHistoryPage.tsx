@@ -1,21 +1,17 @@
-import { Link, useParams } from 'react-router';
+import { useParams } from 'react-router';
 import { Avatar } from '@/components/Avatar';
-import { Alert, EmptyState, PageHeader, Panel, TextLink } from '@/components/ui';
+import { Alert, Breadcrumb, EmptyState, PageHeader, Panel, TextLink } from '@/components/ui';
 import { LoadingRegion, Skeleton, SkeletonHeader } from '@/components/Skeleton';
 import { friendlyError, useClient, useClientPhoto } from '@/features/clients/api';
 import { ClientBillingPanel } from './ClientBilling';
+import { clientCrumbs } from '@/features/clients/crumbs';
 
 /** Every statement for one client, settled past months included: "See statements for previous months". */
 export function BillingHistoryPage() {
   const { clientId } = useParams();
   const client = useClient(clientId);
   const photo = useClientPhoto(client.data?.auth_user_id);
-  const back = (
-    <Link to={`/coach/clients/${clientId}`} className="-my-3 mb-1 inline-flex min-h-11 items-center gap-1.5 text-sm text-muted hover:text-text">
-      <span aria-hidden className="arrow-back">←</span>
-      <span>{client.data?.full_name ?? 'Client'}</span>
-    </Link>
-  );
+  const back = <Breadcrumb trail={clientCrumbs(clientId!, client.data?.full_name)} current="All statements" />;
 
   if (client.isPending) {
     return (

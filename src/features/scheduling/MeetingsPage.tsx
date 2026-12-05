@@ -4,15 +4,15 @@ import { useViewer } from '@/app/auth';
 import { Avatar } from '@/components/Avatar';
 import { Dialog } from '@/components/Dialog';
 import { STRIP_ITEM, ScrollStripButtons, ScrollStripList, useScrollStrip } from '@/components/ScrollStrip';
-import { ArrowUpRightIcon, CautionIcon, PencilIcon, PlusIcon, StepIcon } from '@/components/icons';
+import { ArrowUpRightIcon, CalendarIcon, OverviewIcon, PencilIcon, PlusIcon, StepIcon, TodoIcon } from '@/components/icons';
 import { useClient, useClientPhoto } from '@/features/clients/api';
 import { programPath } from '@/features/programs/CurrentProgram';
 import { SERVICE_SHORT_LABELS } from '@/lib/services';
 import { Checkbox, SegmentedControl } from '@/components/controls';
-import { Alert, Badge, Button, PageHeader, Panel } from '@/components/ui';
+import { Alert, Badge, Breadcrumb, Button, PageHeader, Panel, SectionTitle } from '@/components/ui';
 import { LoadingRegion, SkeletonText, SkeletonHeader } from '@/components/Skeleton';
 import { timeOffOn } from '@/domain/scheduling/availability';
-import { meetingConflicts } from '@/domain/scheduling/conflicts';
+import { meetingConflicts, type MeetingConflict } from '@/domain/scheduling/conflicts';
 import { clockTime, DEFAULT_MINUTES, monthDefaultStart, SNAP_MINUTES } from '@/domain/scheduling/calendarCreate';
 import { CALENDAR_VIEWS, countdown, dayWindows, stepDate, viewDays, type CalendarView } from '@/domain/scheduling/calendar';
 import { addDays, zonedDateTime, zonedToInstant } from '@/domain/scheduling/pattern';
@@ -65,6 +65,10 @@ function useNow(intervalMs = 30_000) {
   return now;
 }
 
+/** "Friday, December 4" beside the Overview heading, in the coach's time zone. */
+const overviewDate = (timeZone: string) =>
+  new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric', timeZone }).format(new Date());
+
 /**
  * Pending requests, upcoming meetings, and a month / week / day calendar.
  * Times are in the coach's own time zone.
@@ -76,9 +80,12 @@ export function MeetingsPage() {
     return (
       <LoadingRegion label="Loading meetings" className="grid gap-8">
         <div className="-mb-6"><SkeletonHeader subtitle /></div>
-        <div className="grid gap-5 md:grid-cols-2">
-          <Panel><SkeletonText size="xs" width="w-24" className="mb-2" /><SkeletonText size="xl" width="w-44" className="mb-3" /><MeetingCardSkeleton actions={2} /></Panel>
-          <Panel><SkeletonText size="xs" width="w-16" className="mb-2" /><MeetingRowsSkeleton count={UPCOMING_COUNT} /></Panel>
+        <div>
+          <SkeletonText size="base" width="w-20" className="mb-3" />
+          <div className="grid gap-5 md:grid-cols-2">
+            <Panel tone="feature"><SkeletonText size="xs" width="w-24" className="mb-2" /><SkeletonText size="xl" width="w-44" className="mb-3" /><MeetingCardSkeleton actions={2} /></Panel>
+            <Panel><SkeletonText size="xs" width="w-16" className="mb-2" /><MeetingRowsSkeleton count={UPCOMING_COUNT} /></Panel>
+          </div>
         </div>
       </LoadingRegion>
     );
@@ -96,16 +103,26 @@ function MeetingsPageBody({ timeZone }: { timeZone: string }) {
   return (
     <div className="grid gap-8">
       {/* The page's 32px gap plus the header's own margin is too much; pulled back to 32px. */}
-      <div className="-mb-6"><PageHeader title="Meetings" subtitle={`All your clients’ meetings. Times in ${zoneLabel(timeZone)}.`} /></div>
+      <div className="-mb-6"><Breadcrumb current="Meetings" /><PageHeader title="Meetings" subtitle={`All your clients’ meetings. Times in ${zoneLabel(timeZone)}.`} /></div>
       <Alert visible={!!notice} tone="success" onDismiss={() => setNotice('')} className="-mb-4">{notice}</Alert>
       {toast.element}
-      {/* One grid cell, so the to-dos' spacing folds away with them. */}
+      {/* One grid cell, so Needs attention's spacing folds away with it. */}
       <div className="min-w-0">
-        <AtAGlance timeZone={timeZone} />
-        <MeetingTodos timeZone={timeZone} />
-        <MeetingConflicts timeZone={timeZone} />
+        <section aria-labelledby="meetings-overview">
+          {/* Like the Clients page's Overview heading (decision 0086). */}
+          <div className="mb-3 flex flex-wrap items-center gap-x-2.5 gap-y-1">
+            <h2 id="meetings-overview" className="flex items-center gap-2 text-base font-semibold"><SectionTitle icon={<OverviewIcon />}>Overview</SectionTitle></h2>
+            <p className="text-sm text-muted">{overviewDate(timeZone)}</p>
+          </div>
+          <AtAGlance timeZone={timeZone} />
+        </section>
+        <NeedsAttention timeZone={timeZone} />
       </div>
-      <MeetingCalendar timeZone={timeZone} onSaved={(message, options) => toast.show(message, options)} />
+      <section aria-labelledby="meeting-calendar" className="min-w-0">
+        <h2 id="meeting-calendar" className="mb-3 flex items-center gap-2 text-base font-semibold"><SectionTitle icon={<CalendarIcon />}>Calendar</SectionTitle></h2>
+        <AttendanceBox timeZone={timeZone} />
+        <MeetingCalendar timeZone={timeZone} onSaved={(message, options) => toast.show(message, options)} />
+      </section>
       <AvailabilityExceptions timeZone={timeZone} onSaved={(message) => toast.show(message)} />
       {openMeeting ? (
         <MeetingDialogHost key={openMeeting} meetingId={openMeeting} onClose={closeMeeting}
@@ -118,45 +135,78 @@ function MeetingsPageBody({ timeZone }: { timeZone: string }) {
 type PendingRequest = NonNullable<ReturnType<typeof usePendingMeetingRequests>['data']>[number];
 
 /**
- * To-dos (pending reschedule and cancellation requests) beside Record attendance (decision 0048),
- * paired like Next meeting and Upcoming. A side with nothing in it gives the other the full width;
- * with neither, the row folds away and the calendar moves up.
+ * A boxed row inside Needs attention (owner request) that folds away smoothly when it empties
+ * (.collapsible). Its spacing sits inside the fold, so the gap goes with it.
  */
-function MeetingTodos({ timeZone }: { timeZone: string }) {
+function AttentionRow({ open, first, children }: { open: boolean; first: boolean; children: ReactNode }) {
+  return (
+    <div className="collapsible min-w-0" data-collapsed={!open || undefined} inert={!open}>
+      <div className="min-h-0 min-w-0 overflow-hidden">
+        <div className={first ? '' : 'pt-3'}><Panel>{children}</Panel></div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Everything waiting on the coach, under one heading at the Overview's level: To-dos (reschedule and
+ * cancellation requests, decision 0048), then Conflicts (decision 0063). Each on its own full-width
+ * row, labelled by its small heading. A row with nothing in it folds away; with nothing in either,
+ * the whole section does and Calendar moves up.
+ */
+function NeedsAttention({ timeZone }: { timeZone: string }) {
   const requests = usePendingMeetingRequests();
+  const now = useNow();
+  const meetings = useComingMeetings();
+  const conflicts = useMemo(() => meetingConflicts(meetings.data ?? [], now), [meetings.data, now]);
+  const hasRequests = !!requests.data?.length;
+  const hasConflicts = conflicts.length > 0;
+  const empty = !hasRequests && !hasConflicts;
+
+  if (requests.error) return <Alert className="mt-8" title="Could not load meeting requests">{schedulingError(requests.error)}</Alert>;
+  // Nothing until it answers, so an empty section never flashes in; it mounts already in place.
+  if (!requests.data) return null;
+  return (
+    // Each list is its own box, like the Overview's cards; the heading separates them from the Overview.
+    <div className="collapsible" data-collapsed={empty || undefined} inert={empty}>
+      <div className="min-h-0 min-w-0 overflow-hidden">
+        <section aria-labelledby="needs-attention" className="pt-8">
+          <h2 id="needs-attention" className="mb-3 flex items-center gap-2 text-base font-semibold"><SectionTitle icon={<TodoIcon />}>Needs attention</SectionTitle></h2>
+          <AttentionRow open={hasRequests} first>
+            {hasRequests ? <MeetingRequests requests={requests.data} timeZone={timeZone} /> : null}
+          </AttentionRow>
+          <AttentionRow open={hasConflicts} first={!hasRequests}>
+            {hasConflicts ? <MeetingConflicts conflicts={conflicts} timeZone={timeZone} /> : null}
+          </AttentionRow>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Record attendance in its box above the calendar, in the Calendar section (owner request). Always
+ * mounted once loaded, so its Undo notice outlives the last row; it folds away when nothing is left
+ * and comes back the same way on Undo.
+ */
+function AttendanceBox({ timeZone }: { timeZone: string }) {
   const attendance = useMeetingsNeedingAttendance();
   const meetingHref = useMeetingHref();
   // Whether Record attendance has anything left on screen. It says so itself once a recorded row has
-  // faded and slid away, so the section folds only after that. Until then, the server's list decides.
+  // faded and slid away, so the box folds only after that. Until then, the server's list decides.
   const [attendanceEmpty, setAttendanceEmpty] = useState<boolean | null>(null);
-  const hasRequests = !!requests.data?.length;
-  const noAttendance = attendanceEmpty ?? !attendance.data?.length;
-  const both = hasRequests && !noAttendance;
-  const empty = !hasRequests && noAttendance;
+  const empty = attendanceEmpty ?? !attendance.data?.length;
 
-  if (requests.error) return <Alert className="mt-8" title="Could not load meeting requests">{schedulingError(requests.error)}</Alert>;
-  if (attendance.error) return <Alert className="mt-8" title="Could not load meetings that need attendance">{schedulingError(attendance.error)}</Alert>;
-  // Nothing until both answer, so an empty row never flashes in; it mounts already in place.
-  if (!requests.data || !attendance.data) return null;
+  if (attendance.error) return <Alert className="mb-4" title="Could not load meetings that need attendance">{schedulingError(attendance.error)}</Alert>;
+  if (!attendance.data) return null;
   return (
-    <div className="collapsible" data-collapsed={empty || undefined} inert={empty}>
+    <div className="collapsible min-w-0" data-collapsed={empty || undefined} inert={empty}>
       <div className="min-h-0 min-w-0 overflow-hidden">
-        {/* No row gap: stacked, Record attendance carries its own top spacing, so it folds away with it. */}
-        {/* Not boxed (owner choice, decision 0073); the boxes above already set it apart, so no top rule. */}
-        <div className={`mt-6.5 grid lg:gap-x-9 ${both ? 'lg:grid-cols-2' : ''}`}>
-          {hasRequests ? <MeetingRequests requests={requests.data} timeZone={timeZone} /> : null}
-          {/*
-            Always mounted, so its Undo notice outlives the last row. When it empties it folds away
-            smoothly (.collapsible), like the to-dos row, and comes back the same way on Undo.
-          */}
-          <div className="collapsible min-w-0" data-collapsed={noAttendance || undefined} inert={noAttendance}>
-            <div className="min-h-0 min-w-0 overflow-hidden">
-              {/* Fills the stretched column, so the divider runs the height of the taller side. */}
-              <div className={hasRequests ? 'mt-6 border-t border-line pt-4 lg:mt-0 lg:h-full lg:border-l lg:border-t-0 lg:pl-9 lg:pt-0' : ''}>
-                <RecordAttendance meetings={attendance.data} timeZone={timeZone} meetingHref={meetingHref} onEmptyChange={setAttendanceEmpty} />
-              </div>
-            </div>
-          </div>
+        {/* The gap to the calendar sits inside the fold, so it goes with the box. */}
+        <div className="pb-4">
+          <Panel>
+            <RecordAttendance meetings={attendance.data} timeZone={timeZone} meetingHref={meetingHref} onEmptyChange={setAttendanceEmpty} />
+          </Panel>
         </div>
       </div>
     </div>
@@ -172,19 +222,20 @@ function MeetingRequests({ requests, timeZone }: { requests: PendingRequest[]; t
   const strip = useScrollStrip(requests.length);
   return (
     <section aria-labelledby="meeting-todos" className="min-w-0">
-      <div className="mb-2 flex min-h-8 flex-wrap items-center justify-between gap-2">
-        <h2 id="meeting-todos" className="text-xs font-medium text-muted">
+      {/* As tall as the label, like the other boxes' headings; the ‹ › buttons overhang into the margin. */}
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <h3 id="meeting-todos" className="text-sm text-muted">
           To-dos<span className="ml-2 text-gold-fg">{requests.length} waiting</span>
-        </h2>
-        <ScrollStripButtons strip={strip} backLabel="Show earlier requests" forwardLabel="Show more requests" />
+        </h3>
+        <div className="-my-1.5"><ScrollStripButtons strip={strip} backLabel="Show earlier requests" forwardLabel="Show more requests" /></div>
       </div>
-      <ScrollStripList strip={strip}>
+      <ScrollStripList strip={strip} fade="surface">
         {requests.map((meeting) => {
           const { request } = meeting;
           return (
             <li key={request.id} className={STRIP_ITEM}>
               <Link to={meetingHref(meeting.id)}
-                className="row-link group flex w-full min-w-0 items-start gap-3 rounded-card border border-line px-4 py-3.5 transition-colors hover:bg-surface-raised">
+                className="row-link group flex w-full min-w-0 items-start gap-3 rounded-card bg-surface-raised px-4 py-3.5 transition-colors hover:bg-surface-selected">
                 <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <span className="min-w-0 truncate text-sm font-medium text-text">{meeting.clientName}</span>
@@ -217,31 +268,32 @@ function useComingMeetings() {
 
 /**
  * Overlapping meetings for the same coach in the next 100 days (decision 0063), one card per
- * conflict with each meeting linking to its dialog. Hidden when there are none.
+ * conflict with each meeting linking to its dialog.
  */
-function MeetingConflicts({ timeZone }: { timeZone: string }) {
-  const now = useNow();
-  const meetings = useComingMeetings();
+function MeetingConflicts({ conflicts, timeZone }: { conflicts: MeetingConflict<Meeting>[]; timeZone: string }) {
   const meetingHref = useMeetingHref();
-  const conflicts = useMemo(() => meetingConflicts(meetings.data ?? [], now), [meetings.data, now]);
   // Coach names matter only when the list spans coaches, as it can for an administrator.
   const coaches = new Set(conflicts.map((conflict) => conflict.coachId)).size;
-  if (!conflicts.length) return null;
+  // One sideways row with ‹ ›, like To-dos (owner request), so the box stays one card tall.
+  const strip = useScrollStrip(conflicts.length);
   return (
-    // Not boxed (owner choice, decision 0073).
-    <section aria-labelledby="meeting-conflicts" className="mt-8 min-w-0 border-t border-line pt-3">
-      <h2 id="meeting-conflicts" className="mb-2 flex items-center gap-2 text-xs font-medium text-muted">
-        <span className="text-danger"><CautionIcon /></span>Conflicts
-        <span className="text-danger">{conflicts.length} {conflicts.length === 1 ? 'overlap' : 'overlaps'}</span>
-      </h2>
-      <p className="mb-3 text-xs text-muted">Meetings with the same coach at the same time, in the next 100 days. Move or cancel one to clear it.</p>
-      <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+    <section aria-labelledby="meeting-conflicts" className="min-w-0">
+      <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+        <h3 id="meeting-conflicts" className="flex items-center gap-2 text-sm text-muted">
+          Conflicts
+          <span className="text-danger">{conflicts.length} {conflicts.length === 1 ? 'overlap' : 'overlaps'}</span>
+        </h3>
+        <div className="-my-1.5"><ScrollStripButtons strip={strip} backLabel="Show earlier conflicts" forwardLabel="Show more conflicts" /></div>
+      </div>
+      <p className="mb-4 text-xs text-muted/70">Meetings with the same coach at the same time. Move or cancel one to clear it.</p>
+      <ScrollStripList strip={strip} fade="surface">
         {conflicts.map((conflict) => (
-          <li key={conflict.meetings.map((m) => m.id).join(':')} className="min-w-0">
+          // A little wider than STRIP_ITEM, so the day and overlap time fit on one line.
+          <li key={conflict.meetings.map((m) => m.id).join(':')} className="flex w-80 max-w-[85%] shrink-0">
             <ConflictCard conflict={conflict} timeZone={timeZone} showCoach={coaches > 1} meetingHref={meetingHref} />
           </li>
         ))}
-      </ul>
+      </ScrollStripList>
     </section>
   );
 }
@@ -260,9 +312,9 @@ function AtAGlance({ timeZone }: { timeZone: string }) {
 
   return (
     <div className="grid gap-5 md:grid-cols-2">
-      <Panel>
+      <Panel tone="feature">
         <section aria-labelledby="next-meeting" className="min-w-0">
-          <h2 id="next-meeting" className="mb-2 text-xs font-medium text-muted">Next meeting</h2>
+          <h3 id="next-meeting" className="mb-2 text-sm text-muted">Next meeting</h3>
           {meetings.isPending ? (
             <LoadingRegion label="Loading meetings">
               <SkeletonText size="xl" width="w-44" className="mb-3" />
@@ -287,7 +339,7 @@ function AtAGlance({ timeZone }: { timeZone: string }) {
       </Panel>
       <Panel>
         <section aria-labelledby="upcoming-meetings" className="min-w-0">
-          <h2 id="upcoming-meetings" className="mb-2 text-xs font-medium text-muted">Upcoming</h2>
+          <h3 id="upcoming-meetings" className="mb-2 text-sm text-muted">Upcoming</h3>
           {meetings.isPending ? <LoadingRegion label="Loading upcoming meetings"><MeetingRowsSkeleton count={UPCOMING_COUNT} /></LoadingRegion> : null}
           {meetings.data && ahead.length === 0 ? <p className="text-sm text-muted">Nothing upcoming.</p> : null}
           <ul>
@@ -412,7 +464,7 @@ function MeetingPreviewDialog({ meeting: snapshot, timeZone, onClose }: { meetin
       </> : null}
       <Link to={meetingHref(meeting.id)} onClick={onClose} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-card bg-gold px-4 text-sm font-semibold text-on-gold hover:bg-gold-hover"><PencilIcon />Edit meeting</Link>
     </>}>
-      <div className="grid gap-3 p-4 sm:p-5">
+      <div className="grid gap-3 p-5 sm:p-6">
         <MeetingSummary meeting={meeting} timeZone={timeZone} />
         <Alert visible={!!record.error} title="Not recorded">{schedulingError(record.error)}</Alert>
       </div>
@@ -464,12 +516,12 @@ function MeetingCalendar({ timeZone, onSaved }: { timeZone: string; onSaved: (me
   const title = calendarTitle(view, date, days);
 
   return (
-    <section aria-labelledby="meeting-calendar" className="min-w-0">
-      <h2 id="meeting-calendar" className="sr-only">Calendar</h2>
-      <div className="mb-3 flex flex-wrap items-center gap-2">
+    // Labelled by the Calendar section around it.
+    <div className="min-w-0">
+      <div className="mt-2 mb-5 flex flex-wrap items-center gap-2">
         <Button variant="secondary" onClick={() => go({ date: today })}>Today</Button>
         <Button variant="secondary" onClick={() => {
-          // The next 15-minute mark from now; any time can be chosen in the dialog.
+          // The next 5-minute mark from now; any time can be chosen in the dialog.
           const step = SNAP_MINUTES * 60_000;
           setCreating({ startsAt: new Date(Math.ceil(Date.now() / step) * step), durationMinutes: DEFAULT_MINUTES });
         }}><PlusIcon /> New meeting</Button>
@@ -500,7 +552,7 @@ function MeetingCalendar({ timeZone, onSaved }: { timeZone: string; onSaved: (me
         onSaved={(message, options) => { setCreating(null); onSaved(message, options); }} /> : null}
       {/* The grid shows empty days while the first load runs; this only tells screen readers. */}
       {meetings.isFetching && !meetings.data ? <p role="status" className="sr-only">Loading meetings</p> : null}
-    </section>
+    </div>
   );
 }
 

@@ -227,7 +227,7 @@ describe('calendar and conflicts help (decisions 0063, 0066)', () => {
 
   it('draws the click and drag with the calendar\'s own rounding', () => {
     expect(frames[0]!.state.ghost).toMatchObject({ start: 9 * 60, minutes: 60, dragging: false });
-    expect(frames.find((f) => f.state.ghost?.dragging && f.pointer?.target.endsWith(`:${10 * 60 + 25}`))!.state.ghost).toMatchObject({ start: 9 * 60, minutes: 90 });
+    expect(frames.find((f) => f.state.ghost?.dragging && f.pointer?.target.endsWith(`:${10 * 60 + 27}`))!.state.ghost).toMatchObject({ start: 9 * 60, minutes: 90 });
     const last = frames.at(-1)!.state;
     expect(last.meetings.find((m) => m.id === 'new')).toMatchObject({ start: 9 * 60, minutes: 90, clientName: 'Jordan Lee' });
   });

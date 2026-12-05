@@ -44,10 +44,11 @@ export function StatCard({ id, icon, title, to, value, unit, caption, aside = fa
 export function Meter({ value, max, label, className = '' }: { value: number; max: number; label: string; className?: string }) {
   const share = max ? Math.min(1, value / max) : 0;
   return (
-    <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={Math.min(value, max)}
-      className={`h-1.5 overflow-hidden rounded-full bg-line ${className}`}>
-      <div className="h-full rounded-full bg-gold transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${Math.round(share * 100)}%` }} />
-    </div>
+    // Spans, so a Meter can sit inside a button.
+    <span role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={Math.min(value, max)}
+      className={`block h-1.5 overflow-hidden rounded-full bg-line ${className}`}>
+      <span className="block h-full rounded-full bg-gold transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${Math.round(share * 100)}%` }} />
+    </span>
   );
 }
 

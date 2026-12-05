@@ -4,9 +4,13 @@ export type ConflictCandidate = {
   startsAt: string; durationMinutes: number; status: string;
 };
 
-/** Meetings of one coach that overlap in a chain: each overlaps at least one other. */
+/**
+ * Meetings of one coach that overlap in a chain: each overlaps at least one other. `startsAt` to
+ * `endsAt` covers them all; `overlapStartsAt` to `overlapEndsAt` is when two or more run at once.
+ */
 export type MeetingConflict<T extends ConflictCandidate> = {
-  coachId: string; coachName: string | null; startsAt: string; endsAt: string; meetings: T[];
+  coachId: string; coachName: string | null; startsAt: string; endsAt: string;
+  overlapStartsAt: string; overlapEndsAt: string; meetings: T[];
 };
 
 const MINUTE_MS = 60_000;
@@ -28,19 +32,27 @@ export function meetingConflicts<T extends ConflictCandidate>(meetings: readonly
     const sorted = [...list].sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime() || endOf(a) - endOf(b));
     let group: T[] = [];
     let groupEnd = -Infinity;
+    // The first overlap begins when the second meeting starts; the last ends where a joining meeting
+    // stops overlapping the ones before it.
+    let overlapEnd = -Infinity;
     const close = () => {
       if (group.length > 1) {
-        conflicts.push({ coachId, coachName: group[0]!.coachName, startsAt: group[0]!.startsAt, endsAt: new Date(groupEnd).toISOString(), meetings: group });
+        conflicts.push({
+          coachId, coachName: group[0]!.coachName, startsAt: group[0]!.startsAt, endsAt: new Date(groupEnd).toISOString(),
+          overlapStartsAt: group[1]!.startsAt, overlapEndsAt: new Date(overlapEnd).toISOString(), meetings: group,
+        });
       }
     };
     for (const meeting of sorted) {
       if (new Date(meeting.startsAt).getTime() < groupEnd) {
         group.push(meeting);
+        overlapEnd = Math.max(overlapEnd, Math.min(endOf(meeting), groupEnd));
         groupEnd = Math.max(groupEnd, endOf(meeting));
       } else {
         close();
         group = [meeting];
         groupEnd = endOf(meeting);
+        overlapEnd = -Infinity;
       }
     }
     close();

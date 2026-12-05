@@ -10,6 +10,10 @@
 - [x] Tighten To review rows and use filled labels in the preview.
 - [x] Move Invitations into the smaller slot and add the seven-day Client activity chart.
 - [x] Make the Upcoming today overflow count open the full list for today.
+- [x] Align the Clients pilot with the owner's reference mockup: off-white To review card, smaller titles, quiet links, grey sidebar counts, one toolbar row, live subtitle, roster avatars (decision 0086).
+- [x] Bring dialogs in line with the panels: no outline, rules only while scrolling, tinted inner boxes (decision 0090).
+- [x] (built 2026-12-04, decision 0091) Program editors in panels: training editor, Session, List View, Nutrition program.
+- [x] New client form in a panel; Overview stays visible while it is open.
 - [ ] Owner visual review of the Clients pilot before using the card and roster treatments elsewhere.
 - [ ] Roll out the Clients pilot design to the remaining coach and client pages. Reuse the header, card, filter, and table treatments where they fit each page (decision 0085, NFR-06).
 

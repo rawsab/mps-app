@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type HTMLAttributes, type ReactNode } from 'react';
 import { IconButton } from './controls';
 import { Button } from './ui';
 import { CloseIcon } from './icons';
@@ -10,6 +10,7 @@ import { CloseIcon } from './icons';
  */
 export function Dialog({
   title,
+  titleAside,
   description,
   onClose,
   children,
@@ -19,6 +20,8 @@ export function Dialog({
   icon,
 }: {
   title: string;
+  /** Quieter text after the title, such as a meeting's time. Part of the dialog's accessible name. */
+  titleAside?: string;
   /** A gold icon before the title, as on page section headings. */
   icon?: ReactNode;
   description?: ReactNode;
@@ -65,30 +68,82 @@ export function Dialog({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className={`dialog ${bare ? 'mx-auto mb-auto mt-[12dvh] max-h-[min(34rem,calc(88dvh-1rem))] w-[min(40rem,calc(100vw-2rem))] shadow-popover' : `m-auto max-h-[min(40rem,calc(100dvh-2rem))] ${wide ? 'w-[min(48rem,calc(100vw-2rem))]' : 'w-[min(34rem,calc(100vw-2rem))]'}`} overflow-hidden rounded-card border border-line bg-surface p-0 text-text backdrop:bg-ink/75`}
+      // A faint border (over decision 0090's none) and the shadow set it off the scrim.
+      className={`dialog ${bare ? 'mx-auto mb-auto mt-[12dvh] max-h-[min(34rem,calc(88dvh-1rem))] w-[min(40rem,calc(100vw-2rem))]' : `m-auto max-h-[min(40rem,calc(100dvh-2rem))] ${wide ? 'w-[min(48rem,calc(100vw-2rem))]' : 'w-[min(34rem,calc(100vw-2rem))]'}`} overflow-hidden rounded-card border border-text/10 bg-surface p-0 text-text shadow-dialog backdrop:bg-ink/75 backdrop:backdrop-blur-sm`}
     >
-      {bare ? <div className="flex max-h-[inherit] flex-col">{children}</div> : <div className="flex max-h-[inherit] flex-col">
-        {/* The title sits on the close button's centre line; a description goes underneath. */}
-        <header className="flex items-start justify-between gap-3 border-b border-line py-1.5 pl-4 pr-2 sm:pl-5">
-          <div className={`min-w-0 ${description ? 'pb-1.5' : ''}`}>
-            <h2 id={`${id}-title`} className="flex min-h-9 items-center gap-2 text-base font-semibold">
-              {icon ? <span aria-hidden className="inline-flex shrink-0 text-gold-fg">{icon}</span> : null}
-              {title}
-            </h2>
-            {description ? (
-              <p id={`${id}-description`} className="-mt-1 text-sm text-muted">
-                {description}
-              </p>
-            ) : null}
+      {bare ? <div className="flex max-h-[inherit] flex-col">{children}</div> : <ScrollFrame
+        header={
+          // The title sits on the close button's centre line; a description goes underneath.
+          <div className="flex items-start justify-between gap-3 border-b border-text/10 pb-4 pl-5 pr-3 pt-3.5 sm:pb-5 sm:pl-6 sm:pr-3.5 sm:pt-4">
+            <div className="min-w-0">
+              <h2 id={`${id}-title`} className="flex min-h-9 flex-wrap items-baseline gap-x-3.5 gap-y-0.5 text-lg font-semibold">
+                {icon ? <span aria-hidden className="inline-flex shrink-0 translate-y-0.5 self-center text-gold-fg">{icon}</span> : null}
+                <span>{title}</span>
+                {titleAside ? <span className="font-normal text-muted">{titleAside}</span> : null}
+              </h2>
+              {description ? (
+                <p id={`${id}-description`} className="mt-0.5 text-sm text-muted">
+                  {description}
+                </p>
+              ) : null}
+            </div>
+            <IconButton label="Close" size="sm" onClick={onClose}>
+              <CloseIcon />
+            </IconButton>
           </div>
-          <IconButton label="Close" size="sm" onClick={onClose}>
-            <CloseIcon />
-          </IconButton>
-        </header>
-        <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
-        {footer ? <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-line px-4 py-3 sm:px-5">{footer}</footer> : null}
-      </div>}
+        }
+        footer={footer ? <div className="flex flex-wrap items-center justify-end gap-2 px-5 pb-5 pt-4 sm:px-6 sm:pb-6">{footer}</div> : null}
+      >
+        {children}
+      </ScrollFrame>}
     </dialog>
+  );
+}
+
+/**
+ * Header, scrolling body and footer. A fade appears under the header or over the footer only while
+ * content is scrolled out of sight there, so a short dialog is one unbroken surface (decision 0090).
+ */
+function ScrollFrame({ header, footer, children }: { header: ReactNode; footer: ReactNode; children: ReactNode }) {
+  const scroller = useRef<HTMLDivElement>(null);
+  const content = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ above: false, below: false });
+
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    const measure = () => {
+      const above = el.scrollTop > 0;
+      const below = el.scrollTop + el.clientHeight < el.scrollHeight - 1;
+      setEdges((was) => (was.above === above && was.below === below ? was : { above, below }));
+    };
+    measure();
+    el.addEventListener('scroll', measure, { passive: true });
+    // jsdom has no ResizeObserver.
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    observer?.observe(el);
+    if (content.current) observer?.observe(content.current);
+    return () => {
+      el.removeEventListener('scroll', measure);
+      observer?.disconnect();
+    };
+  }, []);
+
+  // A fade over the scrolled-off edge instead of a rule (decision 0090). The surface colour follows the theme.
+  const fade = (on: boolean, side: 'top' | 'bottom') =>
+    `pointer-events-none absolute inset-x-0 h-10 from-surface to-transparent transition-opacity duration-150 ${side === 'top' ? 'top-0 bg-linear-to-b' : 'bottom-0 bg-linear-to-t'} ${on ? 'opacity-50' : 'opacity-0'}`;
+  return (
+    <div className="flex max-h-[inherit] flex-col">
+      <header>{header}</header>
+      <div className="relative flex min-h-0 flex-1 flex-col">
+        <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto">
+          <div ref={content}>{children}</div>
+        </div>
+        <div aria-hidden className={fade(edges.above, 'top')} />
+        <div aria-hidden className={fade(edges.below, 'bottom')} />
+      </div>
+      {footer ? <footer>{footer}</footer> : null}
+    </div>
   );
 }
 
@@ -115,9 +170,17 @@ function leave(dialog: HTMLDialogElement, opener: Element | null) {
   window.setTimeout(drop, 400);
 }
 
+/** A group of related fields in a dialog: a raised box with no border, like a page panel (decision 0090). */
+export const DIALOG_BOX = 'grid gap-4 rounded-card bg-surface-raised p-5';
+
+/** `DIALOG_BOX` as a section. Give it `aria-labelledby` or a heading inside. */
+export function DialogSection({ children, className = '', ...rest }: { children: ReactNode; className?: string } & Omit<HTMLAttributes<HTMLElement>, 'className'>) {
+  return <section className={`${DIALOG_BOX} ${className}`} {...rest}>{children}</section>;
+}
+
 /** The padded content area of a dialog. Lay out its children with `className`, e.g. `grid gap-4`. */
 export function DialogBody({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`p-4 sm:p-5 ${className}`}>{children}</div>;
+  return <div className={`p-5 pb-6 sm:p-6 sm:pb-7 ${className}`}>{children}</div>;
 }
 
 /**

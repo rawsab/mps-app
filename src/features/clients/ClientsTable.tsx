@@ -1,16 +1,17 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { AnimatedDisclosure } from '@/components/AnimatedDisclosure';
+import { Avatar } from '@/components/Avatar';
 import { SegmentedControl } from '@/components/controls';
-import { SearchIcon } from '@/components/icons';
+import { ClientsIcon, SearchIcon } from '@/components/icons';
 import { MultiSelectFilter } from '@/components/MultiSelectFilter';
-import { Badge, Button } from '@/components/ui';
+import { Badge, Button, SectionTitle } from '@/components/ui';
 import type { ServiceKind } from '@/domain/programs/contract';
 import { formatDate, formatDateTime } from '@/lib/format';
 import { relativeTime } from '@/domain/activity/feed';
 import { useNow } from '@/features/home/api';
 import { SERVICE_SHORT_LABELS, SERVICES } from '@/lib/services';
-import { useClientSignIns, type ClientRow, type ClientStatus } from './api';
+import { useClientPhoto, useClientSignIns, type ClientRow, type ClientStatus } from './api';
 import { ClientRowMenu, type ClientRowMenuState } from './ClientRowMenu';
 import {
   clampColumnWidth,
@@ -103,26 +104,16 @@ function ResizeHandle({ label, width, min, onResize, onReset }: { label: string;
   );
 }
 
-/**
- * Notion-style client database: search, filter chips, sortable columns, a right-click row menu. State lives in the URL.
- * Disabled clients sit in a collapsed table of their own underneath.
- */
-export function ClientsTable({ rows, isAdmin }: { rows: ClientRow[]; isAdmin: boolean }) {
+/** Table filters and sort, owned by the page so the Services card can filter too. React state is the source of
+ * truth (updates queue reliably); the URL mirrors it so filters survive navigating to a client and
+ * back, and can be bookmarked. */
+export function useClientTableState() {
   const [params, setParams] = useSearchParams();
-  // React state is the source of truth (updates queue reliably); the URL mirrors it so filters
-  // survive navigating to a client and back, and can be bookmarked.
   const [state, setState] = useState<ClientTableState>(() => stateFromParams(params));
-  const columnWidths = useColumnWidths();
-  const [menu, setMenu] = useState<ClientRowMenuState | null>(null);
   const urlSearch = paramsFromState(state).toString();
   useEffect(() => {
     if (urlSearch !== params.toString()) setParams(new URLSearchParams(urlSearch), { replace: true });
   }, [urlSearch]);
-
-  const filtersActive = state.query !== '' || state.statuses.length > 0 || state.services.length > 0;
-  const [status] = state.statuses;
-  const quickStatus = state.statuses.length === 0 ? 'all'
-    : state.statuses.length === 1 && (status === 'active' || status === 'invited') ? status : null;
 
   const update = (patch: Partial<ClientTableState>) => setState((prev) => ({ ...prev, ...patch }));
   const sortBy = (key: SortKey) =>
@@ -131,8 +122,70 @@ export function ClientsTable({ rows, isAdmin }: { rows: ClientRow[]; isAdmin: bo
       sort: key,
       dir: prev.sort === key ? (prev.dir === 'asc' ? 'desc' : 'asc') : key === 'added' || key === 'edited' || key === 'signedIn' ? 'desc' : 'asc',
     }));
+  return { state, update, sortBy };
+}
 
+export type ClientTableControls = ReturnType<typeof useClientTableState>;
+
+/** Quick status filters, search and filter menus in one full-width row above the roster (decision 0086). The search stretches to fill it. */
+function ClientsToolbar({ rows, table }: { rows: ClientRow[]; table: ClientTableControls }) {
+  const { state, update } = table;
   const overview = useMemo(() => clientOverview(rows), [rows]);
+  const filtersActive = state.query !== '' || state.statuses.length > 0 || state.services.length > 0;
+  const [status] = state.statuses;
+  const quickStatus = state.statuses.length === 0 ? 'all'
+    : state.statuses.length === 1 && (status === 'active' || status === 'invited') ? status : null;
+
+  return (
+    <div className="relative flex min-w-0 flex-wrap items-center gap-2" role="search" aria-label="Filter clients">
+      <SegmentedControl
+        label="Quick status filters"
+        options={QUICK_STATUSES}
+        value={quickStatus}
+        onChange={(value) => update({ statuses: value === 'all' ? [] : [value] })}
+      />
+      <label className="flex min-h-[2.125rem] min-w-0 flex-1 basis-48 items-center gap-2 rounded-full bg-surface px-3 text-sm text-muted focus-within:ring-2 focus-within:ring-gold pointer-coarse:min-h-11">
+        <SearchIcon className="size-4 shrink-0" />
+        <span className="sr-only">Search</span>
+        <input
+          type="search"
+          value={state.query}
+          onChange={(e) => update({ query: e.target.value })}
+          placeholder="Search name or email"
+          className="min-w-0 flex-1 self-stretch text-base text-text placeholder:text-muted/85 focus-visible:outline-none sm:text-sm"
+        />
+      </label>
+      <MultiSelectFilter
+        label="Status"
+        options={LISTED_STATUSES.map((st) => ({ value: st, label: STATUS_LABELS[st], count: overview.statuses[st] }))}
+        selected={state.statuses}
+        onChange={(statuses) => update({ statuses })}
+        hint="Shows any of these"
+      />
+      <MultiSelectFilter
+        label="Services"
+        options={SERVICES.map((sv) => ({ value: sv, label: SERVICE_SHORT_LABELS[sv], count: overview.services[sv] }))}
+        selected={state.services}
+        onChange={(services) => update({ services })}
+        hint="Clients with all of these"
+      />
+      {filtersActive ? (
+        <Button variant="ghost" size="compact" onClick={() => update({ query: DEFAULT_TABLE_STATE.query, statuses: [], services: [] })}>
+          Clear filters
+        </Button>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * Notion-style client database: a filter toolbar, sortable columns and a right-click row menu. Disabled clients sit in a collapsed table of their own underneath.
+ */
+export function ClientsTable({ rows, isAdmin, table }: { rows: ClientRow[]; isAdmin: boolean; table: ClientTableControls }) {
+  const { state, sortBy } = table;
+  const columnWidths = useColumnWidths();
+  const [menu, setMenu] = useState<ClientRowMenuState | null>(null);
+
   // Disabled clients get their own collapsed table under the roster; search, services and sort apply to both.
   const { listed, disabled } = useMemo(() => ({
     listed: rows.filter((r) => r.status !== 'disabled'),
@@ -153,57 +206,19 @@ export function ClientsTable({ rows, isAdmin }: { rows: ClientRow[]; isAdmin: bo
 
   return (
     <section aria-labelledby="client-roster" className="grid gap-3">
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h2 id="client-roster" className="text-base font-semibold">Client roster</h2>
-        <p className="text-xs text-muted" aria-live="polite">
-          {visibleListed.length === listed.length ? `${listed.length} client${listed.length === 1 ? '' : 's'}` : `${visibleListed.length} of ${listed.length} clients`}
+      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+        <h2 id="client-roster" className="flex items-center gap-2 text-base font-semibold"><SectionTitle icon={<ClientsIcon />}>All clients</SectionTitle></h2>
+        <p className="text-sm text-muted" aria-live="polite">
+          {clientCount(visibleListed.length, listed.length)}
         </p>
       </div>
-      <div className="relative flex flex-wrap items-center gap-2" role="search" aria-label="Client roster">
-        <SegmentedControl
-          label="Quick status filters"
-          options={QUICK_STATUSES}
-          value={quickStatus}
-          variant="pill"
-          onChange={(value) => update({ statuses: value === 'all' ? [] : [value] })}
-        />
-        <label className="flex min-h-[2.125rem] min-w-0 max-w-sm flex-1 basis-48 items-center gap-2 rounded-full bg-surface px-3 text-sm text-muted focus-within:ring-2 focus-within:ring-gold pointer-coarse:min-h-11">
-          <SearchIcon className="size-4 shrink-0" />
-          <span>Search</span>
-          <input
-            type="search"
-            value={state.query}
-            onChange={(e) => update({ query: e.target.value })}
-            placeholder="Name or email"
-            className="min-w-0 flex-1 self-stretch text-base text-text placeholder:text-muted/85 focus-visible:outline-none sm:text-sm"
-          />
-        </label>
-        <MultiSelectFilter
-          label="Status"
-          options={LISTED_STATUSES.map((st) => ({ value: st, label: STATUS_LABELS[st], count: overview.statuses[st] }))}
-          selected={state.statuses}
-          onChange={(statuses) => update({ statuses })}
-          hint="Shows any of these"
-        />
-        <MultiSelectFilter
-          label="Services"
-          options={SERVICES.map((sv) => ({ value: sv, label: SERVICE_SHORT_LABELS[sv], count: overview.services[sv] }))}
-          selected={state.services}
-          onChange={(services) => update({ services })}
-          hint="Clients with all of these"
-        />
-        {filtersActive ? (
-          <Button variant="ghost" size="compact" onClick={() => update({ query: DEFAULT_TABLE_STATE.query, statuses: [], services: [] })}>
-            Clear filters
-          </Button>
-        ) : null}
-      </div>
+      <ClientsToolbar rows={rows} table={table} />
 
-      <ClientGrid {...grid} rows={visibleListed} caption="Client roster"
+      <ClientGrid {...grid} rows={visibleListed} caption="All clients"
         empty={listed.length === 0 ? 'No clients yet.' : 'No clients match these filters.'} />
       {disabled.length ? (
-        <AnimatedDisclosure className="mt-3"
-          label={<>Disabled accounts <span className="rounded-full bg-surface-raised px-2 py-0.5 text-xs font-medium tabular-nums text-muted">{searchActive ? `${visibleDisabled.length} of ${disabled.length}` : disabled.length}</span></>}>
+        <AnimatedDisclosure className="mt-3" size="md" heading="h2"
+          label={<span className="flex flex-wrap items-baseline gap-x-2.5">Disabled accounts <span className="text-sm font-normal text-muted">{clientCount(searchActive ? visibleDisabled.length : null, disabled.length)}</span></span>}>
           <div className="pb-1 pt-2">
             <ClientGrid {...grid} rows={visibleDisabled} caption="Disabled accounts" empty="No disabled accounts match these filters." />
           </div>
@@ -212,6 +227,11 @@ export function ClientsTable({ rows, isAdmin }: { rows: ClientRow[]; isAdmin: bo
       {menu ? <ClientRowMenu key={menu.row.id + menu.x + menu.y} menu={menu} isAdmin={isAdmin} onClose={() => setMenu(null)} /> : null}
     </section>
   );
+}
+
+/** "7 clients", or "2 of 7 clients" while filters hide some. Pass null for `shown` to always show the total. */
+function clientCount(shown: number | null, total: number) {
+  return shown === null || shown === total ? `${total} client${total === 1 ? '' : 's'}` : `${shown} of ${total} clients`;
 }
 
 /** One client table; the roster and the disabled section share its sort and column widths. */
@@ -242,7 +262,7 @@ function ClientGrid({ rows, caption, empty, widths, state, sortBy, onMenu }: {
                   <th
                     key={col.key}
                     scope="col"
-                    className="relative px-3 py-0 font-medium text-muted"
+                    className="relative px-3 py-0 font-medium text-muted first:pl-5 last:pr-5"
                     aria-sort={active ? (state.dir === 'asc' ? 'ascending' : 'descending') : 'none'}
                   >
                     <button
@@ -276,7 +296,8 @@ function ClientGrid({ rows, caption, empty, widths, state, sortBy, onMenu }: {
                 className="row-link cursor-pointer border-b border-line/70 align-middle last:border-b-0 hover:bg-surface-raised focus-within:bg-surface-raised"
               >
                 <td className="p-0">
-                  <Link to={`/coach/clients/${row.id}`} className="flex min-h-11 items-center px-3 py-2 font-semibold text-text focus-visible:outline-offset-[-2px]" title={row.full_name}>
+                  <Link to={`/coach/clients/${row.id}`} className="flex min-h-11 items-center gap-2.5 py-2 pl-5 pr-3 font-medium text-text focus-visible:outline-offset-[-2px]" title={row.full_name}>
+                    <RosterAvatar row={row} />
                     <span className="link link--bare truncate">{row.full_name}</span>
                   </Link>
                 </td>
@@ -295,7 +316,7 @@ function ClientGrid({ rows, caption, empty, widths, state, sortBy, onMenu }: {
                 <td className="truncate px-3 py-2.5">{statusBadge(row.status, 'quiet')}</td>
                 <td className="truncate px-3 py-2.5 text-muted"><LastSignIn at={signIns?.get(row.id)} loaded={!!signIns} /></td>
                 <td className="truncate px-3 py-2.5 text-muted" title={formatDate(row.created_at)}>{formatDate(row.created_at)}</td>
-                <td className="truncate px-3 py-2.5 text-muted">
+                <td className="truncate py-2.5 pl-3 pr-5 text-muted">
                   <time dateTime={lastEditedAt(row)} title={new Date(lastEditedAt(row)).toLocaleString()}>{formatDateTime(lastEditedAt(row))}</time>
                 </td>
               </tr>
@@ -312,6 +333,11 @@ function ClientGrid({ rows, caption, empty, widths, state, sortBy, onMenu }: {
       </div>
     </div>
   );
+}
+
+function RosterAvatar({ row }: { row: ClientRow }) {
+  const photo = useClientPhoto(row.auth_user_id);
+  return <Avatar url={photo.data} name={row.full_name} className="size-7" />;
 }
 
 function ServiceTag({ service, paused }: { service: ServiceKind; paused: boolean }) {

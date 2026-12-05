@@ -2,12 +2,13 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useBlocker, useLocation, useParams, useSearchParams } from 'react-router';
 import { DismissibleNotice } from '@/components/DismissibleNotice';
 import { DraftSaveIndicator as SaveIndicator } from '@/components/DraftSaveIndicator';
-import { ArrowUpRightIcon, CautionIcon, CopyIcon, DayIcon, LogIcon, SectionIcon, SpreadsheetIcon, UserIcon } from '@/components/icons';
+import { ArrowUpRightIcon, CautionIcon, CopyIcon, DayIcon, LogIcon, ProgramIcon, SectionIcon, SpreadsheetIcon, UserIcon } from '@/components/icons';
 import { ClientProgramPreview } from '@/features/training/TrainingPages';
 import { scrollBehavior } from './useWeekMotion';
 import { Dialog, DialogBody } from '@/components/Dialog';
 import { IconButton, Tabs } from '@/components/controls';
-import { Alert, Badge, Button, ButtonLink, EmptyState, PageHeader } from '@/components/ui';
+import { Alert, Badge, Breadcrumb, Button, ButtonLink, EmptyState, PageHeader, Panel, SectionTitle } from '@/components/ui';
+import { clientCrumbs } from '@/features/clients/crumbs';
 import { EditableText } from '@/components/EditableText';
 import { DuplicateProgramDialog } from './DuplicateProgramDialog';
 import { usePendingImportHistory } from '@/features/imports/api';
@@ -117,7 +118,9 @@ function Editor({ program, clientName }: { program: NonNullable<ReturnType<typeo
     return () => window.removeEventListener('beforeunload', warn);
   }, [editor.hasUnsavedWork]);
 
-  const back = <BackLink to={`/coach/clients/${program.client_id}`} label={clientName} />;
+  const crumbs = clientCrumbs(program.client_id, clientName);
+  const untitled = program.service === 'mesocycle' ? 'Untitled program style' : 'Untitled program';
+  const back = <Breadcrumb trail={crumbs} className="" />;
   if (state.saveState === 'loading') return <EditorSkeleton label="Loading draft" back={back} />;
   if (!state.draft) {
     return (
@@ -166,9 +169,10 @@ function Editor({ program, clientName }: { program: NonNullable<ReturnType<typeo
           else editor.undo();
         }
       }}>
-        <div>{back}</div>
+        {/* The last step follows the title as it's renamed. */}
+        <Breadcrumb trail={crumbs} current={state.draft.title.trim() || untitled} className="" />
         <PageHeader
-          title={<EditableText value={state.draft.title.trim() || (program.service === 'mesocycle' ? 'Untitled program style' : 'Untitled program')}
+          title={<EditableText value={state.draft.title.trim() || untitled}
             initial={state.draft.title} label="program name" disabled={archived || state.publishing}
             onSave={(title) => editor.dispatch([{ type: 'updateProgram', patch: { title } }])} />}
           subtitle={
@@ -185,7 +189,7 @@ function Editor({ program, clientName }: { program: NonNullable<ReturnType<typeo
             <ButtonLink to={`/coach/clients/${program.client_id}/programs/${program.id}/log`}><LogIcon /> Client log</ButtonLink>
           ) : undefined}
         />
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-y border-line py-2">
+        <Panel padding="sm" className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <div className="flex flex-wrap items-center gap-3">
               <div className="flex gap-1" role="group" aria-label="Edit history">
                 <Button variant="ghost" disabled={archived || state.publishing || !editor.canUndo} title="Undo (Ctrl/Cmd+Z)"
@@ -215,7 +219,7 @@ function Editor({ program, clientName }: { program: NonNullable<ReturnType<typeo
                 Publish
               </Button>
             </div>
-        </div>
+        </Panel>
 
         <Banners programId={program.id} editor={editor} archived={archived} rejectedCount={rejectedCount} />
 
@@ -244,10 +248,12 @@ function Editor({ program, clientName }: { program: NonNullable<ReturnType<typeo
             } />
           </div> : <>
             {/* Same fields as List View's Program details panel, so either view can edit them. */}
-            <section aria-labelledby="grid-program-details" className="mb-6 min-w-0 border-b border-line pb-6">
-              <h2 id="grid-program-details" className="mb-3 text-xl font-semibold">Program details</h2>
-              <fieldset disabled={archived} className="min-w-0"><ProgramDetailsFields /></fieldset>
-            </section>
+            <Panel className="mb-5">
+              <section aria-labelledby="grid-program-details" className="min-w-0">
+                <h2 id="grid-program-details" className="mb-3 flex items-center gap-2 text-xl font-semibold"><SectionTitle icon={<ProgramIcon />}>Program details</SectionTitle></h2>
+                <fieldset disabled={archived} className="min-w-0"><ProgramDetailsFields /></fieldset>
+              </section>
+            </Panel>
             <div style={zoom.style}><GridView readOnly={archived} /></div>
           </>}
         </div>

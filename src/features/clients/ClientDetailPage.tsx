@@ -3,10 +3,10 @@ import { ActionItem, ActionsMenu } from '@/components/ActionsMenu';
 import { ArchiveIcon, BillingIcon, CalendarIcon, NotesIcon, ServicesIcon, SettingsIcon, TrashIcon } from '@/components/icons';
 import { ConfirmDialog, DialogBody } from '@/components/Dialog';
 import { useState, type FormEvent, type ReactNode } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router';
+import { useParams, useSearchParams } from 'react-router';
 import { AnimatedDisclosure } from '@/components/AnimatedDisclosure';
 import { useViewer } from '@/app/auth';
-import { Alert, Badge, Button, EmptyState, PageHeader, Panel, SectionHeading, SectionTitle, SelectField, Spinner, TextAreaField, TextField, TextLink } from '@/components/ui';
+import { Alert, Badge, Breadcrumb, Button, EmptyState, PageHeader, Panel, SectionHeading, SectionTitle, SelectField, Spinner, TextAreaField, TextField, TextLink } from '@/components/ui';
 import { IconButton } from '@/components/controls';
 import { LoadingRegion, Skeleton, SkeletonText, SkeletonHeader, SkeletonRows } from '@/components/Skeleton';
 import type { ServiceKind } from '@/domain/programs/contract';
@@ -53,7 +53,7 @@ export function ClientDetailPage() {
   const [params, setParams] = useSearchParams();
   const focusSession = params.get('session');
 
-  if (client.isPending) return <ClientDetailSkeleton back={<BackToClients />} />;
+  if (client.isPending) return <ClientDetailSkeleton back={<Breadcrumb trail={CLIENTS_CRUMB} className="" />} />;
   if (client.error) return <Alert title="Could not load client">{friendlyError(client.error)}</Alert>;
   if (!client.data) {
     return (
@@ -66,7 +66,7 @@ export function ClientDetailPage() {
 
   return (
     <div className="grid gap-5">
-      <BackToClients />
+      <Breadcrumb trail={CLIENTS_CRUMB} current={c.full_name} className="" />
       <PageHeader leading={<Avatar url={photo.data} name={c.full_name} className="size-14 sm:size-16" />} title={c.full_name} subtitle={<><span className="break-all">{c.email}</span><SignedIn clientId={c.id} /></>} actions={statusBadge(c.status)} />
       <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_23rem]">
         <div className="grid min-w-0 gap-5">
@@ -89,16 +89,7 @@ export function ClientDetailPage() {
   );
 }
 
-function BackToClients() {
-  return (
-    <div>
-      <Link to="/coach/clients" className="-my-3 inline-flex min-h-11 items-center gap-1.5 text-sm text-muted hover:text-text">
-        <span aria-hidden className="arrow-back">←</span>
-        <span>Clients</span>
-      </Link>
-    </div>
-  );
-}
+const CLIENTS_CRUMB = [{ label: 'Clients', to: '/coach/clients' }];
 
 /** The page's two columns while the client loads; each section fills in from its own query after. */
 function ClientDetailSkeleton({ back }: { back: ReactNode }) {
@@ -348,7 +339,7 @@ function DeleteServiceDialog({ enrollment, onClose }: { enrollment: EnrollmentRo
               {contents.data.loggedWorkouts ? `, with ${plural(contents.data.loggedWorkouts, 'logged workout')}` : ''}.
               Keep it archived, or delete the programs with it.
             </p>
-            <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-card border border-danger/40 p-3 text-sm">
+            <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-card bg-danger/10 p-3 text-sm">
               <input type="checkbox" className="mt-0.5 size-4 accent-gold" checked={withPrograms} onChange={(event) => setWithPrograms(event.target.checked)} />
               <span>
                 <span className="block font-medium text-danger">Also delete its programs</span>

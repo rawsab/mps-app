@@ -1,14 +1,15 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useViewer } from '@/app/auth';
 import { ComboboxField } from '@/components/ComboboxField';
-import { CirclePlusIcon } from '@/components/icons';
-import { Alert, Button, Card, EmptyState, PageHeader, TextAreaField, TextField } from '@/components/ui';
+import { PlusIcon } from '@/components/icons';
+import { Alert, Breadcrumb, Button, EmptyState, PageHeader, Panel, TextAreaField, TextField } from '@/components/ui';
 import type { ServiceKind } from '@/domain/programs/contract';
 import { SERVICE_LABELS, SERVICES } from '@/lib/services';
 import { deviceTimeZone, timeZoneOptions } from '@/lib/timeZones';
 import { friendlyError, NewClientInput, useClients, useCreateClient } from './api';
 import { ClientsOverview, ClientsOverviewSkeleton } from './ClientsOverview';
-import { ClientsTable } from './ClientsTable';
+import { ClientsTable, useClientTableState } from './ClientsTable';
+import { clientOverview, clientSummary } from './clientTable';
 import { LoadingRegion, Skeleton, SkeletonText, SkeletonRows } from '@/components/Skeleton';
 
 export function ClientsPage() {
@@ -20,6 +21,8 @@ export function ClientsPage() {
   const newButton = useRef<HTMLButtonElement>(null);
   const wasCreating = useRef(false);
   const isAdmin = viewer.data?.staffRole === 'admin';
+  const table = useClientTableState();
+  const summary = useMemo(() => clients.data?.length ? clientSummary(clientOverview(clients.data)) : null, [clients.data]);
 
   useEffect(() => {
     // Build the time zone list while idle so opening the form doesn't drop animation frames.
@@ -34,6 +37,13 @@ export function ClientsPage() {
     wasCreating.current = creating;
   }, [creating]);
 
+  /** The Services card shows every client in a service, so it clears the other filters to match its count. */
+  function showService(service: ServiceKind) {
+    table.update({ query: '', statuses: [], services: [service] });
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById('client-roster')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  }
+
   function openForm() {
     setFormMounted(true);
     setCreating(true);
@@ -41,21 +51,17 @@ export function ClientsPage() {
 
   return (
     <div className="@container">
-      <ol role="list" aria-label="Breadcrumb" className="mb-4 inline-flex items-center gap-2.5 rounded-full bg-surface px-3.5 py-2 text-xs">
-        <li className="text-muted">Coach workspace</li>
-        <li className="flex items-center gap-2.5">
-          <span aria-hidden className="text-muted">/</span>
-          <span aria-current="page" className="font-medium text-text">Clients</span>
-        </li>
-      </ol>
+      <Breadcrumb current="Clients" />
       <PageHeader
         title="Clients"
-        subtitle="Manage client access, services, and invitations."
+        subtitle={summary ? summary.map((part, index) => (
+          <Fragment key={part}>{index ? <><span aria-hidden className="mx-2.5">·</span><span className="sr-only">, </span></> : null}{part}</Fragment>
+        )) : 'Manage client access, services, and invitations.'}
         spacing="roomy"
         actions={
           isAdmin && !creating ? (
-            <Button ref={newButton} onClick={openForm}>
-              <CirclePlusIcon /> New client
+            <Button ref={newButton} size="compact" onClick={openForm}>
+              <PlusIcon /> New client
             </Button>
           ) : null
         }
@@ -86,17 +92,8 @@ export function ClientsPage() {
       ) : null}
       {clients.data && clients.data.length > 0 ? (
         <>
-          {/* Hidden while the New client form is open; inert so its controls can't take focus. */}
-          <div
-            className="collapsible"
-            data-collapsed={creating || undefined}
-            inert={creating}
-          >
-            <div className="min-h-0 min-w-0 overflow-hidden">
-              <ClientsOverview rows={clients.data} canInvite={isAdmin} />
-            </div>
-          </div>
-          <ClientsTable rows={clients.data} isAdmin={isAdmin} />
+          <ClientsOverview rows={clients.data} canInvite={isAdmin} onService={showService} />
+          <ClientsTable rows={clients.data} isAdmin={isAdmin} table={table} />
         </>
       ) : null}
     </div>
@@ -110,9 +107,9 @@ function ClientsSkeleton() {
       <ClientsOverviewSkeleton />
       <div className="grid gap-3">
         <SkeletonText size="base" width="w-32" />
-        <div className="flex flex-wrap items-end gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Skeleton shape="round" className="h-[2.125rem] w-48 pointer-coarse:h-12" />
-          <Skeleton shape="round" className="h-[2.125rem] max-w-xs flex-1 basis-48 pointer-coarse:h-11" />
+          <Skeleton shape="round" className="h-[2.125rem] flex-1 basis-48 pointer-coarse:h-11" />
           <Skeleton shape="round" className="h-[2.125rem] w-20 pointer-coarse:h-11" />
           <Skeleton shape="round" className="h-[2.125rem] w-24 pointer-coarse:h-11" />
         </div>
@@ -156,7 +153,7 @@ function NewClientForm({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <Card className="mb-6">
+    <Panel className="mb-6">
       <form ref={formRef} onSubmit={submit} noValidate className="grid gap-4">
         <h2 className="text-lg font-semibold">New client</h2>
         <div className="grid gap-4 sm:grid-cols-2 sm:gap-y-2">
@@ -175,7 +172,7 @@ function NewClientForm({ onDone }: { onDone: () => void }) {
           <legend className="mb-2 text-sm font-medium">Services</legend>
           <div className="flex flex-wrap gap-2">
             {SERVICES.map((s) => (
-              <label key={s} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-card border border-line px-3 text-sm has-[:checked]:border-gold">
+              <label key={s} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-card border border-transparent bg-surface-raised px-3 text-sm has-[:checked]:border-gold">
                 <input
                   type="checkbox"
                   className="size-4 accent-gold"
@@ -207,6 +204,6 @@ function NewClientForm({ onDone }: { onDone: () => void }) {
           </Button>
         </div>
       </form>
-    </Card>
+    </Panel>
   );
 }

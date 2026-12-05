@@ -57,7 +57,7 @@ function PriceFields({ billing, durationMinutes, onSaved }: { billing: MeetingBi
   }
 
   return (
-    <section aria-labelledby="meeting-price" className="grid gap-3 border-t border-line pt-4">
+    <section aria-labelledby="meeting-price" className="grid gap-4 rounded-card bg-surface-raised p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 id="meeting-price" className="text-base font-semibold">Price</h3>
         {charge ? (

@@ -21,14 +21,15 @@ const buttonBase = 'btn-motion inline-flex items-center justify-center gap-2 rou
 const defaultButtonSize = 'min-h-11 px-4';
 
 /**
- * A gold text link to another page in the app, 44px tall for touch, with the underline on the text
- * rather than the bottom of the target. `arrow` adds a → and medium weight, for a link that leads on
- * ("Show archived →"). `className` adds layout only, such as `-my-3` to keep a header row's height.
+ * A quiet text link to another page in the app: muted, with a → that nudges on hover and no
+ * underline (decision 0086). It stays 44px tall for touch. `className` adds layout only, such as
+ * `-my-3` to keep a header row's height.
  */
-export function TextLink({ arrow = false, className = '', children, ...rest }: ComponentPropsWithRef<typeof Link> & { arrow?: boolean; children: ReactNode }) {
+export function TextLink({ className = '', children, ...rest }: ComponentPropsWithRef<typeof Link> & { children: ReactNode }) {
   return (
-    <Link className={`inline-flex min-h-11 items-center text-sm text-gold-fg ${arrow ? 'gap-1.5 font-medium' : ''} ${className}`} {...rest}>
-      <span className="link">{children}</span>{arrow ? <span aria-hidden>→</span> : null}
+    <Link className={`group/textlink inline-flex min-h-11 items-center gap-1.5 text-sm text-muted transition-colors hover:text-text ${className}`} {...rest}>
+      <span>{children}</span>
+      <span aria-hidden className="transition-transform duration-150 ease-ui group-hover/textlink:translate-x-0.5 motion-reduce:transition-none">→</span>
     </Link>
   );
 }
@@ -72,10 +73,11 @@ export function Card({ children, className = '', padding = 'md', fill = 'surface
  * `disclosure` is for an AnimatedDisclosure, whose trigger brings its own height.
  */
 export function Panel({ children, padding = 'md', tone = 'default', className = '' }: {
-  children: ReactNode; padding?: 'sm' | 'md' | 'disclosure'; tone?: 'default' | 'light'; className?: string;
+  children: ReactNode; padding?: 'sm' | 'md' | 'disclosure'; tone?: 'default' | 'feature'; className?: string;
 }) {
-  const space = { sm: 'p-3 sm:p-4', md: 'p-4 sm:p-5', disclosure: 'px-4 py-1 sm:px-5' }[padding];
-  const surface = tone === 'light' ? 'panel-light bg-highlight text-on-highlight' : 'bg-surface';
+  const space = { sm: 'p-3 sm:p-4', md: 'p-4 sm:p-4.5', disclosure: 'px-4 py-1 sm:px-4.5' }[padding];
+  // `feature` is the one spotlight card on a page: a dark-to-gold gradient with grain (decision 0086).
+  const surface = tone === 'feature' ? 'panel-feature' : 'bg-surface';
   // No border (owner request, 2026-12-04): the full surface fill sets the section apart from the page.
   return <div className={`min-w-0 rounded-card ${surface} ${space} ${className}`}>{children}</div>;
 }
@@ -191,7 +193,7 @@ function AlertBody({ tone = 'error', title, children, onDismiss }: AlertProps) {
     error: 'border-danger/50 bg-danger/10 text-danger',
     info: 'border-gold/40 bg-gold/10 text-text',
     // Grey, for context that needs no action.
-    note: 'border-line bg-surface-raised text-text',
+    note: 'border-line bg-surface-raised/40 text-text',
     success: 'border-success/50 bg-success/10 text-success',
   }[tone];
   return (
@@ -201,7 +203,7 @@ function AlertBody({ tone = 'error', title, children, onDismiss }: AlertProps) {
       ) : null}
       <div className="min-w-0 flex-1">
         {title ? <p className="font-semibold">{title}</p> : null}
-        <div>{children}</div>
+        <div className="text-pretty">{children}</div>
       </div>
       {onDismiss ? (
         <button type="button" onClick={onDismiss} aria-label="Dismiss"
@@ -236,7 +238,7 @@ export function EmptyState({ title, children, action }: { title: string; childre
 }
 
 export function PageTitle({ children }: { children: ReactNode }) {
-  return <h1 className="break-words text-[2.125rem] font-medium leading-[1.125] tracking-[-0.045em] text-text sm:text-[2.625rem]">{children}</h1>;
+  return <h1 className="break-words text-[1.875rem] font-medium leading-[1.15] tracking-[-0.04em] text-text sm:text-[2.125rem]">{children}</h1>;
 }
 
 export function PageHeader({ title, subtitle, actions, leading, spacing = 'default' }: {
@@ -257,18 +259,49 @@ export function PageHeader({ title, subtitle, actions, leading, spacing = 'defau
   );
 }
 
+export type Crumb = { label: string; to: string };
+
+/**
+ * "Coach workspace / Clients / Maya Chen / Program" above a coach page's title (decisions 0085, 0089).
+ * Plain text in line with the title. Earlier steps link back up; `current` is left out while it loads.
+ * `className` is the margin below; pass "" inside a grid that spaces its children. `root` names the
+ * first step for pages outside the coach workspace.
+ */
+export function Breadcrumb({ trail = [], current, className = 'mb-4', root = 'Coach workspace' }: { trail?: readonly Crumb[]; current?: string | undefined; className?: string; root?: string }) {
+  const separator = <span aria-hidden className="text-muted/40">/</span>;
+  return (
+    <nav aria-label="Breadcrumb" className={className}>
+      {/* py-2 keeps the old pill's height, so the bell beside it stays level. */}
+      <ol role="list" className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 py-2 text-xs">
+        <li className="text-muted">{root}</li>
+        {trail.map((crumb) => (
+          <li key={crumb.to} className="flex min-w-0 items-center gap-2.5">
+            {separator}<Link to={crumb.to} className="truncate text-muted hover:text-text">{crumb.label}</Link>
+          </li>
+        ))}
+        {current ? (
+          <li className="flex min-w-0 items-center gap-2.5">
+            {separator}<span aria-current="page" className="truncate font-medium text-text">{current}</span>
+          </li>
+        ) : null}
+      </ol>
+    </nav>
+  );
+}
+
+/** Every badge is a filled pill with no border (owner request, 2026-12-04): the text colour tints the fill. */
 const BADGE_STYLES = {
-  neutral: ['text-muted', 'border-line'],
-  gold: ['text-gold-fg', 'border-gold/50'],
-  danger: ['text-danger', 'border-danger/50'],
-  success: ['text-success', 'border-success/50 bg-success/10'],
-  info: ['text-info', 'border-info/50 bg-info/10'],
-  violet: ['text-violet', 'border-violet/50 bg-violet/10'],
-  // Filled, for kind labels on rows (Section, Exercise).
-  raised: ['text-muted', 'border-line bg-surface-raised'],
-  'gold-soft': ['text-gold-fg', 'border-gold/25 bg-gold/10'],
-  quiet: ['text-muted', 'border-transparent bg-surface-raised'],
-  'gold-tint': ['text-gold-fg', 'border-transparent bg-gold/10'],
+  neutral: 'text-muted bg-current/10',
+  gold: 'text-gold-fg bg-current/10',
+  danger: 'text-danger bg-current/10',
+  success: 'text-success bg-current/10',
+  info: 'text-info bg-current/10',
+  violet: 'text-violet bg-current/10',
+  // Grey fills, for kind labels on rows (Section, Exercise).
+  raised: 'text-muted bg-surface-raised',
+  'gold-soft': 'text-gold-fg bg-current/10',
+  quiet: 'text-muted bg-surface-raised',
+  'gold-tint': 'text-gold-fg bg-current/10',
 } as const;
 
 export type BadgeTone = keyof typeof BADGE_STYLES;
@@ -279,12 +312,10 @@ export function Kbd({ children }: { children: ReactNode }) {
 }
 
 /** `sm` is the compact label beside a heading. */
-export function Badge({ children, tone = 'neutral', size = 'md', appearance = 'default', className = '' }: {
-  children: ReactNode; tone?: BadgeTone; size?: 'sm' | 'md'; appearance?: 'default' | 'filled'; className?: string;
+export function Badge({ children, tone = 'neutral', size = 'md', className = '' }: {
+  children: ReactNode; tone?: BadgeTone; size?: 'sm' | 'md'; className?: string;
 }) {
-  const [text, outline] = BADGE_STYLES[tone];
-  const surface = appearance === 'filled' ? 'bg-current/10' : `border ${outline}`;
-  return <span className={`inline-flex items-center rounded-full px-2 py-0.5 ${size === 'sm' ? 'text-[11px] font-medium leading-4' : 'text-xs'} ${text} ${surface} ${className}`}>{children}</span>;
+  return <span className={`inline-flex items-center rounded-full px-2 py-0.5 ${size === 'sm' ? 'text-[11px] font-medium leading-4' : 'text-xs'} ${BADGE_STYLES[tone]} ${className}`}>{children}</span>;
 }
 
 /** A page section's h2: gold icon, then the title. Add spacing with `className`. */

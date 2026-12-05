@@ -24,7 +24,7 @@ export function PastePreview({ columns = GRID_COLUMNS, text, onTextChange, plan,
       <Button variant="secondary" onClick={onClose}>Cancel</Button>
       <Button disabled={!valid || plan.changes.length === 0} onClick={onApply}>Apply {plan?.changes.length ?? 0} changes</Button>
     </>}>
-    <div className="grid gap-4 p-4 sm:p-5">
+    <div className="grid gap-4 p-5 sm:p-6">
       <div>
         <label htmlFor={id} className="text-sm font-medium text-text">Pasted cells (tabs separate columns; new lines separate rows)</label>
         <textarea id={id} value={text} onChange={(e) => onTextChange(e.target.value)} rows={4} spellCheck={false}

@@ -1,10 +1,10 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { useViewer } from '@/app/auth';
-import { Chip, IconButton } from '@/components/controls';
+import { IconButton, SegmentedControl } from '@/components/controls';
 import { Dialog, DialogBody } from '@/components/Dialog';
 import { ArrowUpRightIcon, BillingIcon, CautionIcon, ChevronIcon, SettingsIcon } from '@/components/icons';
-import { Alert, Badge, Button, EmptyState, PageHeader, Panel, SectionTitle, TextField } from '@/components/ui';
+import { Alert, Badge, Breadcrumb, Button, EmptyState, PageHeader, Panel, SectionTitle, TextField } from '@/components/ui';
 import { LoadingRegion, Skeleton, SkeletonText, SkeletonRows } from '@/components/Skeleton';
 import { periodLabel, sessionTypeLabel, serviceRateLabel, type ServiceRateKey } from '@/domain/billing/billing';
 import { centsToInput, formatCents, parseDollars } from '@/domain/billing/money';
@@ -61,6 +61,7 @@ export function BillingPage() {
 
   return (
     <div>
+      <Breadcrumb current="Billing" />
       <PageHeader title="Billing" subtitle="Charges and payments for your clients, in CAD. Payments count once you record them."
         actions={isAdmin ? <Button variant="secondary" onClick={() => setSettingsOpen(true)}><SettingsIcon className="size-4 shrink-0" />Default prices</Button> : null} />
       {overview.isPending ? <BillingOverviewSkeleton /> : null}
@@ -73,7 +74,7 @@ export function BillingPage() {
               detail={`${owing.length} ${owing.length === 1 ? 'client' : 'clients'} owing`} />
             <Tile label="From previous months" value={formatCents(clients.reduce((sum, c) => sum + c.summary.carriedOverCents, 0))} detail="Unpaid before this month" />
             <Tile label={`Billed in ${periodLabel(overview.data.currentPeriod).split(' ')[0]}`} value={formatCents(overview.data.billedThisMonthCents)} detail="Charges this month" />
-            <Tile label={`Received in ${periodLabel(overview.data.currentPeriod).split(' ')[0]}`} value={formatCents(overview.data.receivedThisMonthCents)} detail="Payments recorded, not credits" />
+            <Tile label={`Received in ${periodLabel(overview.data.currentPeriod).split(' ')[0]}`} value={formatCents(overview.data.receivedThisMonthCents)} detail="Payments recorded" />
           </dl>
 
           <Alert visible={!!reportedDone} tone="success" onDismiss={() => setReportedDone('')}>{reportedDone}</Alert>
@@ -89,9 +90,7 @@ export function BillingPage() {
               <section aria-labelledby="billing-clients" className="min-w-0">
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                   <h2 id="billing-clients" className="text-lg font-semibold">Clients</h2>
-                  <div role="group" aria-label="Show clients" className="flex gap-1.5">
-                    {FILTERS.map((f) => <Chip key={f.value} pressed={filter === f.value} onClick={() => { setFilter(f.value); setShownFirst(null); }}>{f.label}</Chip>)}
-                  </div>
+                  <SegmentedControl label="Show clients" options={FILTERS} value={filter} onChange={(value) => { setFilter(value); setShownFirst(null); }} />
                 </div>
                 {shown.length ? (
                   <ul className="divide-y divide-line">
@@ -139,32 +138,35 @@ function ReportedPayments({ notices, onDone }: { notices: PaymentNotice[]; onDon
   const [open, setOpen] = useState<{ kind: 'record' | 'dismiss'; notice: PaymentNotice } | null>(null);
   const done = (message: ReactNode) => { setOpen(null); onDone(message); };
   return (
-    <section aria-labelledby="reported-payments" className="rounded-card border border-gold/40 bg-gold/5 px-4 py-3">
-      <h2 id="reported-payments" className="flex items-center gap-2 font-semibold">
-        <SectionTitle icon={<BillingIcon />}>Payments clients reported ({notices.length})</SectionTitle>
-      </h2>
-      <p className="mt-1 text-sm text-muted">Check that each e-Transfer arrived, then record it. Balances don’t change until you do.</p>
-      <ul className="mt-2 divide-y divide-line">
-        {notices.map((n) => (
-          <li key={n.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2 text-sm">
-            <span className="min-w-0 flex-1">
-              <Link to={`/coach/billing?client=${n.clientId}`} className="font-medium text-gold-fg"><span className="link">{n.clientName}</span></Link>
-              <span className="text-muted"> · {formatCents(n.amountCents)} sent {formatDate(n.sentOn)}{n.chargeLabels.length ? ` for ${n.chargeLabels.join(', ')}` : ''}</span>
-              {n.message ? <span className="block text-xs text-muted">“{n.message}”</span> : null}
-            </span>
-            <span className="flex items-center gap-2">
-              <Button variant="secondary" onClick={() => setOpen({ kind: 'dismiss', notice: n })}>Dismiss</Button>
-              <Button onClick={() => setOpen({ kind: 'record', notice: n })}>Record payment</Button>
-            </span>
-          </li>
-        ))}
-      </ul>
+    <Panel>
+      <section aria-labelledby="reported-payments" className="min-w-0">
+        <h2 id="reported-payments" className="flex items-center gap-2 font-semibold">
+          <SectionTitle icon={<BillingIcon />}>Payments clients reported <span className="font-normal text-muted tabular-nums">{notices.length}</span></SectionTitle>
+        </h2>
+        <p className="mt-1 text-sm text-muted">Check that each e-Transfer arrived, then record it. Balances don’t change until you do.</p>
+        <ul className="mt-2 divide-y divide-line">
+          {notices.map((n) => (
+            <li key={n.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
+              <span className="min-w-0 flex-1 basis-56">
+                <Link to={`/coach/billing?client=${n.clientId}`} className="block truncate font-medium text-text hover:text-gold-fg">{n.clientName}</Link>
+                <span className="block text-xs text-muted">Sent {formatDate(n.sentOn)}{n.chargeLabels.length ? ` for ${n.chargeLabels.join(', ')}` : ''}</span>
+                {n.message ? <span className="mt-1 block text-sm text-text">“{n.message}”</span> : null}
+              </span>
+              <span className="text-xl leading-tight tabular-nums">{formatCents(n.amountCents)}</span>
+              <span className="flex items-center gap-2">
+                <Button variant="secondary" size="compact" onClick={() => setOpen({ kind: 'dismiss', notice: n })}>Dismiss</Button>
+                <Button size="compact" onClick={() => setOpen({ kind: 'record', notice: n })}>Record payment</Button>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
       {open?.kind === 'record' ? (
         <PaymentDialog clientId={open.notice.clientId} clientName={open.notice.clientName} mode={{ kind: 'reported', notice: open.notice }}
           onClose={() => setOpen(null)} onDone={done} />
       ) : null}
       {open?.kind === 'dismiss' ? <DismissNoticeDialog notice={open.notice} onClose={() => setOpen(null)} onDone={done} /> : null}
-    </section>
+    </Panel>
   );
 }
 
@@ -172,34 +174,36 @@ function ReportedPayments({ notices, onDone }: { notices: PaymentNotice[]; onDon
 function NeedsPrice({ sessions }: { sessions: SessionNeedingPrice[] }) {
   const [open, setOpen] = useState(true);
   return (
-    <section aria-labelledby="needs-price" className="rounded-card border border-gold/40 bg-gold/5 px-4 py-2">
-      <div className="flex items-center justify-between gap-2">
-        <h2 id="needs-price" className="flex items-center gap-2 font-semibold">
-          <SectionTitle icon={<CautionIcon />}>Sessions that need a price ({sessions.length})</SectionTitle>
-        </h2>
-        <IconButton size="sm" label={open ? 'Hide sessions that need a price' : 'Show sessions that need a price'} aria-expanded={open} aria-controls="needs-price-list"
-          onClick={() => setOpen((value) => !value)}>
-          <span className={`inline-flex transition-transform duration-150 motion-reduce:transition-none ${open ? 'rotate-90' : '-rotate-90'}`}><ChevronIcon open={false} /></span>
-        </IconButton>
-      </div>
-      <div id="needs-price-list" role="region" aria-labelledby="needs-price" aria-hidden={!open} inert={!open} data-open={open} className="animated-disclosure-content">
-        <div className="min-h-0 overflow-hidden">
-          <div className="pb-2">
-            <p className="text-sm text-muted">These have no default price for their length, so they aren’t charged yet. Open one and set its price.</p>
-            <ul className="mt-2 divide-y divide-line">
-              {sessions.map((session) => (
-                <li key={session.meetingId}>
-                  <Link to={`/coach/clients/${session.clientId}?session=${session.meetingId}`} className="flex min-h-11 flex-wrap items-center gap-x-3 py-1 text-sm">
-                    <span className="font-medium text-gold-fg"><span className="link">{session.clientName}</span></span>
-                    <span className="text-muted">{sessionMoment(session.startsAt, session.timezone)} · {sessionTypeLabel(`${session.format}_${session.durationMinutes}`)}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+    <Panel padding="disclosure">
+      <section aria-labelledby="needs-price" className="py-2">
+        <div className="flex items-center justify-between gap-2">
+          <h2 id="needs-price" className="flex items-center gap-2 font-semibold">
+            <SectionTitle icon={<CautionIcon />}>Sessions that need a price <span className="font-normal text-muted tabular-nums">{sessions.length}</span></SectionTitle>
+          </h2>
+          <IconButton size="sm" label={open ? 'Hide sessions that need a price' : 'Show sessions that need a price'} aria-expanded={open} aria-controls="needs-price-list"
+            onClick={() => setOpen((value) => !value)}>
+            <span className={`inline-flex transition-transform duration-150 motion-reduce:transition-none ${open ? 'rotate-90' : '-rotate-90'}`}><ChevronIcon open={false} /></span>
+          </IconButton>
+        </div>
+        <div id="needs-price-list" role="region" aria-labelledby="needs-price" aria-hidden={!open} inert={!open} data-open={open} className="animated-disclosure-content">
+          <div className="min-h-0 overflow-hidden">
+            <div className="pb-2">
+              <p className="text-sm text-muted">These have no default price for their length, so they aren’t charged yet. Open one and set its price.</p>
+              <ul className="mt-2 divide-y divide-line">
+                {sessions.map((session) => (
+                  <li key={session.meetingId}>
+                    <Link to={`/coach/clients/${session.clientId}?session=${session.meetingId}`} className="group flex min-h-11 flex-wrap items-center gap-x-3 py-1 text-sm">
+                      <span className="font-medium text-text group-hover:text-gold-fg">{session.clientName}</span>
+                      <span className="text-muted">{sessionMoment(session.startsAt, session.timezone)} · {sessionTypeLabel(`${session.format}_${session.durationMinutes}`)}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </Panel>
   );
 }
 

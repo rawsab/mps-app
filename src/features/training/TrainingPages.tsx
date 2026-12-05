@@ -250,7 +250,7 @@ export function ClientProgramPreview({ program: doc, service, clientName }: { pr
   const select = (weekId: string, dayId: string | null, sheet = place.sheet) => setPlace({ weekId, dayId, sheet });
   return (
     <div className="max-w-3xl">
-      <Alert tone="note" className="mb-5" title={`What ${clientName} will see`}>This preview includes changes you haven’t published. The client sees them once you publish. Logging is turned off here.</Alert>
+      <Alert tone="note" className="mb-5" title={`What ${clientName} will see`}>Unpublished changes show here. The client sees them once you publish. Logging is off in this preview.</Alert>
       <header className="mb-6">
         <h2 className="text-2xl font-semibold">{programName(doc.title)}</h2>
         {service === 'mesocycle' && doc.programTheme?.trim() ? <p className="text-base">{doc.programTheme}</p> : null}

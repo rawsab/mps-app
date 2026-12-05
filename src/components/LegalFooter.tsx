@@ -5,7 +5,7 @@ import { COPYRIGHT, USE_NOTICE, USE_NOTICE_PATH } from '@/lib/legal';
 /** The copyright line on every page, with a link to the full use notice. */
 export function LegalFooter({ className = '' }: { className?: string }) {
   return (
-    <footer className={`text-xs text-muted ${className}`}>
+    <footer className={`text-xs text-muted/70 ${className}`}>
       <p>
         {COPYRIGHT}{' '}
         <span aria-hidden>·</span>{' '}

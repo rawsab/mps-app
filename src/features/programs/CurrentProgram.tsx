@@ -59,7 +59,7 @@ export function ChooseCurrentDialog({ enrollment, candidates, currentId, onClose
         <Button busy={save.isPending} disabled={!choice || choice === currentId}
           onClick={() => save.mutate({ enrollmentId: enrollment.id, programId: choice }, { onSuccess: onClose })}>Make current</Button>
       </>}>
-      <fieldset className="grid gap-1 p-4 sm:p-5">
+      <fieldset className="grid gap-1 p-5 sm:p-6">
         <legend className="sr-only">Programs</legend>
         {candidates.map((program) => {
           const published = !!program.current_revision_id;

@@ -1,10 +1,10 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { Button } from '@/components/ui';
+import { Button, SectionTitle } from '@/components/ui';
 import {
   cellText, gridColumns, gridSheets, LOAD_MODE_OPTIONS, parseClipboard, planAddSheetRow, planAddGridStructure, planClear, planEdits, planSetDayFocus, planRenameGridSection,
   planPaste, toClipboard, type CellEdit, type GridColumnKey, type GridRow,
 } from '@/domain/programs/grid';
-import { PlusIcon } from '@/components/icons';
+import { PlusIcon, SpreadsheetIcon } from '@/components/icons';
 import { dayHeading, dayName, weekTitle } from '@/domain/programs/labels';
 import { EditableText } from '@/components/EditableText';
 import { planDuplicateWeek, planInsertGridRow } from '@/domain/programs/gridStructureActions';
@@ -111,7 +111,7 @@ export function GridView({ readOnly = false }: { readOnly?: boolean }) {
     onPointerDownCapture={rowDrag.resetClick} onPointerMove={rowDrag.move} onPointerUp={rowDrag.finish}
     onPointerCancel={rowDrag.stop} onLostPointerCapture={rowDrag.stop} onClickCapture={rowDrag.click}>
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <h2 className="text-lg font-semibold">Training spreadsheets</h2>
+      <h2 className="flex items-center gap-2 text-lg font-semibold"><SectionTitle icon={<SpreadsheetIcon />}>Training spreadsheets</SectionTitle></h2>
       <div className="flex flex-wrap items-center gap-3">
         <p className="text-xs text-muted">Drag Day, Section or Exercise to reorder them. Shift-drag or Shift-click to select cells.</p>
         <ToggleButton pressed={compact.on} onClick={() => compact.set(!compact.on)} className="px-3"

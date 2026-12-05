@@ -51,7 +51,7 @@ export function MoveGridItemDialog({ target, onClose }: { target: GridMoveTarget
       <Button variant="secondary" onClick={onClose}>Cancel</Button>
       <Button type="submit" form={id} disabled={!exists || !validDestination}>Move {target.kind === 'day' ? 'day' : grouped ? 'superset' : 'exercise'}</Button>
     </>}>
-    <form id={id} onSubmit={submit} className="grid gap-4 p-4 sm:p-5">
+    <form id={id} onSubmit={submit} className="grid gap-4 p-5 sm:p-6">
       <p className="break-words font-medium">{name}</p>
       <SelectField label="Destination week" value={weekId} onChange={(event) => {
         const nextWeek = editor.draft.weeks.find((week) => week.id === event.target.value);

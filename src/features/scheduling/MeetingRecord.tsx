@@ -43,7 +43,7 @@ export function AttendanceSection({ meeting, timeZone, onSaved }: { meeting: Mee
   }
 
   return (
-    <section aria-labelledby="meeting-attendance" className="grid gap-3 border-t border-line pt-4">
+    <section aria-labelledby="meeting-attendance" className="grid gap-4 rounded-card bg-surface-raised p-5">
       <h3 id="meeting-attendance" className="text-base font-semibold">Attendance</h3>
       <div className="flex flex-wrap items-end gap-3">
         <SelectField label="Status" className="w-full sm:w-56" disabled={busy || (!recorded && pending)}
@@ -193,7 +193,7 @@ export function ResourcesSection({ meeting }: { meeting: Meeting }) {
   }
 
   return (
-    <section aria-labelledby="meeting-resources" className="grid gap-3 border-t border-line pt-4">
+    <section aria-labelledby="meeting-resources" className="grid gap-4 rounded-card bg-surface-raised p-5">
       <div>
         <h3 id="meeting-resources" className="text-base font-semibold">Resources</h3>
         <p className="text-xs text-muted">Always shared with the client. Images, videos and PDFs up to 50 MB, or links for longer videos.</p>

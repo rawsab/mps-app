@@ -196,7 +196,7 @@ export const CALENDAR_CLIENT_TARGET = 'calendar-client';
 export const calendarOptionTarget = (name: string) => `calendar-option:${name}`;
 export const CALENDAR_ADD_TARGET = 'calendar-add';
 /** Where the pointer goes in the demo, so the picture can place an anchor at each. */
-export const CALENDAR_DEMO_POINTS = [9 * 60 + 5, 9 * 60 + 50, 10 * 60 + 25];
+export const CALENDAR_DEMO_POINTS = [9 * 60 + 2, 9 * 60 + 50, 10 * 60 + 27];
 
 /** "Tue, Dec 1, 9:00 to 10:30 AM": a demo meeting's instant, for the dialog's heading. */
 export const calendarDemoInstant = (day: string, minutes: number) => instant(day, clockTime(minutes));

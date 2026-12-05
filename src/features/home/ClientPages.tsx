@@ -1,5 +1,5 @@
 import { useViewer } from '@/app/auth';
-import { EmptyState, PageHeader, Panel } from '@/components/ui';
+import { Breadcrumb, EmptyState, PageHeader, Panel } from '@/components/ui';
 import { greeting } from '@/domain/clientHome';
 import { zonedDateTime } from '@/domain/scheduling/pattern';
 import { HomeBalanceCard } from '@/features/billing/ClientBillingScreens';
@@ -33,7 +33,7 @@ export function ClientHomePage() {
       />
       {v.client && (nutrition || mesocycle) ? <Panel><ClientTodos clientId={v.client.id} nutrition={nutrition} mesocycle={mesocycle} today={today} /></Panel> : null}
       {v.client ? <Panel><ThisWeek clientId={v.client.id} nutrition={nutrition} mesocycle={mesocycle} today={today} timeZone={v.timezone} /></Panel> : null}
-      <Panel><UpcomingMeeting timeZone={v.timezone} now={now} dateTile /></Panel>
+      <Panel tone="feature"><UpcomingMeeting timeZone={v.timezone} now={now} dateTile /></Panel>
       {v.client ? <HomeBalanceCard clientId={v.client.id} /> : null}
       {v.client && (nutrition || mesocycle) ? (
         <div className={`grid gap-5 ${nutrition ? 'sm:grid-cols-2' : ''} ${mesocycle && nutrition ? 'lg:grid-cols-3' : ''}`}>
@@ -60,6 +60,7 @@ export function ClientSectionPage({ title, body }: { title: string; body: string
 export function CoachPlaceholderPage({ title, body }: { title: string; body: string }) {
   return (
     <div>
+      <Breadcrumb current={title} />
       <PageHeader title={title} />
       <EmptyState title="Planned for a later milestone">{body}</EmptyState>
     </div>

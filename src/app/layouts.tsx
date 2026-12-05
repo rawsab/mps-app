@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { Link, NavLink, Outlet, useLocation, useMatches } from 'react-router';
 import {
+  BellIcon,
   ChevronIcon,
   ClientsIcon,
   HelpIcon,
@@ -253,8 +254,10 @@ function ServicesMenu({ items }: { items: ClientNavItem[] }) {
         Services
         <span aria-hidden className={`transition-transform duration-150 motion-reduce:transition-none ${open ? '-rotate-90' : 'rotate-90'}`}><ChevronIcon open={false} /></span>
       </button>
-      {open ? (
-        <ul id={id} className="absolute left-0 top-full z-30 mt-1 grid w-56 max-w-[calc(100vw-2rem)] rounded-card border border-line bg-surface p-1 shadow-lg">
+      {/* Always mounted so it can fade and slide both ways; `inert` + `invisible` keep it out of tab order and reading when closed. */}
+      {(
+        <ul id={id} inert={!open}
+          className={`absolute left-0 top-full z-30 mt-1 grid w-56 max-w-[calc(100vw-2rem)] origin-top rounded-card border border-line bg-surface p-1 shadow-lg transition-[opacity,translate,scale,visibility] duration-250 ease-in-out motion-reduce:transition-none ${open ? 'visible translate-y-0 scale-100 opacity-100' : 'invisible -translate-y-1 scale-95 opacity-0'}`}>
           {items.map((i) => (
             <li key={i.to}>
               <NavLink to={i.to}
@@ -264,7 +267,7 @@ function ServicesMenu({ items }: { items: ClientNavItem[] }) {
             </li>
           ))}
         </ul>
-      ) : null}
+      )}
     </div>
   );
 }
@@ -347,9 +350,29 @@ function UnreadBadge({ count, collapsed, label = 'unread' }: { count: number; co
   if (shown === 0) return null;
   return (
     <span aria-hidden={count === 0} style={{ transitionDuration: `${READ_FADE_MS}ms` }}
-      className={`rounded-full bg-gold text-center font-semibold tabular-nums leading-4 text-on-gold transition-[opacity,transform] ease-out motion-reduce:transition-none ${count ? 'scale-100 opacity-100' : 'scale-50 opacity-0'} ${collapsed ? 'absolute -right-2.5 -top-2 h-4 min-w-4 px-1 text-[0.625rem]' : 'ml-auto min-w-5 px-1.5 text-xs leading-5'}`}>
+      className={`rounded-full bg-surface-selected text-center font-medium tabular-nums leading-4 text-text transition-[opacity,transform] ease-out motion-reduce:transition-none ${count ? 'scale-100 opacity-100' : 'scale-50 opacity-0'} ${collapsed ? 'absolute -right-2.5 -top-2 h-4 min-w-4 px-1 text-[0.625rem]' : 'ml-auto min-w-5 px-1.5 text-xs leading-5'}`}>
       {unreadLabel(shown)}<span className="sr-only"> {label}</span>
     </span>
+  );
+}
+
+/**
+ * The bell at the top right of every coach page: unread Activity at a glance, opening Activity
+ * (owner request, decision 0088). It scrolls away with the page rather than sticking.
+ */
+function ActivityBell({ unread }: { unread: number }) {
+  const shown = useShownCount(unread);
+  return (
+    <Link to={REVIEWS_PATH} aria-label={unread ? `Activity, ${unread} unread` : 'Activity'} title="Activity"
+      className="btn-motion absolute right-4 top-3.5 z-10 inline-flex size-11 items-center justify-center rounded-full bg-surface text-text/85 hover:bg-surface-raised hover:text-text lg:right-8 lg:top-7.5">
+      <BellIcon />
+      {shown ? (
+        <span aria-hidden style={{ transitionDuration: `${READ_FADE_MS}ms` }}
+          className={`absolute -right-2 -top-2 h-5 min-w-5 rounded-full bg-gold px-1 text-center text-xs font-medium leading-5 tracking-tighter tabular-nums text-on-gold transition-[opacity,transform] ease-out motion-reduce:transition-none ${unread ? 'scale-100 opacity-100' : 'scale-50 opacity-0'}`}>
+          {unreadLabel(shown)}
+        </span>
+      ) : null}
+    </Link>
   );
 }
 
@@ -646,7 +669,8 @@ export function CoachLayout() {
             <SearchIcon />
           </IconButton>
         </TopBar>
-        <main id="main-content" tabIndex={-1} className={`mx-auto w-full ${contentWidth} flex-1 scroll-mt-20 px-4 py-8 lg:scroll-mt-4 lg:px-8 lg:pt-12`}>
+        <main id="main-content" tabIndex={-1} className={`relative mx-auto w-full ${contentWidth} flex-1 scroll-mt-20 px-4 py-8 lg:scroll-mt-4 lg:px-8 lg:pt-12`}>
+          <ActivityBell unread={unread} />
           <RouteContent />
         </main>
         <LegalFooter className={`mx-auto mt-8 w-full ${contentWidth} px-4 pb-8 lg:px-8`} />

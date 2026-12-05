@@ -3,21 +3,21 @@
  * on the clicked day, in the viewer's time zone, as the calendar draws them.
  */
 
-export const SNAP_MINUTES = 15;
+export const SNAP_MINUTES = 5;
 /** A click makes a 60-minute meeting; the coach changes it in the dialog if needed (owner choice). */
 export const DEFAULT_MINUTES = 60;
 const DAY_MINUTES = 24 * 60;
 
 const clamp = (minutes: number) => Math.min(DAY_MINUTES, Math.max(0, minutes));
 
-/** The 15-minute mark at or before a point. */
+/** The 5-minute mark at or before a point. */
 export function snapDown(minutes: number): number {
   return Math.min(DAY_MINUTES - SNAP_MINUTES, Math.floor(clamp(minutes) / SNAP_MINUTES) * SNAP_MINUTES);
 }
 
 /**
  * A drag from one point to another, either direction: from the mark at or before the earlier point
- * to the mark at or after the later one, at least 15 minutes, within the day.
+ * to the mark at or after the later one, at least 5 minutes, within the day.
  */
 export function dragRange(from: number, to: number): { start: number; minutes: number } {
   const start = snapDown(Math.min(from, to));

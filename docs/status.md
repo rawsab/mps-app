@@ -963,3 +963,28 @@ Decision 0055, "Owner follow-ups".
 - Invitations moved to the smaller New this month slot. Client activity fills the wider card with the last seven days of Activity feed items. `pnpm verify` passed (565 unit tests).
 - The Upcoming today overflow button opens a dialog with every remaining meeting today. Rows open the same meeting details as the widget.
 - The Client activity chart expands to fill the available height in its card.
+
+## Clients pilot, mockup alignment (2026-12-04)
+
+- Decision 0086. The To review card is off-white with plain text for the count and View all → as its only link. Page titles are smaller, `TextLink` is muted with an arrow, and sidebar counts are grey. Card titles are muted labels.
+- Filters moved into one toolbar row under the title, beside a compact New client. The subtitle summarises clients, active accounts and invitations to follow up. The roster is **All clients** and shows avatars. Help updated.
+- `pnpm verify` passed (566 unit tests). Owner visual review is pending.
+- Owner follow-up. The toolbar moved above All clients with a full-width search, and New client returned to the header. The To review card is a dark-to-gold gradient with grain (white to pale gold in light mode). Card content uses the text colour under muted titles. Every segmented control uses the pill style, and the Activity, Programs and Billing single-choice chips became segmented controls. `pnpm verify` passed (566 unit tests).
+- Decision 0087. The Services card lists each service with a colour dot, count and paused note, over one stacked bar of enrollments by service. Rows filter All clients by that service.
+- The Invitations card fills the space under its rows with a small static illustration: a grey envelope on a dotted trail with one loop. The divider above Service requests is gone; the widgets above already set it apart.
+- Meetings page. To-dos and Record attendance sit on separate full-width rows with no divider. To-do cards are filled like the Clients page's Service requests cards, with no border. Record attendance shows the three most recent meetings and a **+N more** button that opens every meeting in a scrollable dialog, where they can be marked the same way. The dialog's footer shows the last recording and its Undo, since the floating notice sits behind it. Help updated.
+- Meetings page order: At a glance, To-dos, Conflicts, then Record attendance, each on its own row with no dividers. Conflict cards are filled with no border, and show the day with a warning icon and the time the meetings overlap (`overlapStartsAt`/`overlapEndsAt` from `meetingConflicts`), then each meeting's start time, client and service. Help updated.
+- Meetings page headings. **Overview** (with today's date, like the Clients page) sits above Next meeting and Upcoming. **Needs attention** groups To-dos, Conflicts and Record attendance as subheadings, and folds away with them. Help updated.
+- Needs attention boxes each list (To-dos, Conflicts, Record attendance) in a `Panel`, 12px apart like the Overview cards. Cards inside them use `surface-raised`, hovering to `surface-selected`, and the to-do strip fades into `surface`. The Help conflicts example matches the page.
+- A **Calendar** section follows Needs attention: Record attendance (boxed, folding away when empty) above the calendar. Needs attention now holds To-dos and Conflicts (a sideways strip like To-dos). The search destination's `#meeting-calendar` anchor now points at the visible Calendar heading. Help updated.
+- Section headings get gold icons via `SectionTitle`: Overview (new `OverviewIcon`, four tiles) on Clients and Meetings, All clients (`ClientsIcon`), Needs attention (`TodoIcon`) and Calendar (`CalendarIcon`).
+- Meetings calendar: hover, click, drag and New meeting snap to 5 minutes instead of 15 (`SNAP_MINUTES`, decision 0066 amended). More space above and below the calendar toolbar. Help updated.
+- Billing. **Payments clients reported** and **Sessions that need a price** are plain `Panel`s with no gold border or tint. The count is plain muted text and client names use the text colour. Each reported payment shows the name, the date sent and what it pays for, the client's message, the amount on its own and compact buttons. The Received tile's detail reads "Payments recorded". `pnpm verify` passed (568 unit tests).
+- The "Coach workspace / Page" pill is now a shared `Breadcrumb` component, nudged 6px left. It sits above the title on every coach sidebar page: Clients, Meetings, Billing, Templates and Activity. Deeper pages keep their back links.
+- Decision 0088. A bell at the top right of every coach page opens Activity and shows the unread count in a gold pill. It scrolls with the page. Help updated. `pnpm verify` passed (568 unit tests).
+- Decision 0089. Breadcrumbs are plain text in line with the title. Pages under a client show the full trail (Coach workspace / Clients / name / page or program) with links back up, replacing their back links. `pnpm verify` passed (568 unit tests).
+- Decision 0090. Dialogs match the panels: no outline, a deeper shadow, an 18px title, and the rules under the title and over the buttons show only while content scrolls under them. Outlined boxes inside dialogs became tinted fills with no border.
+
+## Program editors in panels (2026-12-04)
+
+- Decision 0091. Training editor toolbar, Spreadsheet details, List View, Session and Nutrition program page use `Panel`. New client form is a `Panel` and the Overview no longer hides while it is open. Code checks only (typecheck, 568 unit tests); manual checks are in the decision.

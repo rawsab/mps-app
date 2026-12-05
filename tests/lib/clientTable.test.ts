@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ClientRow } from '@/features/clients/api';
 import {
-  clampColumnWidth, clientOverview, DEFAULT_COLUMN_WIDTHS, DEFAULT_TABLE_STATE, filterAndSortClients, lastEditedAt, MIN_COLUMN_WIDTHS, paramsFromState, parseColumnWidths, signInLabel, stateFromParams,
+  clampColumnWidth, clientOverview, clientSummary, DEFAULT_COLUMN_WIDTHS, DEFAULT_TABLE_STATE, filterAndSortClients, lastEditedAt, MIN_COLUMN_WIDTHS, paramsFromState, parseColumnWidths, signInLabel, stateFromParams,
 } from '@/features/clients/clientTable';
 
 const row = (name: string, status: ClientRow['status'], services: [ClientRow['service_enrollments'][number]['service'], 'active' | 'paused' | 'ended'][], created: string): ClientRow => ({
@@ -102,9 +102,20 @@ describe('client overview', () => {
     const o = clientOverview([...rows, extra]);
     expect(o.total).toBe(5);
     expect(o.services).toEqual({ personal_training: 1, mesocycle: 1, nutrition: 2 });
+    expect(o.pausedServices).toEqual({ personal_training: 0, mesocycle: 0, nutrition: 1 });
     expect(o.statuses).toEqual({ active: 1, invited: 1, pending: 2, disabled: 1 });
     expect(names(o.notInvited)).toEqual(['Aaron Bell', 'Blake Rivers']);
     expect(names(o.inviteUnaccepted)).toEqual(['Drew Park']);
+  });
+
+  it('counts a service as paused only when none of its enrollments is active', () => {
+    const both = row('Ellis Grant', 'active', [['nutrition', 'paused'], ['nutrition', 'active']], '2026-05-01');
+    expect(clientOverview([both]).pausedServices.nutrition).toBe(0);
+  });
+
+  it('summarizes clients, active accounts and invitations to follow up for the subtitle', () => {
+    expect(clientSummary(clientOverview(rows))).toEqual(['4 clients', '1 active', '2 invitations to follow up']);
+    expect(clientSummary(clientOverview([row('Solo', 'disabled', [], '2026-05-01')]))).toEqual(['1 client']);
   });
 });
 

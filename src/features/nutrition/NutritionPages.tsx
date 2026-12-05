@@ -83,6 +83,6 @@ function ProgramProgress({ id }: { id: string }) {
   return <Panel><section className="grid min-w-0 gap-3"><h2 className="flex items-center gap-3 text-lg font-semibold"><NutritionCircle /><span className="min-w-0 break-words">{data.revision.program_style}</span></h2>
     <NutritionAtAGlance weeks={nutritionWeeks(data.revision, data.weights, data.entries, data.today)} />
     <NutritionTrendChart weeks={nutritionWeeks(data.revision, data.weights, data.entries, data.today)} today={data.today} weightUnit={data.revision.weight_unit} />
-    <div><TextLink to={`/nutrition/${id}`} arrow>View spreadsheet</TextLink></div>
+    <div><TextLink to={`/nutrition/${id}`}>View spreadsheet</TextLink></div>
   </section></Panel>;
 }

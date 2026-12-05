@@ -1,11 +1,12 @@
-import { Link, useParams } from 'react-router';
-import { Alert, Button, EmptyState, PageHeader, TextLink } from '@/components/ui';
+import { useParams } from 'react-router';
+import { Alert, Breadcrumb, Button, EmptyState, PageHeader, TextLink } from '@/components/ui';
 import { LoadingRegion, SkeletonHeader } from '@/components/Skeleton';
 import { MeetingListSkeleton } from './MeetingSkeletons';
 import { friendlyError, useClient } from '@/features/clients/api';
 import { schedulingError, useMeetingContext, usePastMeetings } from './api';
 import { MeetingRow } from './MeetingsCard';
 import { zoneLabel } from './time';
+import { clientCrumbs } from '@/features/clients/crumbs';
 
 /**
  * Every started meeting for one client, newest first, a page at a time (decision 0047). Modelled on
@@ -16,12 +17,7 @@ export function MeetingHistoryPage() {
   const client = useClient(clientId);
   const context = useMeetingContext(clientId!);
   const past = usePastMeetings(clientId!);
-  const back = (
-    <Link to={`/coach/clients/${clientId}`} className="-my-3 mb-1 inline-flex min-h-11 items-center gap-1.5 text-sm text-muted hover:text-text">
-      <span aria-hidden className="arrow-back">←</span>
-      <span>{client.data?.full_name ?? 'Client'}</span>
-    </Link>
-  );
+  const back = <Breadcrumb trail={clientCrumbs(clientId!, client.data?.full_name)} current="Past meetings" />;
 
   if (client.isPending || context.isPending) return <div>{back}<LoadingRegion label="Loading meetings"><SkeletonHeader titleWidth="w-52" subtitle /><MeetingListSkeleton count={6} /></LoadingRegion></div>;
   if (client.error) return <div>{back}<Alert title="Could not load client">{friendlyError(client.error)}</Alert></div>;

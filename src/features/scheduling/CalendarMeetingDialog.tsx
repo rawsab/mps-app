@@ -113,12 +113,12 @@ function ClientForm({ clientId, mode, start, frame, onStartChange, onClose, onSa
   const viewer = useViewer().data;
   const context = useMeetingContext(clientId);
   const programs = useClientPrograms(clientId);
-  if (context.error) return <div className="p-4 sm:p-5"><Alert title="Could not load this client's meetings">{schedulingError(context.error)}</Alert></div>;
+  if (context.error) return <div className="p-5 sm:p-6"><Alert title="Could not load this client's meetings">{schedulingError(context.error)}</Alert></div>;
   if (!context.data || programs.isPending) {
-    return <LoadingRegion label="Loading the client's services" className="grid gap-3 p-4 sm:p-5"><SkeletonText width="w-48" /><SkeletonText width="w-72" /></LoadingRegion>;
+    return <LoadingRegion label="Loading the client's services" className="grid gap-3 p-5 sm:p-6"><SkeletonText width="w-48" /><SkeletonText width="w-72" /></LoadingRegion>;
   }
   const c = context.data;
-  if (!c.coachId) return <div className="p-4 sm:p-5"><Alert title="No primary coach">Give this client a primary coach on their page before adding meetings.</Alert></div>;
+  if (!c.coachId) return <div className="p-5 sm:p-6"><Alert title="No primary coach">Give this client a primary coach on their page before adding meetings.</Alert></div>;
   // Meetings belong to the client's primary coach, which may not be the person clicking.
   const notice = c.coachId !== viewer?.userId && c.coachName
     ? <p className="px-4 pt-5 text-sm text-muted sm:px-5">This meeting will be with {c.coachName}. Times below are in {zoneLabel(c.timezone)}, their time zone.</p>

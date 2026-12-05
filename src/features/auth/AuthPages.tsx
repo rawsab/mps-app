@@ -32,23 +32,23 @@ function AuthFrame({ title, lead, children }: { title: string; lead?: string; ch
     photoEntered = true;
   }, []);
   return (
-    <div className="grid min-h-dvh grid-rows-[auto_1fr] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:grid-rows-none">
+    <div className="grid min-h-dvh grid-rows-[auto_1fr] lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1fr)] lg:grid-rows-none">
       <div className="relative h-44 overflow-hidden bg-surface sm:h-56 lg:sticky lg:top-0 lg:h-dvh">
         <img
           src={PHOTO.src}
           alt="A hand gripping a dumbbell in a gym"
-          className={`${animatePhoto ? 'photo-enter ' : ''}size-full object-cover object-[50%_45%]`}
+          className={`${animatePhoto ? 'photo-enter ' : ''}size-full object-cover object-[100%_45%] grayscale`}
           width={1100}
           height={1333}
           fetchPriority="high"
         />
         {/* Brand tint: a gold wash warms the grey frame, then a near-black fade grounds it. */}
-        <div aria-hidden className="absolute inset-0 bg-gold opacity-55 mix-blend-multiply" />
-        <div aria-hidden className="absolute inset-0 bg-gold opacity-15 mix-blend-screen" />
+        <div aria-hidden className="absolute inset-0 bg-gold opacity-30 mix-blend-multiply" />
+        <div aria-hidden className="absolute inset-0 bg-gold opacity-8 mix-blend-screen" />
         <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-transparent" />
       </div>
 
-      <main className="relative flex flex-col px-4 py-6 sm:px-10 lg:px-16 lg:py-10">
+      <main className="auth-backdrop relative flex flex-col px-4 py-6 sm:px-10 lg:px-16 lg:py-10">
         <div className="flex items-center justify-between">
           <img src="/logo/mps-full-logo.png" alt="Modern Physique Systems" className="brand-logo h-9 w-auto" />
           <ThemeToggle />
