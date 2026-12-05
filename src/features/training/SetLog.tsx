@@ -137,7 +137,7 @@ function SetRow({ row, exerciseName, readOnly, canRemove, onChange, onCommit, on
 }) {
   const id = useId();
   const label = `${exerciseName}, set ${row.setNumber}`;
-  const field = 'min-h-11 w-full min-w-0 rounded-card border border-line bg-ink px-2 text-base text-text focus:border-gold focus:outline-none sm:text-sm disabled:opacity-60';
+  const field = 'min-h-11 w-full min-w-0 rounded-card border border-line/60 bg-ink px-2 text-base text-text focus:border-gold focus:outline-none sm:text-sm disabled:opacity-60';
   // Commit with the latest typed values; blur fires before React re-renders the parent.
   const commit = (patch: Partial<Row> = {}) => onCommit({ ...row, ...patch });
   return (
@@ -227,7 +227,7 @@ export function SessionDate({ programId, session, readOnly }: { programId: strin
       <label className="grid w-fit gap-1 text-sm">
         <span className="font-medium">Workout date</span>
         <input type="date" value={session.performedOn ?? ''} disabled={readOnly} onChange={(e) => save({ performedOn: e.target.value || null })}
-          className="min-h-11 rounded-card border border-line bg-ink px-2 text-base text-text sm:text-sm" />
+          className="min-h-11 rounded-card border border-line/60 bg-ink px-2 text-base text-text sm:text-sm" />
       </label>
       {error ? <p role="alert" className="text-xs text-danger">{error}</p> : null}
     </section>
@@ -245,7 +245,7 @@ export function SessionWrapUp({ programId, session, readOnly }: { programId: str
       <label className="grid gap-1 text-sm">
         <span className="font-medium">Notes</span>
         <textarea rows={2} value={notes} disabled={readOnly} onChange={(e) => setNotes(e.target.value)} onBlur={() => { if (notes !== session.notes) save({ notes }); }}
-          placeholder="How did it go?" className="min-h-16 rounded-card border border-line bg-ink px-2 py-2 text-base text-text sm:text-sm" />
+          placeholder="How did it go?" className="min-h-16 rounded-card border border-line/60 bg-ink px-2 py-2 text-base text-text sm:text-sm" />
       </label>
       <div className="flex flex-wrap items-center justify-between gap-3">
         {completed && session.completedAt ? <p className="text-xs text-muted">Completed {new Date(session.completedAt).toLocaleString()}</p> : <span />}

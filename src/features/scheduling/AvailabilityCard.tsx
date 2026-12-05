@@ -98,7 +98,7 @@ function AvailabilityForm({ availability }: { availability: Availability }) {
                       <input type="time" step={300} aria-label={`${day} ${label}`} value={range[field]}
                         aria-invalid={problem ? true : undefined} aria-describedby={problem ? errorId : undefined}
                         onChange={(event) => update({ [field]: event.target.value })}
-                        className={`min-h-11 min-w-0 flex-1 px-3 sm:w-32 sm:flex-none ${problem ? 'border-danger' : 'border-line'} ${controlClass}`} />
+                        className={`min-h-11 min-w-0 flex-1 px-3 sm:w-32 sm:flex-none ${problem ? 'border-danger' : 'border-line/60'} ${controlClass}`} />
                     );
                     return (
                       <div key={index}>

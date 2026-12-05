@@ -98,7 +98,7 @@ export function ProgramView({ readOnly = false }: { readOnly?: boolean }) {
       }} className="min-w-0 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:self-start lg:overflow-y-auto lg:rounded-card lg:bg-surface lg:p-3">
         <div className="lg:hidden">
           <label htmlFor="program-destination" className="sr-only">Program navigation</label>
-          <select id="program-destination" className="min-h-11 w-full rounded-card border border-line bg-surface px-3 text-base" value={selected} onChange={(event) => navigate(event.target.value)}>
+          <select id="program-destination" className="min-h-11 w-full cursor-pointer rounded-full bg-surface pl-4 text-sm text-text transition-colors hover:bg-surface-raised" value={selected} onChange={(event) => navigate(event.target.value)}>
             {programDestinations(draft).map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
           </select>
           <div className="mt-2 flex flex-wrap gap-2">
@@ -432,7 +432,7 @@ function AddExercise({ sectionId, dayId }: { sectionId?: string; dayId?: string 
         onChange={(e) => setName(e.target.value)}
         placeholder="Add an exercise"
         maxLength={200}
-        className="min-h-11 min-w-0 flex-1 rounded-card border border-line bg-ink px-3 text-base text-text placeholder:text-muted/60 focus:border-gold focus:outline-none sm:text-sm"
+        className="min-h-11 min-w-0 flex-1 rounded-card border border-line/60 bg-ink px-3 text-base text-text placeholder:text-muted/60 focus:border-gold focus:outline-none sm:text-sm"
       />
       <Button type="submit" variant="secondary" disabled={name.trim() === ''}>
         Add exercise

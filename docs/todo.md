@@ -15,7 +15,7 @@
 - [x] (built 2026-12-04, decision 0091) Program editors in panels: training editor, Session, List View, Nutrition program.
 - [x] New client form in a panel; Overview stays visible while it is open.
 - [ ] Owner visual review of the Clients pilot before using the card and roster treatments elsewhere.
-- [ ] Roll out the Clients pilot design to the remaining coach and client pages. Reuse the header, card, filter, and table treatments where they fit each page (decision 0085, NFR-06).
+- [x] (built 2026-12-04 and 2026-12-05, decisions 0091 and 0092) Roll out the Clients pilot design to the remaining coach and client pages. Reuse the header, card, filter, and table treatments where they fit each page (decision 0085, NFR-06).
 
 ## Owner requests, 2026-12-03 (Matt's list: app requests, bugs)
 

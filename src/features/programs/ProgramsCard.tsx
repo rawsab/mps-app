@@ -137,12 +137,13 @@ export function ProgramList({ clientId, clientName, enrollments, all, programs }
               className="row-link group flex min-h-14 min-w-0 flex-1 flex-wrap items-center justify-between gap-2 rounded-card py-3 pl-3 pr-2 hover:bg-surface-raised"
             >
               <span aria-hidden className={`grid size-9 shrink-0 place-items-center rounded-full [&>svg]:size-4 ${programServiceIconStyle(p.service)} ${p.archived_at ? 'opacity-50' : ''}`}>{programServiceIcon(p.service)}</span>
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 basis-0">
                 <p className="truncate font-medium">{programTitle(p)}</p>
                 {p.service === 'mesocycle' && programTheme(p) ? <p className="mt-0.5 break-words text-sm text-muted">{programTheme(p)}</p> : null}
                 <p className="text-xs text-muted">{SERVICE_LABELS[p.service]} · created {formatDate(p.created_at)}{p.archived_at ? ` · archived ${formatDate(p.archived_at)}` : ''}</p>
               </div>
-              <span className="flex items-center gap-2">
+              {/* On a phone the badges drop under the text, in line with it, so the title keeps the full width. */}
+              <span className="flex basis-full flex-wrap items-center gap-2 pl-11 sm:basis-auto sm:flex-nowrap sm:pl-0">
                 {currentIds.has(p.id) ? <Badge tone="gold">Current</Badge> : null}
                 {programBadges(p)}
                 <span aria-hidden className="text-muted group-hover:text-text">

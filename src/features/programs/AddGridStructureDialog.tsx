@@ -5,7 +5,7 @@ import { dayHeading, weekName, weekTitle } from '@/domain/programs/labels';
 import { planAddGridStructure, type GridRow, type GridStructureRequest } from '@/domain/programs/grid';
 import { useEditor } from './useDraftEditor';
 
-const inputClass = 'min-h-11 w-full rounded-card border border-line bg-ink px-3 text-base text-text focus:border-gold focus:outline-none sm:text-sm';
+const inputClass = 'min-h-11 w-full rounded-card border border-line/60 bg-ink px-3 text-base text-text focus:border-gold focus:outline-none sm:text-sm';
 
 /** Build workout structure without leaving Grid; the first exercise makes the new item visible. */
 export function AddGridStructureDialog({ currentRow, initialWeekId, initialKind = 'day', onAdded, onClose }: {

@@ -1,22 +1,27 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { SelectField } from '@/components/ui';
 import { shiftDate } from '@/domain/nutrition';
 import type { NutritionWeek } from '@/domain/nutritionProgram';
 import { NUTRITION_TREND_METRICS, nutritionTrendPoints, nutritionTrendScale, type NutritionTrendMetric } from '@/domain/nutritionTrends';
 import { ChartTooltip } from '@/components/Tooltip';
+import { NutritionIcon } from '@/components/icons';
+import { SectionTitle } from '@/components/ui';
 
 const dayLabel = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 const valueLabel = (value: number, weight: boolean) => value.toLocaleString(undefined, { maximumFractionDigits: weight ? 2 : 0 });
 
-export function NutritionTrendChart({ weeks, today, weightUnit }: { weeks: NutritionWeek[]; today: string; weightUnit: 'lb' | 'kg' }) {
+const PILL = 'min-h-[2.125rem] cursor-pointer rounded-full bg-surface pl-3 text-sm text-text transition-colors hover:bg-surface-raised pointer-coarse:min-h-11';
+
+/** `title` names the chart; the program page puts its own Trends heading above the summary and chart, so it passes another. */
+export function NutritionTrendChart({ weeks, today, weightUnit, title = 'Trends' }: { weeks: NutritionWeek[]; today: string; weightUnit: 'lb' | 'kg'; title?: string }) {
   const [metric, setMetric] = useState<NutritionTrendMetric>('weight');
   const [days, setDays] = useState<7 | 30>(7);
   return <section className="grid min-w-0 gap-4" aria-label="Nutrition trends">
-    <div className="flex flex-wrap items-end justify-between gap-4">
-      <h3 className="text-base font-semibold">Trends</h3>
-      <div className="grid w-full grid-cols-2 gap-3 sm:w-auto sm:min-w-80">
-        <SelectField label="Data" value={metric} onChange={(e) => setMetric(e.target.value as NutritionTrendMetric)}>{Object.entries(NUTRITION_TREND_METRICS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</SelectField>
-        <SelectField label="Range" value={days} onChange={(e) => setDays(Number(e.target.value) as 7 | 30)}><option value={7}>Last 7 Days</option><option value={30}>Last 30 Days</option></SelectField>
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+      <h3 className="flex items-center gap-2 text-base font-semibold"><SectionTitle icon={<NutritionIcon />}>{title}</SectionTitle></h3>
+      {/* Pills like the Clients filters; the labels are spoken, not shown. */}
+      <div className="flex gap-2">
+        <select aria-label="Data" className={PILL} value={metric} onChange={(e) => setMetric(e.target.value as NutritionTrendMetric)}>{Object.entries(NUTRITION_TREND_METRICS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
+        <select aria-label="Range" className={PILL} value={days} onChange={(e) => setDays(Number(e.target.value) as 7 | 30)}><option value={7}>Last 7 Days</option><option value={30}>Last 30 Days</option></select>
       </div>
     </div>
     <TrendPlot key={`${metric}:${days}:${weightUnit}`} weeks={weeks} today={today} weightUnit={weightUnit} metric={metric} days={days} />
@@ -49,7 +54,10 @@ function TrendPlot({ weeks, today, weightUnit, metric, days }: { weeks: Nutritio
   const area = enough ? `${line} L${plotted.at(-1)!.x},${baseline} L${plotted[0]!.x},${baseline} Z` : '';
   const active = hover ? plotted.find((p) => p.date === hover.date) : undefined;
   const unit = metric === 'weight' ? weightUnit === 'lb' ? 'lbs' : 'kg' : 'kcal';
-  const ticks = width < 480 ? [0, Math.round((days - 1) / 2), days - 1] : [0, ...[1, 2, 3].map((i) => Math.round((days - 1) * i / 4)), days - 1];
+  // Seven days have room for every date; 30 days get five evenly spaced ones, and a narrow chart three.
+  const ticks = width < 480 ? [0, Math.round((days - 1) / 2), days - 1]
+    : days <= 7 ? Array.from({ length: days }, (_, i) => i)
+    : [0, ...[1, 2, 3].map((i) => Math.round((days - 1) * i / 4)), days - 1];
   return <div ref={ref} className="relative min-w-0" onPointerLeave={() => setHover(null)}>
     <svg width="100%" height={height} viewBox={`0 0 ${width} ${height}`} role="group" aria-label={`${NUTRITION_TREND_METRICS[metric]}, last ${days} days, ${unit}`}>
       <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--color-gold)" stopOpacity="0.3" /><stop offset="100%" stopColor="var(--color-gold)" stopOpacity="0" /></linearGradient></defs>

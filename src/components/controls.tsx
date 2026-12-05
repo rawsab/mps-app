@@ -80,20 +80,20 @@ export function SegmentedControl<T extends string>({ label, options, value, onCh
   );
 }
 
-/** A rounded filter or picker pill; gold-tinted while pressed. Put a row of them in a `role="group"`. */
+/** A rounded filter or picker pill, a tint of the text colour that deepens while pressed (like the Clients filters). Put a row of them in a `role="group"`. */
 export function Chip({ pressed, size = 'sm', className = '', type = 'button', ...rest }: ComponentPropsWithRef<'button'> & { pressed: boolean; size?: 'sm' | 'md' }) {
   return (
     <button type={type} aria-pressed={pressed}
-      className={`${size === 'md' ? 'min-h-11 px-4' : 'min-h-9 px-3'} rounded-full border text-sm transition-colors ${pressed ? 'border-gold/50 bg-gold/10 font-medium text-gold-fg' : 'border-line text-muted hover:bg-surface-raised hover:text-text'} ${className}`}
+      className={`${size === 'md' ? 'min-h-11 px-4' : 'min-h-9 px-3'} rounded-full text-sm transition-colors ${pressed ? 'bg-text/15 font-medium text-text' : 'bg-text/[0.06] text-muted hover:bg-text/10 hover:text-text'} ${className}`}
       {...rest} />
   );
 }
 
-/** An on/off choice that fills gold when on (weekdays, services). Set horizontal padding with `className`. */
+/** An on/off choice as a pill that deepens when on (weekdays, services). Set horizontal padding with `className`. */
 export function ToggleButton({ pressed, className = '', type = 'button', ...rest }: ComponentPropsWithRef<'button'> & { pressed: boolean }) {
   return (
     <button type={type} aria-pressed={pressed}
-      className={`min-h-11 rounded-card border text-sm transition-colors ${pressed ? 'border-gold bg-gold font-semibold text-on-gold' : 'border-line text-muted hover:bg-surface-raised hover:text-text'} ${className}`}
+      className={`min-h-11 rounded-full text-sm transition-colors ${pressed ? 'bg-text/15 font-medium text-text' : 'bg-text/[0.06] text-muted hover:bg-text/10 hover:text-text'} ${className}`}
       {...rest} />
   );
 }

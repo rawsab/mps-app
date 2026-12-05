@@ -252,7 +252,7 @@ function PastWorkoutSets({ session, program, onEdit }: { session: ReviewedSessio
     .flatMap((s) => s.exercises.map((e) => [e.id, e.name] as const)));
   const changed = session.sets.filter((set) => set.edited || set.removed).length;
   const cell = 'border-b border-line px-2 py-1';
-  const input = `${controlClass} h-9 border-line px-2 text-sm`;
+  const input = `${controlClass} h-9 border-line/60 px-2 text-sm`;
   return <details open={changed > 0 || session.sets.some((set) => set.error) || undefined}>
     <DisclosureSummary className="cursor-pointer list-none text-sm text-gold-fg">Check weights and reps{changed ? ` · ${changed} changed` : ''}</DisclosureSummary>
     <div className="mt-2 w-fit max-w-full overflow-x-auto rounded-card border border-line">

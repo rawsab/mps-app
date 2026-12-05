@@ -293,7 +293,7 @@ function ServicesMenu({ items }: { items: ClientNavItem[] }) {
       {/* Always mounted so it can fade and slide both ways; `inert` + `invisible` keep it out of tab order and reading when closed. */}
       {(
         <ul id={id} inert={!open}
-          className={`absolute left-0 top-full z-30 mt-px grid w-56 max-w-[calc(100vw-2rem)] origin-top rounded-card border border-line bg-surface p-1 shadow-lg transition-[opacity,translate,scale,visibility] duration-250 ease-in-out motion-reduce:transition-none ${open ? 'visible translate-y-0 scale-100 opacity-100' : 'invisible -translate-y-1 scale-95 opacity-0'}`}>
+          className={`absolute left-0 top-full z-30 mt-px grid w-56 max-w-[calc(100vw-2rem)] origin-top rounded-card border border-line/60 bg-surface p-1 shadow-lg transition-[opacity,translate,scale,visibility] duration-250 ease-in-out motion-reduce:transition-none ${open ? 'visible translate-y-0 scale-100 opacity-100' : 'invisible -translate-y-1 scale-95 opacity-0'}`}>
           {items.map((i) => (
             <li key={i.to}>
               <NavLink to={i.to}

@@ -17,7 +17,7 @@ const BUTTON_STYLES: Record<ButtonVariant, string> = {
   'ghost-gold': 'text-gold-fg hover:bg-gold/10',
   danger: 'bg-danger/10 text-danger hover:bg-danger/20',
 };
-const buttonBase = 'btn-motion inline-flex items-center justify-center gap-2 rounded-full text-sm font-medium';
+const buttonBase = 'btn-motion inline-flex items-center justify-center gap-1.5 rounded-full text-sm font-medium';
 const defaultButtonSize = 'min-h-11 px-4';
 
 /**
@@ -136,7 +136,7 @@ export function TextField({ label, error, hint, className = '', required, ...res
         aria-required={required || undefined}
         aria-invalid={error ? true : undefined}
         aria-describedby={fieldDescription(id, error, hint)}
-        className={`min-h-11 border-line px-3 ${controlClass}`}
+        className={`min-h-11 border-line/60 px-3 ${controlClass}`}
         {...rest}
       />
     </FieldShell>
@@ -153,7 +153,7 @@ export function TextAreaField({ label, error, hint, className = '', ...rest }: T
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={fieldDescription(id, error, hint)}
-        className={`min-h-24 resize-y border-line px-3 py-2.5 ${controlClass}`}
+        className={`min-h-24 resize-y border-line/60 px-3 py-2.5 ${controlClass}`}
         {...rest}
       />
     </FieldShell>
@@ -172,7 +172,7 @@ export function SelectField({ label, error, hint, children, className = '', requ
         aria-required={required || undefined}
         aria-invalid={error ? true : undefined}
         aria-describedby={fieldDescription(id, error, hint)}
-        className="min-h-11 w-full rounded-card border border-line bg-ink pl-3 text-base text-text transition-[border-color] duration-150 focus:border-gold focus:outline-none"
+        className="min-h-11 w-full rounded-card border border-line/60 bg-ink pl-3 text-base text-text transition-[border-color] duration-150 focus:border-gold focus:outline-none"
         {...rest}
       >
         {children}

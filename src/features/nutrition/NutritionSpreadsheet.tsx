@@ -1,8 +1,8 @@
 import { useId, useRef, type ReactNode } from 'react';
 import { Dialog } from '@/components/Dialog';
 import { SpreadsheetViewport } from '@/components/SpreadsheetViewport';
-import { CopyIcon, TrashIcon, StimulusIcon, ProgressIcon } from '@/components/icons';
-import { Alert, Button } from '@/components/ui';
+import { CopyIcon, TrashIcon, StimulusIcon, ProgressIcon, SpreadsheetIcon } from '@/components/icons';
+import { Alert, Button, SectionHeading } from '@/components/ui';
 import { nutritionTotals, nutritionWeeks, type NutritionProgramDraft, type NutritionProgramSnapshot, type NutritionWeek } from '@/domain/nutritionProgram';
 import { NUTRITION_GRID_COLUMNS, nutritionGridLabels, nutritionGridCoachEdited, nutritionGridEditable, nutritionGridMissing, nutritionGridText } from '@/domain/nutritionGrid';
 import { PopupMenu } from '@/components/PopupMenu';
@@ -13,17 +13,18 @@ export function nutritionNumber(value: number | null, digits = 1): string {
   return value === null ? '—' : value.toLocaleString(undefined, { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
 
-export function NutritionAtAGlance({ weeks, weightUnit = weeks[0]?.unit ?? 'lb' }: { weeks: NutritionWeek[]; weightUnit?: 'lb' | 'kg' }) {
+/** `boxed` puts each figure in its own widget box, for use on the page itself; unboxed is for inside a panel. */
+export function NutritionAtAGlance({ weeks, weightUnit = weeks[0]?.unit ?? 'lb', boxed = false }: { weeks: NutritionWeek[]; weightUnit?: 'lb' | 'kg'; boxed?: boolean }) {
   const totals = nutritionTotals(weeks);
   const unit = weightUnit;
-  return <section aria-label="Nutritional mesocycle at a glance" className="grid gap-4 border-b border-line py-5 sm:grid-cols-3">
-    <SummaryValue label={`Predicted Mesocycle Weight Change (${unit})`} value={totals.predictedChange} detail={`${totals.predictedWeeks} ${totals.predictedWeeks === 1 ? 'week' : 'weeks'} with calorie data · estimate`} />
-    <SummaryValue label={`Actual Mesocycle Weight Change (${unit})`} value={totals.actualChange} detail={`${totals.measuredWeeks} ${totals.measuredWeeks === 1 ? 'week' : 'weeks'} with sufficient weigh-ins`} />
-    <SummaryValue label={`Average Weight Change Per Week (${unit})`} value={totals.averageChange} detail="Uses weeks with sufficient weight data" />
+  return <section aria-label="Nutritional mesocycle at a glance" className={boxed ? 'grid gap-3 sm:grid-cols-3 sm:gap-5' : 'grid gap-4 border-b border-line py-5 sm:grid-cols-3'}>
+    <SummaryValue boxed={boxed} label={`Predicted Mesocycle Weight Change (${unit})`} value={totals.predictedChange} detail={`${totals.predictedWeeks} ${totals.predictedWeeks === 1 ? 'week' : 'weeks'} with calorie data · estimate`} />
+    <SummaryValue boxed={boxed} label={`Actual Mesocycle Weight Change (${unit})`} value={totals.actualChange} detail={`${totals.measuredWeeks} ${totals.measuredWeeks === 1 ? 'week' : 'weeks'} with sufficient weigh-ins`} />
+    <SummaryValue boxed={boxed} label={`Average Weight Change Per Week (${unit})`} value={totals.averageChange} detail="Uses weeks with sufficient weight data" />
   </section>;
 }
-function SummaryValue({ label, value, detail }: { label: string; value: number | null; detail: string }) {
-  return <div><p className="text-sm text-muted">{label}</p><p className="mt-2 text-2xl font-medium tabular-nums">{nutritionNumber(value, 2)}</p><p className="mt-1 text-xs text-muted">{detail}</p></div>;
+function SummaryValue({ label, value, detail, boxed }: { label: string; value: number | null; detail: string; boxed: boolean }) {
+  return <div className={boxed ? 'min-w-0 rounded-card bg-surface p-4 sm:p-5' : undefined}><p className="text-sm text-muted">{label}</p><p className="mt-2 text-2xl font-medium tabular-nums">{nutritionNumber(value, 2)}</p><p className="mt-1 text-xs text-muted">{detail}</p></div>;
 }
 
 export function NutritionSpreadsheet({ snapshot, draft, onDirty }: {
@@ -35,12 +36,16 @@ export function NutritionSpreadsheet({ snapshot, draft, onDirty }: {
     return nutritionGridMissing(point, snapshot.today, nutritionGridText(week, point));
   })));
   return <div className="grid min-w-0 gap-8">
-    <NutritionAtAGlance weeks={weeks} weightUnit={draft.weight_unit} />
-    <NutritionTrendChart weeks={weeks} today={snapshot.today} weightUnit={draft.weight_unit} />
+    <div className="mt-4 grid min-w-0 gap-5">
+      <SectionHeading icon={<ProgressIcon />} className="-mb-2">Trends</SectionHeading>
+      <NutritionAtAGlance weeks={weeks} weightUnit={draft.weight_unit} boxed />
+      <NutritionTrendChart weeks={weeks} today={snapshot.today} weightUnit={draft.weight_unit} title="Weight and calories" />
+    </div>
     <p className="text-xs text-muted">Weight in {draft.weight_unit} · calories in kcal{snapshot.can_log ? ' · entries save when you leave a cell' : ''}</p>
     {weeks.some((week)=>week.rows.some((row)=>[1,2,3].some((column)=>nutritionGridCoachEdited(week,{exerciseId:row.date,column})))) ? <p className="inline-flex items-center gap-2 text-xs text-muted"><span aria-hidden className="size-2 rounded-full bg-gold/60" />Coach-edited cells</p> : null}
     {!draft.start_date ? <p className="text-sm text-muted">Choose a Start Date to see the weekly spreadsheets.</p> : null}
     {hasMissingEntries ? <Alert tone="info" title="Some entries are missing">Highlighted cells are missing a weight or calorie entry.</Alert> : null}
+    <SectionHeading icon={<SpreadsheetIcon />} className="-mb-4">Spreadsheet</SectionHeading>
     {weeks.map((week) => <WeeklySheet key={`${snapshot.revision.id}:${week.from}:${week.unit}`} week={week} snapshot={snapshot} onDirty={onDirty} />)}
   </div>;
 }

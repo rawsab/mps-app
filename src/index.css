@@ -524,16 +524,21 @@ html[data-theme='light'] .mail-trail {
 }
 
 /*
- * Calendar time outside the coach's availability (decision 0050): diagonal lines in the line colour on
- * the page background, so it never reads as the solid surface of the header row.
+ * Calendar time (decision 0050): time outside the coach's availability keeps the panel colour, and open time
+ * is a solid step darker (owner request, 2026-12-05; the stripes are gone). Light mode reverses it.
  */
 .calendar-unavailable {
-  --stripe-strength: 50%;
-  background: repeating-linear-gradient(135deg, color-mix(in oklab, var(--color-line) var(--stripe-strength), transparent) 0 1px, transparent 1px 7px);
+  background: var(--color-surface);
 }
-/* The light line colour is pale on the light page, so the stripes need more of it. */
+.calendar-available {
+  background: color-mix(in oklab, var(--color-ink) 55%, var(--color-surface));
+}
+/* Light mode is the other way round: open time stays white, and the rest is the grey step. */
+html[data-theme='light'] .calendar-available {
+  background: var(--color-surface);
+}
 html[data-theme='light'] .calendar-unavailable {
-  --stripe-strength: 100%;
+  background: var(--color-surface-raised);
 }
 
 /*

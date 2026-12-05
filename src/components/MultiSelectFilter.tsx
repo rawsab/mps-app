@@ -79,7 +79,7 @@ export function MultiSelectFilter<T extends string>({ label, options, selected, 
           id={panelId}
           role="group"
           aria-label={label}
-          className="filter-panel absolute left-0 top-full z-20 mt-1.5 w-64 max-w-full rounded-card border border-line bg-surface p-1.5 shadow-popover @4xl:right-0 @4xl:left-auto @4xl:max-w-none"
+          className="filter-panel absolute left-0 top-full z-20 mt-1.5 w-64 max-w-full rounded-card border border-line/60 bg-surface p-1.5 shadow-popover @4xl:right-0 @4xl:left-auto @4xl:max-w-none"
         >
           {options.map((o) => (
             <label

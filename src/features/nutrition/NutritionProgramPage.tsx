@@ -5,7 +5,8 @@ import { Dialog } from '@/components/Dialog';
 import { DisclosureSummary } from '@/components/DisclosureSummary';
 import { DraftSaveIndicator, type DraftSaveState } from '@/components/DraftSaveIndicator';
 import { UseNotice } from '@/components/LegalFooter';
-import { LogIcon, SpreadsheetIcon } from '@/components/icons';
+import { EditableText } from '@/components/EditableText';
+import { LogIcon } from '@/components/icons';
 import { Alert, Badge, Breadcrumb, Button, ButtonLink, PageHeader, Panel, RequiredNote, SelectField, TextAreaField, TextField } from '@/components/ui';
 import { clientCrumbs } from '@/features/clients/crumbs';
 import { LoadingRegion, SkeletonHeader, SkeletonTable } from '@/components/Skeleton';
@@ -123,7 +124,11 @@ function NutritionWorkspace({ snapshot, coach, published, embedded }: { snapshot
     {coach && !embedded && !from?.backTo ? <Breadcrumb trail={clientCrumbs(snapshot.client_id, snapshot.client_name)} current={draft.program_style.trim() || 'Untitled nutritional program'} className="" />
     : !embedded && !coach ? <Breadcrumb root="Home" trail={[{ label: 'Nutrition', to: '/nutrition' }]} current={draft.program_style.trim() || 'Untitled nutritional program'} className="" />
     : !embedded ? <Link to={coach ? from?.backTo ?? `/coach/clients/${snapshot.client_id}` : '/nutrition'} className="-my-3 inline-flex min-h-11 w-fit items-center gap-1.5 text-sm text-muted hover:text-text"><span aria-hidden>←</span>{coach ? from?.backLabel ?? snapshot.client_name : 'Nutrition'}</Link> : null}
-    <PageHeader title={embedded ? 'Nutrition' : draft.program_style.trim() || 'Untitled nutritional program'} subtitle={coach ? snapshot.client_name : embedded ? draft.program_style : 'Nutritional programming'} actions={<div className="flex flex-wrap items-center gap-2">
+    <PageHeader title={embedded ? 'Nutrition' : coach && editable
+      // Same rename in place as the training editor; it edits the Program Style field below.
+      ? <EditableText value={draft.program_style.trim() || 'Untitled nutritional program'} initial={draft.program_style} label="program name"
+          disabled={publish.isPending || cellsDirty} onSave={(text) => changeDraft({ program_style: text.slice(0, 160) })} />
+      : draft.program_style.trim() || 'Untitled nutritional program'} subtitle={coach ? snapshot.client_name : embedded ? draft.program_style : 'Nutritional programming'} actions={<div className="flex flex-wrap items-center gap-2">
       {snapshot.archived_at ? <Badge>Archived</Badge> : revision.status === 'draft' ? <Badge>Draft · staff only</Badge> : <Badge tone="gold">Live</Badge>}
       {editable && snapshot.can_publish ? <Button disabled={publish.isPending || cellsDirty || !hasUnpublishedChanges || problems.length > 0} busy={publish.isPending} onClick={() => setReviewing(true)}>Publish</Button> : null}
     </div>} />
@@ -153,7 +158,6 @@ function NutritionWorkspace({ snapshot, coach, published, embedded }: { snapshot
     </fieldset></Panel> : <ReadonlyDetails draft={draft} />}
     <NutritionNotes programId={snapshot.id} today={snapshot.today} coach={coach} editable={coach && !snapshot.archived_at} />
     {published && coach && snapshot.can_log ? <Alert tone="note">Client log. Your changes are recorded as coach corrections.</Alert> : null}
-    <h2 className="flex min-h-11 items-center gap-2 border-b border-line text-sm font-medium text-gold-fg"><SpreadsheetIcon /> Spreadsheet</h2>
     <NutritionSpreadsheet snapshot={sheetSnapshot} draft={preview} onDirty={trackDirty} />
     <p className="text-xs text-muted/60">Calorie balance = calories consumed − caloric output. Predicted weight change uses 3,500 kcal per lb and is an estimate. Average Weight uses up to seven days, with at least three weigh-ins. Weekly changes compare weekly averages; Week 1 compares against the first recorded weigh-in.</p>
     {coach ? <CorrectionHistory snapshot={snapshot} /> : null}

@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { Avatar } from '@/components/Avatar';
 import {
-  ArrowUpRightIcon, BillingIcon, ImportIcon, CalendarIcon, ClientsIcon, HistoryIcon, HomeIcon, MesocycleIcon, MoveIcon, NutritionIcon, ProgressIcon, ReviewsIcon,
-  SearchIcon, StopIcon, TemplatesIcon, TrainingIcon,
+  ArrowUpRightIcon, BillingIcon, ImportIcon, CalendarIcon, ClientsIcon, HistoryIcon, MoveIcon, ReviewsIcon,
+  SearchIcon, StopIcon, TemplatesIcon,
 } from '@/components/icons';
 import { Badge, Button, Card, Kbd } from '@/components/ui';
 import { statusBadge } from '@/features/clients/ClientsTable';
@@ -246,30 +246,26 @@ function Roles() {
 }
 
 function ClientHome() {
-  const tabs = [
-    { label: 'Home', icon: <HomeIcon />, active: true },
-    { label: 'Mesocycle', icon: <MesocycleIcon /> },
-    { label: 'PT', icon: <TrainingIcon /> },
-    { label: 'Nutrition', icon: <NutritionIcon /> },
-    { label: 'Progress', icon: <ProgressIcon /> },
-  ];
+  // The client top bar: words with a gold line under the current one (owner preference).
+  const words = ['Home', 'Mesocycle', 'Nutrition', 'Meetings', 'Progress', 'Billing'];
   return (
     <>
-      <span className="mb-5 flex gap-1 border-b border-line pb-2">
-        {tabs.map((t) => (
-          <span key={t.label} className={`flex items-center gap-1.5 rounded-card px-2.5 py-1.5 text-xs ${t.active ? 'bg-surface-raised font-medium text-text' : 'text-muted'}`}>
-            <span className={t.active ? 'text-gold-fg' : ''}>{t.icon}</span>{t.label}
-          </span>
-        ))}
+      <span className="relative mb-5 flex border-b border-line">
+        {words.map((word, i) => <span key={word} className={`px-2.5 py-2 text-xs ${i === 0 ? 'font-medium text-text' : 'text-muted'}`}>{word}</span>)}
+        <span className="absolute -bottom-px left-2.5 h-0.5 w-8 rounded-full bg-gold" />
       </span>
-      <Title crumb={false} subtitle="Saturday, November 21">Hi, Avery</Title>
-      <span className="flex items-center justify-between rounded-card bg-surface p-4">
-        <span><span className="block text-sm text-muted">You owe</span><span className="block text-3xl font-semibold tabular-nums">$140.00</span></span>
+      <span className="mb-2 block text-[10px] text-muted">Home</span>
+      <Title crumb={false} subtitle="Saturday, December 5">Hi, Avery</Title>
+      <span className="panel-feature block rounded-card p-4">
+        <span className="block text-sm font-medium">Upcoming meeting</span>
+        <span className="mt-2 block text-lg font-semibold">Mesocycle</span>
+        <span className="mt-0.5 block text-sm text-muted">Tue, Dec 8 · 7:00 to 8:00 AM</span>
+        <span className="mt-3 flex gap-2"><Button variant="ghost">Reschedule</Button><Button variant="ghost-danger">Cancel meeting</Button></span>
+      </span>
+      <span className="mt-3 flex items-center justify-between rounded-card bg-surface p-4">
+        <span><span className="block text-sm font-medium">Billing</span><span className="block text-2xl font-semibold tabular-nums">$140.00</span></span>
         <Button>Pay</Button>
       </span>
-      <span className="mt-4 block text-sm font-medium">Next meeting</span>
-      <span className="mt-1 block text-sm text-muted">Tue, Nov 24 · 7:00 to 8:00 AM</span>
-      <span className="mt-3 flex gap-2"><Button variant="ghost">Reschedule</Button><Button variant="ghost-danger">Cancel meeting</Button></span>
     </>
   );
 }

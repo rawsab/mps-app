@@ -406,7 +406,7 @@ function MeetingSummary({ meeting, timeZone }: { meeting: Meeting; timeZone: str
           {programs.map((p) => (
             <li key={p.service}>
               <Link to={programPath(meeting.clientId, { id: p.programId!, service: p.service })} title={p.title ?? undefined}
-                className="group flex min-h-10 min-w-0 items-center gap-2 rounded-card bg-surface-raised px-3 text-sm transition-colors hover:bg-surface-selected">
+                className="group flex min-h-10 min-w-0 items-center gap-2 rounded-card bg-text/5 px-3 text-sm transition-colors hover:bg-text/10">
                 <span className="shrink-0 text-xs text-muted">{SERVICE_SHORT_LABELS[p.service]}</span>
                 <span className="min-w-0 flex-1 truncate">{p.title?.trim() || 'Untitled program'}</span>
                 <span className="text-muted group-hover:text-text"><ArrowUpRightIcon /></span>
@@ -433,7 +433,7 @@ function NextMeetingCard({ meeting, timeZone }: { meeting: Meeting; timeZone: st
     <div className="mt-3">
       <MeetingSummary meeting={meeting} timeZone={timeZone} />
       <div className="mt-3 flex flex-wrap gap-2">
-        <Link to={meetingHref(meeting.id)} className="inline-flex min-h-11 items-center rounded-card bg-surface-raised px-4 text-sm font-medium hover:bg-surface-selected">Open meeting</Link>
+        <Link to={meetingHref(meeting.id)} className="inline-flex min-h-11 items-center rounded-card bg-text/5 px-4 text-sm font-medium hover:bg-text/10">Open meeting</Link>
         <Link to={`/coach/clients/${meeting.clientId}`} className="inline-flex min-h-11 items-center rounded-card px-4 text-sm font-medium text-muted hover:bg-surface-raised hover:text-text">Client page</Link>
         {joinCall(meeting)}
       </div>
@@ -545,7 +545,7 @@ function MeetingCalendar({ timeZone, onSaved }: { timeZone: string; onSaved: (me
         : <TimeGrid days={days} today={today} byDay={byDay} available={available} timeZone={timeZone} now={now} label={clientNameOf} detail={meetingLabel} onDay={(day) => go({ view: 'day', date: day })} onMeeting={setPreview}
           onCreate={create} />}
       {available && view !== 'month' ? (
-        <p className="mt-4 text-xs text-muted">Striped times are outside your availability. Change your week in <Link to="/coach/profile" className="text-gold-fg underline underline-offset-2">Profile settings</Link>.</p>
+        <p className="mt-4 text-xs text-muted">Shaded times are outside your availability. Change your week in <Link to="/coach/profile" className="text-gold-fg underline underline-offset-2">Profile settings</Link>.</p>
       ) : null}
       {preview ? <MeetingPreviewDialog meeting={preview} timeZone={timeZone} onClose={() => setPreview(null)} /> : null}
       {creating ? <CalendarMeetingDialog start={creating} timeZone={timeZone} onClose={() => setCreating(null)}

@@ -21,13 +21,13 @@ export function calendarTitle(view: CalendarView, date: string, days: string[]) 
 }
 
 /**
- * Chip colours by the meeting's first service: Personal training gold, Nutrition green, Mesocycle
- * neutral. The bar down the left side and a faint fill. Corners stay small (owner request), so the
+ * Chip colours by the meeting's first service, the same three as the Services chart (decision 0087):
+ * Personal training gold, Nutrition steel, Mesocycle grey. The bar down the left side and a faint fill. Corners stay small (owner request), so the
  * rounding barely bends the bar on short meetings.
  */
 export function chipTone(meeting: Meeting) {
   const service = meeting.services[0];
-  return service === 'personal_training' ? 'border-gold bg-gold/15' : service === 'nutrition' ? 'border-success bg-success/10' : 'border-muted bg-surface-raised';
+  return service === 'personal_training' ? 'border-service-pt bg-service-pt/30' : service === 'nutrition' ? 'border-service-nutrition bg-service-nutrition/30' : 'border-service-meso bg-service-meso/30';
 }
 
 
@@ -40,7 +40,7 @@ export function MonthGrid({ days, month, today, byDay, timeOff, timeZone, label,
 }) {
   return (
     <div className="overflow-hidden rounded-card border border-line">
-      <div className="grid grid-cols-7 border-b border-line bg-surface text-center text-xs text-muted">
+      <div className="grid grid-cols-7 border-b border-line bg-table-head text-center text-xs text-muted">
         {[1, 2, 3, 4, 5, 6, 7].map((weekday) => <div key={weekday} className="py-2">{weekdayShort(weekday)}</div>)}
       </div>
       <div className="grid grid-cols-7">
@@ -50,7 +50,7 @@ export function MonthGrid({ days, month, today, byDay, timeOff, timeZone, label,
           return (
             <div key={day}
               onClick={onCreate ? (event) => { if (!(event.target as HTMLElement).closest('button')) onCreate(day); } : undefined}
-              className={`min-h-20 min-w-0 border-line p-1 ${onCreate ? 'cursor-cell' : ''} hover:bg-surface-raised/40 sm:min-h-28 ${index % 7 ? 'border-l' : ''} ${index >= 7 ? 'border-t' : ''} ${outside ? 'bg-ink/40' : ''}`}>
+              className={`min-h-20 min-w-0 border-line p-1 ${onCreate ? 'cursor-cell' : ''} hover:bg-surface-raised/40 sm:min-h-28 ${index % 7 ? 'border-l' : ''} ${index >= 7 ? 'border-t' : ''} ${outside ? 'bg-surface-raised' : ''}`}>
               <button type="button" onClick={() => onDay(day)} aria-label={`Open ${day}`}
                 className={`mb-1 grid size-7 place-items-center rounded-full text-xs tabular-nums hover:bg-surface-raised ${day === today ? 'bg-gold font-semibold text-on-gold hover:bg-gold-hover' : outside ? 'text-muted' : ''}`}>
                 {Number(day.slice(8))}
@@ -158,7 +158,7 @@ export function TimeGrid({ days, today, byDay, available = null, timeZone, now, 
   return (
     <div className="overflow-hidden rounded-card border border-line">
       {/* Both rows reserve the scrollbar's width (scrollbar-gutter), so the header's columns line up with the grid's. */}
-      <div className="grid overflow-y-hidden border-b border-line bg-surface [scrollbar-gutter:stable]" style={{ gridTemplateColumns: columns }}>
+      <div className="grid overflow-y-hidden border-b border-line bg-table-head [scrollbar-gutter:stable]" style={{ gridTemplateColumns: columns }}>
         <div />
         {days.map((day) => (
           <button key={day} type="button" onClick={() => onDay(day)} className="min-w-0 border-l border-line px-1 py-2 text-center hover:bg-surface-raised">
@@ -185,9 +185,9 @@ export function TimeGrid({ days, today, byDay, available = null, timeZone, now, 
             return (
               <div key={day} className={`relative border-l border-line ${onCreate ? 'cursor-cell touch-pan-y select-none' : ''} ${available ? 'calendar-unavailable' : ''}`} style={{ height: 24 * HOUR_PX }}
                 {...(onCreate ? create.handlers(day) : {})}>
-                {/* Open time shows the page background; the rest stays shaded. */}
+                {/* Open time is a solid step darker than the panel; the rest keeps the panel colour. */}
                 {available?.get(day)?.map((window) => (
-                  <div key={window.start} aria-hidden className="absolute inset-x-0 bg-ink"
+                  <div key={window.start} aria-hidden className="calendar-available absolute inset-x-0"
                     style={{ top: (window.start / 60) * HOUR_PX, height: ((window.end - window.start) / 60) * HOUR_PX }} />
                 ))}
                 {Array.from({ length: 23 }, (_, i) => i + 1).map((hour) => (
@@ -196,8 +196,8 @@ export function TimeGrid({ days, today, byDay, available = null, timeZone, now, 
                 {placed.map(({ meeting, start, end }) => {
                   const lane = lanes.get(meeting.id) ?? { lane: 0, lanes: 1 };
                   return (
-                    // Opaque page-coloured backing, so the translucent block hides unavailable stripes behind it.
-                    <div key={meeting.id} className="absolute rounded-[4px] bg-ink hover:z-10"
+                    // Opaque backing, so the translucent block hides the unavailable shading behind it.
+                    <div key={meeting.id} className="absolute rounded-[4px] bg-surface hover:z-10"
                       style={{
                         top: (start / 60) * HOUR_PX + 1,
                         height: Math.max(((end - start) / 60) * HOUR_PX - 2, 18),
@@ -215,7 +215,7 @@ export function TimeGrid({ days, today, byDay, available = null, timeZone, now, 
                   );
                 })}
                 {create.ghost?.day === day ? (
-                  <div aria-hidden className={`pointer-events-none absolute inset-x-0.5 z-10 rounded-inner border border-dashed border-gold px-1.5 py-0.5 text-[11px] leading-tight text-gold-fg ${create.ghost.dragging ? 'bg-gold/20' : 'bg-gold/10'}`}
+                  <div aria-hidden className={`pointer-events-none absolute inset-x-0.5 z-10 rounded-inner px-1.5 py-0.5 text-[11px] leading-tight text-gold-fg ${create.ghost.dragging ? 'bg-gold/25' : 'bg-gold/15'}`}
                     style={{ top: (create.ghost.start / 60) * HOUR_PX + 1, height: Math.max((create.ghost.minutes / 60) * HOUR_PX - 2, 14) }}>
                     <span className="tabular-nums">{hourMinute(create.ghost.start)}</span>{create.ghost.dragging ? ` · ${create.ghost.minutes} min` : ''}
                   </div>

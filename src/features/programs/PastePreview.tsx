@@ -28,7 +28,7 @@ export function PastePreview({ columns = GRID_COLUMNS, text, onTextChange, plan,
       <div>
         <label htmlFor={id} className="text-sm font-medium text-text">Pasted cells (tabs separate columns; new lines separate rows)</label>
         <textarea id={id} value={text} onChange={(e) => onTextChange(e.target.value)} rows={4} spellCheck={false}
-          className="mt-1 w-full rounded-card border border-line bg-ink p-3 font-mono text-sm focus:border-gold focus:outline-none" />
+          className="mt-1 w-full rounded-card border border-line/60 bg-ink p-3 font-mono text-sm focus:border-gold focus:outline-none" />
       </div>
       <Alert visible={!plan} title="Paste destination is no longer available">Cancel and select a cell again.</Alert>
       <Alert visible={!!plan?.errors.length} title="Paste needs correction">

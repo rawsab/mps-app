@@ -343,7 +343,7 @@ function RosterAvatar({ row }: { row: ClientRow }) {
 function ServiceTag({ service, paused }: { service: ServiceKind; paused: boolean }) {
   return (
     <span
-      className={`inline-block max-w-full truncate whitespace-nowrap rounded-full bg-ink/65 px-2 py-0.5 align-middle text-xs ${paused ? 'text-muted' : 'text-text'}`}
+      className={`inline-block max-w-full truncate whitespace-nowrap rounded-full bg-text/[0.08] px-2 py-0.5 align-middle text-xs ${paused ? 'text-muted' : 'text-text'}`}
       title={paused ? `${SERVICE_SHORT_LABELS[service]} (paused)` : SERVICE_SHORT_LABELS[service]}
     >
       {SERVICE_SHORT_LABELS[service]}

@@ -111,9 +111,9 @@ export function MeetingsCard({ clientId, heading, focusMeetingId, onFocusClosed 
             const description = describePattern(schedule);
             const today = todayIn(schedule.timezone);
             return (
-              <li key={schedule.id} className="flex items-start gap-2 p-4">
+              <li key={schedule.id} className="flex flex-wrap items-start gap-2 px-4 pb-1 pt-4 sm:flex-nowrap sm:p-4">
                 <span aria-hidden className="pt-0.5 text-gold-fg">↻</span>
-                <div className="min-w-0 flex-1 text-sm">
+                <div className="min-w-0 flex-1 basis-0 text-sm">
                   <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <span className="font-medium"><FadedDurations text={description.summary} /></span>
                     {schedule.format === 'partner' && schedule.services.includes('personal_training') ? <Badge>Partner</Badge> : null}
@@ -130,14 +130,17 @@ export function MeetingsCard({ clientId, heading, focusMeetingId, onFocusClosed 
                   </p>
                   {schedule.notes ? <p className="mt-2 line-clamp-2 whitespace-pre-wrap break-words text-xs text-muted">{schedule.notes}</p> : null}
                 </div>
+                {/* On a phone the actions sit under the text at the bottom right, so the text keeps the full width. */}
+                <div className="flex basis-full items-center justify-end gap-0.5 sm:basis-auto sm:gap-1">
                 {canSchedule ? (
-                  <Button variant="ghost" aria-label="Change repeating meetings" title="Change" className="px-2"
+                  <Button variant="ghost" aria-label="Change repeating meetings" title="Change" className="px-1 sm:px-2"
                     onClick={() => setOpen({ kind: 'pattern', schedule, from: schedule.startsOn > today ? schedule.startsOn : today })}><PencilIcon /></Button>
                 ) : null}
-                <Button variant="ghost" aria-label={schedule.notes ? 'Edit pattern notes' : 'Add pattern notes'} title="Notes" className="px-2 text-xs"
+                <Button variant="ghost" aria-label={schedule.notes ? 'Edit pattern notes' : 'Add pattern notes'} title="Notes" className="px-1 sm:px-2 text-xs"
                   onClick={() => setOpen({ kind: 'notes', schedule })}>Notes</Button>
-                <Button variant="ghost" aria-label="Stop repeating meetings" title="Stop repeating" className="px-2 text-xs text-danger!"
+                <Button variant="ghost" aria-label="Stop repeating meetings" title="Stop repeating" className="px-1 sm:px-2 text-xs text-danger!"
                   onClick={() => setOpen({ kind: 'end', schedule })}>End</Button>
+                </div>
               </li>
             );
           })}

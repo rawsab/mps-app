@@ -120,7 +120,7 @@ export function CommitField({
       }
     },
   };
-  const border = rejected ? 'border-danger' : 'border-line';
+  const border = rejected ? 'border-danger' : 'border-line/60';
 
   return (
     <div className={`flex min-w-0 flex-col gap-1 ${className}`}>
@@ -180,7 +180,7 @@ export function CommitSelect({
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : undefined}
         onChange={(e) => setError(onCommit(e.target.value))}
-        className={`${inputClass} ${error ? 'border-danger' : 'border-line'}`}
+        className={`${inputClass} ${error ? 'border-danger' : 'border-line/60'}`}
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>

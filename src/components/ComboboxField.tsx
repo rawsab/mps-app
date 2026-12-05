@@ -112,7 +112,7 @@ export function ComboboxField({ label, name, options, defaultValue = '', onValue
             setOpen(true);
           }}
           onKeyDown={onKeyDown}
-          className={`min-h-11 w-full border-line pl-3 pr-9 ${controlClass}`}
+          className={`min-h-11 w-full border-line/60 pl-3 pr-9 ${controlClass}`}
         />
         <svg aria-hidden viewBox="0 0 16 16" className={`pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted transition-transform duration-150 ${open ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" strokeWidth="1.6">
           <path d="m4 6 4 4 4-4" strokeLinecap="round" strokeLinejoin="round" />
@@ -123,7 +123,7 @@ export function ComboboxField({ label, name, options, defaultValue = '', onValue
           id={listId}
           role="listbox"
           aria-label={label}
-          className="filter-panel absolute left-0 right-0 top-full z-20 mt-1.5 max-h-64 overflow-y-auto rounded-card border border-line bg-surface p-1.5 shadow-popover"
+          className="filter-panel absolute left-0 right-0 top-full z-20 mt-1.5 max-h-64 overflow-y-auto rounded-card border border-line/60 bg-surface p-1.5 shadow-popover"
         >
           {filtered.length === 0 ? <li className="px-2.5 py-2 text-sm text-muted">No matches</li> : null}
           {filtered.map((o, i) => (

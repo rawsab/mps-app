@@ -67,7 +67,7 @@ export function ClientDetailPage() {
   return (
     <div className="grid gap-5">
       <Breadcrumb trail={CLIENTS_CRUMB} current={c.full_name} className="" />
-      <PageHeader leading={<Avatar url={photo.data} name={c.full_name} className="size-14 sm:size-16" />} title={c.full_name} subtitle={<><span className="break-all">{c.email}</span><SignedIn clientId={c.id} /></>} actions={statusBadge(c.status)} />
+      <PageHeader leading={<Avatar url={photo.data} name={c.full_name} className="size-14 sm:size-16" />} title={c.full_name} subtitle={<span className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5"><span className="break-all">{c.email}</span><SignedIn clientId={c.id} /></span>} actions={statusBadge(c.status)} />
       <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_23rem]">
         <div className="grid min-w-0 gap-5">
           <Panel><ProgramsCard clientId={c.id} clientName={c.full_name} enrollments={c.service_enrollments} /></Panel>
@@ -414,11 +414,11 @@ function NotesCard({ clientId }: { clientId: string }) {
   );
 }
 
-/** "Signed in 3d ago" under the client's email (decision 0071). */
+/** "· Signed in 3d ago" after the client's email (decision 0071); wraps under it on a narrow screen. */
 function SignedIn({ clientId }: { clientId: string }) {
   const signIns = useClientSignIns();
   const now = useNow(60_000);
   if (!signIns.data) return null;
   const at = signIns.data.get(clientId);
-  return <span className="block text-sm text-muted">{at ? <time dateTime={at} title={new Date(at).toLocaleString()}>{signInLabel(at, new Date(now), formatDate)}</time> : signInLabel(null, new Date(now), formatDate)}</span>;
+  return <><span aria-hidden className="text-muted/50">·</span><span className="text-sm text-muted">{at ? <time dateTime={at} title={new Date(at).toLocaleString()}>{signInLabel(at, new Date(now), formatDate)}</time> : signInLabel(null, new Date(now), formatDate)}</span></>;
 }

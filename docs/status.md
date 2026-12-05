@@ -998,3 +998,7 @@ Decision 0055, "Owner follow-ups".
 ## Client side in the new design (2026-12-05)
 
 - Decision 0092. Progress page with service tabs and larger widgets, breadcrumbs on every page, consistent widget surface and title size, client nav pills, Services page archived dropdowns. Code checks only (typecheck, 568 unit tests, build). Spacing and width pass, the "What clients see" Help page, and a light-mode and phone review are still open.
+
+## Polish batch (2026-12-05)
+
+- Calendar: solid cells for open and unavailable time (reversed in light mode), service-coloured meeting blocks, grey header row; stripes removed. Floating panels and form fields use 60% borders. Chip, ToggleButton and the mobile and Session pickers are filled pills. Nutrition program page: Trends and Spreadsheet headings, boxed trend figures, pill selectors, every date on the 7-day chart, rename in place. Resource tables in greyscale. Scroll to top on a new page. Help: calendar wording, client nav and Home order, new thumbnail, breadcrumb note. Code checks only (typecheck, 568 unit tests, build); light mode and phone review still open.

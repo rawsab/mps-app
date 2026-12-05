@@ -54,7 +54,7 @@ export function SessionView({ readOnly = false, header }: { readOnly?: boolean; 
         <div className="min-w-0 flex-1">
           <label className="sr-only" htmlFor="session-day">Day</label>
           <select id="session-day" value={day.dayId} onChange={(event) => goTo(days.findIndex((d) => d.dayId === event.target.value))}
-            className="max-w-full cursor-pointer truncate bg-transparent text-lg font-semibold text-text focus:outline-2 focus:outline-gold">
+            className="min-h-9 max-w-full cursor-pointer truncate rounded-full bg-text/[0.06] pl-3 text-base font-semibold text-text transition-colors hover:bg-text/10 focus:outline-2 focus:outline-gold">
             {days.map((d) => <option key={d.dayId} value={d.dayId} className="bg-surface text-base font-normal">{d.label}{d.focus ? ` · ${d.focus}` : ''}</option>)}
           </select>
           <div className="text-sm text-muted">
