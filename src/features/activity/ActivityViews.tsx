@@ -144,7 +144,7 @@ function FactsCard({ item }: { item: ActivityItem }) {
   const facts = activityFacts(item, formatDate);
   if (!facts.length) return null;
   return (
-    <dl className="mt-2 grid grid-cols-2 gap-x-6 gap-y-2.5 rounded-card border border-line bg-ink px-3 py-2.5 sm:grid-cols-[repeat(auto-fill,minmax(10rem,1fr))]">
+    <dl className="mt-2 grid grid-cols-2 gap-x-6 gap-y-2.5 rounded-card bg-surface-raised px-3 py-2.5 sm:grid-cols-[repeat(auto-fill,minmax(10rem,1fr))]">
       {facts.map((fact) => (
         <div key={fact.label} className={`min-w-0 ${fact.long ? 'col-span-full' : ''}`}>
           <dt className="text-[0.6875rem] text-muted">{fact.label}</dt>

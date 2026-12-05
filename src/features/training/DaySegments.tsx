@@ -7,12 +7,13 @@ import { timelineMarker, type MapDayState, type MapWeek } from '@/domain/trainin
 
 export const DAY_STATE_LABELS: Record<MapDayState, string> = { completed: 'Completed', in_progress: 'In progress', next: 'Next', skipped: 'Skipped', open: 'Not started' };
 
+// Fills only, no outlines: gold is done, half gold is under way, pale gold is next, hatched is skipped.
 export const DAY_SEGMENT_STYLES: Record<MapDayState, string> = {
-  completed: 'bg-[var(--color-chart-bar)]',
-  in_progress: 'bg-[var(--color-chart-bar)] opacity-45',
-  next: 'border-2 border-gold',
-  skipped: 'border border-dashed border-muted/60',
-  open: 'bg-line',
+  completed: 'bg-chart-bar',
+  in_progress: 'bg-[linear-gradient(to_right,var(--color-chart-bar)_50%,var(--color-surface-selected)_50%)]',
+  next: 'bg-chart-bar/35',
+  skipped: 'bg-surface-selected bg-[repeating-linear-gradient(135deg,color-mix(in_oklab,var(--color-muted)_55%,transparent)_0_1.5px,transparent_1.5px_6px)]',
+  open: 'bg-surface-selected',
 };
 
 /** One segment's mark; wrap it in a link for a bigger target. */
@@ -67,8 +68,8 @@ export function ProgramTimeline({ weeks, dayPath }: { weeks: MapWeek[]; dayPath:
           const opens = week.days.find((d) => d.state !== 'completed') ?? week.days[0];
           const here = marker?.weekIndex === w ? marker : null;
           return (
-            // Weeks are split by a divider in a wide gap (owner).
-            <li key={week.id} ref={week.current ? currentRef : undefined} className="relative min-w-0 border-l border-line px-3 first:border-l-0 first:pl-0 last:pr-0 sm:px-4"
+            // Weeks are split by a wider gap, with no divider line.
+            <li key={week.id} ref={week.current ? currentRef : undefined} className="relative min-w-0 px-3 first:pl-0 last:pr-0 sm:px-5"
               style={{ flex: `${Math.max(week.days.length, 1)} 1 0`, minWidth: Math.max(week.days.length * (MIN_SEGMENT_PX + 4), MIN_LABEL_PX) + 24 }}>
               <div className="relative">
                 {here ? (

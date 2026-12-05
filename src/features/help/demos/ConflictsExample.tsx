@@ -6,7 +6,7 @@ import { ConflictCard } from '@/features/scheduling/ConflictCard';
 export function ConflictsExample() {
   const conflicts = meetingConflicts(CONFLICT_DEMO_MEETINGS, DEMO_NOW.getTime());
   return (
-    <section className="w-full max-w-sm rounded-card border border-line bg-surface p-4 shadow-popover">
+    <section className="w-full max-w-sm rounded-card bg-surface p-4 shadow-dialog">
       <p className="mb-2 flex items-center gap-2 text-xs font-medium text-muted">
         Conflicts
         <span className="text-danger">{conflicts.length} {conflicts.length === 1 ? 'overlap' : 'overlaps'}</span>

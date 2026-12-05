@@ -9,13 +9,13 @@ type ButtonProps = ComponentPropsWithRef<'button'> & { variant?: ButtonVariant; 
 
 const BUTTON_STYLES: Record<ButtonVariant, string> = {
   primary: 'bg-gold text-on-gold font-semibold hover:bg-gold-hover',
-  secondary: 'border border-line bg-surface-raised text-text hover:border-muted/70',
+  secondary: 'bg-surface-raised text-text hover:bg-surface-selected',
   ghost: 'text-muted hover:bg-surface-raised hover:text-text',
   // Text only, for a destructive action beside ghost buttons.
   'ghost-danger': 'text-danger hover:bg-danger/10',
   // Text only, for an action inside a gold-tinted panel.
   'ghost-gold': 'text-gold-fg hover:bg-gold/10',
-  danger: 'border border-danger/50 bg-surface-raised text-danger hover:border-danger',
+  danger: 'bg-danger/10 text-danger hover:bg-danger/20',
 };
 const buttonBase = 'btn-motion inline-flex items-center justify-center gap-2 rounded-full text-sm font-medium';
 const defaultButtonSize = 'min-h-11 px-4';
@@ -56,15 +56,15 @@ export function Button({ variant = 'primary', size = 'default', busy, className 
 }
 
 /**
- * A bordered surface. `sm` padding for a compact card inside a list or sidebar; `none` for content
- * that runs to the edges, such as a thumbnail (it clips to the rounded corners). `fill="page"` leaves
- * the page background showing, for outlined cards that sit directly on the page.
+ * A borderless surface. `sm` padding for a compact card inside a list or sidebar; `none` for content
+ * that runs to the edges, such as a thumbnail (it clips to the rounded corners). `fill="page"` is the tinted
+ * raised fill, for a card that sits inside a Panel.
  */
 export function Card({ children, className = '', padding = 'md', fill = 'surface', as: Tag = 'section' }: {
   children: ReactNode; className?: string; padding?: 'none' | 'sm' | 'md'; fill?: 'surface' | 'page'; as?: 'section' | 'div' | 'dl';
 }) {
   const space = { none: 'overflow-hidden', sm: 'p-4', md: 'p-4 sm:p-5' }[padding];
-  return <Tag className={`rounded-card border border-line ${fill === 'surface' ? 'bg-surface' : ''} ${space} ${className}`}>{children}</Tag>;
+  return <Tag className={`rounded-card ${fill === 'surface' ? 'bg-surface' : 'bg-surface-raised'} ${space} ${className}`}>{children}</Tag>;
 }
 
 /**
@@ -190,14 +190,14 @@ export function Alert({ visible = true, className, ...props }: AlertProps) {
 
 function AlertBody({ tone = 'error', title, children, onDismiss }: AlertProps) {
   const styles = {
-    error: 'border-danger/50 bg-danger/10 text-danger',
-    info: 'border-gold/40 bg-gold/10 text-text',
+    error: 'bg-danger/10 text-danger',
+    info: 'bg-gold/10 text-text',
     // Grey, for context that needs no action.
-    note: 'border-line bg-surface-raised/40 text-text',
-    success: 'border-success/50 bg-success/10 text-success',
+    note: 'bg-surface-raised/40 text-text',
+    success: 'bg-success/10 text-success',
   }[tone];
   return (
-    <div role={tone === 'error' ? 'alert' : 'status'} className={`flex items-start gap-2 rounded-card border px-3 py-2.5 text-sm ${styles}`}>
+    <div role={tone === 'error' ? 'alert' : 'status'} className={`flex items-start gap-2.5 rounded-card px-3.5 py-3 text-sm ${styles}`}>
       {tone === 'note' ? (
         <InfoIcon className="mt-0.5 size-4 shrink-0 text-muted" />
       ) : null}
@@ -320,7 +320,7 @@ export function Badge({ children, tone = 'neutral', size = 'md', className = '' 
 
 /** A page section's h2: gold icon, then the title. Add spacing with `className`. */
 export function SectionHeading({ id, icon, children, className = '' }: { id?: string; icon: ReactNode; children: ReactNode; className?: string }) {
-  return <h2 id={id} className={`flex items-center gap-2 text-lg font-semibold ${className}`}><SectionTitle icon={icon}>{children}</SectionTitle></h2>;
+  return <h2 id={id} className={`flex items-center gap-2 text-base font-semibold ${className}`}><SectionTitle icon={icon}>{children}</SectionTitle></h2>;
 }
 
 /** A section heading's icon and text; put it inside an h2 with `flex items-center gap-2`, or use SectionHeading. */

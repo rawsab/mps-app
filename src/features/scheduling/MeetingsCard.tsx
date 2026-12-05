@@ -106,7 +106,7 @@ export function MeetingsCard({ clientId, heading, focusMeetingId, onFocusClosed 
       <SetupNotices context={c} onStop={() => setOpen({ kind: 'stop' })} />
 
       {c.schedules.length ? (
-        <ul className="mb-4 divide-y divide-line rounded-card border border-line">
+        <ul className="mb-4 divide-y divide-line rounded-card bg-surface-raised">
           {c.schedules.map((schedule) => {
             const description = describePattern(schedule);
             const today = todayIn(schedule.timezone);

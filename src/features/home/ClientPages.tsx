@@ -27,14 +27,14 @@ export function ClientHomePage() {
 
   return (
     <div className="grid gap-5">
+      <Breadcrumb root="Home" className="" />
       <PageHeader
         title={firstName ? `${hello}, ${firstName}` : hello}
         subtitle={new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric', timeZone: v.timezone }).format(new Date(now))}
       />
       {v.client && (nutrition || mesocycle) ? <Panel><ClientTodos clientId={v.client.id} nutrition={nutrition} mesocycle={mesocycle} today={today} /></Panel> : null}
-      {v.client ? <Panel><ThisWeek clientId={v.client.id} nutrition={nutrition} mesocycle={mesocycle} today={today} timeZone={v.timezone} /></Panel> : null}
       <Panel tone="feature"><UpcomingMeeting timeZone={v.timezone} now={now} dateTile /></Panel>
-      {v.client ? <HomeBalanceCard clientId={v.client.id} /> : null}
+      {v.client ? <Panel><ThisWeek clientId={v.client.id} nutrition={nutrition} mesocycle={mesocycle} today={today} timeZone={v.timezone} /></Panel> : null}
       {v.client && (nutrition || mesocycle) ? (
         <div className={`grid gap-5 ${nutrition ? 'sm:grid-cols-2' : ''} ${mesocycle && nutrition ? 'lg:grid-cols-3' : ''}`}>
           {mesocycle ? <TrainingCard today={today} /> : null}
@@ -42,6 +42,7 @@ export function ClientHomePage() {
           {nutrition ? <WeightCard clientId={v.client.id} today={today} /> : null}
         </div>
       ) : null}
+      {v.client ? <HomeBalanceCard clientId={v.client.id} /> : null}
       {v.client ? <CoachNote clientId={v.client.id} timeZone={v.timezone} /> : null}
       <Panel><ServiceLinks services={v.services} /></Panel>
     </div>

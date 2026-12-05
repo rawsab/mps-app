@@ -61,7 +61,7 @@ export function Toast({ toast, onExpire }: { toast: ToastMessage | null; onExpir
         {toast ? (
           // The spacing above sits inside the fold, so a stacked toast closes the gap as it leaves.
           <div className="pt-2">
-            <p key={toast.key} className="notice-swap flex min-h-11 flex-wrap items-center gap-x-3 rounded-card border border-line bg-surface-raised px-4 py-1 text-sm shadow-lg">
+            <p key={toast.key} className="notice-swap flex min-h-11 flex-wrap items-center gap-x-3 rounded-card bg-surface-raised px-4 py-1 text-sm shadow-lg">
               <span>{toast.content}</span>
               {toast.action}
             </p>

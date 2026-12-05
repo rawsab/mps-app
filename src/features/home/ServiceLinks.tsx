@@ -34,7 +34,7 @@ export function ServiceLinks({ services, className = '' }: { services: ServiceKi
       <ul className="grid gap-2">
         {links.map((link) => (
           <li key={link.service}>
-            <Link to={link.to} className="btn-motion group flex min-h-12 min-w-0 items-center gap-3 rounded-card border border-line bg-surface-raised px-4 text-sm font-medium transition-colors hover:border-muted/70">
+            <Link to={link.to} className="btn-motion group flex min-h-12 min-w-0 items-center gap-3 rounded-card bg-surface-raised px-4 text-sm font-medium transition-colors hover:bg-surface-selected">
               <span className="min-w-0 flex-1 truncate">{SERVICE_LABELS[link.service]}</span>
               <span className="text-muted group-hover:text-text"><ArrowUpRightIcon /></span>
             </Link>
@@ -93,7 +93,7 @@ function RequestServiceDialog({ services, onClose }: { services: ServiceKind[]; 
           <fieldset className="grid gap-2">
             <legend className="mb-2 text-sm font-medium">Service</legend>
             {services.map((s) => (
-              <label key={s} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-card border border-line px-3 text-sm has-[:checked]:border-gold">
+              <label key={s} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-card border border-transparent bg-surface-raised px-3 text-sm has-[:checked]:border-gold">
                 <input type="radio" name="service" value={s} checked={service === s} onChange={() => change(() => setService(s))} className="size-4 accent-gold" />
                 {SERVICE_LABELS[s]}
               </label>

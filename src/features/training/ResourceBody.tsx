@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { matrixTone, parseResourceBody, type ResourceBlock } from '@/domain/programs/resourceText';
 
-/** Resource text with its pipe tables drawn as tables: translucent gold header row, grey row labels, banded cells. */
+/** Resource text with its pipe tables drawn as tables: grey header row, grey row labels, plain cells. */
 export function ResourceBody({ body, label }: { body: string; label: string }) {
   const blocks = parseResourceBody(body);
   return (
@@ -42,12 +42,12 @@ function Table({ block }: { block: Extract<ResourceBlock, { kind: 'table' }> }) 
       </thead>
       <tbody>
         {block.rows.map((row, r) => (
-          <tr key={r} className={r % 2 ? 'bg-surface' : 'bg-surface-raised'}>
+          <tr key={r}>
             {row.map((cell, c) =>
               c === 0 && row.length > 1 ? (
-                <th key={c} scope="row" className="border-t border-r border-ink bg-line px-3 py-2 align-top font-semibold">{cell}</th>
+                <th key={c} scope="row" className="border-t border-r border-line bg-surface-raised px-3 py-2 align-top font-semibold">{cell}</th>
               ) : (
-                <td key={c} className="border-t border-ink px-3 py-2 align-top">{cell}</td>
+                <td key={c} className="border-t border-line px-3 py-2 align-top">{cell}</td>
               ),
             )}
           </tr>
@@ -58,7 +58,7 @@ function Table({ block }: { block: Extract<ResourceBlock, { kind: 'table' }> }) 
 }
 
 const TONE = { good: 'bg-good-fill text-on-tone font-medium', bad: 'bg-bad-fill text-on-tone font-medium' } as const;
-const cell = 'border border-ink px-2 text-center';
+const cell = 'border border-line px-2 text-center';
 const gridCell = `${cell} py-2.5`;
 
 /** Two-axis grid: column axis across the top, row axis down the left, advice cells tinted by tone. */
@@ -67,7 +67,7 @@ function Matrix({ block }: { block: Extract<ResourceBlock, { kind: 'matrix' }> }
     <>
       <thead>
         <tr>
-          <td className={`${cell} bg-line`} />
+          <td className={`${cell} bg-table-head`} />
           <th scope="colgroup" colSpan={block.columns.length + 1} className={`${cell} bg-table-head py-1.5 font-semibold text-on-table-head`}>{block.columnAxis}</th>
         </tr>
       </thead>
@@ -77,14 +77,14 @@ function Matrix({ block }: { block: Extract<ResourceBlock, { kind: 'matrix' }> }
           <th scope="rowgroup" rowSpan={block.rows.length + 1} className={`${gridCell} w-10 bg-table-head px-1 font-semibold text-on-table-head`}>
             <span className="inline-block rotate-180 whitespace-nowrap [writing-mode:vertical-rl]">{block.rowAxis}</span>
           </th>
-          <td className={`${gridCell} w-12 bg-line`} />
+          <td className={`${gridCell} w-12 bg-surface-raised`} />
           {block.columns.map((c, i) => (
-            <th key={i} scope="col" className={`${gridCell} bg-surface-raised font-semibold text-gold-fg`}>{c}</th>
+            <th key={i} scope="col" className={`${gridCell} bg-surface-raised font-semibold text-text`}>{c}</th>
           ))}
         </tr>
         {block.rows.map((row, r) => (
           <tr key={r}>
-            <th scope="row" className={`${gridCell} bg-surface-raised font-semibold text-gold-fg`}>{row.label}</th>
+            <th scope="row" className={`${gridCell} bg-surface-raised font-semibold text-text`}>{row.label}</th>
             {block.columns.map((_, c) => {
               const value = row.cells[c] ?? '';
               const tone = matrixTone(value);

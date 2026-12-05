@@ -2,9 +2,9 @@ import type { ReactNode } from 'react';
 import { InfoIcon } from '@/components/icons';
 
 const CALLOUT_STYLES = {
-  tip: 'border-gold/40 bg-gold/10',
-  note: 'border-line bg-surface-raised',
-  warning: 'border-danger/50 bg-danger/10',
+  tip: 'bg-gold/10',
+  note: 'bg-surface-raised/40',
+  warning: 'bg-danger/10',
 };
 
 const CALLOUT_LABELS = { tip: 'Tip', note: 'Note', warning: 'Important' };
@@ -15,7 +15,7 @@ const CALLOUT_LABELS = { tip: 'Tip', note: 'Note', warning: 'Important' };
  */
 export function Callout({ tone = 'note', title, children }: { tone?: keyof typeof CALLOUT_STYLES; title?: string; children: ReactNode }) {
   return (
-    <aside aria-label={title ?? CALLOUT_LABELS[tone]} className={`my-5 flex items-start gap-2.5 rounded-card border px-4 py-3 text-sm text-text ${CALLOUT_STYLES[tone]}`}>
+    <aside aria-label={title ?? CALLOUT_LABELS[tone]} className={`my-5 flex items-start gap-2.5 rounded-card px-4 py-3 text-sm text-text ${CALLOUT_STYLES[tone]}`}>
       <span className={`mt-0.5 ${tone === 'warning' ? 'text-danger' : tone === 'tip' ? 'text-gold-fg' : 'text-muted'}`}><InfoIcon /></span>
       <div className="min-w-0 flex-1 [&>p]:my-0 [&>p+p]:mt-2">
         {title ? <p className="font-semibold">{title}</p> : null}
@@ -36,7 +36,7 @@ export function Example({ caption, interactive = false, width = 'full', children
 }) {
   return (
     <figure className="my-6">
-      <div className="help-example rounded-card border border-line px-4 py-8 sm:px-8 sm:py-10">
+      <div className="help-example rounded-card px-4 py-8 sm:px-8 sm:py-10">
         <div inert={!interactive} className={`mx-auto flex flex-wrap items-center justify-center gap-3 text-left ${EXAMPLE_WIDTHS[width]}`}>
           {children}
         </div>

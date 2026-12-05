@@ -2,14 +2,15 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useViewer } from '@/app/auth';
 import { ArrowUpRightIcon, MesocycleIcon, NutritionIcon, TrainingIcon } from '@/components/icons';
-import { Alert, PageHeader, Panel, SectionHeading } from '@/components/ui';
+import { Alert, Badge, Breadcrumb, PageHeader, Panel, SectionHeading } from '@/components/ui';
+import { DisclosureSummary } from '@/components/DisclosureSummary';
 import { LoadingRegion, SkeletonRows } from '@/components/Skeleton';
 import type { ServiceKind } from '@/domain/programs/contract';
 import { NutritionProgramRow } from '@/features/nutrition/NutritionPages';
 import { nutritionError } from '@/features/nutrition/api';
 import { useNutritionPrograms } from '@/features/nutrition/programApi';
 import { trainingErrorMessage, usePublishedPrograms } from '@/features/training/api';
-import { PublishedProgramRow } from '@/features/training/TrainingPages';
+import { ArchivedPrograms, PublishedProgramRow } from '@/features/training/TrainingPages';
 import { clientProgramPath, SERVICE_LABELS } from '@/lib/services';
 
 const ORDER: ServiceKind[] = ['mesocycle', 'personal_training', 'nutrition'];
@@ -30,7 +31,8 @@ export function ServicesPage() {
 
   return (
     <div className="grid gap-5">
-      <PageHeader title="Services" />
+      <Breadcrumb root="Home" current="Services" className="" />
+      <PageHeader title="Services" subtitle="Your programs, and the services you can ask your coach to add." />
       {!services.length ? <p className="text-sm text-muted">You don’t have any services yet.</p> : null}
       {services.map((service) => {
         const id = `services-${service}`;
@@ -42,7 +44,9 @@ export function ServicesPage() {
           </SectionHeading>
         );
         if (service === 'nutrition') {
-          const programs = nutrition.data ? currentFirst(nutrition.data, (p) => p.is_current && !p.archived_at) : undefined;
+          const live = nutrition.data?.filter((p) => !p.archived_at);
+          const archived = nutrition.data?.filter((p) => p.archived_at) ?? [];
+          const programs = live ? currentFirst(live, (p) => p.is_current) : undefined;
           return (
             <Panel key={service}>
               <section aria-labelledby={id} className="min-w-0">
@@ -51,6 +55,14 @@ export function ServicesPage() {
                 <Alert visible={!!nutrition.error} title="Could not load your programs">{nutritionError(nutrition.error)}</Alert>
                 {programs && !programs.length ? <Empty /> : null}
                 {programs?.length ? <ul className="divide-y divide-line">{programs.map((p) => <NutritionProgramRow key={p.id} program={p} />)}</ul> : null}
+                {archived.length ? (
+                  <details className="mt-3">
+                    <DisclosureSummary className="flex min-h-11 cursor-pointer list-none items-center gap-2 py-2 text-sm font-medium text-muted hover:text-text [&::-webkit-details-marker]:hidden">
+                      Archived programs<Badge size="sm">{archived.length}</Badge>
+                    </DisclosureSummary>
+                    <ul className="divide-y divide-line">{archived.map((p) => <NutritionProgramRow key={p.id} program={p} />)}</ul>
+                  </details>
+                ) : null}
               </section>
             </Panel>
           );
@@ -64,6 +76,7 @@ export function ServicesPage() {
               <Alert visible={!!training.error} title="Could not load your programs">{trainingErrorMessage(training.error)}</Alert>
               {programs && !programs.length ? <Empty /> : null}
               {programs?.length ? <ul className="divide-y divide-line">{programs.map((p) => <PublishedProgramRow key={p.programId} program={p} />)}</ul> : null}
+              <ArchivedPrograms service={service} className="mt-3" />
             </section>
           </Panel>
         );

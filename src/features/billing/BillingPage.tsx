@@ -71,7 +71,7 @@ export function BillingPage() {
         <div className="grid gap-5">
           <dl className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
             <Tile label="Outstanding" value={formatCents(owing.reduce((sum, c) => sum + c.summary.balanceCents, 0))}
-              detail={`${owing.length} ${owing.length === 1 ? 'client' : 'clients'} owing`} />
+              detail={`${owing.length} ${owing.length === 1 ? 'client' : 'clients'} owing`} feature />
             <Tile label="From previous months" value={formatCents(clients.reduce((sum, c) => sum + c.summary.carriedOverCents, 0))} detail="Unpaid before this month" />
             <Tile label={`Billed in ${periodLabel(overview.data.currentPeriod).split(' ')[0]}`} value={formatCents(overview.data.billedThisMonthCents)} detail="Charges this month" />
             <Tile label={`Received in ${periodLabel(overview.data.currentPeriod).split(' ')[0]}`} value={formatCents(overview.data.receivedThisMonthCents)} detail="Payments recorded" />
@@ -141,7 +141,7 @@ function ReportedPayments({ notices, onDone }: { notices: PaymentNotice[]; onDon
     <Panel>
       <section aria-labelledby="reported-payments" className="min-w-0">
         <h2 id="reported-payments" className="flex items-center gap-2 font-semibold">
-          <SectionTitle icon={<BillingIcon />}>Payments clients reported <span className="font-normal text-muted tabular-nums">{notices.length}</span></SectionTitle>
+          <SectionTitle icon={<BillingIcon />}><span className="inline-flex items-center gap-2.5">Payments clients reported<Badge className="tabular-nums">{notices.length}</Badge></span></SectionTitle>
         </h2>
         <p className="mt-1 text-sm text-muted">Check that each e-Transfer arrived, then record it. Balances don’t change until you do.</p>
         <ul className="mt-2 divide-y divide-line">
@@ -178,7 +178,7 @@ function NeedsPrice({ sessions }: { sessions: SessionNeedingPrice[] }) {
       <section aria-labelledby="needs-price" className="py-2">
         <div className="flex items-center justify-between gap-2">
           <h2 id="needs-price" className="flex items-center gap-2 font-semibold">
-            <SectionTitle icon={<CautionIcon />}>Sessions that need a price <span className="font-normal text-muted tabular-nums">{sessions.length}</span></SectionTitle>
+            <SectionTitle icon={<CautionIcon />}><span className="inline-flex items-center gap-2.5">Sessions that need a price<Badge className="tabular-nums">{sessions.length}</Badge></span></SectionTitle>
           </h2>
           <IconButton size="sm" label={open ? 'Hide sessions that need a price' : 'Show sessions that need a price'} aria-expanded={open} aria-controls="needs-price-list"
             onClick={() => setOpen((value) => !value)}>
@@ -207,11 +207,12 @@ function NeedsPrice({ sessions }: { sessions: SessionNeedingPrice[] }) {
   );
 }
 
-function Tile({ label, value, detail }: { label: string; value: string; detail: string }) {
+/** `feature` is the page's one spotlight tile (Outstanding): the gradient card with a larger figure. */
+function Tile({ label, value, detail, feature = false }: { label: string; value: string; detail: string; feature?: boolean }) {
   return (
-    <Panel>
+    <Panel tone={feature ? 'feature' : 'default'}>
       <dt className="text-sm text-muted">{label}</dt>
-      <dd className="mt-1 text-2xl font-semibold tabular-nums">{value}</dd>
+      <dd className={`mt-1 font-semibold tabular-nums ${feature ? 'text-3xl' : 'text-2xl'}`}>{value}</dd>
       <dd className="mt-0.5 text-xs text-muted">{detail}</dd>
     </Panel>
   );
@@ -249,8 +250,8 @@ function BillingOverviewSkeleton() {
   return (
     <LoadingRegion label="Loading billing" className="grid gap-5">
       <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-        {['w-24', 'w-36', 'w-28', 'w-32'].map((width) => (
-          <Panel key={width}>
+        {['w-24', 'w-36', 'w-28', 'w-32'].map((width, index) => (
+          <Panel key={width} tone={index === 0 ? 'feature' : 'default'}>
             <SkeletonText width={width} />
             <SkeletonText size="xl" width="w-24" className="mt-1" />
             <SkeletonText size="xs" width="w-28" className="mt-0.5" />

@@ -177,7 +177,7 @@ export function SetTotals({ program, sessions, dayId }: { program: ProgramDraft;
   if (!result || result.volume.planned === 0) return null;
   const { volume, muscles } = result;
   return (
-    <section aria-labelledby={`totals-${dayId}`} className="mb-6 rounded-card border border-line p-3">
+    <section aria-labelledby={`totals-${dayId}`} className="mb-6 rounded-card bg-surface-raised p-3">
       <h3 id={`totals-${dayId}`} className="mb-1 font-semibold">Set totals</h3>
       <p className="mb-3 text-xs text-muted">Logged sets (with reps) out of planned. Change compares with the last day that trained each muscle.</p>
       {muscles.length ? (

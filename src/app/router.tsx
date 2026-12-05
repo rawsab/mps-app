@@ -7,7 +7,8 @@ import { ProfileSettingsPage } from '@/features/profile/ProfileSettingsPage';
 import { ClientMeetingsPage } from '@/features/scheduling/ClientMeetingsPage';
 import { MeetingsPage } from '@/features/scheduling/MeetingsPage';
 import { MeetingHistoryPage } from '@/features/scheduling/MeetingHistoryPage';
-import { NutritionPage, NutritionProgressPage } from '@/features/nutrition/NutritionPages';
+import { NutritionPage } from '@/features/nutrition/NutritionPages';
+import { ProgressPage } from '@/features/progress/ProgressPage';
 import { NutritionProgramPage } from '@/features/nutrition/NutritionProgramPage';
 import { AuthCallbackPage, ForgotPasswordPage, SignInPage } from '@/features/auth/AuthPages';
 import { ClientActivityPage, ReviewsPage } from '@/features/activity/ActivityViews';
@@ -67,7 +68,7 @@ export const router = createBrowserRouter([
               },
               {
                 element: <RequireClient section="progress" />,
-                children: [{ path: '/progress', element: <NutritionProgressPage /> }],
+                children: [{ path: '/progress', element: <ProgressPage /> }],
               },
             ],
           },

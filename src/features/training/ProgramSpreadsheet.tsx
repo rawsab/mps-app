@@ -19,7 +19,7 @@ export function ProgramSpreadsheet({ program, service, weekId }: { program: Prog
     <div className="grid min-w-0 gap-8">
       {sheets.map((sheet) => (
         <section key={sheet.weekId ?? 'shared'} aria-labelledby={`sheet-${sheet.weekId ?? 'shared'}`} className="grid min-w-0 gap-3">
-          <h2 id={`sheet-${sheet.weekId ?? 'shared'}`} className="text-lg font-semibold">{sheet.label}</h2>
+          <h2 id={`sheet-${sheet.weekId ?? 'shared'}`} className="text-base font-semibold">{sheet.label}</h2>
           {sheet.rows.length
             ? <SheetTable rows={sheet.rows} label={sheet.label} service={service} useSections={sheet.weekId === null || useSections} compact={!!program.compactLoad} />
             : <p className="text-sm text-muted">No exercises this week.</p>}

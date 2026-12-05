@@ -55,7 +55,7 @@ export function AttendanceSection({ meeting, timeZone, onSaved }: { meeting: Mee
       {!recorded && pending ? <p className="text-sm text-muted">Answer the client’s request before recording attendance.</p> : null}
 
       {recorded && to ? (
-        <div className="grid gap-3 rounded-card border border-line p-3">
+        <div className="grid gap-3 rounded-card bg-surface-raised p-3">
           <TextAreaField label={`Reason for changing to ${ATTENDANCE_LABEL[to].toLowerCase()} (optional)`} rows={2} maxLength={1000} value={reason}
             onChange={(event) => setReason(event.target.value)} hint="Kept with the change. The client doesn’t see it." />
           <div className="flex flex-wrap gap-2">
@@ -210,7 +210,7 @@ export function ResourcesSection({ meeting }: { meeting: Meeting }) {
       ) : <p className="text-sm text-muted">No resources yet.</p>}
 
       {adding === 'file' ? (
-        <div className="grid gap-3 rounded-card border border-line p-3">
+        <div className="grid gap-3 rounded-card bg-surface-raised p-3">
           <input ref={fileInput} type="file" accept={RESOURCE_ACCEPT} aria-label="File" disabled={busy}
             className="text-sm file:mr-3 file:min-h-11 file:rounded-card file:border file:border-line file:bg-surface-raised file:px-4 file:text-sm file:text-text"
             onChange={(event) => chooseFile(event.target.files?.[0] ?? null)} />
@@ -222,7 +222,7 @@ export function ResourcesSection({ meeting }: { meeting: Meeting }) {
         </div>
       ) : null}
       {adding === 'link' ? (
-        <div className="grid gap-3 rounded-card border border-line p-3">
+        <div className="grid gap-3 rounded-card bg-surface-raised p-3">
           <TextField label="Link" type="url" inputMode="url" placeholder="https://" maxLength={2000} value={url} onChange={(event) => setUrl(event.target.value)} />
           <TextField label="Title (optional)" maxLength={200} value={linkTitle} onChange={(event) => setLinkTitle(event.target.value)} />
           <div className="flex flex-wrap gap-2">

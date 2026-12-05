@@ -154,7 +154,7 @@ function WeekColumns({ days, today }: { days: WeekDay[]; today: string }) {
 
 function StatSkeleton({ label }: { label: string }) {
   return (
-    <LoadingRegion label={label} className="rounded-card border border-line bg-surface/50 p-4 sm:p-5">
+    <LoadingRegion label={label} className="rounded-card bg-surface p-4 sm:p-5">
       <SkeletonText width="w-24" />
       <Skeleton className="mt-4 h-9 w-28" />
       <SkeletonText size="xs" width="w-40" className="mt-2" />

@@ -29,7 +29,7 @@ export function ServiceRequestRows({ requests, showClient = false, strip }: {
   const cards = requests.map((request) => (
     <li key={request.id} className={strip ? STRIP_ITEM : 'flex'}>
       <button type="button" aria-haspopup="dialog" onClick={() => openRequest(request)}
-        className={`row-link group flex w-full min-w-0 items-start gap-3 rounded-card px-4 py-3.5 text-left transition-colors hover:bg-surface-raised ${strip ? 'bg-surface' : 'border border-line'}`}>
+        className={`row-link group flex w-full min-w-0 items-start gap-3 rounded-card px-4 py-3.5 text-left transition-colors ${strip ? 'bg-surface hover:bg-surface-raised' : 'bg-surface-raised hover:bg-surface-selected'}`}>
         <span className="min-w-0 flex-1">
           <span className="block break-words text-sm font-medium text-text">
             {showClient ? <>{request.clientName}<span className="font-normal text-muted"> · </span></> : null}

@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { useViewer } from '@/app/auth';
 import { Dialog, DialogBody } from '@/components/Dialog';
 import { CheckIcon, HistoryIcon, MesocycleIcon, ProgramIcon, ProgressIcon, SpreadsheetIcon } from '@/components/icons';
-import { Alert, Button, ButtonLink, PageHeader, Panel, SectionHeading } from '@/components/ui';
+import { Alert, Breadcrumb, Button, ButtonLink, PageHeader, Panel, SectionHeading } from '@/components/ui';
 import { LoadingRegion, Skeleton, SkeletonRows, SkeletonText } from '@/components/Skeleton';
 import { ChangeLabel, Meter, Ring, StatCard } from '@/components/widgets';
 import { nextWorkout, trainingProgress, weekPlan } from '@/domain/clientHome';
@@ -49,8 +49,9 @@ export function MesocyclePage() {
   const theme = program.programTheme?.trim();
   return (
     <div className="grid gap-5">
+      <Breadcrumb root="Home" current="Mesocycle" className="" />
       <PageHeader title="Mesocycle" subtitle={[program.title.trim() || 'Your program', theme].filter(Boolean).join(' · ')} />
-      <Panel><NextWorkout programId={id} program={program} sessions={sessions} today={today} /></Panel>
+      <Panel tone="feature"><NextWorkout programId={id} program={program} sessions={sessions} today={today} /></Panel>
       <WeekFigures program={program} sessions={sessions} today={today} />
       <Panel><ProgramWeeks programId={id} program={program} sessions={sessions} today={today} /></Panel>
       <div className="grid gap-5 md:grid-cols-2">
@@ -66,7 +67,7 @@ function DashboardSkeleton() {
   return (
     <LoadingRegion label="Loading your mesocycle" className="grid gap-5">
       <div><SkeletonText size="lg" width="w-40" /><SkeletonText width="w-56" className="mt-2" /></div>
-      <Panel className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
+      <Panel tone="feature" className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
         <div><SkeletonText width="w-28" /><Skeleton className="mt-3 h-7 w-64" /><SkeletonText width="w-40" className="mt-2" /><Skeleton className="mt-4 h-11 w-44" /></div>
         <div className="grid grid-cols-3 gap-4">{[0, 1, 2].map((i) => <div key={i}><SkeletonText size="xs" width="w-14" /><Skeleton className="mt-2 h-8 w-12" /><Skeleton shape="round" className="mt-2 h-1.5" /></div>)}</div>
       </Panel>
@@ -97,7 +98,7 @@ function NextWorkout({ programId, program, sessions, today }: { programId: strin
   // The buttons sit at the bottom of the box (owner): below the exercises on phones, and level with
   // the end of the exercise list from `lg`, where the list fills the right column.
   return (
-    <section aria-labelledby="meso-next" className="grid min-w-0 gap-x-8 gap-y-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
+    <section aria-labelledby="meso-next" className="grid min-w-0 gap-x-8 gap-y-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:grid-rows-[auto_1fr]">
       <div className="min-w-0">
         <SectionHeading id="meso-next" icon={<MesocycleIcon />} className="mb-2">{next?.state === 'complete' ? 'Program complete' : 'Next workout'}</SectionHeading>
         {!next ? <p className="text-sm text-muted">This program has no workouts yet.</p>
@@ -137,7 +138,8 @@ function NextWorkout({ programId, program, sessions, today }: { programId: strin
 const weekTick = (date: string) => new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`));
 
 /** Three small tiles, each with its own picture: a ring, the week's days and sets per week. */
-function WeekFigures({ program, sessions, today }: { program: ProgramDraft; sessions: readonly TrainingSession[]; today: string }) {
+/** The three small tiles under Next workout; `show` picks some of them (the Progress page uses two). */
+export function WeekFigures({ program, sessions, today, show = ['week', 'this', 'sets'] }: { program: ProgramDraft; sessions: readonly TrainingSession[]; today: string; show?: readonly ('week' | 'this' | 'sets')[] }) {
   const overall = trainingProgress(program, sessions, today);
   const week = weekPlan({ weekStart: monday(today), mesocycle: { program, sessions, today } }).workouts;
   const days = programMap(program, sessions, today)[overall.week - 1]?.days ?? [];
@@ -145,14 +147,14 @@ function WeekFigures({ program, sessions, today }: { program: ProgramDraft; sess
   const thisWeek = sets.at(-1)!.sets, lastWeek = sets.at(-2)!.sets;
   const most = Math.max(1, ...sets.map((w) => w.sets));
   return (
-    <div className="grid gap-5 sm:grid-cols-3">
-      <StatCard id="meso-program-week" size="sm" aside icon={<ProgramIcon />} title="Program week"
+    <div className={`grid gap-5 ${show.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}>
+      {show.includes('week') ? <StatCard id="meso-program-week" size="sm" aside icon={<ProgramIcon />} title="Program week"
         value={overall.week} unit={`/ ${overall.weekCount}`} caption={`${overall.completed} of ${plural(overall.total, 'workout')} done`}>
         <Ring size="sm" value={overall.completed} max={overall.total} label={`${overall.completed} of ${overall.total} workouts done`}>
           <span className="text-xs font-semibold tabular-nums">{overall.total ? Math.round((overall.completed / overall.total) * 100) : 0}%</span>
         </Ring>
-      </StatCard>
-      <StatCard id="meso-this-week" size="sm" aside icon={<MesocycleIcon />} title="This week"
+      </StatCard> : null}
+      {show.includes('this') ? <StatCard id="meso-this-week" size="sm" aside icon={<MesocycleIcon />} title="This week"
         value={week?.done ?? 0} unit={week ? `/ ${week.planned}` : undefined} caption="workouts">
         {/* The program week's days, one square each, in the Week by week colours. */}
         <ul aria-label={`Week ${overall.week}`} className="grid w-[5.5rem] grid-cols-4 gap-1.5">
@@ -162,8 +164,8 @@ function WeekFigures({ program, sessions, today }: { program: ProgramDraft; sess
             </li>
           ))}
         </ul>
-      </StatCard>
-      <StatCard id="meso-sets" size="sm" aside icon={<ProgressIcon />} title="Sets this week"
+      </StatCard> : null}
+      {show.includes('sets') ? <StatCard id="meso-sets" size="sm" aside icon={<ProgressIcon />} title="Sets this week"
         value={thisWeek.toLocaleString()}
         caption={<span className="flex flex-wrap items-center gap-x-1.5"><ChangeLabel change={thisWeek - lastWeek} label="since last week" /><span>vs {lastWeek.toLocaleString()} last week</span></span>}>
         {/* Sets per week for six weeks; this week in gold. */}
@@ -175,7 +177,7 @@ function WeekFigures({ program, sessions, today }: { program: ProgramDraft; sess
               style={{ height: w.sets ? `max(2px, ${(w.sets / most) * 100}%)` : 0 }} />
           ))}
         </div>
-      </StatCard>
+      </StatCard> : null}
     </div>
   );
 }
@@ -184,7 +186,7 @@ function WeekFigures({ program, sessions, today }: { program: ProgramDraft; sess
 // The program, one bar per week
 
 /** The whole program as one timeline of workouts, grouped by week. */
-function ProgramWeeks({ programId, program, sessions, today }: { programId: string; program: ProgramDraft; sessions: readonly TrainingSession[]; today: string }) {
+export function ProgramWeeks({ programId, program, sessions, today }: { programId: string; program: ProgramDraft; sessions: readonly TrainingSession[]; today: string }) {
   const overall = trainingProgress(program, sessions, today);
   return (
     <section aria-labelledby="meso-weeks" className="min-w-0">
@@ -201,7 +203,7 @@ function ProgramWeeks({ programId, program, sessions, today }: { programId: stri
 // Sets per muscle and recent workouts
 
 /** The most worked muscles in the week the client is on; the rest in a dialog. */
-function MuscleSets({ program, sessions, today }: { program: ProgramDraft; sessions: readonly TrainingSession[]; today: string }) {
+export function MuscleSets({ program, sessions, today }: { program: ProgramDraft; sessions: readonly TrainingSession[]; today: string }) {
   const p = trainingProgress(program, sessions, today);
   const muscles = weekMuscleVolume(program, sessions, p.week - 1);
   const [all, setAll] = useState(false);
@@ -239,7 +241,7 @@ function MuscleList({ muscles }: { muscles: MuscleVolume[] }) {
 }
 
 /** The latest completed workouts, each opening its day. */
-function RecentWorkouts({ programId, program, sessions }: { programId: string; program: ProgramDraft; sessions: readonly TrainingSession[] }) {
+export function RecentWorkouts({ programId, program, sessions }: { programId: string; program: ProgramDraft; sessions: readonly TrainingSession[] }) {
   const recent = recentWorkouts(program, sessions);
   return (
     <section aria-labelledby="meso-recent" className="min-w-0">

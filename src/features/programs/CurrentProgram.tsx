@@ -22,7 +22,7 @@ export function CurrentProgramBox({ clientId, enrollment, programs }: { clientId
   const currentId = currentProgramId(enrollment, programs);
   const current = candidates.find((p) => p.id === currentId);
   if (!candidates.length) return null;
-  const box = 'flex min-h-10 min-w-0 flex-1 items-center gap-2 rounded-card border border-line bg-surface px-3 text-sm';
+  const box = 'flex min-h-10 min-w-0 flex-1 items-center gap-2 rounded-card bg-surface-raised px-3 text-sm';
 
   return (
     <div className="mt-1.5 flex min-w-0 items-center gap-1">

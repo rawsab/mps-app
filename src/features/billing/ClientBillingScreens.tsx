@@ -3,7 +3,7 @@ import { useViewer } from '@/app/auth';
 import { AllClear, AllClearMark } from '@/components/AllClear';
 import { Dialog, DialogBody } from '@/components/Dialog';
 import { BillingIcon, CheckIcon, CopyIcon } from '@/components/icons';
-import { Alert, Button, EmptyState, PageHeader, Panel, SectionHeading, TextAreaField, TextField, TextLink } from '@/components/ui';
+import { Alert, Breadcrumb, Button, EmptyState, PageHeader, Panel, SectionHeading, TextAreaField, TextField, TextLink } from '@/components/ui';
 import { LoadingRegion, Skeleton, SkeletonRows, SkeletonText } from '@/components/Skeleton';
 import { paymentMethodLabel, type ClientBilling } from '@/domain/billing/billing';
 import { balanceHeadline, clientPrices } from '@/domain/billing/client';
@@ -84,11 +84,12 @@ export function ClientBillingPage() {
 
   return (
     <div className="grid gap-5">
-      <PageHeader title="Billing" />
+      <Breadcrumb root="Home" current="Billing" className="" />
+      <PageHeader title="Billing" subtitle="Your balance, monthly statements and payments." />
       {billing.isPending ? (
         // Balance, then Statements, in their boxes.
         <LoadingRegion label="Loading billing" className="grid gap-5">
-          <Panel><SkeletonText size="xs" width="w-14" /><SkeletonText size="xl" width="w-32" className="mt-1" /></Panel>
+          <Panel tone="feature"><SkeletonText size="xs" width="w-14" /><SkeletonText size="xl" width="w-32" className="mt-1" /></Panel>
           <Panel><SkeletonText size="lg" width="w-28" className="mb-2" /><SkeletonRows count={2} detail={false} divided /></Panel>
         </LoadingRegion>
       ) : null}
@@ -115,11 +116,11 @@ function BillingContent({ billing, services, notices, onPay, onReport }: {
 
   return (
     <>
-      <Panel>
+      <Panel tone="feature">
         <section className="flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0">
-            <h2 className="text-xs text-muted">Balance</h2>
-            <p className={`flex items-center gap-2 text-2xl font-semibold tabular-nums ${headline.kind === 'owing' ? 'text-text' : 'text-success'}`}>
+            <h2 className="text-base font-semibold">Balance</h2>
+            <p className={`mt-2 flex items-center gap-2 text-2xl font-semibold tabular-nums ${headline.kind === 'owing' ? 'text-text' : 'text-success'}`}>
               {headline.kind === 'owing' ? null : <AllClearMark />}{headline.text}
             </p>
             {headline.kind === 'owing' && headline.detail ? <p className="text-sm text-muted">{headline.detail}</p> : null}
@@ -140,7 +141,7 @@ function BillingContent({ billing, services, notices, onPay, onReport }: {
       {prices.monthly.length || prices.sessions.length ? (
         <Panel>
           <section aria-labelledby="billing-prices" className="grid gap-2">
-            <h2 id="billing-prices" className="text-lg font-semibold">Your prices</h2>
+            <h2 id="billing-prices" className="text-base font-semibold">Your prices</h2>
             <dl className="divide-y divide-line">
               {[...prices.monthly, ...prices.sessions].map((row) => (
                 <div key={row.label} className="flex items-center justify-between gap-3 py-2.5 text-sm">
@@ -156,7 +157,7 @@ function BillingContent({ billing, services, notices, onPay, onReport }: {
 
       <Panel>
         <section aria-labelledby="billing-payments" className="grid gap-2">
-          <h2 id="billing-payments" className="text-lg font-semibold">Payments</h2>
+          <h2 id="billing-payments" className="text-base font-semibold">Payments</h2>
           {billing.payments.length ? (
             <ul className="divide-y divide-line">
               {billing.payments.map((payment) => (

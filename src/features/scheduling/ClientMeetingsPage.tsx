@@ -5,7 +5,7 @@ import { Avatar } from '@/components/Avatar';
 import { Checkbox, SegmentedControl } from '@/components/controls';
 import { Dialog, DialogBody } from '@/components/Dialog';
 import { CalendarIcon, HistoryIcon, StepIcon } from '@/components/icons';
-import { Alert, Badge, Button, PageHeader, Panel, SectionHeading } from '@/components/ui';
+import { Alert, Badge, Breadcrumb, Button, PageHeader, Panel, SectionHeading } from '@/components/ui';
 import { LoadingRegion, Skeleton, SkeletonText } from '@/components/Skeleton';
 import { CALENDAR_VIEWS, countdown, stepDate, viewDays, type CalendarView } from '@/domain/scheduling/calendar';
 import { addDays, briefPattern, weekdayName, zonedDateTime, zonedToInstant } from '@/domain/scheduling/pattern';
@@ -41,6 +41,7 @@ export function ClientMeetingsPage() {
 
   return (
     <div className="grid gap-5">
+      <Breadcrumb root="Home" current="Meetings" className="" />
       <PageHeader title="Meetings" subtitle={`Times are in ${zoneLabel(viewer.timezone)}.`} />
       {toast.element}
       <AtAGlance timeZone={viewer.timezone} now={now} onOpen={setOpen} onSent={toast.show} />
@@ -69,9 +70,9 @@ function AtAGlance({ timeZone, now, onOpen, onSent }: { timeZone: string; now: n
   const wait = next ? countdown(now, Date.parse(next.startsAt)) : null;
   return (
     <div className="grid gap-5 md:grid-cols-2">
-      <Panel>
+      <Panel tone="feature">
         <section aria-labelledby="next-meeting" className="min-w-0">
-          <h2 id="next-meeting" className="mb-2 text-xs font-medium text-muted">Next meeting</h2>
+          <h2 id="next-meeting" className="mb-2 text-base font-semibold">Next meeting</h2>
           {meetings.isPending ? (
             <LoadingRegion label="Loading meetings"><SkeletonText size="xl" width="w-44" className="mb-3" /><MeetingCardSkeleton actions={2} /></LoadingRegion>
           ) : null}
@@ -89,7 +90,7 @@ function AtAGlance({ timeZone, now, onOpen, onSent }: { timeZone: string; now: n
       </Panel>
       <Panel>
         <section aria-labelledby="upcoming-meetings" className="min-w-0">
-          <h2 id="upcoming-meetings" className="mb-2 text-xs font-medium text-muted">Upcoming</h2>
+          <h2 id="upcoming-meetings" className="mb-2 text-base font-semibold">Upcoming</h2>
           {meetings.isPending ? <LoadingRegion label="Loading upcoming meetings"><MeetingRowsSkeleton count={UPCOMING_COUNT} /></LoadingRegion> : null}
           {meetings.data && !ahead.length ? <p className="text-sm text-muted">Nothing else in the next 60 days.</p> : null}
           <ul>
@@ -266,7 +267,7 @@ function ScheduleCard({ title, line, picture, dateLabel, date, badge, onOpen }: 
       </span>
     ) : null}
   </>;
-  const box = 'flex w-full flex-wrap items-center gap-x-4 gap-y-2 rounded-card border border-line bg-ink p-4 text-left sm:flex-nowrap';
+  const box = 'flex w-full flex-wrap items-center gap-x-4 gap-y-2 rounded-card bg-surface-raised p-4 text-left sm:flex-nowrap';
   return (
     <li className="min-w-0">
       {onOpen ? <button type="button" onClick={onOpen} className={`${box} transition-colors hover:border-muted/70`}>{body}</button> : <div className={box}>{body}</div>}
@@ -355,7 +356,7 @@ function MeetingItem({ meeting, timeZone, now, onSent }: { meeting: Meeting; tim
           </div>
         ) : null}
       </div>
-      <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2.5 rounded-card border border-line bg-ink px-3 py-2.5 sm:grid-cols-[repeat(auto-fill,minmax(10rem,1fr))]">
+      <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2.5 rounded-card bg-surface-raised px-3 py-2.5 sm:grid-cols-[repeat(auto-fill,minmax(10rem,1fr))]">
         <Fact label="Coach">
           <span className="flex items-center gap-1.5"><Avatar url={photo.data} name={coach} className="size-5 shrink-0" /><span className="min-w-0 truncate">{coach}</span></span>
         </Fact>
@@ -369,7 +370,7 @@ function MeetingItem({ meeting, timeZone, now, onSent }: { meeting: Meeting; tim
             <span className="mt-0.5 flex flex-wrap gap-1.5">
               {programs.map((p) => (
                 <Link key={p.service} to={clientProgramPath(p.service, p.programId)} title={p.title ?? undefined}
-                  className="flex min-h-9 min-w-0 max-w-full items-center gap-2 rounded-card border border-line bg-surface px-2.5 transition-colors hover:border-muted/70 hover:bg-surface-raised">
+                  className="flex min-h-9 min-w-0 max-w-full items-center gap-2 rounded-card bg-surface-raised px-2.5 transition-colors hover:bg-surface-selected">
                   <span aria-hidden className={`grid size-5 shrink-0 place-items-center rounded-full [&>svg]:size-3 ${programServiceIconStyle(p.service)}`}>{programServiceIcon(p.service)}</span>
                   <span className="sr-only">{SERVICE_SHORT_LABELS[p.service]}: </span>
                   <span className="min-w-0 truncate">{p.title?.trim() || 'Untitled program'}</span>

@@ -121,6 +121,7 @@ function NutritionWorkspace({ snapshot, coach, published, embedded }: { snapshot
   return <div className="grid min-w-0 gap-5">
     {/* The coach's trail up to the client (decision 0089), unless they came from elsewhere, such as Activity. */}
     {coach && !embedded && !from?.backTo ? <Breadcrumb trail={clientCrumbs(snapshot.client_id, snapshot.client_name)} current={draft.program_style.trim() || 'Untitled nutritional program'} className="" />
+    : !embedded && !coach ? <Breadcrumb root="Home" trail={[{ label: 'Nutrition', to: '/nutrition' }]} current={draft.program_style.trim() || 'Untitled nutritional program'} className="" />
     : !embedded ? <Link to={coach ? from?.backTo ?? `/coach/clients/${snapshot.client_id}` : '/nutrition'} className="-my-3 inline-flex min-h-11 w-fit items-center gap-1.5 text-sm text-muted hover:text-text"><span aria-hidden>←</span>{coach ? from?.backLabel ?? snapshot.client_name : 'Nutrition'}</Link> : null}
     <PageHeader title={embedded ? 'Nutrition' : draft.program_style.trim() || 'Untitled nutritional program'} subtitle={coach ? snapshot.client_name : embedded ? draft.program_style : 'Nutritional programming'} actions={<div className="flex flex-wrap items-center gap-2">
       {snapshot.archived_at ? <Badge>Archived</Badge> : revision.status === 'draft' ? <Badge>Draft · staff only</Badge> : <Badge tone="gold">Live</Badge>}
@@ -172,8 +173,8 @@ function NutritionWorkspace({ snapshot, coach, published, embedded }: { snapshot
 }
 
 function ReadonlyDetails({ draft }: { draft: NutritionProgramDraft }) {
-  return <section className="grid gap-4"><h2 className="text-lg font-semibold">Program details</h2>
-    <p className="text-sm text-muted">Start Date {draft.start_date ? formatDate(draft.start_date) : '—'} · {draft.week_count} weeks</p>
+  return <section className="grid gap-4"><div><h2 className="text-base font-semibold">Program details</h2>
+    <p className="mt-1 text-sm text-muted">Start Date {draft.start_date ? formatDate(draft.start_date) : '—'} · {draft.week_count} weeks</p></div>
     <Panel><dl className="grid gap-5 lg:grid-cols-3">
       <div><dt className="text-sm text-muted">Weight unit</dt><dd className="mt-2 text-xl font-medium">{draft.weight_unit}</dd></div>
       <div><dt className="text-sm text-muted">Starting Predicted Maintenance Calories</dt><dd className="mt-2 text-xl font-medium tabular-nums">{nutritionNumber(draft.maintenance, 0)} <span className="text-sm text-muted">kcal</span></dd></div>

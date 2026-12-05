@@ -18,7 +18,7 @@ const queryClient = new QueryClient({
 function ConfigError({ problems }: { problems: string[] }) {
   return (
     <main className="flex min-h-dvh items-center justify-center px-4">
-      <div role="alert" className="max-w-md rounded-card border border-danger/50 bg-surface p-5">
+      <div role="alert" className="max-w-md rounded-card bg-danger/10 p-5">
         <h1 className="mb-2 text-lg font-semibold text-danger">App configuration is incomplete</h1>
         <ul className="list-disc pl-5 text-sm text-muted">
           {problems.map((p) => (

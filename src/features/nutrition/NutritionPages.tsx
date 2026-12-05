@@ -1,12 +1,14 @@
 import { Link, Navigate, useParams } from 'react-router';
 import { useViewer } from '@/app/auth';
 import { UseNotice } from '@/components/LegalFooter';
-import { Alert, Badge, Button, EmptyState, PageHeader, Panel, SectionHeading, TextLink } from '@/components/ui';
+import { Alert, Badge, Breadcrumb, Button, EmptyState, PageHeader, Panel, SectionHeading, TextLink } from '@/components/ui';
 import { LoadingRegion, Skeleton, SkeletonText, SkeletonHeader, SkeletonTable } from '@/components/Skeleton';
 import { NutritionIcon, ProgramIcon } from '@/components/icons';
 import { activeNutritionProgram } from '@/domain/clientHome';
 import { nutritionWeeks, type NutritionProgramSummary } from '@/domain/nutritionProgram';
 import { formatDate } from '@/lib/format';
+import { CaloriesCard, WeightCard } from '@/features/home/HomeWidgets';
+import { todayIn } from '@/features/scheduling/time';
 import { nutritionError, useNutrition } from './api';
 import { useNutritionProgram, useNutritionPrograms } from './programApi';
 import { NutritionTrendChart } from './NutritionTrendChart';
@@ -23,6 +25,7 @@ export function NutritionPage({ coach = false }: { coach?: boolean }) {
   if (programs.isPending || daily.isPending) return <LoadingRegion label="Loading nutrition"><SkeletonHeader subtitle /><SkeletonTable /></LoadingRegion>;
   const active = programs.data && daily.data ? activeNutritionProgram(programs.data, daily.data.today) : undefined;
   return <div>
+    <Breadcrumb root="Home" current="Nutrition" />
     {active ? <NutritionProgramPage id={active.id} embedded /> : <PageHeader title="Nutrition" />}
     <Alert visible={!!programs.error} title="Could not load programs">{nutritionError(programs.error)}</Alert>
     {programs.error ? <Button variant="secondary" onClick={() => void programs.refetch()}>Retry</Button> : null}
@@ -53,16 +56,19 @@ function NutritionCircle({ faded = false }: { faded?: boolean }) {
   return <span aria-hidden className={`grid size-9 shrink-0 place-items-center rounded-full bg-success/10 text-success [&>svg]:size-4 ${faded ? 'opacity-50' : ''}`}><NutritionIcon /></span>;
 }
 
-export function NutritionProgressPage() {
+/** Progress page, Nutrition part: weight and calorie widgets for the current program, then each program's summary and chart. */
+export function NutritionProgressSection() {
   const viewer = useViewer();
-  const enabled = viewer.data?.services.includes('nutrition');
-  const programs = useNutritionPrograms(enabled ? viewer.data?.client?.id : undefined);
-  return <div className="grid gap-5"><PageHeader title="Progress" />
-    {!enabled ? <EmptyState title="Progress is on the way">Training trends will appear here when exercise history is available.</EmptyState>
-      : programs.isPending ? <LoadingRegion label="Loading progress"><ProgramProgressSkeleton /></LoadingRegion> : programs.error ? <Alert>{nutritionError(programs.error)}</Alert>
-      : programs.data.length === 0 ? <EmptyState title="No nutrition progress yet">Your program summaries will appear after your coach publishes a nutritional program.</EmptyState>
-      : programs.data.map((program) => <ProgramProgress key={program.id} id={program.id} />)}
-  </div>;
+  const clientId = viewer.data?.client?.id;
+  const programs = useNutritionPrograms(clientId);
+  const today = todayIn(viewer.data?.timezone ?? 'UTC');
+  if (programs.isPending) return <LoadingRegion label="Loading progress"><ProgramProgressSkeleton /></LoadingRegion>;
+  if (programs.error) return <Alert>{nutritionError(programs.error)}</Alert>;
+  if (programs.data.length === 0) return <EmptyState title="No nutrition progress yet">Your program summaries will appear after your coach publishes a nutritional program.</EmptyState>;
+  return <>
+    {clientId ? <div className="grid gap-5 sm:grid-cols-2"><WeightCard clientId={clientId} today={today} /><CaloriesCard clientId={clientId} today={today} /></div> : null}
+    {programs.data.map((program) => <ProgramProgress key={program.id} id={program.id} />)}
+  </>;
 }
 /** ProgramProgress's shape: title, the at-a-glance summary and the trend chart. */
 function ProgramProgressSkeleton() {
@@ -80,7 +86,7 @@ function ProgramProgress({ id }: { id: string }) {
   if (query.isPending) return <LoadingRegion label="Loading program progress"><ProgramProgressSkeleton /></LoadingRegion>;
   if (query.error) return <Alert>{nutritionError(query.error)}</Alert>;
   const data = query.data;
-  return <Panel><section className="grid min-w-0 gap-3"><h2 className="flex items-center gap-3 text-lg font-semibold"><NutritionCircle /><span className="min-w-0 break-words">{data.revision.program_style}</span></h2>
+  return <Panel><section className="grid min-w-0 gap-3"><h2 className="flex items-center gap-3 text-base font-semibold"><NutritionCircle /><span className="min-w-0 break-words">{data.revision.program_style}</span></h2>
     <NutritionAtAGlance weeks={nutritionWeeks(data.revision, data.weights, data.entries, data.today)} />
     <NutritionTrendChart weeks={nutritionWeeks(data.revision, data.weights, data.entries, data.today)} today={data.today} weightUnit={data.revision.weight_unit} />
     <div><TextLink to={`/nutrition/${id}`}>View spreadsheet</TextLink></div>

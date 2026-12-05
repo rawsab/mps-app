@@ -38,12 +38,12 @@ function BillingPicture({ state, every }: { state: BillingDemoState; every: Char
   const changed = new Set(state.changed ?? []);
   return (
     <div className={`relative w-[36rem] text-left text-sm text-text transition-[opacity,translate] duration-300 ease-[var(--ease-ui)] ${state.faded ? 'translate-y-3 opacity-0' : 'translate-y-0 opacity-100'}`}>
-      <div className="rounded-card border border-line bg-surface p-4 shadow-popover">
+      <div className="rounded-card bg-surface p-4 shadow-dialog">
         <div className="mb-3 flex items-center justify-between gap-2">
           <span className="text-lg font-semibold">Riley Moreau</span>
           <span data-demo-target={RECORD_PAYMENT_TARGET}><Button variant="secondary"><PlusIcon />Record payment</Button></span>
         </div>
-        <dl className="grid grid-cols-3 gap-3 rounded-card border border-line p-4">
+        <dl className="grid grid-cols-3 gap-3 rounded-card bg-surface-raised p-4">
           <div data-demo-target={BALANCE_TARGET}>
             <dt className="text-xs text-muted">Balance</dt>
             <dd key={summary.balanceCents} className={`help-demo-changed rounded-[4px] text-2xl font-semibold tabular-nums ${summary.balanceCents > 0 ? 'text-text' : 'text-success'}`}>{balanceText(summary.balanceCents)}</dd>
@@ -58,7 +58,7 @@ function BillingPicture({ state, every }: { state: BillingDemoState; every: Char
           </div>
         </dl>
         <p className="mb-2 mt-4 text-base font-semibold">Statements</p>
-        <div className="divide-y divide-line rounded-card border border-line">
+        <div className="divide-y divide-line rounded-card bg-surface-raised">
           {months.map(({ period, charges: drawn }) => {
             const statement = current.get(period)!;
             const shown = new Map(statement.charges.map((charge) => [charge.id, charge]));
@@ -91,7 +91,7 @@ function BillingPicture({ state, every }: { state: BillingDemoState; every: Char
       {state.dialog ? (
         <>
           <span className="absolute inset-0 rounded-card bg-ink/60" />
-          <div className="absolute left-1/2 top-12 w-80 -translate-x-1/2 rounded-card border border-line bg-surface p-4 shadow-popover">
+          <div className="absolute left-1/2 top-12 w-80 -translate-x-1/2 rounded-card bg-surface p-4 shadow-dialog">
             <p className="text-base font-semibold">Record a payment</p>
             <p className="mt-1 text-xs text-muted">Applied to the oldest unpaid charges first. Anything left over is credit for the next charges.</p>
             <span className="mt-4 block text-sm font-medium">Amount ($)</span>

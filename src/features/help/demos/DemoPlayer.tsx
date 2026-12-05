@@ -96,7 +96,7 @@ export function DemoPlayer<S>({ script, render }: { script: DemoScript<S>; rende
 
   return (
     <figure ref={figure} className="my-6">
-      <div className="help-demo relative overflow-hidden rounded-card border border-line px-4 pb-14 pt-12 sm:px-8">
+      <div className="help-demo relative overflow-hidden rounded-card px-4 pb-14 pt-12 sm:px-8">
         <IconButton label={wantsPlay ? 'Pause animation' : 'Play animation'} size="sm" onClick={toggle} className="absolute right-2 top-2">
           {wantsPlay ? <PauseIcon /> : <PlayIcon />}
         </IconButton>

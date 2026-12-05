@@ -988,3 +988,13 @@ Decision 0055, "Owner follow-ups".
 ## Program editors in panels (2026-12-04)
 
 - Decision 0091. Training editor toolbar, Spreadsheet details, List View, Session and Nutrition program page use `Panel`. New client form is a `Panel` and the Overview no longer hides while it is open. Code checks only (typecheck, 568 unit tests); manual checks are in the decision.
+
+## Client pages: feature cards and outlines (2026-12-05)
+
+- Feature card (`Panel tone="feature"`) on the main widget of each client page: Mesocycle (next workout), Personal training (your program), Billing (balance), Meetings (next meeting), Nutrition (today's entry; green fill once done). Home already had one.
+- Client program and nutrition program pages use a `Breadcrumb` with root "Home". Staff views keep the back link.
+- Training day tiles, exercise boxes, totals, Stimulus & Fatigue and meeting boxes use tinted fills instead of outlines; "done" is a green fill and "selected" a stronger fill. Code checks only. Client nav restyle and spacing pass are still open.
+
+## Client side in the new design (2026-12-05)
+
+- Decision 0092. Progress page with service tabs and larger widgets, breadcrumbs on every page, consistent widget surface and title size, client nav pills, Services page archived dropdowns. Code checks only (typecheck, 568 unit tests, build). Spacing and width pass, the "What clients see" Help page, and a light-mode and phone review are still open.

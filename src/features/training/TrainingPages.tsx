@@ -5,7 +5,8 @@ import { DisclosureSummary } from '@/components/DisclosureSummary';
 import { UseNotice } from '@/components/LegalFooter';
 import { CheckCircleIcon, ProgramIcon, SectionIcon, SpreadsheetIcon } from '@/components/icons';
 import { Chip, Tabs } from '@/components/controls';
-import { Alert, Badge, Button, EmptyState, PageHeader, Panel, SectionHeading } from '@/components/ui';
+import { clientCrumbs } from '@/features/clients/crumbs';
+import { Alert, Badge, Breadcrumb, Button, type Crumb, EmptyState, PageHeader, Panel, SectionHeading } from '@/components/ui';
 import { LoadingRegion, Skeleton, SkeletonHeader, SkeletonRows, SkeletonTable } from '@/components/Skeleton';
 import { dayView, locateDay, prescriptionView, weekSummaries, type DayBlock, type DayView } from '@/domain/programs/clientView';
 import type { Exercise, ProgramDraft, ServiceKind } from '@/domain/programs/contract';
@@ -32,6 +33,7 @@ export function ProgramListPage({ service }: { service: TrainingService }) {
   const listed = programs.data?.filter((p) => p.service === service);
   return (
     <div>
+      <Breadcrumb root="Home" current={SERVICE_SHORT_LABELS[service]} />
       <PageHeader title={SERVICE_SHORT_LABELS[service]} />
       {programs.isPending ? (
         <Panel>
@@ -156,7 +158,8 @@ export function CoachTrainingLogPage() {
   const from = useLocation().state as { backTo?: string; backLabel?: string } | null;
   const client = useClient(clientId);
   return <TrainingProgramView programId={programId!} backTo={from?.backTo ?? `/coach/clients/${clientId}/programs/${programId}`}
-    backLabel={from?.backLabel ? `Back to ${from.backLabel}` : 'Back to editor'} staff clientTimeZone={client.data?.timezone} />;
+    backLabel={from?.backLabel ? `Back to ${from.backLabel}` : 'Back to editor'} staff clientTimeZone={client.data?.timezone}
+    crumbs={from?.backTo ? undefined : clientCrumbs(clientId!, client.data?.full_name)} />;
 }
 
 /**
@@ -164,8 +167,10 @@ export function CoachTrainingLogPage() {
  * Mesocycles add set logging, set totals and optional Stimulus & Fatigue answers; a logged day shows its session's own revision.
  * `view=sheet` swaps the day view for a read-only spreadsheet of the selected week.
  */
-export function TrainingProgramView({ programId, backTo, backLabel, staff = false, clientTimeZone }: {
+export function TrainingProgramView({ programId, backTo, backLabel, staff = false, clientTimeZone, crumbs }: {
   programId: string; backTo: string; backLabel: string; staff?: boolean;
+  /** Staff only: the trail up to the client; the program and "Client log" follow it. Without it, a plain back link. */
+  crumbs?: Crumb[] | undefined;
   /** Staff only: the client's zone, so progress counts the client's today rather than the coach's. */
   clientTimeZone?: string | undefined;
 }) {
@@ -175,7 +180,13 @@ export function TrainingProgramView({ programId, backTo, backLabel, staff = fals
   const log = useTrainingLog(programId, logging);
   const [params, setParams] = useSearchParams();
 
-  const back = <Link to={backTo} className="mb-4 inline-flex min-h-11 items-center gap-1 text-sm text-muted hover:text-text">← {backLabel}</Link>;
+  // Clients get the same trail as the coach pages; staff arrive from several places, so they keep a plain back link.
+  const backFor = (current?: string) => staff && crumbs
+    ? <Breadcrumb trail={[...crumbs, { label: current ?? 'Program', to: backTo }]} current="Client log" />
+    : staff
+    ? <Link to={backTo} className="mb-4 inline-flex min-h-11 items-center gap-1 text-sm text-muted hover:text-text">← {backLabel}</Link>
+    : <Breadcrumb root="Home" trail={[{ label: backLabel, to: backTo }]} current={current} />;
+  const back = backFor();
   if (program.isPending) return <div>{back}<ProgramViewSkeleton label="Loading program" /></div>;
   if (program.error) return <div>{back}<Alert title="Could not open this program">{trainingErrorMessage(program.error)}</Alert></div>;
 
@@ -190,7 +201,7 @@ export function TrainingProgramView({ programId, backTo, backLabel, staff = fals
 
   return (
     <div>
-      {back}
+      {backFor(programName(doc.title))}
       <PageHeader
         title={programName(doc.title)}
         subtitle={<>
@@ -305,12 +316,12 @@ function DayPicker({ program, weekId, dayId, completed, onSelect }: { program: P
           const done = completed.has(d.id);
           // Completed days turn green (stronger when selected) and lead with a check.
           const tone = done
-            ? selected ? 'border-success bg-success/15' : 'border-success/50 bg-success/10 hover:bg-success/15'
-            : selected ? 'border-gold/50 bg-gold/10' : 'border-line hover:bg-surface-raised';
+            ? selected ? 'bg-success/20' : 'bg-success/10 hover:bg-success/15'
+            : selected ? 'bg-gold/15' : 'bg-surface-raised hover:bg-surface-selected';
           return (
             <li key={d.id}>
               <button type="button" aria-current={selected ? 'true' : undefined} onClick={() => onSelect(d.id)}
-                className={`flex min-h-14 w-full items-center gap-2.5 rounded-card border px-3 py-2 text-left transition-colors ${tone}`}>
+                className={`flex min-h-14 w-full items-center gap-2.5 rounded-card px-3 py-2 text-left transition-colors ${tone}`}>
                 {done ? <span className="text-success"><CheckCircleIcon /></span> : null}
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className={`text-xs ${done ? 'text-success' : selected ? 'text-gold-fg' : 'text-muted'}`}>{d.name}{done ? <span className="sr-only"> (completed)</span> : null}</span>
@@ -334,7 +345,7 @@ function LogHeader({ programId, dayId, session, pending, error, archived, staff 
   if (pending || session) return null;
   if (archived) return <p className="mb-4 text-sm text-muted">This program is archived, so new workouts can’t be logged.</p>;
   return (
-    <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-surface-raised p-3">
+    <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-card bg-surface-raised p-3">
       <p className="text-sm">{staff ? 'The client hasn’t logged this day yet.' : 'Ready to train? Log your weight and reps for each set.'}</p>
       <Button busy={start.isPending} onClick={() => start.mutate(dayId)}>{staff ? 'Start log for client' : 'Log this workout'}</Button>
       {start.error ? <p role="alert" className="w-full text-xs text-danger">{logErrorMessage(start.error)}</p> : null}
@@ -365,13 +376,13 @@ function Block({ block, shared, log, start = 1 }: { block: DayBlock; shared?: bo
       {/* A gold rail joins the cards; each card's marker gives its place in the workout order. */}
       <ol start={start} className="relative grid gap-3 pl-10 before:absolute before:top-6 before:bottom-0 before:left-[14px] before:w-0.5 before:bg-gold/60 before:[mask-image:linear-gradient(to_bottom,black_calc(100%-4rem),transparent)]">
         {block.groups.map((g, i) => g.superset ? (
-          <li key={g.key} className={`relative rounded-card border bg-surface p-3 ${boxBorder(g.exercises, log)}`}>
+          <li key={g.key} className={`relative rounded-card p-3 ${boxFill(g.exercises, log)}`}>
             <OrderMarker n={start + i} />
             <p className="mb-2 text-xs font-medium text-gold-fg"><span className="uppercase tracking-wide">Superset</span><span className="text-gold-fg/70"> · Do these back to back</span></p>
             <ol className="grid divide-y divide-line">{g.exercises.map((e) => <li key={e.id} className="py-2 first:pt-0 last:pb-0"><ExerciseItem exercise={e} log={log} /></li>)}</ol>
           </li>
         ) : (
-          <li key={g.key} className={`relative rounded-card border bg-surface p-3 ${boxBorder(g.exercises, log)}`}><OrderMarker n={start + i} /><ExerciseItem exercise={g.exercises[0]!} log={log} /></li>
+          <li key={g.key} className={`relative rounded-card p-3 ${boxFill(g.exercises, log)}`}><OrderMarker n={start + i} /><ExerciseItem exercise={g.exercises[0]!} log={log} /></li>
         ))}
       </ol>
     </>
@@ -407,8 +418,8 @@ function OrderMarker({ n }: { n: number }) {
 const exerciseLogged = (exercise: Exercise, log: DayLog) => !!log && isExerciseLogged(exercise, log.session.sets);
 
 /** A box turns green once every exercise in it is logged. */
-const boxBorder = (exercises: readonly Exercise[], log: DayLog) =>
-  exercises.every((e) => exerciseLogged(e, log)) ? 'border-success/50' : 'border-line';
+const boxFill = (exercises: readonly Exercise[], log: DayLog) =>
+  exercises.every((e) => exerciseLogged(e, log)) ? 'bg-success/10' : 'bg-surface-raised';
 
 function ExerciseItem({ exercise, log }: { exercise: Exercise; log: DayLog }) {
   const p = prescriptionView(exercise.prescription);
@@ -449,7 +460,7 @@ function ExerciseItem({ exercise, log }: { exercise: Exercise; log: DayLog }) {
 
 function Notes({ title, body }: { title: string; body: string }) {
   return (
-    <details className="mb-6 rounded-card border border-line px-3">
+    <details className="mb-6 rounded-card bg-surface-raised px-3">
       <DisclosureSummary className="flex min-h-11 cursor-pointer list-none items-center gap-2 py-2 font-medium [&::-webkit-details-marker]:hidden">{title}</DisclosureSummary>
       <p className="whitespace-pre-line break-words pb-3 text-sm">{body}</p>
     </details>

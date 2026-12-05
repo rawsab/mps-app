@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Avatar } from '@/components/Avatar';
 import {
-  ArrowUpRightIcon, BillingIcon, CalendarIcon, ClientsIcon, HistoryIcon, HomeIcon, MesocycleIcon, MoveIcon, NutritionIcon, ProgressIcon, ReviewsIcon,
+  ArrowUpRightIcon, BillingIcon, ImportIcon, CalendarIcon, ClientsIcon, HistoryIcon, HomeIcon, MesocycleIcon, MoveIcon, NutritionIcon, ProgressIcon, ReviewsIcon,
   SearchIcon, StopIcon, TemplatesIcon, TrainingIcon,
 } from '@/components/icons';
 import { Badge, Button, Card, Kbd } from '@/components/ui';
@@ -29,10 +29,11 @@ function BrowserWindow({ path, children }: { path: string; children: ReactNode }
   );
 }
 
-function Title({ children, subtitle }: { children: ReactNode; subtitle?: string }) {
+function Title({ children, subtitle, crumb = true }: { children: ReactNode; subtitle?: string; crumb?: boolean }) {
   return (
     <span className="mb-4 block">
-      <span className="block text-2xl font-medium tracking-[-0.025em]">{children}</span>
+      {crumb ? <span className="mb-2 block text-[10px] text-muted">Coach workspace <span className="text-muted/40">/</span> <span className="font-medium text-text">{children}</span></span> : null}
+      <span className="block text-[1.75rem] font-medium leading-[1.15] tracking-[-0.04em]">{children}</span>
       {subtitle ? <span className="mt-1 block text-sm text-muted">{subtitle}</span> : null}
     </span>
   );
@@ -50,17 +51,17 @@ function Sidebar() {
   ];
   return (
     <span className="flex gap-5">
-      <span className="flex w-52 flex-col gap-1 border-r border-line pr-4">
-        <span className="mb-2 flex min-h-11 items-center gap-3 rounded-card border border-line px-3 text-sm text-muted"><SearchIcon /><span className="flex-1">Search</span><Kbd>⌘K</Kbd></span>
+      <span className="flex w-52 flex-col gap-1 rounded-card bg-surface p-2">
+        <span className="mb-2 flex min-h-11 items-center gap-3 rounded-card bg-ink px-3 text-sm text-muted"><SearchIcon /><span className="flex-1">Search</span><Kbd>⌘K</Kbd></span>
         {items.map((i) => (
-          <span key={i.label} className={`flex min-h-11 items-center gap-3 rounded-card px-3 text-sm ${i.active ? 'bg-surface-raised font-medium text-text' : 'text-muted'}`}>
+          <span key={i.label} className={`flex min-h-11 items-center gap-3 rounded-card px-3 text-sm ${i.active ? 'bg-surface-selected font-medium text-text' : 'text-muted'}`}>
             <span className={i.active ? 'text-gold-fg' : ''}>{i.icon}</span>
             <span className="flex-1">{i.label}</span>
-            {i.badge ? <span className="rounded-full bg-gold/15 px-2 text-xs font-medium text-gold-fg">{i.badge}</span> : null}
+            {i.badge ? <span className="rounded-full bg-surface-selected px-2 text-xs font-medium text-text">{i.badge}</span> : null}
           </span>
         ))}
       </span>
-      <span className="flex-1"><Title>Clients</Title><Row>Avery Chen</Row><Row>Sam Okafor</Row><Row>Riley Moreau</Row></span>
+      <span className="flex-1"><Title crumb={false}>Clients</Title><Row>Avery Chen</Row><Row>Sam Okafor</Row><Row>Riley Moreau</Row></span>
     </span>
   );
 }
@@ -124,6 +125,28 @@ function Sheet({ head, rows, highlight }: { head: string[]; rows: string[][]; hi
   );
 }
 
+function ImportProgram() {
+  const steps = ['1. Upload', '2. Review', '3. Save'];
+  const counts = [['Weeks', '4'], ['Days', '16'], ['Exercises', '112']];
+  return (
+    <>
+      <span className="mb-2 block text-[10px] text-muted">Coach workspace <span className="text-muted/40">/</span> Clients <span className="text-muted/40">/</span> Avery Chen <span className="text-muted/40">/</span> <span className="font-medium text-text">Import</span></span>
+      <Title crumb={false} subtitle="Check what was found before anything is saved.">Import program</Title>
+      <span className="relative mb-4 flex gap-1 border-b border-line">
+        {steps.map((step, i) => <span key={step} className={`px-3 py-2 text-xs ${i === 1 ? 'font-medium text-text' : 'text-muted'}`}>{step}</span>)}
+        <span className="absolute -bottom-px left-[4.6rem] h-0.5 w-[4.2rem] bg-gold" />
+      </span>
+      <span className="grid grid-cols-3 gap-3">
+        {counts.map(([label, value]) => <Card key={label} as="div" padding="sm"><span className="block text-xs text-muted">{label}</span><span className="mt-1 block text-2xl font-medium tabular-nums">{value}</span></Card>)}
+      </span>
+      <Card as="div" padding="sm" className="mt-3">
+        <Row><span className="text-muted"><ImportIcon /></span><span className="flex-1 font-medium">Hypertrophy block.xlsx</span><Badge tone="success">Mapped</Badge></Row>
+        <Row><span className="flex-1">Week 3 · Day 2 has no exercise name</span><Badge tone="gold">Needs a choice</Badge></Row>
+      </Card>
+    </>
+  );
+}
+
 function Mesocycle() {
   return (
     <>
@@ -139,7 +162,7 @@ function PersonalTraining() {
   const stats = [['Sessions completed', '24'], ['Weekly streak', '6'], ['Attendance', '92%']];
   return (
     <>
-      <Title>Personal training</Title>
+      <Title crumb={false}>Personal training</Title>
       <span className="grid grid-cols-3 gap-3">
         {stats.map(([label, value]) => <Card key={label} as="div" padding="sm"><span className="block text-xs text-muted">{label}</span><span className="mt-1 block text-2xl font-medium">{value}</span></Card>)}
       </span>
@@ -172,7 +195,7 @@ function Meetings() {
             <span className="text-center text-xs text-muted">{d}</span>
             {[0, 1, 2].map((slot) => {
               const block = blocks[d]?.find(([s]) => s === slot);
-              return <span key={slot} className={`h-14 rounded-card border px-2 py-1 text-xs ${block ? 'border-gold bg-gold/15' : 'border-line'}`}>{block ? block[1] : ''}</span>;
+              return <span key={slot} className={`h-14 rounded-card px-2 py-1 text-xs ${block ? 'bg-gold/15' : 'bg-surface'}`}>{block ? block[1] : ''}</span>;
             })}
           </span>
         ))}
@@ -239,8 +262,8 @@ function ClientHome() {
           </span>
         ))}
       </span>
-      <Title subtitle="Saturday, November 21">Hi, Avery</Title>
-      <span className="flex items-center justify-between border-b border-line pb-4">
+      <Title crumb={false} subtitle="Saturday, November 21">Hi, Avery</Title>
+      <span className="flex items-center justify-between rounded-card bg-surface p-4">
         <span><span className="block text-sm text-muted">You owe</span><span className="block text-3xl font-semibold tabular-nums">$140.00</span></span>
         <Button>Pay</Button>
       </span>
@@ -265,7 +288,7 @@ function Availability() {
             <span className="text-center text-xs text-muted">{d}</span>
             {[0, 1, 2, 3, 4, 5, 6, 7].map((h) => {
               const kind = off[d]?.includes(h) ? 'off' : booked[d]?.includes(h) ? 'booked' : 'open';
-              return <span key={h} className={`h-6 rounded-[4px] border text-[10px] leading-6 ${kind === 'booked' ? 'border-gold bg-gold/25' : kind === 'off' ? 'calendar-unavailable border-line' : 'border-gold/40 bg-gold/5'}`} />;
+              return <span key={h} className={`h-6 rounded-[4px] text-[10px] leading-6 ${kind === 'booked' ? 'bg-gold/25' : kind === 'off' ? 'calendar-unavailable' : 'bg-gold/10'}`} />;
             })}
           </span>
         ))}
@@ -283,6 +306,7 @@ const THUMBNAILS: Record<string, { path: string; page: () => ReactNode }> = {
   activity: { path: '/coach/reviews', page: Activity },
   mesocycle: { path: '/coach/clients/avery/programs', page: Mesocycle },
   'personal-training': { path: '/personal-training', page: PersonalTraining },
+  'importing-programs': { path: '/coach/clients/avery/imports/new', page: ImportProgram },
   nutrition: { path: '/coach/clients/jo/nutrition', page: Nutrition },
   meetings: { path: '/coach/meetings', page: Meetings },
   availability: { path: '/coach/profile', page: Availability },

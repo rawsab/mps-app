@@ -35,7 +35,7 @@ The client opens **Mesocycle** in their app. With a current program, it opens on
   - **Program week**: the week they are on, with a ring for workouts done out of all of them.
   - **This week**: workouts done this week, out of the days in the program week they are on, with a square for each day.
   - **Sets this week**: sets with reps in workouts dated this week. The change from last week is green with an up arrow when higher and red with a down arrow when lower. Small columns show the last 6 weeks.
-- **Week by week**: the whole program as one line of workouts, grouped by week, marked completed, in progress, next, skipped or not started. **You are here** points at the workout in progress or the next one. Each part opens that workout. On a phone, tapping a week opens its first unfinished workout.
+- **Week by week**: the whole program as one line of workouts, grouped by week, marked completed (solid gold), in progress (half gold), next (pale gold), skipped (striped) or not started (grey). **You are here** points at the workout in progress or the next one. Each part opens that workout. On a phone, tapping a week opens its first unfinished workout.
 - **Sets per muscle**: the 6 muscles with the most sets logged in the week they are on, out of how many you planned. **Show all** lists every muscle.
 - **Recent workouts**: their last 5 completed workouts.
 - **Your programs**: their other programs and archived ones.
@@ -44,9 +44,9 @@ The client opens **Mesocycle** in their app. With a current program, it opens on
   <div className="flex w-64 gap-2">
     <span className="h-3 flex-1 rounded-[4px] bg-gold" />
     <span className="h-3 flex-1 rounded-[4px] bg-gold" />
-    <span className="h-3 flex-1 rounded-[4px] bg-gold opacity-45" />
-    <span className="h-3 flex-1 rounded-[4px] border-2 border-gold" />
-    <span className="h-3 flex-1 rounded-[4px] bg-line" />
+    <span className="h-3 flex-1 rounded-[4px] bg-[linear-gradient(to_right,var(--color-chart-bar)_50%,var(--color-surface-selected)_50%)]" />
+    <span className="h-3 flex-1 rounded-[4px] bg-chart-bar/35" />
+    <span className="h-3 flex-1 rounded-[4px] bg-surface-selected" />
   </div>
 </Example>
 

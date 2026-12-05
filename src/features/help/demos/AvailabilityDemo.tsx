@@ -69,7 +69,7 @@ function OpenTimesPicture({ state }: { state: OpenTimesDemoState }) {
   };
 
   return (
-    <div className="w-[47rem] rounded-card border border-line bg-surface p-4 text-left text-sm text-text shadow-popover">
+    <div className="w-[47rem] rounded-card bg-surface p-4 text-left text-sm text-text shadow-dialog">
       <div className="mb-2 flex items-baseline justify-between">
         <span className="font-semibold">Tuesday, November 24</span>
         <span className="text-xs text-muted">Notice 12 hours · Gap 15 minutes · 60 minute session</span>
@@ -97,7 +97,7 @@ function OpenTimesPicture({ state }: { state: OpenTimesDemoState }) {
       {/* Folded away until the last step, so the window has no empty space below the timeline. */}
       <div data-open={!!state.picker} className="animated-disclosure-content help-demo-unfold">
         <div className="min-h-0 overflow-hidden">
-          <div data-demo-target={PICKER_TARGET} className="mt-4 rounded-card border border-line bg-ink p-3">
+          <div data-demo-target={PICKER_TARGET} className="mt-4 rounded-card bg-surface-raised p-3">
             <p className="text-xs font-medium text-muted">In the client’s app</p>
             <p className="mt-2 text-sm font-medium">Pick a day</p>
             <span className="mt-1.5 flex gap-1.5">
@@ -106,7 +106,7 @@ function OpenTimesPicture({ state }: { state: OpenTimesDemoState }) {
             <p className="mt-3 text-sm font-medium">Time (60 min)</p>
             {/* Always the day's times, so the picker doesn't empty while it folds away. */}
             <span className="mt-1.5 flex flex-wrap gap-1.5">
-              {OPEN_TIMES.map((s) => <span key={s} className="rounded-card border border-line bg-surface px-2 py-1 text-xs tabular-nums">{clock(s)}</span>)}
+              {OPEN_TIMES.map((s) => <span key={s} className="rounded-card bg-surface px-2 py-1 text-xs tabular-nums">{clock(s)}</span>)}
             </span>
           </div>
         </div>

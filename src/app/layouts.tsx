@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { Link, NavLink, Outlet, useLocation, useMatches } from 'react-router';
 import {
   BellIcon,
@@ -44,8 +44,39 @@ function SkipLink() {
   return <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded-card focus:bg-surface focus:px-4 focus:py-3 focus:text-text">Skip to content</a>;
 }
 
+/** The client top bar's words; the gold line under the current one is `NavBar`. */
 const navWord = ({ isActive }: { isActive: boolean }) =>
-  `nav-word flex min-h-12 items-center gap-2 px-3 text-sm ${isActive ? 'text-text' : 'text-muted hover:text-text'}`;
+  `flex min-h-12 items-center gap-2 px-3 pt-1.5 text-sm transition-colors ${isActive ? 'text-text' : 'text-muted hover:text-text'}`;
+
+/**
+ * The top bar's links with one gold line that slides under the current word (as in Tabs). It measures
+ * the current top-level link or the Services button, and re-measures on navigation and resize.
+ */
+function NavBar({ children }: { children: ReactNode }) {
+  const nav = useRef<HTMLElement>(null);
+  const { pathname } = useLocation();
+  const [bar, setBar] = useState<{ left: number; width: number } | null>(null);
+  useLayoutEffect(() => {
+    const root = nav.current;
+    if (!root) return;
+    const measure = () => {
+      const current = root.querySelector<HTMLElement>(":scope > a[aria-current='page'], :scope > div > button[data-active]");
+      // The line sits inside the word's side padding. Hidden (phone width) navs measure as zero wide, so no line.
+      const box = current?.getBoundingClientRect();
+      setBar(current && box && box.width > 0 ? { left: box.left - root.getBoundingClientRect().left + 12, width: box.width - 24 } : null);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(root);
+    return () => observer.disconnect();
+  }, [pathname]);
+  return (
+    <nav ref={nav} aria-label="Main" className="relative mr-2 hidden items-stretch self-stretch sm:flex">
+      {children}
+      {bar ? <span aria-hidden className="tab-bar pointer-events-none absolute -bottom-px left-0 h-0.5 rounded-full bg-gold" style={{ width: bar.width, transform: `translateX(${bar.left}px)` }} /> : null}
+    </nav>
+  );
+}
 
 /** Route `handle` for coach pages built around tables or grids, which get a wider column than the default. */
 export const wideRoute = { wide: true };
@@ -69,6 +100,9 @@ function RouteContent() {
   const location = useLocation();
   const section = useRouteSection();
   useHashTarget();
+  // A new page opens at the top. Only the path counts, so switching a tab or day inside a page (search params) keeps its place,
+  // and a link to a heading (hash) is left to useHashTarget.
+  useEffect(() => { if (!location.hash) window.scrollTo(0, 0); }, [location.pathname]);
   return (
     <div key={section ?? location.pathname} className="page-enter">
       <Outlet />
@@ -118,7 +152,7 @@ function ProfileLink({ coach = false, collapsed = false, onNavigate }: { coach?:
   const label = setup ? 'Profile settings: setup required' : 'Profile settings';
   return (
     <NavLink to={coach ? '/coach/profile' : '/profile'} onClick={onNavigate} aria-label={label} title={label}
-      className={`btn-motion flex min-h-11 min-w-11 items-center gap-3 rounded-card text-sm text-text ${coach ? 'hover:bg-surface-raised/60' : 'hover:bg-surface-raised'} ${collapsed ? 'justify-center' : 'px-2 py-2'}`}>
+      className={`btn-motion flex min-h-11 min-w-11 items-center gap-3 rounded-card text-sm text-text ${coach ? 'hover:bg-surface-raised/60' : 'hover:bg-surface-raised'} ${collapsed ? 'justify-center' : coach ? 'px-2 py-2' : 'p-1'}`}>
       <Avatar url={viewer?.avatarUrl} name={viewer?.displayName ?? ''} />
       {coach && !collapsed ? <span className="min-w-0"><span className="block truncate font-medium">{viewer?.displayName || 'Your profile'}</span>{setup ? <span className="block text-xs font-medium text-gold-fg">Setup required</span> : <span className="block text-xs text-muted">Profile settings</span>}</span> : null}
     </NavLink>
@@ -134,7 +168,7 @@ function NavLabel({ label, short }: { label: string; short?: string }) {
 type ClientNavItem = NavItem & { short?: string };
 
 /**
- * Client app (decision 0051, updated by decision 0058): Home, the services, Progress, Meetings and
+ * Client app (decision 0051, updated by decision 0058): Home, the services, Meetings, Progress and
  * Billing. With two or more services they share one Services menu, so the phone tab bar never has
  * more than five tabs.
  */
@@ -150,8 +184,8 @@ export function ClientLayout() {
   const grouped = shown.length >= 2;
   const home: ClientNavItem = { to: '/home', label: 'Home', icon: <HomeIcon /> };
   const after: ClientNavItem[] = [
-    ...(sections.progress ? [{ to: '/progress', label: 'Progress', icon: <ProgressIcon /> }] : []),
     { to: '/meetings', label: 'Meetings', icon: <CalendarIcon /> },
+    ...(sections.progress ? [{ to: '/progress', label: 'Progress', icon: <ProgressIcon /> }] : []),
     { to: '/billing', label: 'Billing', icon: <BillingIcon /> },
   ];
   const tab = ({ isActive }: { isActive: boolean }) =>
@@ -172,11 +206,11 @@ export function ClientLayout() {
     <div className="flex min-h-dvh flex-col pb-24 sm:pb-0">
       <SkipLink />
       <TopBar contentWidth="max-w-[70rem]">
-        <nav aria-label="Main" className="mr-2 hidden items-stretch sm:flex">
+        <NavBar>
           {topLink(home)}
           {grouped ? <ServicesMenu items={shown} /> : shown.map(topLink)}
           {after.map(topLink)}
-        </nav>
+        </NavBar>
         <ProfileLink />
       </TopBar>
       <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[70rem] flex-1 scroll-mt-20 px-4 py-8">
@@ -185,7 +219,7 @@ export function ClientLayout() {
       <LegalFooter className="mx-auto mt-8 w-full max-w-[70rem] px-4 pb-8" />
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-ink/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md sm:hidden"
+        className="fixed inset-x-0 bottom-0 z-10 rounded-t-card bg-surface pb-[env(safe-area-inset-bottom)] sm:hidden"
       >
         <ul className="mx-auto flex max-w-md justify-around">
           {tabLink(home)}
@@ -210,6 +244,8 @@ function ServicesTab({ items, className }: { items: ClientNavItem[]; className: 
  * Escape or a click outside. With a mouse it also opens on hover and closes shortly after the
  * pointer leaves, so it survives the gap between the word and the list. Phones get ServicesTab.
  */
+const isActiveItem = (pathname: string, to: string) => pathname === to || pathname.startsWith(`${to}/`);
+
 function ServicesMenu({ items }: { items: ClientNavItem[] }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -250,19 +286,19 @@ function ServicesMenu({ items }: { items: ClientNavItem[] }) {
           if (byHover.current) { byHover.current = false; return; }
           setOpen((value) => !value);
         }}
-        className={`nav-word flex min-h-12 items-center gap-1 px-3 text-sm ${active ? 'text-text' : 'text-muted hover:text-text'}`}>
+        className={`flex min-h-12 items-center gap-1 px-3 pt-1.5 text-sm transition-colors ${active ? 'text-text' : 'text-muted hover:text-text'}`}>
         Services
         <span aria-hidden className={`transition-transform duration-150 motion-reduce:transition-none ${open ? '-rotate-90' : 'rotate-90'}`}><ChevronIcon open={false} /></span>
       </button>
       {/* Always mounted so it can fade and slide both ways; `inert` + `invisible` keep it out of tab order and reading when closed. */}
       {(
         <ul id={id} inert={!open}
-          className={`absolute left-0 top-full z-30 mt-1 grid w-56 max-w-[calc(100vw-2rem)] origin-top rounded-card border border-line bg-surface p-1 shadow-lg transition-[opacity,translate,scale,visibility] duration-250 ease-in-out motion-reduce:transition-none ${open ? 'visible translate-y-0 scale-100 opacity-100' : 'invisible -translate-y-1 scale-95 opacity-0'}`}>
+          className={`absolute left-0 top-full z-30 mt-px grid w-56 max-w-[calc(100vw-2rem)] origin-top rounded-card border border-line bg-surface p-1 shadow-lg transition-[opacity,translate,scale,visibility] duration-250 ease-in-out motion-reduce:transition-none ${open ? 'visible translate-y-0 scale-100 opacity-100' : 'invisible -translate-y-1 scale-95 opacity-0'}`}>
           {items.map((i) => (
             <li key={i.to}>
               <NavLink to={i.to}
-                className={({ isActive }) => `flex min-h-11 w-full items-center gap-3 rounded-card px-3 text-sm hover:bg-surface-raised ${isActive || pathname.startsWith(`${i.to}/`) ? 'font-semibold text-gold-fg' : 'text-text'}`}>
-                <span aria-hidden className="inline-flex shrink-0">{i.icon}</span>{i.label}
+                className={({ isActive }) => `flex min-h-11 w-full items-center gap-3 rounded-card px-3 text-sm hover:bg-surface-raised ${isActive || pathname.startsWith(`${i.to}/`) ? 'bg-surface-raised font-medium text-text' : 'text-muted hover:text-text'}`}>
+                <span aria-hidden className={`inline-flex shrink-0 ${isActiveItem(pathname, i.to) ? 'text-gold-fg' : ''}`}>{i.icon}</span>{i.label}
               </NavLink>
             </li>
           ))}

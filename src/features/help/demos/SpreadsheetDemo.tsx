@@ -101,7 +101,7 @@ function DemoGrid({ state, room }: { state: GridDemoState; room: string }) {
       <span className={`pointer-events-none absolute inset-0 bg-ink/60 transition-opacity duration-200 ${state.paste ? 'opacity-100' : 'opacity-0'}`} />
     </div>
       {state.publishing?.reviewOpen ? (
-        <div className="absolute right-2 top-[6.5rem] z-[1] w-80 rounded-card border border-line bg-surface p-4 shadow-popover">
+        <div className="absolute right-2 top-[6.5rem] z-[1] w-80 rounded-card bg-surface p-4 shadow-dialog">
           <p className="font-semibold">Ready to publish?</p>
           <p className="mt-1 text-muted">{issues.length ? 'Not yet. Fix these first:' : 'Yes.'}</p>
           <ul className="mt-2 grid gap-0.5">
@@ -122,8 +122,8 @@ function DemoGrid({ state, room }: { state: GridDemoState; room: string }) {
 function PasteReview({ paste, rows, columns }: { paste: NonNullable<GridDemoState['paste']>; rows: ReturnType<typeof gridRows>; columns: ReturnType<typeof gridColumns> }) {
   const byId = new Map(rows.map((row) => [row.exerciseId, row]));
   return (
-    <div className="absolute left-1/2 top-1/2 z-[1] w-[29rem] -translate-x-1/2 -translate-y-1/2 rounded-card border border-line bg-surface shadow-popover">
-      <div className="border-b border-line px-4 py-3">
+    <div className="absolute left-1/2 top-1/2 z-[1] w-[29rem] -translate-x-1/2 -translate-y-1/2 rounded-card bg-surface shadow-dialog">
+      <div className="px-4 py-3">
         <p className="font-semibold">Preview paste</p>
         <p className="mt-0.5 text-xs text-muted">Review the changes before applying them together. Nothing from this paste is saved until you apply.</p>
       </div>
@@ -145,7 +145,7 @@ function PasteReview({ paste, rows, columns }: { paste: NonNullable<GridDemoStat
           </tbody>
         </table>
       </div>
-      <div className="flex justify-end gap-2 border-t border-line px-4 py-2.5">
+      <div className="flex justify-end gap-2 px-4 py-2.5">
         <Button variant="secondary">Cancel</Button>
         <span data-demo-target={APPLY_PASTE_TARGET}><Button>Apply {paste.changes.length} changes</Button></span>
       </div>

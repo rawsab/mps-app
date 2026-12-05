@@ -77,7 +77,7 @@ export function NutritionDailyEntry({ snapshot, onDirty }: { snapshot: Nutrition
     catch(e) { setError(nutritionError(e)); }
     finally { setReloading(false); }
   }
-  return <section className={`rounded-card border p-4 transition-colors sm:p-5 ${done ? 'border-success/40 bg-success/5' : 'border-line bg-surface'}`} aria-labelledby="nutrition-daily-heading">
+  return <section className={`rounded-card p-4 transition-colors sm:p-4.5 ${done ? 'bg-success/10' : 'panel-feature'}`} aria-labelledby="nutrition-daily-heading">
     <div className="mb-5 flex flex-wrap items-start justify-between gap-3"><div className="flex items-center gap-3"><CompletionCircle done={done} /><div><h2 id="nutrition-daily-heading" className="text-lg font-semibold">{day===snapshot.today ? 'Today’s daily entry' : 'Finish your daily entry'}</h2><p className="mt-0.5 text-sm text-muted">Weight for {formatDate(day)} · calories for {formatDate(shiftDate(day,-1))}</p></div></div>{done ? <Badge tone="success">{day===snapshot.today ? 'Complete for today' : 'Daily entry complete'}</Badge> : null}</div>
     <form ref={form} onSubmit={submit} noValidate><fieldset disabled={save.isPending || reloading || !snapshot.can_log} className="grid min-w-0 gap-4">
       <div className="grid gap-4 lg:grid-cols-3">{(Object.keys(fields) as (keyof Fields)[]).map((key) => <div key={key} className="grid content-start gap-2">

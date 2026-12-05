@@ -86,7 +86,7 @@ function NutritionDemoSheet({ state, history }: { state: NutritionDemoState; his
       </div>
 
       {history ? (
-        <div className="mt-3 rounded-card border border-line bg-surface px-4 py-2 shadow-popover">
+        <div className="mt-3 rounded-card bg-surface px-4 py-2 shadow-dialog">
           <span data-demo-target={HISTORY_TARGET} className="flex min-h-9 items-center gap-2 font-medium">
             <span aria-hidden className={`text-muted transition-transform duration-300 ${state.history ? 'rotate-90' : ''}`}>›</span> Correction history
           </span>
@@ -96,7 +96,7 @@ function NutritionDemoSheet({ state, history }: { state: NutritionDemoState; his
               {history.map((change) => (
                 <div key={change.activityDate} className="border-t border-line py-3">
                   <span className="flex items-center gap-2"><span className="font-medium">{formatDate(change.activityDate)} · Calorie activity</span><Badge tone="gold">Coach correction</Badge></span>
-                  <span className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 rounded-card border border-line p-3">
+                  <span className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 rounded-card bg-surface-raised p-3">
                     <span className="text-muted">Before</span><span>{describe(change.before)}</span>
                     <span className="text-muted">After</span><span>{describe(change.after)}</span>
                   </span>
@@ -108,7 +108,7 @@ function NutritionDemoSheet({ state, history }: { state: NutritionDemoState; his
       ) : null}
 
       {state.clientLog ? (
-        <div className="absolute left-1/2 top-1/2 z-[1] w-72 -translate-x-1/2 -translate-y-1/2 rounded-card border border-line bg-surface p-4 shadow-popover">
+        <div className="absolute left-1/2 top-1/2 z-[1] w-72 -translate-x-1/2 -translate-y-1/2 rounded-card bg-surface p-4 shadow-dialog">
           <p className="text-xs font-medium text-muted">In the client’s app</p>
           <p className="mt-0.5 font-semibold">Today’s log</p>
           {([['Today’s weight', state.clientLog.weight, 'lb'], ['Calories consumed yesterday', state.clientLog.intake, 'kcal'], ['Caloric output yesterday', state.clientLog.output, 'kcal']] as const).map(([label, text, unit]) => (

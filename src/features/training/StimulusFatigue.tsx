@@ -23,7 +23,7 @@ export function StimulusFatigue({ programId, program, sessions, session, staff }
   if (!muscles.length) return null;
   const rated = muscles.filter((m) => Object.values(m.answers).some((v) => v !== null)).length;
   return (
-    <AnimatedDisclosure heading="h3" size="md" className="mb-6 rounded-card border border-line px-3"
+    <AnimatedDisclosure heading="h3" size="md" className="mb-6 rounded-card bg-surface-raised px-3"
       label={<>Stimulus &amp; Fatigue <span className="text-sm font-normal text-muted">(optional)</span></>}
       meta={<span className="text-xs font-normal tabular-nums text-muted">{rated} of {muscles.length} rated</span>}>
       <p className="mb-3 text-xs text-muted">

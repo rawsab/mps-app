@@ -47,7 +47,7 @@ export function ClientBillingPanel({ clientId, clientName, heading, allStatement
   return (
     <section aria-labelledby={`billing-${clientId}`} className="min-w-0">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 id={`billing-${clientId}`} className="text-lg font-semibold">{heading}</h2>
+        <h2 id={`billing-${clientId}`} className="text-base font-semibold">{heading}</h2>
         {/* Shown while loading too, so switching clients doesn't shift the layout. */}
         {!billing.isError ? (
           <div className="flex items-center gap-1">
@@ -106,7 +106,7 @@ function BillingBody({ billing, allStatements, onOpen, onNotice }: {
   const hiddenCount = months.filter((statement) => !shown(statement)).length;
   return (
     <div className="grid gap-5">
-      <dl className="grid gap-3 rounded-card border border-line p-4 sm:grid-cols-3">
+      <dl className="grid gap-3 rounded-card bg-surface-raised p-4 sm:grid-cols-3">
         <div>
           <dt className="text-xs text-muted">Balance</dt>
           <dd className={`text-2xl font-semibold tabular-nums ${summary.balanceCents > 0 ? 'text-text' : 'text-success'}`}>{balanceText(summary.balanceCents)}</dd>
@@ -125,7 +125,7 @@ function BillingBody({ billing, allStatements, onOpen, onNotice }: {
         <h3 id="billing-statements" className="text-base font-semibold">Statements</h3>
         {months.length ? (
           // Rows stay mounted and collapse, so a past month that's just been paid animates out.
-          <div className={firstShown ? 'rounded-card border border-line' : ''}>
+          <div className={firstShown ? 'rounded-card bg-surface-raised' : ''}>
             {months.map((statement) => (
               <CollapsingRow key={statement.period} visible={shown(statement)} divided={statement.period !== firstShown}>
                 <StatementRow statement={statement} current={statement.period === billing.currentPeriod}
@@ -178,7 +178,7 @@ export function ClientStatements({ billing, client }: { billing: ClientBilling; 
   const months = statements(billing.charges).filter((s) => s.status !== 'empty');
   if (!months.length) return <p className="text-sm text-muted">No charges yet. Monthly programming is charged on the 1st, and sessions once they happen.</p>;
   return (
-    <div className="divide-y divide-line rounded-card border border-line">
+    <div className="divide-y divide-line rounded-card bg-surface-raised">
       {months.map((statement, index) => (
         <StatementRow key={statement.period} statement={statement} current={statement.period === billing.currentPeriod}
           overdue={isOverdue(statement, billing.currentPeriod)} defaultOpen={index === 0} onOpen={() => {}} client={client} />

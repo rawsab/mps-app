@@ -28,7 +28,7 @@ export const mdxComponents: MDXComponents = {
   li: ({ children }) => <li className="pl-1 [&>p]:my-0">{children}</li>,
   a: HelpLink,
   strong: ({ children }) => <strong className="font-semibold text-text">{children}</strong>,
-  code: ({ children }) => <code className="rounded-[4px] border border-line bg-surface-raised px-1 py-px text-[0.85em]">{children}</code>,
+  code: ({ children }) => <code className="rounded-[4px] bg-surface-raised px-1 py-px text-[0.85em]">{children}</code>,
   hr: () => <hr className="my-8 border-line" />,
   table: ({ children }) => (
     <div className="my-4 overflow-x-auto rounded-card border border-line">

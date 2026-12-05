@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useViewer, type Viewer } from '@/app/auth';
 import { Avatar } from '@/components/Avatar';
 import { ComboboxField } from '@/components/ComboboxField';
-import { Alert, Button, PageHeader, Panel, TextField, TextLink } from '@/components/ui';
+import { Alert, Breadcrumb, Button, PageHeader, Panel, TextField, TextLink } from '@/components/ui';
 import { LoadingRegion, Skeleton, SkeletonHeader } from '@/components/Skeleton';
 import { saveEtransferEmail } from '@/features/billing/api';
 import { AvailabilityCard } from '@/features/scheduling/AvailabilityCard';
@@ -139,6 +139,7 @@ function ProfileForm({ viewer }: { viewer: Viewer }) {
 
   return (
     <div className="max-w-2xl">
+      <Breadcrumb root={viewer.staffRole ? undefined : 'Home'} current="Profile settings" />
       <PageHeader title="Profile settings" subtitle="Manage your personal details, profile picture and time zone." />
       <div className="flex flex-col gap-5">
         <Alert visible={!!message} tone={message?.error ? 'error' : 'success'} onDismiss={() => setMessage(null)}>{message?.text}</Alert>

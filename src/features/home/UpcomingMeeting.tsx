@@ -97,7 +97,7 @@ export function JoinCall({ meeting, now }: { meeting: Meeting; now: number }) {
   const joinable = Date.parse(meeting.startsAt) - JOIN_EARLY_MS <= now;
   return (
     <a href={meeting.meetingUrl} target="_blank" rel="noreferrer"
-      className={`btn-motion inline-flex min-h-11 items-center gap-1.5 rounded-card px-4 text-sm font-medium ${joinable ? 'bg-gold font-semibold text-on-gold hover:bg-gold-hover' : 'border border-line bg-surface-raised text-gold-fg hover:border-muted/70'}`}>
+      className={`btn-motion inline-flex min-h-11 items-center gap-1.5 rounded-card px-4 text-sm font-medium ${joinable ? 'bg-gold font-semibold text-on-gold hover:bg-gold-hover' : 'bg-text/5 text-gold-fg hover:bg-text/10'}`}>
       Join call<ArrowUpRightIcon />
     </a>
   );
@@ -112,7 +112,7 @@ export function MeetingProgramLinks({ meeting, className = '' }: { meeting: Meet
       {programs.map((p) => (
         <li key={p.service}>
           <Link to={clientProgramPath(p.service, p.programId)} title={p.title ?? undefined}
-            className="group flex min-h-10 min-w-0 items-center gap-2 rounded-card border border-line px-3 text-sm transition-colors hover:border-muted/70 hover:bg-surface-raised">
+            className="group flex min-h-10 min-w-0 items-center gap-2 rounded-card bg-text/5 px-3 text-sm transition-colors hover:bg-text/10">
             <span className="shrink-0 text-xs text-muted">{SERVICE_SHORT_LABELS[p.service]}</span>
             <span className="min-w-0 flex-1 truncate">{p.title?.trim() || 'Untitled program'}</span>
             <span className="text-muted group-hover:text-text"><ArrowUpRightIcon /></span>

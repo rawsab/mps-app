@@ -3,10 +3,10 @@ import { useViewer } from '@/app/auth';
 import { ColumnTrend } from '@/components/ColumnTrend';
 import { Dialog, DialogBody } from '@/components/Dialog';
 import { CalendarIcon, HistoryIcon, ProgramIcon, ProgressIcon } from '@/components/icons';
-import { Alert, Badge, Button, PageHeader, Panel, SectionHeading } from '@/components/ui';
+import { Alert, Badge, Breadcrumb, Button, PageHeader, Panel, SectionHeading } from '@/components/ui';
 import { MeetingListSkeleton } from '@/features/scheduling/MeetingSkeletons';
 import { LoadingRegion, Skeleton, SkeletonText, SkeletonRows } from '@/components/Skeleton';
-import { isPtSession, ptOutcome, ptStats, type PtOutcome } from '@/domain/scheduling/ptStats';
+import { isPtSession, ptOutcome, ptStats, type PtOutcome, type PtStats } from '@/domain/scheduling/ptStats';
 import { useNow } from '@/features/home/api';
 import { UpcomingMeeting } from '@/features/home/UpcomingMeeting';
 import { schedulingError, useAllPastMeetings, useClientMeetings, type Meeting } from '@/features/scheduling/api';
@@ -31,8 +31,9 @@ export function PersonalTrainingPage() {
 
   return (
     <div className="grid gap-5">
+      <Breadcrumb root="Home" current="Personal training" className="" />
       <PageHeader title="Personal training" />
-      <Panel><YourProgram /></Panel>
+      <Panel tone="feature"><YourProgram /></Panel>
       <div className="grid gap-5 md:grid-cols-2">
         <Panel><UpcomingMeeting timeZone={viewer.timezone} now={now} service="personal_training" title="Next session" /></Panel>
         {clientId ? <Panel><Upcoming clientId={clientId} timeZone={viewer.timezone} now={now} onOpen={setOpen} /></Panel> : null}
@@ -68,13 +69,27 @@ function YourProgram() {
 
 const weekTick = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' });
 
-function PtProgress({ sessions, isPending, error, timeZone, now }: { sessions: Meeting[] | undefined; isPending: boolean; error: unknown; timeZone: string; now: number }) {
-  const stats = useMemo(() => (sessions ? ptStats(sessions, new Date(now), timeZone) : null), [sessions, now, timeZone]);
-  const slots = stats?.weekly.map((week, index) => {
+/** Every fourth week is labelled, ending on this week, so ticks never crowd at phone width. */
+function weekSlots(stats: PtStats) {
+  return stats.weekly.map((week, index) => {
     const label = weekTick.format(new Date(`${week.weekOf}T00:00:00Z`));
-    // Every fourth week is labelled, ending on this week, so ticks never crowd at phone width.
     return { key: week.weekOf, label: `Week of ${label}`, tick: (stats.weekly.length - 1 - index) % 4 === 0 ? label : '' };
   });
+}
+
+/** The 12-week column chart, used here and on the Progress page. */
+export function SessionsPerWeek({ stats, slots = weekSlots(stats) }: { stats: PtStats; slots?: ReturnType<typeof weekSlots> }) {
+  return (
+    <div className="min-w-0">
+      <h3 className="mb-3 text-sm font-medium">Sessions per week <span className="font-normal text-muted">· last 12 weeks</span></h3>
+      <ColumnTrend slots={slots} counts={stats.weekly.map((week) => week.count)} noun="session" caption="Sessions attended per week, last 12 weeks" slotHeading="Week" />
+    </div>
+  );
+}
+
+function PtProgress({ sessions, isPending, error, timeZone, now }: { sessions: Meeting[] | undefined; isPending: boolean; error: unknown; timeZone: string; now: number }) {
+  const stats = useMemo(() => (sessions ? ptStats(sessions, new Date(now), timeZone) : null), [sessions, now, timeZone]);
+  const slots = stats ? weekSlots(stats) : null;
   const tiles = stats ? [
     { label: 'Sessions completed', value: stats.completed.toLocaleString() },
     { label: 'This month', value: stats.thisMonth.toLocaleString() },
@@ -111,10 +126,7 @@ function PtProgress({ sessions, isPending, error, timeZone, now }: { sessions: M
             </dl>
             <p className="mt-5 text-xs text-muted">Attendance counts sessions you attended out of those attended, missed or cancelled late. Sessions your coach hasn’t recorded yet aren’t counted.</p>
           </div>
-          <div className="min-w-0">
-            <h3 className="mb-3 text-sm font-medium">Sessions per week <span className="font-normal text-muted">· last 12 weeks</span></h3>
-            <ColumnTrend slots={slots} counts={stats.weekly.map((week) => week.count)} noun="session" caption="Sessions attended per week, last 12 weeks" slotHeading="Week" />
-          </div>
+          <SessionsPerWeek stats={stats} slots={slots} />
         </div>
       ) : null}
     </section>

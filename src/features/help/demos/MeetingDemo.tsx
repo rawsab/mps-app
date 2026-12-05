@@ -55,7 +55,7 @@ function AttendancePicture({ state }: { state: AttendanceDemoState }) {
     // Fixed height: the list plus the notice's room. Without a notice the list moves down by half
     // that room, so it sits in the middle, and glides up when a notice needs the space.
     <div className="flex w-[36rem] flex-col items-center text-left text-sm text-text">
-      <div className={`w-full rounded-card border border-line bg-surface p-4 shadow-popover transition-transform duration-500 ease-[var(--ease-ui)] ${state.room ? 'translate-y-0' : 'translate-y-[1.625rem]'}`}>
+      <div className={`w-full rounded-card bg-surface p-4 shadow-dialog transition-transform duration-500 ease-[var(--ease-ui)] ${state.room ? 'translate-y-0' : 'translate-y-[1.625rem]'}`}>
         <div className="mb-2 flex min-h-8 items-center justify-between gap-2">
           <span className="text-xs font-medium text-muted">Record attendance<span className="ml-2 text-gold-fg">{waiting} waiting</span></span>
           <Button variant="ghost" className="min-h-9 px-3">Mark all completed</Button>
@@ -91,7 +91,7 @@ function AttendancePicture({ state }: { state: AttendanceDemoState }) {
       </div>
       <div className="mt-3 flex h-10 w-full justify-center">
         {state.notice && noticeRow ? (
-          <p className={`flex w-[30rem] items-center justify-between gap-x-3 rounded-card border border-line bg-surface-raised px-4 text-xs shadow-lg transition-[opacity,translate] duration-300 ${state.notice.shown ? 'translate-y-0 opacity-100' : 'translate-y-1 opacity-0'}`}>
+          <p className={`flex w-[30rem] items-center justify-between gap-x-3 rounded-card bg-surface-raised px-4 text-xs shadow-lg transition-[opacity,translate] duration-300 ${state.notice.shown ? 'translate-y-0 opacity-100' : 'translate-y-1 opacity-0'}`}>
             {/* Keyed, so a new notice swaps in as the page's does. */}
             <span key={`${state.notice.id}:${state.notice.status}`} className="notice-swap">{attendanceMessage(noticeRow, state.notice.status, DEMO_TIME_ZONE)}</span>
             <span data-demo-target={UNDO_NOTICE_TARGET} className="shrink-0 font-medium text-gold-fg underline underline-offset-2">Undo</span>
@@ -120,8 +120,8 @@ function PatternPicture({ state, days, saved }: { state: PatternDemoState; days:
   const summary = describePattern({ cycleWeeks: 1, slots: saved.slots.map((slot) => ({ ...slot, cycleWeek: 1 })) }).summary;
   return (
     <div className="grid w-[34rem] text-left text-sm text-text">
-      <div className={`self-center rounded-card border border-line bg-surface shadow-popover transition-opacity duration-300 [grid-area:1/1] ${state.saved ? 'opacity-0' : 'opacity-100'}`}>
-        <p className="border-b border-line px-5 py-3 text-base font-semibold">Set up repeating meetings</p>
+      <div className={`self-center rounded-card bg-surface shadow-dialog transition-opacity duration-300 [grid-area:1/1] ${state.saved ? 'opacity-0' : 'opacity-100'}`}>
+        <p className="px-5 py-3 text-base font-semibold">Set up repeating meetings</p>
         <div className="grid gap-4 p-5">
           <div className="grid grid-cols-2 gap-4">
             <Field label="Repeats">Every week</Field>
@@ -154,7 +154,7 @@ function PatternPicture({ state, days, saved }: { state: PatternDemoState; days:
               })}
             </ul>
           </div>
-          <section className="min-h-[11.5rem] rounded-card border border-line bg-ink p-3">
+          <section className="min-h-[11.5rem] rounded-card bg-surface-raised p-3">
             <p className="text-sm font-medium">Next meetings</p>
             {state.preview.length ? (
               <ol className="mt-2 grid gap-1">
@@ -173,9 +173,9 @@ function PatternPicture({ state, days, saved }: { state: PatternDemoState; days:
         </div>
       </div>
 
-      <div className={`self-center rounded-card border border-line bg-surface p-4 shadow-popover transition-opacity duration-300 [grid-area:1/1] ${state.saved ? 'opacity-100' : 'opacity-0'}`}>
+      <div className={`self-center rounded-card bg-surface p-4 shadow-dialog transition-opacity duration-300 [grid-area:1/1] ${state.saved ? 'opacity-100' : 'opacity-0'}`}>
         <p className="text-lg font-semibold">Meetings</p>
-        <div data-demo-target={PATTERN_ROW_TARGET} className="mt-3 flex items-start gap-2 rounded-card border border-line p-4">
+        <div data-demo-target={PATTERN_ROW_TARGET} className="mt-3 flex items-start gap-2 rounded-card bg-surface-raised p-4">
           <span aria-hidden className="pt-0.5 text-gold-fg">↻</span>
           <span className="min-w-0 flex-1">
             <span className="block font-medium">{summary}</span>
@@ -223,7 +223,7 @@ function CalendarCreatePicture({ state }: { state: CalendarCreateState }) {
   const at = dialog ? calendarDemoInstant(dialog.day, dialog.start) : null;
   return (
     <div className="grid w-[36rem] text-left text-sm text-text">
-      <div className="self-center overflow-hidden rounded-card border border-line bg-surface shadow-popover [grid-area:1/1]">
+      <div className="self-center overflow-hidden rounded-card bg-surface shadow-dialog [grid-area:1/1]">
         <div className="grid grid-cols-[3.875rem_repeat(3,minmax(0,1fr))] border-b border-line">
           <span />
           {CALENDAR_DEMO_DAYS.map((day) => (
@@ -266,8 +266,8 @@ function CalendarCreatePicture({ state }: { state: CalendarCreateState }) {
 
       {dialog && at ? (
         // Its own layer above the calendar, whose meetings and labels are positioned.
-        <div className={`relative z-10 self-center justify-self-center w-[32rem] rounded-card border border-line bg-surface shadow-popover transition-opacity duration-300 [grid-area:1/1] ${dialog.shown ? 'opacity-100' : 'opacity-0'}`}>
-          <div className="border-b border-line px-5 py-3">
+        <div className={`relative z-10 self-center justify-self-center w-[32rem] rounded-card bg-surface shadow-dialog transition-opacity duration-300 [grid-area:1/1] ${dialog.shown ? 'opacity-100' : 'opacity-0'}`}>
+          <div className="px-5 py-3">
             <p className="text-base font-semibold">New meeting</p>
             <p className="mt-0.5 text-xs text-muted">{sessionDay(at, DEMO_TIME_ZONE)}, {sessionRange(at, dialog.minutes, DEMO_TIME_ZONE)} ({dialog.minutes} min).</p>
           </div>

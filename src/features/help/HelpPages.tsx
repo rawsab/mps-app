@@ -4,7 +4,7 @@ import type { MDXProps } from 'mdx/types';
 import { IconButton } from '@/components/controls';
 import { ChevronIcon } from '@/components/icons';
 import { LoadingRegion, SkeletonText } from '@/components/Skeleton';
-import { Card, PageHeader } from '@/components/ui';
+import { Breadcrumb, Card, PageHeader } from '@/components/ui';
 import { HELP_GROUP_LABELS, HELP_PAGES, HELP_PATH, helpPath, type HelpGroup, type HelpPage } from '@/domain/help/pages';
 import { HelpSearch } from './HelpSearch';
 import { mdxComponents } from './mdxComponents';
@@ -25,6 +25,7 @@ const pagesIn = (group: HelpGroup) => HELP_PAGES.filter((page) => page.group ===
 export function HelpIndexPage() {
   return (
     <div className="max-w-4xl">
+      <Breadcrumb current="Help" />
       <PageHeader title="Help" subtitle="How to use the coach workspace." />
       {/* Wide screens have search beside the topics. */}
       <div className="mb-8 max-w-xl lg:hidden"><HelpSearch /></div>
@@ -230,6 +231,7 @@ export function HelpArticlePage() {
         <Link to={HELP_PATH} className="link self-start text-sm text-muted">All help topics</Link>
         <HelpSearch />
       </div>
+      <Breadcrumb trail={[{ label: 'Help', to: HELP_PATH }]} current={page.title} />
       <PageHeader title={page.title} subtitle={page.summary} />
       <Suspense fallback={<ArticleSkeleton />}>
         <Content components={mdxComponents} />
