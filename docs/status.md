@@ -1120,3 +1120,5 @@ Decision 0055, "Owner follow-ups".
 - Arnold's reply parser now turns a line of `---` into a divider (`rule` block) instead of showing the dashes. Checked: unit test and typecheck. Not checked by eye in the browser (light and dark).
 
 - Arnold's reply parser now renders `*italic*`, `_italic_`, `` `code` ``, `__bold__` and one level of nested bullets. A link or image shows its label only (decision 0095 still holds: nothing is clickable). The system prompt asks for short paragraphs, lists, bold and tables only. Checked: unit tests and typecheck. Not checked by eye in the browser, and the function and Worker are not redeployed.
+
+- Arnold's prompt now asks for a short overview when a card shows the details, and bans numbers, headings or questions the tools did not give. Reason: a "what does my day look like" reply repeated every meeting and request, and got a time and a total wrong. Not done yet: a "card shows these rows" note on each tool result, if the prompt alone is not enough. Not checked: a live reply.
