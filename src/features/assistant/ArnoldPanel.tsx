@@ -29,7 +29,20 @@ const bold = (parts: Inline[]) => parts.map((p, i) => (p.bold ? <strong key={i} 
 function AnswerText({ text }: { text: string }) {
   return (
     <div className="grid gap-2 text-sm leading-relaxed text-text/90">
-      {parseAnswer(text).map((block, i) => block.type === 'list'
+      {parseAnswer(text).map((block, i) => block.type === 'table'
+        ? (
+          <div key={i} className="-mx-1 overflow-x-auto">
+            <table className="w-full border-separate border-spacing-0 text-left text-sm">
+              <thead>
+                <tr>{block.header.map((cell, c) => <th key={c} scope="col" className={`bg-text/[0.06] px-2.5 py-1.5 text-xs font-medium text-muted ${c === 0 ? 'rounded-l-lg' : ''} ${c === block.header.length - 1 ? 'rounded-r-lg' : ''}`}>{bold(cell)}</th>)}</tr>
+              </thead>
+              <tbody>
+                {block.rows.map((row, r) => <tr key={r}>{row.map((cell, c) => <td key={c} className="px-2.5 py-1.5 align-top tabular-nums">{bold(cell)}</td>)}</tr>)}
+              </tbody>
+            </table>
+          </div>
+        )
+        : block.type === 'list'
         ? (block.ordered
           ? <ol key={i} className="list-decimal space-y-1 pl-5 marker:text-muted">{block.items.map((item, j) => <li key={j}>{bold(item)}</li>)}</ol>
           : <ul key={i} className="list-disc space-y-1 pl-5 marker:text-muted">{block.items.map((item, j) => <li key={j}>{bold(item)}</li>)}</ul>)

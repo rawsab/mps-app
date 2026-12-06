@@ -183,6 +183,7 @@ describe('read tools', () => {
     const out = await run('get_client_summary', { client: 'Maya Chen' }, ctx);
     expect(out).toMatchObject({ client: 'Maya Chen', lastActivity: null, lastSignIn: 'never', balance: '$300 owing' });
     expect(ctx.widgets[0]).toMatchObject({ kind: 'stats', title: 'Maya Chen' });
+    expect((ctx.widgets[0] as { items: unknown[] }).items[0]).toEqual({ label: 'Status', value: 'Active', pill: 'good' });
   });
   it('caps the widgets on one answer', async () => {
     const ctx = ctxFor(fakeDb().db);

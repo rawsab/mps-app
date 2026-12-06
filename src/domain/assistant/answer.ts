@@ -7,13 +7,12 @@
 export type Inline = { text: string; bold: boolean };
 export type AnswerBlock =
   | { type: 'paragraph'; lines: Inline[][] }
-  | { type: 'list'; ordered: boolean; items: Inline[][] };
+  | { type: 'list'; ordered: boolean; items: Inline[][] }
+  | { type: 'table'; header: Inline[][]; rows: Inline[][][] };
 
-/** `**bold**` toggles bold. An unmatched `**` stays as typed. */
+/** `**bold**` toggles bold. A marker the model never closed ("**Timeline:") bolds the rest of the line, and is not shown. */
 export function parseInline(text: string): Inline[] {
   const parts = text.split('**');
-  // An even number of parts means an odd number of markers: put the last one back as literal text.
-  if (parts.length % 2 === 0) parts.splice(parts.length - 2, 2, `${parts[parts.length - 2]}**${parts[parts.length - 1]}`);
   return parts.map((part, i) => ({ text: part, bold: i % 2 === 1 })).filter((s) => s.text !== '');
 }
 
@@ -21,13 +20,28 @@ const BULLET = /^\s*[-*•]\s+(.*)$/;
 const NUMBER = /^\s*\d+[.)]\s+(.*)$/;
 const HEADING = /^\s*#{1,6}\s+(.*)$/;
 
+const SEPARATOR = /^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?$/;
+const cells = (line: string) => line.replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => parseInline(c.trim()));
+
 export function parseAnswer(text: string): AnswerBlock[] {
   const blocks: AnswerBlock[] = [];
   // True after a blank line: the next text starts a new paragraph. A list carries on across blank lines.
   let gap = false;
-  for (const raw of text.replace(/\r\n?/g, '\n').split('\n')) {
-    const line = raw.trim();
+  const lines = text.replace(/\r\n?/g, '\n').split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]!.trim();
     if (line === '') { gap = true; continue; }
+    // A table: a header row with a pipe, a separator row of dashes, then rows that have a pipe.
+    if (line.includes('|') && SEPARATOR.test((lines[i + 1] ?? '').trim()) && (lines[i + 1] ?? '').includes('-')) {
+      const header = cells(line);
+      const rows: Inline[][][] = [];
+      i += 2;
+      while (i < lines.length && lines[i]!.includes('|') && lines[i]!.trim() !== '') rows.push(cells(lines[i]!.trim())), i++;
+      i--;
+      blocks.push({ type: 'table', header, rows: rows.map((r) => header.map((_, c) => r[c] ?? [])) });
+      gap = false;
+      continue;
+    }
     const bullet = BULLET.exec(line);
     const number = bullet ? null : NUMBER.exec(line);
     const last = blocks[blocks.length - 1];

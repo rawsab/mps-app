@@ -26,7 +26,9 @@ function Stats({ widget }: { widget: Extract<Widget, { kind: 'stats' }> }) {
         {widget.items.map((item) => (
           <div key={item.label} className="min-w-0">
             <dt className="text-xs text-muted">{item.label}</dt>
-            <dd className={`mt-0.5 break-words text-sm font-semibold tabular-nums ${item.tone ? TONE_TEXT[item.tone] : 'text-text'}`}>{item.value}</dd>
+            {item.pill
+              ? <dd className="mt-0.5"><Badge tone={item.pill === 'neutral' ? 'neutral' : TONE_BADGE[item.pill]}>{item.value}</Badge></dd>
+              : <dd className={`mt-0.5 break-words text-sm font-semibold tabular-nums ${item.tone ? TONE_TEXT[item.tone] : 'text-text'}`}>{item.value}</dd>}
             {item.meter !== undefined ? <Meter value={item.meter} max={100} label={`${item.label}: ${item.meter}%`} className="mt-1.5" /> : null}
             {item.hint ? <dd className="mt-0.5 break-words text-xs text-muted">{item.hint}</dd> : null}
           </div>

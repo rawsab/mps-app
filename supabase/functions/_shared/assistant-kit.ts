@@ -23,7 +23,7 @@ export type PageContext = { path: string; clientId?: string; programId?: string 
 export type Tone = 'good' | 'warn' | 'bad';
 /** Blocks the panel draws itself from its own components. The model never sends HTML (decision 0106). */
 export type Widget =
-  | { kind: 'stats'; title?: string; items: { label: string; value: string; hint?: string; tone?: Tone; meter?: number }[] }
+  | { kind: 'stats'; title?: string; items: { label: string; value: string; hint?: string; tone?: Tone; meter?: number; /** Draw the value as a pill in this tone. */ pill?: Tone | 'neutral' }[] }
   | { kind: 'list'; title: string; empty?: string; rows: { title: string; sub?: string; badge?: string; tone?: Tone; pills?: { text: string; tone?: Tone | 'info' }[]; /** A gold bar down the side, for a meeting. */ accent?: boolean; href?: string; group?: string }[] }
   | { kind: 'trend'; title: string; unit: string; points: { label: string; value: number }[] };
 

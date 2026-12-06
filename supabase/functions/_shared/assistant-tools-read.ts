@@ -136,7 +136,7 @@ export const READ_TOOLS: Tool[] = [
       addWidget(ctx, {
         kind: 'stats', title: c.full_name,
         items: [
-          { label: 'Status', value: c.status },
+          { label: 'Status', value: c.status.charAt(0).toUpperCase() + c.status.slice(1), pill: c.status === 'active' ? 'good' : 'neutral' },
           { label: 'Next meeting', value: next ? whenText(ctx.tz, next.startsAt) : 'None booked', tone: next ? undefined : 'warn' },
           { label: 'Last activity', value: daysSince === null ? 'None yet' : daysSince === 0 ? 'Today' : `${daysSince} day${daysSince === 1 ? '' : 's'} ago`, hint: last ? activityLine(last) : undefined, tone: daysSince === null || daysSince > 7 ? 'warn' : 'good' },
           { label: 'Balance', value: bill ? balanceWords(bill.summary) : '-', tone: bill && bill.summary.balanceCents > 0 ? 'bad' : undefined },

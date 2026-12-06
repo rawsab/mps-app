@@ -7,8 +7,9 @@ describe('parseInline', () => {
       { text: 'Next ', bold: false }, { text: 'Wednesday', bold: true }, { text: ' is free', bold: false },
     ]);
   });
-  it('keeps an unmatched marker as typed', () => {
-    expect(parseInline('It is **not closed')).toEqual([{ text: 'It is **not closed', bold: false }]);
+  it('bolds the rest of the line after a marker that is never closed', () => {
+    expect(parseInline('It is **not closed')).toEqual([{ text: 'It is ', bold: false }, { text: 'not closed', bold: true }]);
+    expect(parseInline('**Timeline:')).toEqual([{ text: 'Timeline:', bold: true }]);
   });
 });
 
@@ -41,5 +42,23 @@ describe('parseAnswer', () => {
   });
   it('returns nothing for empty text', () => {
     expect(parseAnswer('  \n\n')).toEqual([]);
+  });
+});
+
+describe('tables', () => {
+  const md = 'By client:\n| Client | Entries | Share |\n|--------|---------|-------|\n| Maya Chen | 15 | **45%** |\n| Grace Liu | 7 |\n\nAfter.';
+  it('reads a Markdown table between paragraphs, padding short rows', () => {
+    const blocks = parseAnswer(md);
+    expect(blocks.map((b) => b.type)).toEqual(['paragraph', 'table', 'paragraph']);
+    expect(blocks[1]).toMatchObject({
+      header: [[{ text: 'Client' }], [{ text: 'Entries' }], [{ text: 'Share' }]],
+      rows: [[[{ text: 'Maya Chen' }], [{ text: '15' }], [{ text: '45%', bold: true }]], [[{ text: 'Grace Liu' }], [{ text: '7' }], []]],
+    });
+  });
+  it('accepts alignment colons and no outer pipes', () => {
+    expect(parseAnswer('a | b\n:--|--:\n1 | 2')[0]).toMatchObject({ type: 'table', rows: [[[{ text: '1' }], [{ text: '2' }]]] });
+  });
+  it('leaves a lone line with a pipe as text', () => {
+    expect(parseAnswer('Use a | b to choose')[0]).toMatchObject({ type: 'paragraph' });
   });
 });
