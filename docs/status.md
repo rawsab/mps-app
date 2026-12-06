@@ -1114,3 +1114,5 @@ Decision 0055, "Owner follow-ups".
 - Checked: assistant unit tests. Not checked: a live question against the hosted function.
 
 - Hosted `mps-test` had an empty `help_chunks` table, so Arnold's Help search found nothing. Loaded `supabase/seed/help_chunks.sql` with `supabase db query --linked -f`: 184 passages across 14 pages. Not checked: a live Help question as a coach.
+
+- Shortened the capability list in Arnold's system prompt to one line that points to `search_help` for details. The prompt test now checks the new wording.

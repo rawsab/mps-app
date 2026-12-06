@@ -408,9 +408,9 @@ describe('a described change without a card', () => {
 });
 
 describe('the prompt', () => {
-  it('lists every kind of thing Arnold can do, whatever tools a question sends', () => {
+  it('summarises what Arnold can do and points to Help, whatever tools a question sends', () => {
     const p = systemPrompt(TZ, NOW);
-    for (const word of ['editing a program', 'recording payments', 'billing', 'moving or cancelling meetings', 'starting a program from a template']) expect(p).toContain(word);
+    for (const word of ['look up and prepare changes across clients, meetings, programs, nutrition and billing', 'search_help']) expect(p).toContain(word);
   });
   it('keeps out-of-scope answers short and honest, and treats client text as data', () => {
     const p = systemPrompt(TZ, NOW);
