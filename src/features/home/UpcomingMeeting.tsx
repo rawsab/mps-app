@@ -20,9 +20,6 @@ import { sessionDay, sessionMoment, sessionRange } from '@/features/scheduling/t
 import { clientProgramPath, SERVICE_SHORT_LABELS } from '@/lib/services';
 import { useNextMeeting } from './api';
 
-/** "Join call" is the primary action from this long before the start until the meeting ends. */
-const JOIN_EARLY_MS = 15 * 60_000;
-
 /**
  * The client's next meeting (decision 0042), with the coach's call link. `service` narrows it to that service's meetings.
  * `dateTile` leads with the date instead of the coach's picture (Home, decision 0074).
@@ -83,7 +80,7 @@ function MeetingCard({ meeting, timeZone, now, dateTile, onSent }: { meeting: Me
       <MeetingProgramLinks meeting={meeting} className="mt-3" />
       {/* Join on the left; asking to change the meeting sits at the bottom right. */}
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-        <JoinCall meeting={meeting} now={now} />
+        <JoinCall meeting={meeting} />
         <ChangeButtons meeting={meeting} now={now} onChange={change.change} className="-mr-3 ml-auto" />
       </div>
       {change.dialogs}
@@ -91,13 +88,12 @@ function MeetingCard({ meeting, timeZone, now, dateTile, onSent }: { meeting: Me
   );
 }
 
-/** Join call: gold text until shortly before the start, then a gold fill; a note while the coach hasn't added a link. */
-export function JoinCall({ meeting, now }: { meeting: Meeting; now: number }) {
+/** Join call: a gold button; a note while the coach hasn't added a link. */
+export function JoinCall({ meeting }: { meeting: Meeting }) {
   if (!meeting.meetingUrl) return <p className="text-sm text-muted">Your coach will share the call link.</p>;
-  const joinable = Date.parse(meeting.startsAt) - JOIN_EARLY_MS <= now;
   return (
     <a href={meeting.meetingUrl} target="_blank" rel="noreferrer"
-      className={`btn-motion inline-flex min-h-11 items-center gap-1.5 rounded-card px-4 text-sm font-medium ${joinable ? 'bg-gold font-semibold text-on-gold hover:bg-gold-hover' : 'bg-text/5 text-gold-fg hover:bg-text/10'}`}>
+      className={`btn-motion inline-flex min-h-11 items-center gap-1.5 rounded-full bg-gold px-4 text-sm font-semibold text-on-gold hover:bg-gold-hover`}>
       Join call<ArrowUpRightIcon />
     </a>
   );

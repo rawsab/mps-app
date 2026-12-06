@@ -1,6 +1,6 @@
 # AI assistant for coaches: plan (2026-12-05)
 
-Status: phases 1 to 3 built (decisions 0094, 0095 and 0096): a read-only Edge Function with a propose-only time-off tool, and the Ask Arnold side panel. Phase 4 is planned. The owner chose: client data may go to Cloudflare, in-app chat, side panel.
+Status: phases 1 to 3 built (decisions 0094, 0095 and 0096) and phases A to C of the full tool plan built (decision 0106, 2026-12-06): 37 tools, widgets, confirm cards with undo, program edits and payments. The brief widget, audit screen, streaming and hosted deploy are open. The owner chose: client data may go to Cloudflare, in-app chat, side panel.
 
 ## Goal
 
@@ -113,3 +113,94 @@ Coaches should be able to ask the assistant how to do things in the app. The hel
 3. Only if keyword search misses real questions, add embeddings (a Workers AI embedding model, with the vectors in the same JSON file or a pgvector table). 14 pages does not need a vector database.
 
 Keep the help text and the app in step: the rule that a feature change updates its Help page now also keeps the assistant right. Write the generated file in the same build as the Help index so it cannot go stale.
+
+## Phase 4 onward: full tool and feature plan (2026-12-06)
+
+Built so far (see decision 0106 for what shipped): `list_clients`, `list_meetings`, `get_activity_summary`, `propose_time_off` (confirm card) and `search_help` (decision 0105). Everything below is planned. Tool-to-RPC mappings are inferred from function names; read each RPC before building its tool.
+
+### Rules
+
+- Reads run with the coach's token, so RLS limits every answer. Tools return computed numbers and a row limit.
+- Writes are propose, then confirm: the model never saves. Each kind calls an existing app RPC, logs to `assistant_changes`, and is idempotent (decision 0096).
+- At most 8 to 10 tool schemas per request. A cheap router picks a group (clients, meetings, programs, billing, help) from the question and the current page. Re-measure Neurons after phase A.
+
+### Read tools
+
+| Area | Tool | Existing RPC |
+|---|---|---|
+| Clients | `find_client` (asks "which Maya?"), `get_client_summary` | clients, `list_client_sign_ins` |
+| Meetings | `get_meeting`, `find_open_times`, `list_pending_requests`, `list_attendance_to_record` | `get_meeting`, `list_open_times`, `list_pending_meeting_requests`, `list_meetings_needing_attendance` |
+| Personal training | `list_pt_appointments`, `get_pt_schedule` | `list_pt_appointments`, `get_pt_schedules` |
+| Activity | `get_client_activity`, `get_unread_counts` | `get_client_activity`, `count_unread_activity` |
+| Last program update | `get_program_changes` | `get_review_summary`, `get_training_log` |
+| Trends | `get_client_trends` | `get_nutrition`, training log; needs a new aggregate RPC |
+| Programs | `list_programs`, `get_program_overview`, `list_templates` | `list_published_programs`, `get_published_program` |
+| Program contents | `get_program_day` (exercises, sets, reps, RIR, notes for one day or week) | `get_published_program`, `get_program_draft`; trimmed output, since a full program is large |
+| Logged sets | `get_exercise_history` (weights and reps for an exercise over N weeks, with computed best sets and trend; stalling) | `get_training_log`; needs a new aggregate RPC like trends |
+| Nutrition | `get_nutrition_program` | `list_nutrition_programs`, `get_nutrition_program` |
+| Billing | `get_billing_overview`, `get_client_billing`, `list_unpaid` | `billing_overview`, `get_client_billing`, `list_payment_notices` |
+| Requests | `list_service_requests` | `list_pending_service_requests` |
+
+### Write tools (each shows an action widget)
+
+| Tier | Tool | Calls |
+|---|---|---|
+| 1 | `propose_meeting_note`, `propose_attendance`, `propose_mark_read` | `save_meeting_notes`, `record_attendance_many`, `mark_activity_read` |
+| 2, clients are affected | `propose_meeting`, `propose_reschedule`, `propose_cancel` | `add_meeting`, `change_meeting_schedule`, `cancel_meeting` |
+| 2 | `propose_request_response` (accept or decline a service or meeting request) | `accept_service_request`, `decline_service_request`, `respond_to_meeting_request` |
+| 3, programs | `propose_duplicate_program`, `propose_assign_template`, `propose_set_current_program` | `duplicate_program`, `copy_program_to_client`, `set_current_program` |
+| 3 | `propose_draft_edit`: one patch format with named edits: change sets, reps, RIR or load; swap an exercise; edit day or exercise notes; rename a week or day; add or remove a day or week. Draft only, shows a diff, never publishes | `save_draft`. Patches are validated against `ProgramDraft` (`src/domain/programs/contract.ts`) before the widget shows, and saved through the editor's own path. A live program gets a new draft, because published revisions are immutable, and the widget says so |
+| 4, money | `propose_payment` | `record_payment`, `add_adjustment`; allowed (owner, 2026-12-06): the widget shows the amount, client and method, and the coach's confirm press is the final say |
+| Never | delete, publish, send invitations, void payment, `transfer_client`, `commit_import`, settings | |
+
+### Widgets (owner request, 2026-12-06)
+
+Replies can carry blocks the panel draws itself from existing components. The model never sends HTML.
+
+- **Action widgets** are the confirm card generalised. They show the exact effect and work in place in the chat:
+  - A pending service request with **Accept** and **Decline**.
+  - A meeting request with **Approve** and **Decline**.
+  - A time-off card with **Add time off** and **Not now** (exists).
+  - A day's attendance list with **Record**.
+  - An unpaid balance with **Record payment**.
+  - A duplicate-program card with **Create draft**.
+  - Each shows who is notified or what amount is involved, saves once, then shows its outcome and an **Undo** where an inverse RPC exists (`undo_attendance`, `reinstate_meeting`, `restore_program`).
+- **Stat widgets:** `StatCard` and `Meter` for counts, balances and adherence, `ColumnTrend` and `Sparkline` for trends, `ChangeLabel` for deltas.
+- **List and card widgets:** a week of meetings, a client card, a program preview, each with links to the page.
+- Tool results carry a `widget` field (kind plus data). The panel maps kinds to components, drops unknown kinds, and the reply text still stands alone.
+
+### Features
+
+1. Page context: the panel sends the route and client id, so "this client" and "this program" work.
+2. Name disambiguation, entity links, starter prompts and follow-up chips, streaming.
+3. Daily brief: first as a starter question, later a widget (today's meetings, quiet clients, unpaid balances, pending requests, attendance to record). Mostly plain queries with no model call.
+4. Drafting only, never sending: check-in messages, meeting-note summaries, program and nutrition notes.
+5. Explain mode: why an import row is unresolved, what a program's numbers mean.
+6. Audit: durable question log through a trusted writer, and a screen for `assistant_changes`.
+7. Safety: client-written text is untrusted data, per-tool daily caps for writes, row limits, names trimmed to what a question needs (NFR-08).
+8. Evals: extend `pnpm spike:assistant` into a golden-question suite. Keep `ASSISTANT_MODEL` configurable, with Haiku 5.5 as the fallback.
+9. Later: a remote MCP server reusing the same tool functions (option B).
+
+### Phases
+
+- **A. Reads and read widgets:** client summary, program day contents, exercise history, open times, pending items, trends, last update, billing; router, page context, links, stat and list widgets.
+- **B. Low-risk writes and action widgets:** generic proposal type and confirm card, tier 1 and 2 tools, undo.
+- **C. Programs:** duplicate, assign, draft edit with named edit kinds and a diff widget.
+- **D. Brief and drafting.**
+- **E. Audit screen, evals, streaming, hosted deploy.**
+
+### Questions for Matt
+
+1. Which questions do coaches ask most?
+2. May Arnold record payments, or is billing read-only?
+3. Is notifying clients through Arnold (reschedule, cancel, accept a request) acceptable?
+4. Daily brief: a Home card or a notification?
+5. How should Arnold answer questions outside the app?
+
+### Owner answers (2026-12-06)
+
+1. **Most-asked questions:** unknown. Ask coaches after phase A and iterate. Log which tools get used (no message text) to guide this.
+2. **Payments:** Arnold may record payments. The action widget shows the amount, client and method, and the coach presses confirm. Billing is no longer "never" except voiding a payment.
+3. **Notifying clients** (reschedule, cancel, accept or decline a request) is acceptable. The widget still says who is notified.
+4. **Daily brief:** start as a starter question in an empty chat ("What does my day look like?"), answered with the existing tools. A daily brief widget (and possibly a Home card) comes later, in phase D.
+5. **Out-of-scope questions** (such as training advice): give a short answer or recommendation, then say in one line that Arnold isn't qualified to give training advice, or what it can help with (the coach's clients, meetings, programs, billing and how the app works). Keep it brief. Add this to the system prompt and a test.

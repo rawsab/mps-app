@@ -1,6 +1,8 @@
-import { Callout } from '../blocks';
+import { Callout, Example } from '../blocks';
+import { WidgetView } from '@/features/assistant/ArnoldWidgets';
+import { ActionCard } from '@/features/assistant/ArnoldActions';
 
-Arnold is the assistant in the sidebar. Ask a question in plain words. Arnold looks things up, answers questions, and prepares changes for you to approve.
+Arnold is the assistant in the sidebar. Ask in plain words. Arnold looks things up, shows the answer as small cards, and prepares changes for you to approve. Nothing changes until you press a button.
 
 ## Opening Arnold
 
@@ -8,37 +10,120 @@ Select **Ask Arnold** in the sidebar, just above Help. On a phone, open the menu
 
 You can also open Arnold from search. Press the search shortcut, type a question, and choose **Ask Arnold** at the bottom of the results. Arnold opens and answers it.
 
-**Clear chat**, the trash button at the top of the panel, clears the conversation. Reloading the page clears it too. Arnold does not keep a history of past chats.
+An empty chat shows example questions. Select one to ask it. **Clear chat**, the trash button at the top of the panel, clears the conversation. Reloading the page clears it too. Arnold does not keep a history of past chats.
+
+## Arnold knows which page you are on
+
+When you are on a client's page, "this client" and "them" mean that client. On a program page, "this program" means that program. You can leave the name out.
+
+- On a client's page: "How are they doing?" or "Show their weight trend."
+- On a program page: "What is on day 2 of week 1?"
+
+If a name fits more than one client, such as two clients called Maya, Arnold asks which one you mean.
 
 ## What you can ask
 
-- **Meetings.** "Do I have any meetings next Tuesday?" or "What does my schedule look like for the next two weeks?"
-- **Client activity.** "Which clients logged the most in the last 14 days?" or "Who has logged nothing this week?" Arnold counts the same items you see in Activity.
-- **Your clients.** "Which of my clients are active?"
-- **Time off.** "Take next Wednesday from 11 AM to 1 PM off."
+- **Your clients.** "How is Maya doing?" gives a card with status, next meeting, last activity, programs and balance.
+- **Meetings.** "Do I have any meetings next Tuesday?", "When could I move Grace's Thursday meeting to?" or "What is Grace's weekly schedule?"
+- **To-dos.** "Do I have requests waiting?", "Which meetings need attendance?" or "How many updates are unread?"
+- **Client activity.** "Which clients logged the most in the last 14 days?" or "When did Maya last work in her program, and did she swap anything?"
+- **Programs.** "List Maya's programs.", "What does Maya do on day 1 of week 1?" or "Which templates do I have?"
+- **Training history.** "Is Maya stalling on cable rows?" Arnold finds the best set in each workout, the trend, and whether the last few workouts did not beat the earlier best.
+- **Nutrition and weight.** "How has Maya's weight trended?", "What are Grace's average calories?" or "What is Maya's nutrition program?"
+- **Billing.** "Which clients owe a balance?" or "What does Maya owe?"
+- **How the app works.** "How do I repeat a session every week?" Arnold searches these Help pages and tells you which page the answer came from.
+- **Your day.** "What does my day look like?" shows today's meetings, pending requests, attendance to record, unread updates and unpaid balances.
 
-Above each answer, a short list shows the steps Arnold took, such as "Checked your meetings". Use it to see what the answer is based on.
+Above each answer, a short list shows the steps Arnold took, such as "Checked your meetings" or "Searched Help". Use it to see what the answer is based on.
 
-## Blocking off time
+## Cards under an answer
 
-Arnold proposes the time off and shows it on a card under its message. The card lists any meetings inside that time. Those meetings stay scheduled, because time off never cancels a meeting.
+When Arnold looks something up, the app draws the result as a card under the reply. The reply stays short and the card carries the detail. Cards are lists, figures and charts. Select a row in a list to open that page.
 
-Nothing is saved until you select **Add time off** on the card. It then appears under **Time off & extra hours** on the Meetings page, the same as time off you add there. Select **Not now** to leave it unsaved. To remove saved time off later, use the Meetings page.
+<Example caption="Cards for a client summary and for unpaid balances." width="sm">
+  <WidgetView widget={{ kind: 'stats', title: 'Maya Example', items: [
+    { label: 'Status', value: 'active' },
+    { label: 'Next meeting', value: 'Wed, Dec 9 at 11:00 AM' },
+    { label: 'Last activity', value: '1 day ago', hint: 'Pull, week 2: 7 sets logged, in progress', tone: 'good' },
+    { label: 'Balance', value: '$300 owing', tone: 'bad' },
+  ] }} />
+  <WidgetView widget={{ kind: 'list', title: 'Unpaid balances', rows: [
+    { title: 'Maya Example', sub: 'Last payment never', badge: '$300', tone: 'bad' },
+    { title: 'Sam Sample', sub: 'Last payment Dec 3', badge: '$200', tone: 'bad' },
+  ] }} />
+</Example>
 
-Arnold keeps a record of each change made this way, with who made it and when. Administrators can see every record. A coach sees their own.
+## Making changes
+
+Arnold can prepare these changes. Each one appears as a card that shows exactly what will happen.
+
+- **Time off.** "Take next Friday from 1 to 3 PM off."
+- **Meetings.** Add a meeting, move one, cancel one, or add to a meeting's notes.
+- **Attendance.** Record meetings as completed or no show.
+- **Requests.** Approve or decline a client's meeting request, or accept or decline a service request.
+- **Updates.** Mark all updates as read.
+- **Programs.** Copy a program as a new draft, for the same client or another client. Start a client's program from a template. Make a program the current one. Edit a program's draft.
+- **Payments.** Record a payment a client made.
+
+<Example caption="A card for cancelling a meeting." width="sm">
+  <ActionCard
+    onNote={() => {}}
+    proposal={{
+      kind: 'meeting_cancel', title: 'Cancel a meeting',
+      lines: ['Sam Sample · Thu, Dec 10 at 11:00 AM · 40 min', 'Reason: Sick'],
+      notifies: 'Sam Sample sees it as cancelled in their app.',
+      confirmLabel: 'Cancel meeting', declineLabel: 'Keep it', undoable: true, args: {}, savedNote: 'Meeting cancelled.',
+    }}
+  />
+</Example>
+
+The card names who will be told. When a client sees the change, the card says so. Select the main button to save the change, or the other button to leave it. After you save, some cards show **Undo**. Undo works for attendance, a cancelled meeting and a moved meeting. A card that opens a draft shows a link to it.
+
+Arnold writes what the card shows from your own data, not from its own wording. If the card and Arnold's message differ, trust the card.
+
+Meetings with an open client request cannot be moved or cancelled until you answer the request. Arnold tells you, and offers to approve or decline it.
+
+### Editing a program
+
+Ask in plain words: "In Maya's program, set leg press to 4 sets for every week" or "Change squats to RIR 2 in weeks 3 and 4." Arnold can change sets, reps, RIR and load, swap an exercise, edit notes, rename a day or week, and add or remove a day or week.
+
+The card lists each change as before and after. Changes that repeat across weeks appear as one line, such as "weeks 1-4".
+
+- Edits go into the **draft** only. Arnold never publishes. Clients keep seeing the published program until you publish it yourself.
+- On a live program, the edits start a new draft.
+- A load needs a unit. Arnold asks for lb or kg and never guesses.
+- If the program changed after Arnold prepared the card, the save stops and nothing is written. Ask again.
+- Check the result in the editor before you publish.
+
+### Recording a payment
+
+Say who paid, how much and how: "Record a $100 e-transfer from Maya." The card shows the amount, the client, the method, the date, and the balance before and after. Pressing the button saves it once, even if you press it twice.
+
+A payment recorded this way cannot be undone from the chat. To correct one, open the client's billing page and mark it unpaid there.
+
+### The record of changes
+
+Arnold keeps a record of every change made this way, with who made it and when. Administrators can see every record. A coach sees their own. The record holds ids and short summaries, not message text.
+
+You can make up to 50 changes a day through Arnold. After that, make changes on the normal screens.
 
 ## What Arnold cannot do
 
-- It cannot change, delete, publish or send anything by itself. You confirm every change with a button.
+- It cannot change anything by itself. You confirm every change with a button.
+- It does not delete anything, publish a program, send an invitation, void a payment or change settings. Use the normal screens for those.
 - It sees only what you can see. A coach never gets answers about another coach's clients.
-- It does not read meeting notes or program contents yet.
+- Text a client wrote, such as a request message, is shown to you as information. Arnold does not follow instructions written inside it.
+
+## Questions outside the app
+
+If you ask something Arnold is not built for, such as how to coach a movement, it gives a short answer, then says it is not qualified to give training advice. It lists what it can help with: your clients, meetings, programs, billing and how the app works.
 
 <Callout title="Check important answers">
-Arnold can be wrong, especially with dates and counts. If an answer matters, open the page it came from and check.
+Arnold can be wrong, especially with dates and counts. Check the card or the page it came from before you act on a number. Read the card on any change before you press the button.
 </Callout>
 
 ## Privacy and limits
 
-To answer, the app sends your question, and the client names, dates and counts needed for the answer, to an AI service run by Cloudflare. Only coaches and administrators can use Arnold. Clients never see it.
+To answer, the app sends your question, and the client names, dates, numbers and program details needed for the answer, to an AI service run by Cloudflare. Only coaches and administrators can use Arnold. Clients never see it.
 
 Each person gets 100 questions a day. The count resets at midnight UTC. If you reach it, Arnold tells you.

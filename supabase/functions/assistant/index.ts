@@ -2,7 +2,7 @@
 // own token, so row-level security limits what the model can see. There is no service-role key here and
 // no tool that saves anything. The model's reply may carry proposals; the app saves them after a confirm.
 import { createClient } from 'jsr:@supabase/supabase-js@2';
-import { parseMessages, runAssistant, workersAi } from '../_shared/assistant.ts';
+import { parseMessages, parsePage, runAssistant, workersAi, workersAiEmbed } from '../_shared/assistant.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY')!;
@@ -41,9 +41,11 @@ Deno.serve(async (req) => {
   const { data: role } = await sb.from('staff_roles').select('role').eq('auth_user_id', userData.user.id).maybeSingle();
   if (!role) return reply(403, { error: 'The assistant is for coaches' });
 
-  let messages;
+  let messages, page;
   try {
-    messages = parseMessages((await req.json()).messages);
+    const body = await req.json();
+    messages = parseMessages(body.messages);
+    page = parsePage(body.context);
   } catch (e) {
     return reply(400, { error: e instanceof Error ? e.message : 'Invalid request body' });
   }
@@ -58,19 +60,27 @@ Deno.serve(async (req) => {
   try {
     const result = await runAssistant({
       callModel: workersAi({ accountId: CF_ACCOUNT_ID, token: CF_API_TOKEN, model: MODEL }),
+      embed: workersAiEmbed({ accountId: CF_ACCOUNT_ID, token: CF_API_TOKEN }),
       db: {
         rpc: async (name, args) => await sb.rpc(name, args),
-        clients: async () => await sb.from('clients').select('full_name, status').order('full_name'),
+        clients: async () => await sb.from('clients').select('id, full_name, status').order('full_name'),
+        table: async (name, select, filter) => {
+          let q = sb.from(name).select(select);
+          for (const [k, v] of Object.entries(filter?.eq ?? {})) q = q.eq(k, v);
+          for (const k of filter?.isNull ?? []) q = q.is(k, null);
+          return await q.limit(filter?.limit ?? 200);
+        },
       },
       tz,
       messages,
+      page,
     });
     // Operational log without client names or message text (NFR-08).
     console.log(JSON.stringify({
       action: 'assistant_question', actor: userData.user.id, model: MODEL,
-      tools: result.toolsUsed.map((t) => `${t.name}${t.ok ? '' : ':failed'}`), proposals: result.proposals.length, tokens: result.tokens,
+      tools: result.toolsUsed.map((t) => `${t.name}${t.ok ? '' : ':failed'}`), proposals: result.proposals.map((p) => p.kind), page: page?.path, tokens: result.tokens,
     }));
-    return reply(200, { answer: result.answer, steps: result.toolsUsed.map((t) => ({ tool: t.name, ok: t.ok, label: t.label, detail: t.detail })), proposals: result.proposals, remainingToday: quota.limit - quota.used });
+    return reply(200, { answer: result.answer, steps: result.toolsUsed.map((t) => ({ tool: t.name, ok: t.ok, label: t.label, detail: t.detail })), proposals: result.proposals, widgets: result.widgets, remainingToday: quota.limit - quota.used });
   } catch (e) {
     console.log(JSON.stringify({ action: 'assistant_failed', actor: userData.user.id, error: e instanceof Error ? e.message : 'unknown' }));
     return reply(502, { error: 'The assistant is unavailable right now. Try again in a moment.' });

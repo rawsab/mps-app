@@ -5,6 +5,7 @@ import {
 } from '../../supabase/functions/_shared/assistant';
 
 const TORONTO = 'America/Toronto';
+const ID = { maya: '10000000-0000-4000-b000-000000000001', grace: '10000000-0000-4000-b000-000000000009', dan: '10000000-0000-4000-b000-000000000003', eve: '10000000-0000-4000-b000-000000000004' };
 // Saturday 2026-12-05, noon in Toronto.
 const NOW = new Date('2026-12-05T17:00:00Z');
 
@@ -67,8 +68,9 @@ function fakeDb(meetings: Meeting[] = []) {
     rpc,
     clients: async () => ({
       error: null,
-      data: [{ full_name: 'Maya Chen', status: 'active' }, { full_name: 'Grace Liu', status: 'active' }, { full_name: 'Dan Okafor', status: 'active' }, { full_name: 'Eve Old', status: 'disabled' }],
+      data: [{ id: ID.maya, full_name: 'Maya Chen', status: 'active' }, { id: ID.grace, full_name: 'Grace Liu', status: 'active' }, { id: ID.dan, full_name: 'Dan Okafor', status: 'active' }, { id: ID.eve, full_name: 'Eve Old', status: 'disabled' }],
     }),
+    table: async () => ({ data: [], error: null }),
   };
   return { db, rpc };
 }
@@ -88,6 +90,27 @@ function scripted(...replies: ModelReply[]) {
 }
 const messages = [{ role: 'user' as const, content: 'question' }];
 const lastToolResult = (seen: { role: string; content: string }[][]) => JSON.parse(seen.at(-1)!.filter((m) => m.role === 'tool').at(-1)!.content);
+
+describe('search_help', () => {
+  it('embeds the question and returns passages with their page', async () => {
+    const { db, rpc } = fakeDb();
+    const rows = [{ slug: 'billing', heading: 'Charges', body: 'Add a charge from the client page.' }];
+    rpc.mockImplementationOnce((async () => ({ data: rows, error: null })) as never);
+    const embed = vi.fn(async () => [0.1, 0.2]);
+    const { callModel, seen } = scripted(toolReply(call('search_help', { question: 'how do I charge a client?' })), textReply('See Help > Billing.'));
+    const result = await runAssistant({ callModel, embed, db, tz: TORONTO, messages, now: NOW });
+    expect(embed).toHaveBeenCalledWith('how do I charge a client?');
+    expect(rpc).toHaveBeenCalledWith('match_help_chunks', { query_embedding: '[0.1,0.2]', match_count: 4 });
+    expect(lastToolResult(seen).passages).toEqual([{ page: 'billing', section: 'Charges', text: 'Add a charge from the client page.' }]);
+    expect(result.toolsUsed[0]).toMatchObject({ ok: true, label: 'Searched Help', detail: 'how do I charge a client?' });
+  });
+  it('reports a failed step when search is not configured', async () => {
+    const { db } = fakeDb();
+    const { callModel } = scripted(toolReply(call('search_help', { question: 'x' })), textReply('Sorry.'));
+    const result = await runAssistant({ callModel, db, tz: TORONTO, messages, now: NOW });
+    expect(result.toolsUsed[0]!.ok).toBe(false);
+  });
+});
 
 describe('runAssistant', () => {
   it('answers from a tool result and sums the tokens', async () => {

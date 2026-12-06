@@ -1066,3 +1066,37 @@ Decision 0055, "Owner follow-ups".
 
 - Decision 0103. A collapsible **Day notes** section per day in the Program view; the client sees it at the top of the day, and the client copy (spreadsheet and Word) shows it below the day. Migration 79, pgTAP 060, Help updated.
 - `pnpm test:db` and the domain tests pass. Not run in a browser.
+
+## Help updates (2026-12-06)
+
+- Help now covers `?` targets, repeating programs and deleting cycles, Coach's Notes and its pencil, PT logging and swaps, and uploading nutrition documents. Decision 0103 now says List View. Text only.
+
+## Template library (2026-12-06)
+
+- Decision 0104. Templates for mesocycle and personal training: **Save as template** in the editor, a Templates page (filter, archive, restore), edit in place with the existing editors, and **Start from a template…** on a client's Programs card. Every coach sees every template. Migration 80, pgTAP 061, Help updated.
+- Copying across clients already started as a draft (decision 0080), so that half of Q8 needed no change.
+- Not built: nutrition templates (they wait for the nutrition measures rework, Q11).
+- `pnpm verify` and `pnpm test:db` pass. Not run in a browser.
+
+## 2026-12-06: Arnold searches Help (decision 0105)
+
+- Added the Help passage chunker, `pnpm help:index`, migration 00081 (`help_chunks`, `match_help_chunks`), the `search_help` tool and its tests. `pnpm verify` and `062_help_search.test.sql` pass.
+- **Pending:** run `pnpm help:index` with Cloudflare credentials to replace the placeholder seed file, then `pnpm db:reset`. Not yet tried against the real embedding model.
+- `002_programs.test.sql` test 19 ("coach can read templates") fails with the template-library work in progress; not part of this change.
+
+## 2026-12-06: Focus outline fix
+
+- The global `:focus-visible` outline was outside any CSS layer, so it beat every Tailwind `focus-visible:outline-none`. The Clients search bar showed a second gold rectangle inside its ring. Moved the rule into `@layer base`, so any control that draws its own focus style can turn it off. Other fields (`controlClass`, set-log fields, editors) had the same hidden clash.
+- Added the full Arnold tool and widget plan to `docs/ai-assistant-plan.md`.
+
+## 2026-12-06: Arnold tools, widgets and confirmed actions (decision 0106)
+
+- Built the tools in the plan: 26 reads and 11 propose tools, a tool router, page context, stat, list and trend widgets, a generic confirm card with undo, program draft edits, copy and template assignment, and payments. Migration 82 and `063_assistant_actions.test.sql`.
+- Checked: unit tests (assistant tools, draft edits, widgets), `pnpm test:db`, every tool on the seed (`scripts/assistant-tools-check.ts`), every confirmed action against the local database (`scripts/assistant-actions-check.ts`), 18 golden questions on `glm-4.7-flash`, and the panel in headless Chrome (time off, payment, copy program, mark read saved from the real UI).
+- The Ask Arnold Help page was rewritten and `pnpm help:index` was run (184 passages). The earlier pending index step is done.
+- Weak spots seen with `glm-4.7-flash`: it sometimes answers in text instead of calling a propose tool (one retry is built in), picks the wrong date for "next Friday", and once invented a note. A stronger model is the planned fallback.
+- Not built: audit screen, streaming, hosted deploy, nutrition-program edits, voiding payments.
+- Owner review changes the same day: gold bar on each meeting in Arnold's lists, request kinds as pills, From and To columns on the move card, before and after boxes on program edits, a large amount on payments, "Done" without a full stop, and a new starter question ("Which clients owe a balance?").
+- Elsewhere: the Billing stat tiles use a container query (2 by 2 until the page is wide enough, so the sidebar and Arnold panel no longer squash four columns), and **Open meeting** on the Meetings page is a gold button.
+- A gallery of every widget and card state, light and dark, is in `~/Downloads/arnold-widgets` (made with a throwaway Playwright install outside the repo; nothing was added to `package.json`).
+

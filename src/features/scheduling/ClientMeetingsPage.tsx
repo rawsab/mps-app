@@ -142,8 +142,8 @@ function NextMeetingCard({ meeting, timeZone, now, onOpen, onSent }: { meeting: 
       {/* One line: Reschedule and Cancel meeting fold into ⋯ when the box is too narrow for them (owner). */}
       <div className="@container mt-3">
         <div className="flex items-center gap-2">
+          <JoinCall meeting={meeting} />
           <Button variant="secondary" onClick={onOpen}>Details</Button>
-          <JoinCall meeting={meeting} now={now} />
           <ChangeButtons meeting={meeting} now={now} onChange={change.change} fold="container" className="-mr-3 ml-auto flex-nowrap" />
         </div>
       </div>
@@ -353,7 +353,7 @@ function MeetingItem({ meeting, timeZone, now, onSent }: { meeting: Meeting; tim
         </div>
         {!cancelled && !ended ? (
           <div className="-mr-3 ml-auto flex flex-wrap items-center justify-end gap-1">
-            {meeting.meetingUrl && meeting.status === 'scheduled' ? <JoinCall meeting={meeting} now={now} /> : null}
+            {meeting.meetingUrl && meeting.status === 'scheduled' ? <JoinCall meeting={meeting} /> : null}
             <ChangeButtons meeting={meeting} now={now} onChange={change.change} />
           </div>
         ) : null}

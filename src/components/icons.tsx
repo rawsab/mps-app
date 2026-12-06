@@ -159,6 +159,7 @@ export const MoreIcon = () => <span aria-hidden className="text-xl leading-none"
 export const PlusIcon = () => <Icon className="size-4 shrink-0"><path d="M12 5v14M5 12h14" /></Icon>;
 export const TrashIcon = () => <Icon className="size-4 shrink-0"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" /></Icon>;
 export const ArchiveIcon = () => <Icon className="size-4 shrink-0"><rect x="3" y="4" width="18" height="4" rx="1" /><path d="M5 8v12h14V8M10 12h4" /></Icon>;
+export const ArrowRightIcon = () => <Icon className="size-4 shrink-0"><path d="M4 12h16m-6-6 6 6-6 6" /></Icon>;
 export const ArrowUpIcon = () => <Icon className="size-4 shrink-0"><path d="M12 20V4m-6 6 6-6 6 6" /></Icon>;
 export const ArrowDownIcon = () => <Icon className="size-4 shrink-0"><path d="M12 4v16m-6-6 6 6 6-6" /></Icon>;
 export const MoveIcon = () => <Icon className="size-4 shrink-0"><path d="M4 12h16m-4-4 4 4-4 4M8 8l-4 4 4 4" /></Icon>;
@@ -219,3 +220,6 @@ export const SearchIcon = ({ className = 'size-5 shrink-0' }: { className?: stri
 export const UserIcon = () => <Icon><circle cx="12" cy="8.5" r="3.5" /><path d="M5 20c.7-3.6 3.4-5.5 7-5.5s6.3 1.9 7 5.5" /></Icon>;
 /** Invitations: an envelope. */
 export const InviteIcon = () => <Icon><rect x="3.5" y="5.5" width="17" height="13" rx="2" /><path d="m4 7 8 6 8-6" /></Icon>;
+
+export const DownloadIcon = () => <Icon><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14" /></Icon>;
+export const FileIcon = () => <Icon><path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM14 3v4h4" /></Icon>;

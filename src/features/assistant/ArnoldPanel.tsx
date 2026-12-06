@@ -6,7 +6,9 @@ import { parseAnswer, type Inline } from '@/domain/assistant/answer';
 import { WORKING_PHRASES, nextPhrase } from '@/domain/assistant/phrases';
 import { RobotBenchPress } from './ArnoldArt';
 import { friendlyError } from '@/features/clients/api';
-import { useSaveProposedTimeOff, type ArnoldStep, type TimeOffProposal } from './api';
+import { useSaveProposedTimeOff, type ArnoldStep, type Proposal, type TimeOffProposal } from './api';
+import { ActionCard } from './ArnoldActions';
+import { WidgetView } from './ArnoldWidgets';
 import type { Arnold, Turn } from './useArnold';
 
 /** How long each waiting line stays before the next one. */
@@ -15,7 +17,8 @@ const PHRASE_MS = 2800;
 const CLEAR_MS = 150;
 
 const STARTERS = [
-  'Do I have any meetings tomorrow?',
+  'What does my day look like?',
+  'Which clients owe a balance?',
   'How active were my clients in the last 7 days?',
   'Take next Friday from 1 to 3 PM off.',
 ];
@@ -64,12 +67,19 @@ function ProposalCard({ proposal, onNote }: { proposal: TimeOffProposal; onNote:
   );
 }
 
+function ProposalView({ proposal, onNote }: { proposal: Proposal; onNote: (text: string) => void }) {
+  return proposal.kind === 'time_off' ? <ProposalCard proposal={proposal} onNote={onNote} /> : <ActionCard proposal={proposal} onNote={onNote} />;
+}
+
 const STEP_ICONS: Record<string, ReactNode> = {
   list_clients: <ClientsIcon />,
   list_meetings: <CalendarIcon />,
   get_activity_summary: <ReviewsIcon />,
   propose_time_off: <PencilIcon />,
 };
+
+/** A step's icon: a proposal is a pencil, a lookup of meetings a calendar, and so on; anything else gets the sparkle. */
+const stepIcon = (tool: string): ReactNode => STEP_ICONS[tool] ?? (tool.startsWith('propose_') ? <PencilIcon /> : /meeting|schedule|open_times|attendance/.test(tool) ? <CalendarIcon /> : /client|activity|trend|history|changes/.test(tool) ? <ClientsIcon /> : /request|unread/.test(tool) ? <ReviewsIcon /> : <SparkleIcon />);
 
 /** What Arnold did to answer, one step per row with a line down to the next, above the reply. */
 function Steps({ steps }: { steps: ArnoldStep[] }) {
@@ -78,7 +88,7 @@ function Steps({ steps }: { steps: ArnoldStep[] }) {
       {steps.map((step, i) => (
         <li key={i} style={{ animationDelay: `${i * 90}ms` }} className="arnold-rise relative flex gap-2 pb-2.5 last:pb-0">
           {i < steps.length - 1 ? <span aria-hidden className="absolute bottom-0 left-2 top-5 w-px -translate-x-1/2 bg-text/15" /> : null}
-          <span aria-hidden className="mt-px grid size-4 shrink-0 place-items-center [&_svg]:size-3.5">{STEP_ICONS[step.tool] ?? <SparkleIcon />}</span>
+          <span aria-hidden className="mt-px grid size-4 shrink-0 place-items-center [&_svg]:size-3.5">{stepIcon(step.tool)}</span>
           <span className="min-w-0">
             {step.label}
             {step.ok ? null : <span className="text-danger/80"> · did not work</span>}
@@ -111,10 +121,11 @@ function TurnView({ turn, onNote }: { turn: Turn; onNote: (text: string) => void
     return <div className="arnold-rise ml-8 justify-self-end whitespace-pre-wrap break-words rounded-card bg-text/[0.06] px-3 py-2 text-sm text-text">{turn.content}</div>;
   }
   return (
-    <div className="arnold-rise mr-4 grid gap-2">
+    <div data-turn={turn.id} className="arnold-rise mr-4 grid gap-2">
       {turn.steps?.length ? <Steps steps={turn.steps} /> : null}
       <AnswerText text={turn.content} />
-      {turn.proposals?.map((p, i) => <ProposalCard key={i} proposal={p} onNote={onNote} />)}
+      {turn.widgets?.map((w, i) => <WidgetView key={i} widget={w} />)}
+      {turn.proposals?.map((p, i) => <ProposalView key={i} proposal={p} onNote={onNote} />)}
     </div>
   );
 }
@@ -129,6 +140,14 @@ export function ArnoldPanel({ arnold, open, onClose, width, resizing, resizer }:
   const input = useRef<HTMLTextAreaElement>(null);
   const log = useRef<HTMLDivElement>(null);
   const [clearing, setClearing] = useState(false);
+  // Crossing the lg breakpoint flips opacity and visibility, which would play the close fade on a panel nobody opened.
+  const [windowResizing, setWindowResizing] = useState(false);
+  useEffect(() => {
+    let timer: number | undefined;
+    const onResize = () => { setWindowResizing(true); window.clearTimeout(timer); timer = window.setTimeout(() => setWindowResizing(false), 150); };
+    window.addEventListener('resize', onResize);
+    return () => { window.removeEventListener('resize', onResize); window.clearTimeout(timer); };
+  }, []);
   const clear = () => {
     if (clearing || busy) return;
     // Fade the conversation out, then empty it. Reduced motion clears at once.
@@ -139,7 +158,14 @@ export function ArnoldPanel({ arnold, open, onClose, width, resizing, resizer }:
 
   // Focus and scrolling stay inside the panel: scrollIntoView and a plain focus() would also scroll the page behind it.
   useEffect(() => { if (open) input.current?.focus({ preventScroll: true }); }, [open]);
-  useEffect(() => { log.current?.scrollTo({ top: log.current.scrollHeight }); }, [turns.length, busy, error]);
+  // A new reply scrolls to its first line, so a long answer with cards is read from the top. Anything else (a question, the waiting line, an error) scrolls to the end.
+  useEffect(() => {
+    const box = log.current;
+    if (!box) return;
+    const last = turns.at(-1);
+    const reply = last && last.role === 'assistant' && !last.note && !busy && !error ? box.querySelector<HTMLElement>(`[data-turn="${last.id}"]`) : null;
+    box.scrollTo({ top: reply ? Math.max(0, reply.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - 8) : box.scrollHeight });
+  }, [turns.length, busy, error]);
 
   const submit = () => {
     if (!draft.trim() || busy) return;
@@ -158,7 +184,7 @@ export function ArnoldPanel({ arnold, open, onClose, width, resizing, resizer }:
     <div
       inert={!open}
       style={{ '--arnold-w': `${open ? width : 0}px`, '--arnold-inner': `${width}px` } as CSSProperties}
-      className={`fixed inset-0 z-40 transition-[opacity,translate,visibility] duration-300 ease-in-out motion-reduce:transition-none ${open ? 'visible translate-x-0 opacity-100' : 'invisible translate-x-4 opacity-0'} lg:visible lg:sticky lg:inset-auto lg:top-0 lg:z-auto lg:h-dvh lg:w-[var(--arnold-w)] lg:shrink-0 lg:translate-x-0 lg:opacity-100 lg:transition-[width] ${resizing ? 'select-none lg:transition-none' : ''}`}
+      className={`fixed inset-0 z-40 transition-[opacity,translate,visibility] duration-300 ease-in-out motion-reduce:transition-none ${open ? 'visible translate-x-0 opacity-100' : 'invisible translate-x-4 opacity-0'} lg:visible lg:sticky lg:inset-auto lg:top-0 lg:z-auto lg:h-dvh lg:w-[var(--arnold-w)] lg:shrink-0 lg:translate-x-0 lg:opacity-100 lg:transition-[width] ${resizing ? 'select-none lg:transition-none' : ''} ${windowResizing ? 'transition-none lg:transition-none' : ''}`}
     >
       {resizer}
       <div className="h-full overflow-hidden">
@@ -180,7 +206,7 @@ export function ArnoldPanel({ arnold, open, onClose, width, resizing, resizer }:
           <div className="arnold-rise flex min-h-full flex-col gap-4">
             <div className="grid gap-1.5">
               <p className="text-base font-semibold">Hi, I'm Arnold.</p>
-              <p className="text-sm text-muted/70">What can I help with? I can look things up, answer questions, and prepare changes for you to approve.</p>
+              <p className="text-sm text-muted/70">What can I help with? I can look things up, show you how to use the app, and prepare changes for you to approve.</p>
             </div>
             <div className="flex flex-wrap gap-2" role="group" aria-label="Example questions">
               {STARTERS.map((q) => <Chip key={q} pressed={false} size="md" onClick={() => send(q)}>{q}</Chip>)}

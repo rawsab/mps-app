@@ -324,6 +324,10 @@ const SIDEBAR_STORAGE_KEY = 'mps.coachSidebar.collapsed';
 const SIDEBAR_WIDTH_STORAGE_KEY = 'mps.coachSidebar.width';
 const SIDEBAR_WIDTH = { min: 192, default: 224, max: 360 };
 
+const SIDEBAR_COLLAPSED_WIDTH = 72;
+// Dragging narrower than this collapses the sidebar; dragging wider than this from collapsed expands it.
+const SIDEBAR_SNAP_WIDTH = 130;
+
 const clampSidebarWidth = (width: number) => Math.round(Math.min(SIDEBAR_WIDTH.max, Math.max(SIDEBAR_WIDTH.min, width)));
 
 function readSidebarCollapsed() {
@@ -610,7 +614,10 @@ export function CoachLayout() {
   const [searchOpen, setSearchOpen] = useState(false);
   // The Ask Arnold panel and its chat live here, so the conversation survives page changes.
   const [arnoldOpen, setArnoldOpen] = useState(false);
-  const arnold = useArnold();
+  // Where the coach is, so "this client" and "this program" mean the one on screen.
+  const here = useLocation();
+  const params = Object.assign({}, ...useMatches().map((m) => m.params)) as { clientId?: string; programId?: string };
+  const arnold = useArnold({ path: here.pathname, clientId: params.clientId, programId: params.programId });
   const [arnoldWidth, setArnoldWidth] = useState(readArnoldWidth);
   const [arnoldResizing, setArnoldResizing] = useState(false);
   const resizeArnold = (next: number) => {
@@ -629,6 +636,8 @@ export function CoachLayout() {
   const contentWidth = useWideRoute() ? 'max-w-[96rem]' : 'max-w-7xl';
 
   const resize = (next: number) => {
+    if (next < SIDEBAR_SNAP_WIDTH) { if (!collapsed) setCollapsedTo(true); return; }
+    if (collapsed) setCollapsedTo(false);
     const clamped = clampSidebarWidth(next);
     setWidth(clamped);
     try { localStorage.setItem(SIDEBAR_WIDTH_STORAGE_KEY, String(clamped)); } catch { /* Storage unavailable: the width lasts for this visit. */ }
@@ -638,8 +647,8 @@ export function CoachLayout() {
   const [staggering, setStaggering] = useState(false);
   const staggerTimer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(staggerTimer.current), []);
-  const toggleCollapsed = () => {
-    const next = !collapsed;
+  const toggleCollapsed = () => setCollapsedTo(!collapsed);
+  function setCollapsedTo(next: boolean) {
     setCollapsed(next);
     // The list is hidden while collapsed; expanding again starts it closed.
     if (next) setClientsOpen(false);
@@ -648,7 +657,7 @@ export function CoachLayout() {
     const stagger = next && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     setStaggering(stagger);
     if (stagger) staggerTimer.current = window.setTimeout(() => setStaggering(false), NAV_STAGGER_MS);
-  };
+  }
 
   return (
     <div className="min-h-dvh lg:flex">
@@ -659,7 +668,7 @@ export function CoachLayout() {
         // The width eases when collapsing, but follows the pointer directly while dragging.
         className={`sticky top-0 hidden h-dvh shrink-0 flex-col gap-4 border-r border-line/60 bg-sidebar py-3 lg:flex ${resizing ? 'select-none' : 'transition-[width] duration-200'} ${collapsed ? 'w-[4.5rem] px-3.5' : 'px-3'}`}
       >
-        {collapsed ? null : <ResizeHandle label="Resize sidebar" edge="right" width={width} min={SIDEBAR_WIDTH.min} max={SIDEBAR_WIDTH.max} reset={SIDEBAR_WIDTH.default} onResize={resize} onDragging={setResizing} />}
+        <ResizeHandle label="Resize sidebar" edge="right" width={collapsed ? SIDEBAR_COLLAPSED_WIDTH : width} min={SIDEBAR_WIDTH.min} max={SIDEBAR_WIDTH.max} reset={SIDEBAR_WIDTH.default} onResize={resize} onDragging={setResizing} />
         <div className={`flex min-h-11 items-center ${collapsed ? 'justify-center' : 'pl-2'}`}>
           {collapsed ? (
             <BrandLink src="/logo/mps-logo-gold.png" className="w-10" />

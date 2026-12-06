@@ -34,7 +34,7 @@ export function ServiceLinks({ services, className = '' }: { services: ServiceKi
       <ul className="grid gap-2">
         {links.map((link) => (
           <li key={link.service}>
-            <Link to={link.to} className="btn-motion group flex min-h-12 min-w-0 items-center gap-3 rounded-card bg-surface-raised px-4 text-sm font-medium transition-colors hover:bg-surface-selected">
+            <Link to={link.to} className="btn-motion group flex min-h-12 min-w-0 items-center gap-3 rounded-full bg-surface-raised px-4 text-sm font-medium transition-colors hover:bg-surface-selected">
               <span className="min-w-0 flex-1 truncate">{SERVICE_LABELS[link.service]}</span>
               <span className="text-muted group-hover:text-text"><ArrowUpRightIcon /></span>
             </Link>

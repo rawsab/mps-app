@@ -9,7 +9,7 @@ import { useClient, useClientPhoto } from '@/features/clients/api';
 import { programPath } from '@/features/programs/CurrentProgram';
 import { SERVICE_SHORT_LABELS } from '@/lib/services';
 import { Checkbox, SegmentedControl } from '@/components/controls';
-import { Alert, Badge, Breadcrumb, Button, PageHeader, Panel, SectionTitle } from '@/components/ui';
+import { Alert, Badge, Breadcrumb, Button, ButtonLink, PageHeader, Panel, SectionTitle } from '@/components/ui';
 import { LoadingRegion, SkeletonText, SkeletonHeader } from '@/components/Skeleton';
 import { timeOffOn } from '@/domain/scheduling/availability';
 import { meetingConflicts, type MeetingConflict } from '@/domain/scheduling/conflicts';
@@ -425,7 +425,7 @@ function MeetingSummary({ meeting, timeZone }: { meeting: Meeting; timeZone: str
 }
 
 const joinCall = (meeting: Meeting) => meeting.meetingUrl ? (
-  <a href={meeting.meetingUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1.5 rounded-card px-4 text-sm font-medium text-gold-fg hover:bg-surface-raised">Join call<ArrowUpRightIcon /></a>
+  <a href={meeting.meetingUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-gold px-4 text-sm font-semibold text-on-gold hover:bg-gold-hover">Join call<ArrowUpRightIcon /></a>
 ) : null;
 
 /** The next meeting in detail, with links to the meeting, the client page and the call. */
@@ -436,9 +436,10 @@ function NextMeetingCard({ meeting, timeZone }: { meeting: Meeting; timeZone: st
     <div className="mt-3">
       <MeetingSummary meeting={meeting} timeZone={timeZone} />
       <div className="mt-3 flex flex-wrap gap-2">
-        <Link to={meetingHref(meeting.id)} className="inline-flex min-h-11 items-center rounded-card bg-text/5 px-4 text-sm font-medium hover:bg-text/10">Open meeting</Link>
-        <Link to={`/coach/clients/${meeting.clientId}`} className="inline-flex min-h-11 items-center rounded-card px-4 text-sm font-medium text-muted hover:bg-surface-raised hover:text-text">Client page</Link>
         {joinCall(meeting)}
+        {/* With a call link, Join call is the one gold button and Open meeting is quiet like Client page. */}
+        <ButtonLink variant={meeting.meetingUrl ? 'ghost' : 'primary'} to={meetingHref(meeting.id)}>Open meeting</ButtonLink>
+        <ButtonLink variant="ghost" to={`/coach/clients/${meeting.clientId}`}>Client page</ButtonLink>
       </div>
     </div>
   );
@@ -465,7 +466,7 @@ function MeetingPreviewDialog({ meeting: snapshot, timeZone, onClose }: { meetin
         <Button variant="secondary" busy={record.isPending && record.variables?.status === 'completed'} disabled={record.isPending}
           onClick={() => record.mutate({ id: meeting.id, status: 'completed' })}>Mark Completed</Button>
       </> : null}
-      <Link to={meetingHref(meeting.id)} onClick={onClose} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-card bg-gold px-4 text-sm font-semibold text-on-gold hover:bg-gold-hover"><PencilIcon />Edit meeting</Link>
+      <ButtonLink variant="primary" to={meetingHref(meeting.id)} onClick={onClose}><PencilIcon />Edit meeting</ButtonLink>
     </>}>
       <div className="grid gap-3 p-5 sm:p-6">
         <MeetingSummary meeting={meeting} timeZone={timeZone} />

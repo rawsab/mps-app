@@ -14,7 +14,7 @@
 - [x] Bring dialogs in line with the panels: no outline, rules only while scrolling, tinted inner boxes (decision 0090).
 - [x] (built 2026-12-04, decision 0091) Program editors in panels: training editor, Session, List View, Nutrition program.
 - [x] New client form in a panel; Overview stays visible while it is open.
-- [ ] Owner visual review of the Clients pilot before using the card and roster treatments elsewhere.
+- [x] (approved by the owner and Matt, 2026-12-06) Owner visual review of the Clients pilot before using the card and roster treatments elsewhere.
 - [x] (built 2026-12-04 and 2026-12-05, decisions 0091 and 0092) Roll out the Clients pilot design to the remaining coach and client pages. Reuse the header, card, filter, and table treatments where they fit each page (decision 0085, NFR-06).
 
 ## Matt's answers, 2026-12-05 (decision 0097)
@@ -27,7 +27,8 @@ Full record: `docs/decisions/0097-matt-answers-2026-12-05.md`. Work it unlocks, 
 - [x] (built 2026-12-06, decision 0102; owner review pending) Nutrition document: client sees only the latest version. Replaces the "open earlier versions" idea below (Q4).
 - [x] (built 2026-12-06) Warm-ups: allow as part of the session, not only before it. Wording change (Q5).
 - [x] (built 2026-12-06, decision 0103; owner review pending) Day notes and exercise notes, both collapsible; day note shows in the client copy (Q7).
-- [ ] Copy to another client starts as a draft (check 0080); template library to start new programs (Q8).
+- [x] (built 2026-12-06, decision 0104; owner review pending) Copy to another client starts as a draft (already true, 0080); template library for mesocycle and PT (Q8).
+- [ ] Nutrition templates (bulking and cutting). Wait for the nutrition measures rework (Q11), since a nutrition program is not a `ProgramDraft`.
 - [ ] Reschedule: clients give a preferred time and range and never see the coach's open times. Reverses 0050; admin still sees trainers' hours (Q9, Q10).
 - [ ] Nutrition measures chosen per client when creating the program, with default cadences (Q11); calorie goal from any week (Q12).
 - [ ] Google Calendar (0064): Workspace account, client invitations, same video link, "No" only shows, app-only emails. Decide two-way sync (Q14 to Q20).
@@ -42,7 +43,15 @@ Full record: `docs/decisions/0097-matt-answers-2026-12-05.md`. Work it unlocks, 
   - [x] Phase 2 (2026-12-05, decision 0095): Ask Arnold side panel from the sidebar, whole answers, safe Markdown, Help page, privacy note. Owner review pending. Streaming skipped for now.
   - [x] Phase 3 (2026-12-05, decision 0096): confirm card saves time off, change record in `assistant_changes`. Owner review pending.
   - [ ] Deploy Ask Arnold to the hosted test server (checklist in decision 0096; needs explicit go-ahead).
-  - [ ] Phase 4: last program update, program duplication, help-docs search (see the plan), widgets.
+  - [x] Help-docs search (2026-12-06, decision 0105). Index built 2026-12-06.
+  - [ ] Phase 4 onward (plan: `docs/ai-assistant-plan.md`, "Phase 4 onward"):
+    - [x] (built 2026-12-06, decision 0106) A. Reads and read widgets: client summary, `get_program_day`, `get_exercise_history`, open times, pending items, trends, last update, billing; tool router, page context, stat and list widgets.
+    - [x] (built 2026-12-06, decision 0106) B. Low-risk writes and action widgets (accept or decline requests, record attendance, reschedule), generic confirm card, undo.
+    - [x] (built 2026-12-06, decision 0106) C. Programs: duplicate, assign template, draft edit with named edit kinds (sets, reps, swap exercise, notes, rename, add or remove day or week), validated against `ProgramDraft`, diff widget, new draft for live programs.
+    - [ ] D. Daily brief widget (the starter question and a fixed tool set exist) and drafting (check-in messages, note summaries).
+    - [ ] E. Audit screen for `assistant_changes`, streaming, hosted deploy. (Golden-question evals: `pnpm spike:assistant`, 18 questions.)
+    - [x] Owner answered the five questions (2026-12-06, recorded in the plan). Ask coaches what they ask most after phase A.
+    - [x] (2026-12-06) Phase A/B: starter questions including "What does my day look like?"; system-prompt rule for out-of-scope questions (short answer, then a one-line limit); payment action widget with confirm.
   - [ ] Ask Matt which questions coaches would ask; the plan uses the owner's guesses. (Not in his 2026-12-05 answers.)
 
 ## Owner requests, 2026-12-03 (Matt's list: app requests, bugs)

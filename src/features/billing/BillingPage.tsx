@@ -68,8 +68,9 @@ export function BillingPage() {
       <Alert visible={!!overview.error} title="Could not load billing">{billingError(overview.error)}</Alert>
 
       {overview.data ? (
-        <div className="grid gap-5">
-          <dl className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+        // A container query, not the screen width: the sidebar and the Ask Arnold panel narrow the page without narrowing the screen.
+        <div className="@container grid gap-5">
+          <dl className="grid grid-cols-2 gap-3 @xl:gap-5 @4xl:grid-cols-4">
             <Tile label="Outstanding" value={formatCents(owing.reduce((sum, c) => sum + c.summary.balanceCents, 0))}
               detail={`${owing.length} ${owing.length === 1 ? 'client' : 'clients'} owing`} feature />
             <Tile label="From previous months" value={formatCents(clients.reduce((sum, c) => sum + c.summary.carriedOverCents, 0))} detail="Unpaid before this month" />
@@ -248,8 +249,8 @@ function ClientRow({ client, selected, onSelect }: { client: OverviewClient; sel
 /** Tiles, then the client list beside one client's billing, while the overview loads. */
 function BillingOverviewSkeleton() {
   return (
-    <LoadingRegion label="Loading billing" className="grid gap-5">
-      <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+    <LoadingRegion label="Loading billing" className="@container grid gap-5">
+      <div className="grid grid-cols-2 gap-3 @xl:gap-5 @4xl:grid-cols-4">
         {['w-24', 'w-36', 'w-28', 'w-32'].map((width, index) => (
           <Panel key={width} tone={index === 0 ? 'feature' : 'default'}>
             <SkeletonText width={width} />

@@ -8,7 +8,7 @@
 // The local Supabase key comes from .env.local. Then: pnpm spike:assistant [model] [question number]
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
-import { runAssistant, workersAi } from '../supabase/functions/_shared/assistant';
+import { runAssistant, workersAi, workersAiEmbed } from '../supabase/functions/_shared/assistant';
 
 const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
 const token = process.env.CLOUDFLARE_API_TOKEN;
@@ -39,16 +39,35 @@ const questions = [
   'Do I have any meetings next Tuesday?',
   'What does my schedule look like for the next two weeks?',
   'Which of my clients logged the most activity in the last 14 days, and who logged none?',
-  'How has activity trended over the last 30 days?',
   'Block off 1pm to 3pm next Friday for me.',
-  'Take next Wednesday from 11am to 1pm off, I have an appointment.',
+  'How is Maya doing?',
+  'What did Maya last change in her program, and when?',
+  'What does Maya do on day 1 of week 1 of her program?',
+  'Is Maya stalling on cable rows?',
+  'How has Maya\'s weight trended?',
+  'Which clients owe a balance?',
+  'Record a $100 e-transfer from Maya.',
+  'Do I have any requests waiting?',
+  'Cancel Grace\'s next meeting.',
+  'In Maya\'s program, set leg press to 4 sets for every week.',
+  'Copy Maya\'s mesocycle program to Grace.',
+  'What does my day look like?',
+  'How do I add a charge to a client?',
+  'What is a good rep range for building muscle?',
 ];
 
 const rates = NEURONS[model];
 const callModel = workersAi({ accountId, token, model });
+const embed = workersAiEmbed({ accountId, token });
 const db = {
   rpc: async (name: string, args: Record<string, unknown>) => await sb.rpc(name, args),
-  clients: async () => await sb.from('clients').select('full_name, status').order('full_name'),
+  clients: async () => await sb.from('clients').select('id, full_name, status').order('full_name'),
+  table: async (name: string, select: string, f?: { eq?: Record<string, string>; isNull?: string[]; limit?: number }) => {
+    let q = sb.from(name).select(select);
+    for (const [k, v] of Object.entries(f?.eq ?? {})) q = q.eq(k, v);
+    for (const k of f?.isNull ?? []) q = q.is(k, null);
+    return await q.limit(f?.limit ?? 200);
+  },
 };
 
 const results = [];
@@ -56,7 +75,7 @@ for (const [i, q] of questions.entries()) {
   if (only && only !== i + 1) continue;
   let r;
   try {
-    r = await runAssistant({ callModel, db, tz, messages: [{ role: 'user', content: q }] });
+    r = await runAssistant({ callModel, embed, db, tz, messages: [{ role: 'user', content: q }] });
   } catch (e) {
     console.log(`\nQ${i + 1}: ${q}\n  FAILED: ${(e as Error).message}`);
     continue;
@@ -64,7 +83,8 @@ for (const [i, q] of questions.entries()) {
   const neurons = rates ? Math.round((r.tokens.in * rates[0] + r.tokens.out * rates[1]) / 1e6) : null;
   results.push({ q, ...r, neurons });
   console.log(`\nQ${i + 1}: ${q}\n  tools: ${r.toolsUsed.map((t) => `${t.name}${t.ok ? '' : ' (failed)'}`).join(', ') || 'none'}\n  tokens: ${r.tokens.in} in / ${r.tokens.out} out, about ${neurons ?? '?'} Neurons\n  answer: ${r.answer}`);
-  for (const p of r.proposals) console.log(`  PROPOSED (not saved): ${p.summary}${p.conflicts.length ? `, clashes with ${p.conflicts.map((c) => `${c.client} at ${c.time}`).join(', ')}` : ''}`);
+  for (const p of r.proposals) console.log(`  PROPOSED (not saved): ${p.kind === 'time_off' ? p.summary : `${p.title}: ${p.lines.join(' | ')}`}`);
+  if (r.widgets.length) console.log(`  widgets: ${r.widgets.map((w) => w.kind).join(', ')}`);
 }
 mkdirSync('reports', { recursive: true });
 writeFileSync(`reports/assistant-spike-${model.split('/').pop()}.json`, JSON.stringify({ model, tz, results }, null, 2));
