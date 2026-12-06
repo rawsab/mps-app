@@ -1107,3 +1107,8 @@ Decision 0055, "Owner follow-ups".
 - `supabase db push` applied migrations 73 to 82 to `mps-test`. `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` are now function secrets. `assistant` and `invite-client` are deployed. The Worker `mps-test` was redeployed from a build with the hosted `VITE_*` values.
 - Smoke checks: the site and a deep link return 200; the `assistant` preflight allows the Worker origin; a request with no token returns 401.
 - Not checked yet: an actual question as a coach, and a 403 for a client (the checklist in decision 0096).
+
+## Arnold shows plain activity labels (2026-12-06)
+
+- `get_activity_summary` returned raw codes such as `payment_notice`, and Arnold repeated them. It now returns `byType` with the Activity page's labels (a copy of `KIND_LABELS`, because Edge Functions cannot import from `src`). The system prompt also tells Arnold never to show codes with underscores.
+- Checked: assistant unit tests. Not checked: a live question against the hosted function.

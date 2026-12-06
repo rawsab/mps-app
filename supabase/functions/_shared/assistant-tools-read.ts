@@ -57,6 +57,12 @@ type ActivityRow = {
   intake?: number | null; output?: number | null; weight?: number | null; weightUnit?: string | null; staffEdited?: boolean;
 };
 
+// Same wording as KIND_LABELS in src/domain/activity/trends.ts (Edge Functions cannot import from src).
+const KIND_LABELS: Record<string, string> = {
+  completed: 'Completed workouts', logged: 'Logged sets', started: 'Started workouts', skipped: 'Skipped workouts',
+  nutrition: 'Nutrition logs', request: 'Meeting requests', service_request: 'Service requests', payment_notice: 'Payments sent',
+};
+
 function activityLine(r: ActivityRow): string {
   if (r.kind === 'session') return `${r.dayLabel || 'Workout'}${r.weekIndex ? `, week ${r.weekIndex}` : ''}: ${r.setCount ?? 0} sets logged, ${String(r.status ?? '').replace('_', ' ')}`;
   const parts = [r.intake != null ? `intake ${r.intake} kcal` : '', r.output != null ? `output ${r.output} kcal` : '', r.weight != null ? `weight ${r.weight} ${r.weightUnit ?? ''}`.trim() : ''].filter(Boolean);
@@ -347,7 +353,7 @@ export const READ_TOOLS: Tool[] = [
         from: fmtDay(first), to: fmtDay(today), days, total: stats.total,
         perClient: stats.clients.map((c) => ({ client: c.clientName, count: c.count, percentOfTotal: stats.total ? Math.round((c.count / stats.total) * 100) : 0 })),
         activeClientsWithNoActivity: quiet,
-        byKind: stats.kinds,
+        byType: stats.kinds.map((k) => ({ type: KIND_LABELS[k.kind] ?? k.kind.replace(/_/g, ' '), count: k.count })),
         busiestDay: busiest ? { date: busiest.bucket, count: busiest.count } : null,
         daysWithActivity: stats.buckets.length,
         trend: { earlierHalf: sum(stats.buckets.filter((b) => b.bucket <= split)), laterHalf: sum(stats.buckets.filter((b) => b.bucket > split)) },
