@@ -13,7 +13,7 @@ import { ImportProgramDialog } from '@/features/imports/ImportProgramDialog';
 import { ActionItem, ActionsMenu } from '@/components/ActionsMenu';
 import { DeleteArchivedProgramDialog, RemoveProgramDialog } from './RemoveProgramDialog';
 import { DuplicateProgramDialog } from './DuplicateProgramDialog';
-import { downloadSavedProgram, type BackupFormat } from './download';
+import { downloadSavedClientCopy, downloadSavedProgram, type BackupFormat } from './download';
 import type { ServiceKind } from '@/domain/programs/contract';
 import { useCreateNutritionProgram } from '@/features/nutrition/programApi';
 import { currentProgramId, programCandidates } from '@/domain/programs/current';
@@ -113,8 +113,13 @@ export function ProgramList({ clientId, clientName, enrollments, all, programs }
     setDownloadError(null);
     downloadSavedProgram(p.id, clientName, format).catch((error: unknown) => setDownloadError(programErrorMessage(error)));
   };
+  const downloadCopy = (p: ProgramRow) => {
+    setDownloadError(null);
+    downloadSavedClientCopy(p.id, clientName).catch((error: unknown) => setDownloadError(error instanceof Error ? error.message : programErrorMessage(error)));
+  };
   const downloadItems = (p: ProgramRow) => p.service === 'nutrition' ? null : <>
-    <ActionItem onClick={() => download(p, 'xlsx')}>Download spreadsheet</ActionItem>
+    <ActionItem onClick={() => downloadCopy(p)}>{p.service === 'mesocycle' ? 'Download client copy (.xlsx)' : 'Download client copy (.docx)'}</ActionItem>
+    <ActionItem onClick={() => download(p, 'xlsx')}>Download backup spreadsheet</ActionItem>
     <ActionItem onClick={() => download(p, 'json')}>Download program file</ActionItem>
   </>;
   const isAdmin = useViewer().data?.staffRole === 'admin';

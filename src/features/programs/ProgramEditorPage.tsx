@@ -12,7 +12,7 @@ import { clientCrumbs } from '@/features/clients/crumbs';
 import { EditableText } from '@/components/EditableText';
 import { DuplicateProgramDialog } from './DuplicateProgramDialog';
 import { usePendingImportHistory } from '@/features/imports/api';
-import { downloadProgram } from './download';
+import { downloadClientCopy, downloadProgram } from './download';
 import { ActionItem, ActionsMenu } from '@/components/ActionsMenu';
 import { LoadingRegion, SkeletonText, SkeletonHeader, SkeletonTable } from '@/components/Skeleton';
 import { gridRows } from '@/domain/programs/grid';
@@ -84,6 +84,7 @@ function Editor({ program, clientName }: { program: NonNullable<ReturnType<typeo
   const { state } = editor;
   const [reviewing, setReviewing] = useState(false);
   const [duplicating, setDuplicating] = useState(false);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
   const [sessionWindow, setSessionWindow] = useState(false);
   const zoom = useProgramZoom();
   const queryClient = useQueryClient();
@@ -209,7 +210,8 @@ function Editor({ program, clientName }: { program: NonNullable<ReturnType<typeo
                 onClick={() => setDuplicating(true)}><CopyIcon /> Duplicate</Button>
               {/* Downloads what's on screen, unsaved edits included. */}
               <ActionsMenu label="Download program">
-                <ActionItem onClick={() => downloadProgram(state.draft!, clientName, 'xlsx')}>Download spreadsheet (.xlsx)</ActionItem>
+                <ActionItem onClick={() => { setDownloadError(null); downloadClientCopy(state.draft!, clientName).catch((error: unknown) => setDownloadError(error instanceof Error ? error.message : 'The file could not be made.')); }}>{state.draft!.service === 'mesocycle' ? 'Download client copy (.xlsx)' : 'Download client copy (.docx)'}</ActionItem>
+                <ActionItem onClick={() => downloadProgram(state.draft!, clientName, 'xlsx')}>Download backup spreadsheet (.xlsx)</ActionItem>
                 <ActionItem onClick={() => downloadProgram(state.draft!, clientName, 'json')}>Download program file (.json)</ActionItem>
               </ActionsMenu>
               <Button variant="ghost" onClick={() => setReviewing(true)}>{reviewProblems.length > 0 ? <CautionIcon /> : null}{reviewProblems.length > 0 ? `${reviewProblems.length} publish ${reviewProblems.length === 1 ? 'issue' : 'issues'}` : 'Ready to publish'}</Button>
@@ -239,6 +241,7 @@ function Editor({ program, clientName }: { program: NonNullable<ReturnType<typeo
         <div id="editor-panel" role="tabpanel" aria-labelledby={`editor-tab-${view}`} className="min-w-0" tabIndex={0}>
           {view === 'preview' ? <ClientProgramPreview program={state.draft} service={program.service} clientName={clientName} />
             : view === 'program' ? <ProgramView readOnly={archived} /> : view === 'session' ? <div className="grid max-w-2xl gap-3" style={zoom.style}>
+            <Alert visible={!!downloadError} title="Client copy not downloaded">{downloadError}</Alert>
             {sessionWindow ? <Alert tone="info" title="Session is open in its own window">Edit in one window at a time. Changes made there show here after you reload this page.</Alert> : null}
             <SessionView readOnly={archived} header={
               <IconButton label="Open in its own window" title="Open in its own window, to put beside a video call" onClick={() => {
