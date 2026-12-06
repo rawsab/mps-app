@@ -1,7 +1,8 @@
 import { useCallback, useRef, useState } from 'react';
-import { askArnold, type ArnoldMessage, type TimeOffProposal } from './api';
+import { toApiMessages } from '@/domain/assistant/messages';
+import { askArnold, type ArnoldMessage, type ArnoldStep, type TimeOffProposal } from './api';
 
-export type Turn = ArnoldMessage & { id: number; toolsUsed?: string[]; proposals?: TimeOffProposal[] };
+export type Turn = ArnoldMessage & { id: number; note?: boolean; steps?: ArnoldStep[]; proposals?: TimeOffProposal[] };
 
 /**
  * One chat with Arnold. It lives in the coach layout, so the conversation survives closing the panel
@@ -22,8 +23,8 @@ export function useArnold() {
     setBusy(true);
     setError(null);
     try {
-      const reply = await askArnold(conversation.map(({ role, content }) => ({ role, content })));
-      setTurns([...conversation, { id: nextId.current++, role: 'assistant', content: reply.answer, toolsUsed: reply.toolsUsed, proposals: reply.proposals }]);
+      const reply = await askArnold(toApiMessages(conversation));
+      setTurns([...conversation, { id: nextId.current++, role: 'assistant', content: reply.answer, steps: reply.steps, proposals: reply.proposals }]);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Something went wrong. Try again.');
     } finally {
@@ -41,9 +42,12 @@ export function useArnold() {
   }, [turns, run]);
 
   const retry = useCallback(() => { void run(turns); }, [turns, run]);
+  // What the coach did in the chat (saved or skipped a proposal). It shows as a small line and goes to the model
+  // as an app update, so a later "did that save?" is answered from fact.
+  const note = useCallback((content: string) => setTurns((all) => [...all, { id: nextId.current++, role: 'user', content, note: true }]), []);
   const reset = useCallback(() => { if (!running.current) { setTurns([]); setError(null); } }, []);
 
-  return { turns, busy, error, send, retry, reset };
+  return { turns, busy, error, send, retry, reset, note };
 }
 
 export type Arnold = ReturnType<typeof useArnold>;

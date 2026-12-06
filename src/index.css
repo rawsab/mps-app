@@ -183,6 +183,10 @@ html[data-theme='light'] .brand-logo {
 html[data-theme='light'] .mail-trail {
   stroke: var(--color-muted);
 }
+/* Ask Arnold's picture is white on transparent: invert it to black on a light panel. */
+html[data-theme='light'] .arnold-art {
+  filter: invert(1);
+}
 
 /*
  * Interaction layer. Motion moves transform/opacity only, hover only for a fine pointer,
@@ -477,7 +481,9 @@ html[data-theme='light'] .mail-trail {
   outline: none;
 }
 /* The search palette's input is the whole dialog's focus: no ring inside it. */
-.palette-input:focus-visible {
+.palette-input:focus-visible,
+/* Ask Arnold's input sits in a bar that draws the focus ring itself. */
+.arnold-input:focus-visible {
   outline: none;
 }
 @keyframes hash-target {
@@ -1025,5 +1031,43 @@ input[type='date'][data-empty='true']::-webkit-datetime-edit {
 @media (prefers-reduced-motion: reduce) {
   .tab-bar {
     transition: none;
+  }
+}
+
+/* Ask Arnold: new messages and steps rise in, and the waiting line swaps with a soft blur (decision 0095). */
+@keyframes arnold-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes arnold-out {
+  to {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+@keyframes arnold-phrase {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+    filter: blur(3px);
+  }
+}
+.arnold-rise {
+  animation: arnold-rise 320ms var(--ease-enter) both;
+}
+.arnold-out {
+  animation: arnold-out 150ms ease-in both;
+}
+.arnold-phrase {
+  display: inline-block;
+  animation: arnold-phrase 380ms var(--ease-enter) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .arnold-rise,
+  .arnold-out,
+  .arnold-phrase {
+    animation: none;
   }
 }

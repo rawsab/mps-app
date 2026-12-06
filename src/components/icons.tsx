@@ -152,6 +152,7 @@ export const SendIcon = () => (
 /** Close and dismiss buttons. */
 export const CloseIcon = () => <Icon className="size-4" strokeWidth={2.4}><path d="m6 6 12 12M18 6 6 18" /></Icon>;
 /** A circled "i", for context that needs no action. */
+export const AlertCircleIcon = () => <Icon className="size-4 shrink-0" strokeWidth={1.92}><circle cx="12" cy="12" r="9.6" /><path d="M12 7.5v5M12 16.5v.01" /></Icon>;
 export const InfoIcon = ({ className = 'size-4 shrink-0' }: { className?: string }) => <Icon className={className} strokeWidth={1.92}><circle cx="12" cy="12" r="9.6" /><path d="M12 10.8v6M12 7.5v.01" /></Icon>;
 /** The "more actions" glyph on menu triggers. */
 export const MoreIcon = () => <span aria-hidden className="text-xl leading-none">⋯</span>;

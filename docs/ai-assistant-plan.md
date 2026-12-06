@@ -1,6 +1,6 @@
 # AI assistant for coaches: plan (2026-12-05)
 
-Status: phases 1 and 2 built (decisions 0094 and 0095): a read-only Edge Function with a propose-only time-off tool, and the Ask Arnold side panel. Phases 3 and 4 are planned. The owner chose: client data may go to Cloudflare, in-app chat, side panel.
+Status: phases 1 to 3 built (decisions 0094, 0095 and 0096): a read-only Edge Function with a propose-only time-off tool, and the Ask Arnold side panel. Phase 4 is planned. The owner chose: client data may go to Cloudflare, in-app chat, side panel.
 
 ## Goal
 

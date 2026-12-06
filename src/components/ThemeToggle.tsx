@@ -18,11 +18,11 @@ const MoonIcon = () => (
  * Both icons stay mounted and cross-fade through a blur: the outgoing one blurs away while the
  * incoming one sharpens into place (see .theme-icon in index.css).
  */
-export function ThemeToggle() {
+export function ThemeToggle({ size }: { size?: 'sm' | 'md' }) {
   const [theme, toggle] = useTheme();
   const next = theme === 'dark' ? 'light' : 'dark';
   return (
-    <IconButton label={`Switch to ${next} mode`} title={`Switch to ${next} mode`} lift onClick={toggle} className="relative">
+    <IconButton label={`Switch to ${next} mode`} title={`Switch to ${next} mode`} size={size} lift onClick={toggle} className="relative">
       {/* The icon shows the mode you would switch to. */}
       <span className="theme-icon" data-shown={theme === 'dark' || undefined}>
         <SunIcon />

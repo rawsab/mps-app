@@ -184,14 +184,14 @@ export function SelectField({ label, error, hint, children, className = '', requ
   );
 }
 
-type AlertProps = { tone?: 'error' | 'info' | 'note' | 'success'; title?: string; children: ReactNode; onDismiss?: () => void; visible?: boolean; className?: string };
+type AlertProps = { tone?: 'error' | 'info' | 'note' | 'success'; title?: string; /** Shown inline before the title. */ icon?: ReactNode; children: ReactNode; onDismiss?: () => void; visible?: boolean; className?: string };
 
 /** Keep conditional alerts mounted with `visible` so cleared messages can animate out. */
 export function Alert({ visible = true, className, ...props }: AlertProps) {
   return <NoticePresence visible={visible} className={className}><AlertBody {...props} /></NoticePresence>;
 }
 
-function AlertBody({ tone = 'error', title, children, onDismiss }: AlertProps) {
+function AlertBody({ tone = 'error', title, icon, children, onDismiss }: AlertProps) {
   const styles = {
     error: 'bg-danger/10 text-danger',
     info: 'bg-gold/10 text-text',
@@ -205,7 +205,7 @@ function AlertBody({ tone = 'error', title, children, onDismiss }: AlertProps) {
         <InfoIcon className="mt-0.5 size-4 shrink-0 text-muted" />
       ) : null}
       <div className="min-w-0 flex-1">
-        {title ? <p className="font-semibold">{title}</p> : null}
+        {title ? <p className={`font-semibold ${icon ? 'flex items-center gap-1.5' : ''}`}>{icon}{title}</p> : null}
         <div className="text-pretty">{children}</div>
       </div>
       {onDismiss ? (

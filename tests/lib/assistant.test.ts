@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
-  MAX_TOOL_CALLS, parseDay, parseMessages, runAssistant, todayIn, zonedInstant,
+  MAX_TOOL_CALLS, parseDay, parseMessages, runAssistant, systemPrompt, todayIn, zonedInstant,
   type AssistantDb, type CallModel, type ModelReply,
 } from '../../supabase/functions/_shared/assistant';
 
@@ -95,7 +95,7 @@ describe('runAssistant', () => {
     const { callModel, seen } = scripted(toolReply(call('get_activity_summary', { days: '14' })), textReply('Maya logged the most.'));
     const result = await runAssistant({ callModel, db, tz: TORONTO, messages, now: NOW });
     expect(result.answer).toBe('Maya logged the most.');
-    expect(result.toolsUsed).toEqual([{ name: 'get_activity_summary', args: { days: '14' }, ok: true }]);
+    expect(result.toolsUsed).toEqual([{ name: 'get_activity_summary', args: { days: '14' }, ok: true, label: 'Checked client activity', detail: 'Last 14 days' }]);
     expect(result.tokens).toEqual({ in: 250, out: 30 });
     expect(seen[0]![0]!.content).toContain('Saturday 2026-12-05');
     expect(seen[0]![0]!.content).toContain(TORONTO);
@@ -138,7 +138,7 @@ describe('runAssistant', () => {
     const result = await runAssistant({ callModel, db, tz: TORONTO, messages, now: NOW });
     expect(result.proposals).toEqual([{
       kind: 'time_off', startsAt: '2026-12-09T16:00:00.000Z', endsAt: '2026-12-09T18:00:00.000Z', note: 'Appointment',
-      summary: 'Wednesday 2026-12-09, 11:00 to 13:00', conflicts: [{ client: 'Grace Liu', time: '11:00', minutes: 40 }],
+      summary: 'Wednesday, Dec 9, 2026 · 11:00 to 13:00', conflicts: [{ client: 'Grace Liu', time: '11:00', minutes: 40 }],
     }]);
     // Only reads: the model has no way to save.
     expect(rpc.mock.calls.every(([name]) => name === 'list_meetings')).toBe(true);
@@ -182,5 +182,66 @@ describe('runAssistant', () => {
     const result = await runAssistant({ callModel, db, tz: TORONTO, messages, now: NOW });
     expect(callModel).toHaveBeenCalledTimes(MAX_TOOL_CALLS + 1);
     expect(result.answer).toMatch(/narrower/);
+  });
+});
+
+describe('steps shown to the coach', () => {
+  it('labels each step with a detail drawn from its arguments', async () => {
+    const { db } = fakeDb();
+    const { callModel } = scripted(
+      toolReply(call('list_meetings', { from_date: '2026-12-08', to_date: '2026-12-12' }, 'a'), call('list_meetings', { from_date: '2026-12-06', to_date: '2026-12-06' }, 'b'), call('list_clients', {}, 'c')),
+      textReply('ok'),
+    );
+    const { toolsUsed } = await runAssistant({ callModel, db, tz: TORONTO, messages, now: NOW });
+    expect(toolsUsed.map((t) => [t.label, t.detail])).toEqual([
+      ['Checked your meetings', 'Dec 8 to Dec 12'], ['Checked your meetings', 'Dec 6'], ['Looked at your clients', ''],
+    ]);
+  });
+  it('gives a failed unknown step a plain label', async () => {
+    const { db } = fakeDb();
+    const { callModel } = scripted(toolReply(call('delete_everything', {})), textReply('no'));
+    const { toolsUsed } = await runAssistant({ callModel, db, tz: TORONTO, messages, now: NOW });
+    expect(toolsUsed[0]).toMatchObject({ ok: false, label: 'Tried a step that did not work', detail: '' });
+  });
+});
+
+describe('app updates', () => {
+  it('tells the model how to read them', () => {
+    expect(systemPrompt(TORONTO, NOW)).toContain('[App update');
+  });
+});
+
+describe('grounding', () => {
+  it('nudges once when the model answers with nothing, then uses its answer', async () => {
+    const { db } = fakeDb();
+    const { callModel, seen } = scripted(toolReply(call('list_clients', {})), textReply(''), textReply('You have 3 active clients.'));
+    const result = await runAssistant({ callModel, db, tz: TORONTO, messages, now: NOW });
+    expect(result.answer).toBe('You have 3 active clients.');
+    expect(callModel).toHaveBeenCalledTimes(3);
+    expect(seen[2]!.at(-1)!.content).toContain('[App reminder]');
+  });
+  it('gives up after one nudge', async () => {
+    const { db } = fakeDb();
+    const { callModel } = scripted(textReply(''));
+    const result = await runAssistant({ callModel, db, tz: TORONTO, messages, now: NOW });
+    expect(callModel).toHaveBeenCalledTimes(2);
+    expect(result.answer).toMatch(/could not put together/);
+  });
+  it('says time off never removes a meeting, in the prompt and in the proposal result', async () => {
+    expect(systemPrompt(TORONTO, NOW)).toContain('never cancels, moves or removes a meeting');
+    const { db } = fakeDb([{ clientName: 'Grace Liu', startsAt: '2026-12-09T16:00:00Z', durationMinutes: 40, status: 'scheduled', services: [] }]);
+    const { callModel, seen } = scripted(toolReply(call('propose_time_off', { date: '2026-12-09', start_time: '11:00', end_time: '13:00' })), textReply('ok'));
+    await runAssistant({ callModel, db, tz: TORONTO, messages, now: NOW });
+    expect(lastToolResult(seen).meetings).toMatch(/never cancels, moves or removes/);
+  });
+});
+
+describe('the calendar in the prompt', () => {
+  it('lists the next 14 days with their weekdays, so the model does not count them', () => {
+    const prompt = systemPrompt(TORONTO, NOW);
+    expect(prompt).toContain('Wednesday 2026-12-09');
+    expect(prompt).toContain('Sunday 2026-12-06');
+    expect(prompt).toContain('Saturday 2026-12-19');
+    expect(prompt).not.toContain('Sunday 2026-12-20');
   });
 });

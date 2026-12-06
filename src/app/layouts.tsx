@@ -676,14 +676,16 @@ export function CoachLayout() {
           <HelpLink collapsed={collapsed} />
           <ProfileLink coach collapsed={collapsed} />
         </div>
-        <div className={`flex gap-1 rounded-card bg-ink ${collapsed ? 'flex-col items-center py-1' : 'items-center p-1'}`}>
-          <ThemeToggle />
-          <IconButton label="Sign out" title="Sign out" lift onClick={() => void signOut()}>
+        {/* Even 4px inset all round. The tray's 16px corner minus that inset is the buttons' 12px corner, so a hover fill sits flush. Collapsed, 36px buttons fit the 44px column. */}
+        <div className={`flex gap-1 rounded-2xl bg-ink p-1 ${collapsed ? 'flex-col items-center' : 'items-center'}`}>
+          <ThemeToggle size={collapsed ? 'sm' : 'md'} />
+          <IconButton label="Sign out" title="Sign out" size={collapsed ? 'sm' : 'md'} lift onClick={() => void signOut()}>
             <SignOutIcon />
           </IconButton>
           <IconButton
             label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            size={collapsed ? 'sm' : 'md'}
             lift
             onClick={toggleCollapsed}
             className={collapsed ? '' : 'ml-auto'}

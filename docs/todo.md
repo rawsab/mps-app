@@ -23,7 +23,8 @@
 - [ ] AI assistant for coaches (plan: `docs/ai-assistant-plan.md`, decision 0094). Side panel in the coach app.
   - [x] Phase 1 (2026-12-05): Edge Function `assistant`, read tools, propose-only time off, daily limit, tests. No screen yet.
   - [x] Phase 2 (2026-12-05, decision 0095): Ask Arnold side panel from the sidebar, whole answers, safe Markdown, Help page, privacy note. Owner review pending. Streaming skipped for now.
-  - [ ] Phase 3: confirm card that saves time off in the app, tool-call and change log, check for hosted deploy (secrets, migration 71, function).
+  - [x] Phase 3 (2026-12-05, decision 0096): confirm card saves time off, change record in `assistant_changes`. Owner review pending.
+  - [ ] Deploy Ask Arnold to the hosted test server (checklist in decision 0096; needs explicit go-ahead).
   - [ ] Phase 4: last program update, program duplication, help-docs search (see the plan), widgets.
   - [ ] Ask Matt which questions coaches would ask; the plan uses the owner's guesses.
 

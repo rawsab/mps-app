@@ -70,7 +70,7 @@ Deno.serve(async (req) => {
       action: 'assistant_question', actor: userData.user.id, model: MODEL,
       tools: result.toolsUsed.map((t) => `${t.name}${t.ok ? '' : ':failed'}`), proposals: result.proposals.length, tokens: result.tokens,
     }));
-    return reply(200, { answer: result.answer, toolsUsed: result.toolsUsed.map((t) => t.name), proposals: result.proposals, remainingToday: quota.limit - quota.used });
+    return reply(200, { answer: result.answer, steps: result.toolsUsed.map((t) => ({ tool: t.name, ok: t.ok, label: t.label, detail: t.detail })), proposals: result.proposals, remainingToday: quota.limit - quota.used });
   } catch (e) {
     console.log(JSON.stringify({ action: 'assistant_failed', actor: userData.user.id, error: e instanceof Error ? e.message : 'unknown' }));
     return reply(502, { error: 'The assistant is unavailable right now. Try again in a moment.' });

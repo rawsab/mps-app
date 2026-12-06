@@ -1020,3 +1020,9 @@ Decision 0055, "Owner follow-ups".
 ## Ask Arnold side panel, phase 2 (2026-12-05)
 
 - Decision 0095. **Ask Arnold** in the coach sidebar (above Help, and in the drawer) opens a chat panel on the right (over the page on phones). Chat state lives in the coach layout, answers are whole (no streaming) and drawn from a safe Markdown subset, each shows what Arnold looked at, and time-off proposals show as cards that cannot be saved yet. Help page "Ask Arnold" added. `pnpm verify` passed (602 unit tests). Not run in a browser; see the manual checks in the decision.
+
+## Ask Arnold saves time off, phase 3 (2026-12-05)
+
+- Decision 0096. A time-off proposal is a card with **Add time off** and **Not now**. Confirming saves through a new database function (migration 72) that also records the change in `assistant_changes` (coach, times, note, date; RLS, pgTAP 055). The model still cannot write. The chat gets a note of what the coach chose.
+- Sidebar tray: the bottom buttons use 36px buttons when collapsed and a 16px corner with a 4px inset, so hover fills sit flush. The Arnold header is a dark rounded tray like it.
+- `pnpm verify` passed (602 unit tests) and `pnpm test:db` passed (55 files). Not run in a browser or deployed.
