@@ -12,6 +12,7 @@ import { clientCrumbs } from '@/features/clients/crumbs';
 import { LoadingRegion, SkeletonHeader, SkeletonTable } from '@/components/Skeleton';
 import { optionalNumber, shiftDate } from '@/domain/nutrition';
 import { NutritionDailyEntry } from './NutritionDailyEntry';
+import { NutritionDocumentsPanel } from './NutritionDocuments';
 import { NutritionNotes } from './NutritionNotes';
 import { draftFromRevision, NutritionProgramDraft, nutritionHasUnpublishedChanges, nutritionPublishProblems, startingPrediction, type NutritionProgramSnapshot } from '@/domain/nutritionProgram';
 import { formatDate, formatDateTime } from '@/lib/format';
@@ -133,6 +134,7 @@ function NutritionWorkspace({ snapshot, coach, published, embedded }: { snapshot
       {editable && snapshot.can_publish ? <Button disabled={publish.isPending || cellsDirty || !hasUnpublishedChanges || problems.length > 0} busy={publish.isPending} onClick={() => setReviewing(true)}>Publish</Button> : null}
     </div>} />
     {dailyActive ? <NutritionDailyEntry key={revision.id} snapshot={sheetSnapshot} onDirty={trackDirty} /> : null}
+    <NutritionDocumentsPanel programId={snapshot.id} clientId={snapshot.client_id} coach={coach} canEdit={snapshot.can_edit && !snapshot.archived_at} />
     {coach ? <Panel padding="sm" className="flex flex-wrap items-center justify-between gap-3 text-sm">{editable ? <DraftSaveIndicator state={saveState} onRetry={retrySave} /> : <span className="text-muted">Published program</span>}
       {snapshot.current_revision_id ? <ButtonLink to={`/coach/clients/${snapshot.client_id}/nutrition/${snapshot.id}${published ? '' : '/log'}`}>{published ? <>Edit program <span aria-hidden>→</span></> : <><LogIcon /> Client log</>}</ButtonLink> : null}</Panel> : null}
     {overlaps.length ? <Alert tone="note" title="Overlapping nutritional programs">This program overlaps {overlaps.map((p) => p.program_style.trim() || 'Untitled nutritional program').join(', ')}. You can keep both. Daily entries for the same dates are shared.</Alert> : null}
