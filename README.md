@@ -40,9 +40,9 @@ All people and data shown are fictional, from the local development seed.
     <td width="33%"><a href="docs/screenshots/coach-client-detail-dark.webp"><img src="docs/screenshots/coach-client-detail-dark.webp" alt="Client page"></a></td>
   </tr>
   <tr>
-    <td align="center"><sub><b>Spreadsheet editor.</b> Keyboard navigation, range selection, drag to reorder, copy and paste.</sub></td>
-    <td align="center"><sub><b>List View.</b> The same program, edited one day at a time.</sub></td>
-    <td align="center"><sub><b>Client page.</b> Recent updates, meetings, services and private staff notes.</sub></td>
+    <td align="center"><sub><b>Spreadsheet editor.</b> Keyboard navigation, range selection, drag to reorder, copy and paste, zoom and compact load.</sub></td>
+    <td align="center"><sub><b>List View.</b> The same program, edited one day at a time, with day and exercise notes.</sub></td>
+    <td align="center"><sub><b>Client page.</b> Recent updates, meetings, programs, services and private staff notes.</sub></td>
   </tr>
   <tr>
     <td width="33%"><a href="docs/screenshots/coach-calendar-dark.webp"><img src="docs/screenshots/coach-calendar-dark.webp" alt="Meetings calendar"></a></td>
@@ -50,8 +50,8 @@ All people and data shown are fictional, from the local development seed.
     <td width="33%"><a href="docs/screenshots/coach-billing-dark.webp"><img src="docs/screenshots/coach-billing-dark.webp" alt="Billing"></a></td>
   </tr>
   <tr>
-    <td align="center"><sub><b>Meetings.</b> A calendar with availability, drag-to-create and conflict checks.</sub></td>
-    <td align="center"><sub><b>Activity.</b> Workouts, nutrition logs and requests, with weekly trends.</sub></td>
+    <td align="center"><sub><b>Meetings.</b> Next meeting, client requests to review, and a calendar with availability, drag-to-create and conflict checks.</sub></td>
+    <td align="center"><sub><b>Activity.</b> One client's workouts, nutrition logs and requests, with weekly trends.</sub></td>
     <td align="center"><sub><b>Billing.</b> Balances, statements and payments clients report sending.</sub></td>
   </tr>
 </table>
@@ -59,7 +59,7 @@ All people and data shown are fictional, from the local development seed.
 ### Client app
 
 <p align="center">
-  <img src="docs/screenshots/client-app.webp" alt="The client app on three phones: set-by-set workout logging, the home screen with billing and the next meeting, and weight-trend progress charts">
+  <img src="docs/screenshots/client-app.webp" alt="The client app on three phones: set-by-set workout logging, the home screen with to-dos and the next meeting, and training progress">
 </p>
 
 ## Features
@@ -68,7 +68,8 @@ All people and data shown are fictional, from the local development seed.
 
 - **Clients.** Invite clients, enroll them in one or more services, transfer them between coaches, and archive ended services while keeping their history. A `⌘K` / `Ctrl`+`K` command palette jumps to any client or page.
 - **Two program editors over one model.** A spreadsheet-style view and a structured List View edit the same canonical program, with undo and redo shared across both.
-- **Draft, publish and revise.** Drafts autosave. Publishing creates an immutable revision, so a client's completed history is never rewritten when their program changes. Programs can be duplicated for the next block and downloaded as .xlsx or .json.
+- **Draft, publish and revise.** Drafts autosave. Publishing creates an immutable revision, so a client's completed history is never rewritten when their program changes. Programs can be duplicated for the next block or another client, started from a template, set to repeat until stopped, and downloaded as styled .xlsx or .json files.
+- **Ask Arnold.** An AI assistant in a side panel answers questions about clients, programs and the schedule, searches the Help pages, and proposes changes. Nothing is saved until the coach confirms it, and each change is recorded.
 - **Nutritional programming.** Targets with effective dates, a coach-editable daily log, weekly averages and calorie balances, and weight-trend charts.
 - **Activity.** A feed of client workouts, nutrition entries, feedback and requests, with read state and summary trends.
 - **Meetings.** One-off and repeating meetings, coach availability and time off, attendance records, conflict detection, and client requests to book, move or cancel.
@@ -78,14 +79,14 @@ All people and data shown are fictional, from the local development seed.
 ### For clients
 
 - A home screen centred on the next action, with navigation filtered to the services they're enrolled in.
-- Set-by-set workout logging against the prescribed targets (weights, reps, RIR/RPE ranges), plus muscle-group totals and optional session feedback.
+- Set-by-set workout logging against the prescribed targets (weights, reps, RIR/RPE ranges), "?" values to fill in on the day, exercise swaps for personal training, muscle-group totals and optional session feedback.
 - Daily weigh-ins and nutrition logging, with weekly summaries and progress charts.
-- A Personal Training dashboard with upcoming sessions, requests and past programs.
+- A Personal Training dashboard with upcoming sessions, requests and past programs, and a Meetings page for booking, moving and cancelling.
 - Billing statements, profile settings, and light and dark themes.
 
 ### Spreadsheet importer
 
-A migration pipeline, still in development, turns MPS's existing Excel and Word templates into structured program data. It parses the files directly and never evaluates formulas or macros. Every source item ends up *mapped*, *excluded* (with a reason) or *unresolved* (with an issue for the coach to review), and nothing is applied without the coach's confirmation. The importer has no DOM dependencies, so the same code runs in Node tests and can run in a browser Web Worker.
+A migration pipeline turns MPS's existing Excel and Word templates into structured program data. Coaches import a file from the client's page, review it on a full-page screen and save it as a draft; nutrition import is still to come. It parses the files directly and never evaluates formulas or macros. Every source item ends up *mapped*, *excluded* (with a reason) or *unresolved* (with an issue for the coach to review), and nothing is applied without the coach's confirmation. The importer has no DOM dependencies, so the same code runs in Node tests and can run in a browser Web Worker.
 
 ## Tech stack
 
@@ -104,7 +105,7 @@ A migration pipeline, still in development, turns MPS's existing Excel and Word 
 - **Domain correctness.** Prescribed targets and actual results are stored separately. An RIR of `1-2` is a numeric range, not a date that Excel misread. A null value means "not answered" and is never treated as zero. Money is stored as integer cents.
 - **Server-side identity binding.** Client accounts are linked to client records only by an Edge Function during the invitation flow, never by browser input or a matching email address.
 - **Shared component library.** Pages are built from one set of accessible components (dialogs, menus, form fields, tabs, charts with screen-reader tables, loading skeletons) and theme tokens, so light and dark modes stay consistent.
-- **Recorded decisions.** More than 60 short decision records in [`docs/decisions/`](docs/decisions/) explain the reasoning behind significant design choices.
+- **Recorded decisions.** More than 100 short decision records in [`docs/decisions/`](docs/decisions/) explain the reasoning behind significant design choices.
 
 ## Project structure
 
@@ -117,9 +118,9 @@ src/
   lib/          Supabase client, environment validation and theme
 supabase/
   migrations/   Schema, RLS policies and database functions
-  functions/    Edge Functions (client invitations)
+  functions/    Edge Functions (client invitations, Ask Arnold)
   tests/        pgTAP policy and behaviour tests
-tests/          Vitest suites: domain, importer and API isolation
+tests/          Vitest suites: domain, importer, assistant and API isolation
 docs/           Product requirements, roadmap, setup guide and decision records
 ```
 
