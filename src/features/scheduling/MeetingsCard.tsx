@@ -262,13 +262,15 @@ export function MeetingRow({ meeting, timeZone, onOpen, to, client = false }: { 
       {/* Gold for meetings still to come, muted grey once started, faint for cancelled. */}
       <span aria-hidden className={`w-1 shrink-0 self-stretch rounded-full ${cancelled ? 'bg-line' : past ? 'bg-muted/40' : 'bg-gold'}`} />
       <span className={`w-28 shrink-0 text-sm font-medium ${cancelled ? 'text-muted' : ''}`}>{sessionDay(meeting.startsAt, timeZone)}</span>
-      <span className="min-w-0 flex-1">
-        <span className={`block text-sm tabular-nums ${cancelled ? 'text-muted line-through' : ''}`}>{sessionRange(meeting.startsAt, meeting.durationMinutes, timeZone)}</span>
-        <span className="block truncate text-xs text-muted">
-          {[meetingLabel(meeting), ...programs, meeting.scheduleId ? (meeting.modified ? '↻ Changed' : '↻ Repeating') : 'One-off', ...markers].filter(Boolean).join(' · ')}
+      {/* Narrow rows put the status badges under the details, so the text keeps its room. */}
+      <span className="flex min-w-0 flex-1 flex-col items-start gap-1 @lg:flex-row @lg:items-center @lg:gap-3">
+        <span className="w-full min-w-0 @lg:w-auto @lg:flex-1">
+          <span className={`block text-sm tabular-nums ${cancelled ? 'text-muted line-through' : ''}`}>{sessionRange(meeting.startsAt, meeting.durationMinutes, timeZone)}</span>
+          <span className="block truncate text-xs text-muted">
+            {[meetingLabel(meeting), ...programs, meeting.scheduleId ? (meeting.modified ? '↻ Changed' : '↻ Repeating') : 'One-off', ...markers].filter(Boolean).join(' · ')}
+          </span>
         </span>
-      </span>
-      <span className="flex shrink-0 flex-wrap justify-end gap-1">
+      <span className="flex shrink-0 flex-wrap justify-start gap-1 empty:hidden @lg:justify-end">
         {pending ? <Badge tone="gold">{pending.kind === 'cancel' ? 'Cancellation requested' : 'Reschedule requested'}</Badge> : null}
         {meeting.status === 'cancelled' ? <Badge>Cancelled</Badge> : null}
         {meeting.status === 'late_cancelled' ? <Badge tone="danger">Late cancellation</Badge> : null}
@@ -276,11 +278,12 @@ export function MeetingRow({ meeting, timeZone, onOpen, to, client = false }: { 
         {meeting.status === 'no_show' ? <Badge tone="danger">No-show</Badge> : null}
         {unrecorded && !pending ? (client ? <Badge>Past</Badge> : <Badge tone="gold">Record attendance</Badge>) : null}
       </span>
+      </span>
       <span aria-hidden className="text-xs text-muted group-hover:text-text">→</span>
     </>
   );
   return (
-    <li>
+    <li className="@container">
       {to ? <Link to={to} className={className}>{body}</Link> : <button type="button" onClick={onOpen} className={className}>{body}</button>}
     </li>
   );

@@ -344,18 +344,21 @@ function AtAGlance({ timeZone }: { timeZone: string }) {
           {meetings.data && ahead.length === 0 ? <p className="text-sm text-muted">Nothing upcoming.</p> : null}
           <ul>
             {ahead.slice(0, UPCOMING_COUNT).map((meeting) => (
-              <li key={meeting.id}>
+              <li key={meeting.id} className="@container">
                 <Link to={meetingHref(meeting.id)} className="row-link group flex min-h-11 min-w-0 items-center gap-3 rounded-card py-2 pl-2 pr-2 hover:bg-surface-raised">
                   <span aria-hidden className="w-1 shrink-0 self-stretch rounded-full bg-gold" />
                   <span className="w-24 shrink-0 text-sm">
                     <span className="block font-medium">{sessionDay(meeting.startsAt, timeZone)}</span>
                     <span className="block tabular-nums text-muted">{sessionTime(meeting.startsAt, timeZone)}</span>
                   </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium">{meeting.clientName}</span>
-                    <span className="block truncate text-xs text-muted">{meeting.durationMinutes} min · {meetingLabel(meeting)}</span>
+                  {/* Narrow rows put the badge under the details, so the name keeps its room. */}
+                  <span className="flex min-w-0 flex-1 flex-col items-start gap-1 @lg:flex-row @lg:items-center @lg:gap-3">
+                    <span className="w-full min-w-0 @lg:w-auto @lg:flex-1">
+                      <span className="block truncate text-sm font-medium">{meeting.clientName}</span>
+                      <span className="block truncate text-xs text-muted">{meeting.durationMinutes} min · {meetingLabel(meeting)}</span>
+                    </span>
+                    <RequestBadge request={meeting.request} />
                   </span>
-                  <RequestBadge request={meeting.request} />
                   <span aria-hidden className="text-xs text-muted group-hover:text-text">→</span>
                 </Link>
               </li>
@@ -518,7 +521,7 @@ function MeetingCalendar({ timeZone, onSaved }: { timeZone: string; onSaved: (me
   return (
     // Labelled by the Calendar section around it.
     <div className="min-w-0">
-      <div className="mt-2 mb-5 flex flex-wrap items-center gap-2">
+      <div className="mt-2 mb-3 flex flex-wrap items-center gap-3">
         <Button variant="secondary" onClick={() => go({ date: today })}>Today</Button>
         <Button variant="secondary" onClick={() => {
           // The next 5-minute mark from now; any time can be chosen in the dialog.
@@ -530,7 +533,8 @@ function MeetingCalendar({ timeZone, onSaved }: { timeZone: string; onSaved: (me
           <Button variant="ghost" aria-label={`Next ${view}`} className="px-1.5!" onClick={() => go({ date: stepDate(view, date, 1) })}><StepIcon direction="next" /></Button>
         </div>
         {/* On phones the title moves above the view switcher so it stays on one line. */}
-        <p className="hidden min-w-0 flex-1 text-lg font-semibold sm:block" aria-live="polite">{title}</p>
+        {/* Never wraps its own text: with no min-w-0 it keeps its full width, so a narrow page moves it to the next row instead. */}
+        <p className="hidden flex-1 whitespace-nowrap text-lg font-semibold sm:block" aria-live="polite">{title}</p>
         <Checkbox className="sm:mr-4" label="Hide cancelled" checked={hideCancelled} onChange={(event) => setHideCancelled(event.target.checked)} />
         <div className="flex w-full flex-col gap-1 sm:w-auto">
           <p className="text-lg font-semibold sm:hidden" aria-live="polite">{title}</p>

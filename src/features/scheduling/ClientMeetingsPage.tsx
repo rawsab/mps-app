@@ -95,18 +95,20 @@ function AtAGlance({ timeZone, now, onOpen, onSent }: { timeZone: string; now: n
           {meetings.data && !ahead.length ? <p className="text-sm text-muted">Nothing else in the next 60 days.</p> : null}
           <ul>
             {ahead.slice(0, UPCOMING_COUNT).map((meeting) => (
-              <li key={meeting.id}>
+              <li key={meeting.id} className="@container">
                 <button type="button" onClick={() => onOpen(meeting)} className="row-link group flex min-h-11 w-full min-w-0 items-center gap-3 rounded-card py-2 pl-2 pr-2 text-left hover:bg-surface-raised">
                   <span aria-hidden className="w-1 shrink-0 self-stretch rounded-full bg-gold" />
                   <span className="w-24 shrink-0 text-sm">
                     <span className="block font-medium">{sessionDay(meeting.startsAt, timeZone)}</span>
                     <span className="block tabular-nums text-muted">{sessionTime(meeting.startsAt, timeZone)}</span>
                   </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium">{meetingLabel(meeting)}</span>
-                    <span className="block truncate text-xs text-muted">{[`${meeting.durationMinutes} min`, meeting.coachName ? `With ${meeting.coachName}` : ''].filter(Boolean).join(' · ')}</span>
+                  <span className="flex min-w-0 flex-1 flex-col items-start gap-1 @lg:flex-row @lg:items-center @lg:gap-3">
+                    <span className="w-full min-w-0 @lg:w-auto @lg:flex-1">
+                      <span className="block truncate text-sm font-medium">{meetingLabel(meeting)}</span>
+                      <span className="block truncate text-xs text-muted">{[`${meeting.durationMinutes} min`, meeting.coachName ? `With ${meeting.coachName}` : ''].filter(Boolean).join(' · ')}</span>
+                    </span>
+                    <RequestBadge request={meeting.request} />
                   </span>
-                  <RequestBadge request={meeting.request} />
                   <span aria-hidden className="text-xs text-muted group-hover:text-text">→</span>
                 </button>
               </li>

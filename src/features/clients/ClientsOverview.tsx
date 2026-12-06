@@ -139,18 +139,20 @@ function UpcomingMeetingList({ meetings, onOpen }: { meetings: readonly Meeting[
   return (
     <ul>
       {meetings.map((meeting) => (
-        <li key={meeting.id}>
+        <li key={meeting.id} className="@container">
           <button type="button" aria-haspopup="dialog" onClick={() => onOpen(meeting.id)}
             className="row-link group flex min-h-11 w-full min-w-0 items-center gap-3 rounded-card px-2 py-2 text-left hover:bg-surface-raised">
             <span aria-hidden className="w-1 shrink-0 self-stretch rounded-full bg-gold" />
             <time dateTime={meeting.startsAt} className="w-16 shrink-0 text-sm tabular-nums text-text">{SESSION_TIME.format(new Date(meeting.startsAt))}</time>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-medium">{meeting.clientName}</span>
-              <span className="block truncate text-xs text-muted">
-                {[`${meeting.durationMinutes} min`, meetingLabel(meeting), meeting.scheduleId ? '↻ Repeating' : 'One-off'].join(' · ')}
+            <span className="flex min-w-0 flex-1 flex-col items-start gap-1 @lg:flex-row @lg:items-center @lg:gap-3">
+              <span className="w-full min-w-0 @lg:w-auto @lg:flex-1">
+                <span className="block truncate text-sm font-medium">{meeting.clientName}</span>
+                <span className="block truncate text-xs text-muted">
+                  {[`${meeting.durationMinutes} min`, meetingLabel(meeting), meeting.scheduleId ? '↻ Repeating' : 'One-off'].join(' · ')}
+                </span>
               </span>
+              <RequestBadge request={meeting.request} />
             </span>
-            <RequestBadge request={meeting.request} />
             <span aria-hidden className="text-xs text-muted group-hover:text-text">→</span>
           </button>
         </li>
