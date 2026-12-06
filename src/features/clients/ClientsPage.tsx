@@ -27,6 +27,11 @@ export function ClientsPage() {
   useEffect(() => {
     // Build the time zone list while idle so opening the form doesn't drop animation frames.
     if (!isAdmin) return;
+    // Safari has no requestIdleCallback.
+    if (!('requestIdleCallback' in window)) {
+      const timer = setTimeout(timeZoneOptions, 200);
+      return () => clearTimeout(timer);
+    }
     const handle = requestIdleCallback(() => timeZoneOptions());
     return () => cancelIdleCallback(handle);
   }, [isAdmin]);
