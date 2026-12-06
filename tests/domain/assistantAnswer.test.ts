@@ -65,4 +65,18 @@ describe('tables', () => {
     expect(parseAnswer('Done.\n---\nHelp page: Clients').map((b) => b.type)).toEqual(['paragraph', 'rule', 'paragraph']);
     expect(parseAnswer('- one\n- two').map((b) => b.type)).toEqual(['list']);
   });
+  it('reads italics and code, and leaves snake_case and spaced stars alone', () => {
+    expect(parseInline('a *b* and _c_ and `d_e`')).toEqual([
+      { text: 'a ', bold: false }, { text: 'b', bold: false, italic: true }, { text: ' and ', bold: false },
+      { text: 'c', bold: false, italic: true }, { text: ' and ', bold: false }, { text: 'd_e', bold: false, code: true },
+    ]);
+    expect(parseInline('payment_notice and 2 * 3 * 4')).toEqual([{ text: 'payment_notice and 2 * 3 * 4', bold: false }]);
+    expect(parseInline('__big__')).toEqual([{ text: 'big', bold: true }]);
+  });
+  it('keeps a link or image label and drops the address', () => {
+    expect(parseInline('see [Help](https://x.test/a) now')).toEqual([{ text: 'see Help now', bold: false }]);
+  });
+  it('marks a nested bullet', () => {
+    expect(parseAnswer('- a\n  - b\n- c')[0]).toMatchObject({ type: 'list', depths: [0, 1, 0] });
+  });
 });

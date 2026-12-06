@@ -1118,3 +1118,5 @@ Decision 0055, "Owner follow-ups".
 - Shortened the capability list in Arnold's system prompt to one line that points to `search_help` for details. The prompt test now checks the new wording.
 
 - Arnold's reply parser now turns a line of `---` into a divider (`rule` block) instead of showing the dashes. Checked: unit test and typecheck. Not checked by eye in the browser (light and dark).
+
+- Arnold's reply parser now renders `*italic*`, `_italic_`, `` `code` ``, `__bold__` and one level of nested bullets. A link or image shows its label only (decision 0095 still holds: nothing is clickable). The system prompt asks for short paragraphs, lists, bold and tables only. Checked: unit tests and typecheck. Not checked by eye in the browser, and the function and Worker are not redeployed.

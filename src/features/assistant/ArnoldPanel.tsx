@@ -23,7 +23,10 @@ const STARTERS = [
   'Take next Friday from 1 to 3 PM off.',
 ];
 
-const bold = (parts: Inline[]) => parts.map((p, i) => (p.bold ? <strong key={i} className="font-semibold text-text">{p.text}</strong> : <span key={i}>{p.text}</span>));
+const bold = (parts: Inline[]) => parts.map((p, i) => {
+  const text = p.code ? <code className="rounded bg-text/[0.08] px-1 py-0.5 font-mono text-[0.85em]">{p.text}</code> : p.italic ? <em>{p.text}</em> : p.text;
+  return p.bold ? <strong key={i} className="font-semibold text-text">{text}</strong> : <span key={i}>{text}</span>;
+});
 
 /** A reply drawn from parsed blocks only, never as HTML (decision 0095). */
 function AnswerText({ text }: { text: string }) {
@@ -46,8 +49,8 @@ function AnswerText({ text }: { text: string }) {
         )
         : block.type === 'list'
         ? (block.ordered
-          ? <ol key={i} className="list-decimal space-y-1 pl-5 marker:text-muted">{block.items.map((item, j) => <li key={j}>{bold(item)}</li>)}</ol>
-          : <ul key={i} className="list-disc space-y-1 pl-5 marker:text-muted">{block.items.map((item, j) => <li key={j}>{bold(item)}</li>)}</ul>)
+          ? <ol key={i} className="list-decimal space-y-1 pl-5 marker:text-muted">{block.items.map((item, j) => <li key={j} className={block.depths[j] ? 'ml-5' : undefined}>{bold(item)}</li>)}</ol>
+          : <ul key={i} className="list-disc space-y-1 pl-5 marker:text-muted">{block.items.map((item, j) => <li key={j} className={block.depths[j] ? 'ml-5' : undefined}>{bold(item)}</li>)}</ul>)
         : <p key={i}>{block.lines.map((line, j) => <span key={j}>{j ? <br /> : null}{bold(line)}</span>)}</p>)}
     </div>
   );

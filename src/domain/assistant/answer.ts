@@ -1,24 +1,43 @@
 /**
  * Arnold's replies as a few safe blocks (decision 0095). The model writes a small Markdown subset:
- * paragraphs, bullet and numbered lists, `---` dividers, and **bold**. Everything else stays plain text, so a link,
+ * paragraphs, bullet and numbered lists (one nested level), `---` dividers, **bold**, *italic* and `code`. Everything else stays plain text, so a link,
  * an image or HTML in a reply can never render. Widgets (tables, charts, changes) will be a new
  * block type here, sent by the function as data rather than parsed out of text.
  */
-export type Inline = { text: string; bold: boolean };
+export type Inline = { text: string; bold: boolean; italic?: true; code?: true };
 export type AnswerBlock =
   | { type: 'paragraph'; lines: Inline[][] }
   | { type: 'rule' }
-  | { type: 'list'; ordered: boolean; items: Inline[][] }
+  | { type: 'list'; ordered: boolean; items: Inline[][]; depths: number[] }
   | { type: 'table'; header: Inline[][]; rows: Inline[][][] };
 
-/** `**bold**` toggles bold. A marker the model never closed ("**Timeline:") bolds the rest of the line, and is not shown. */
+// A paired *x* or _x_ with no space inside the markers; snake_case and "2 * 3" are left alone. Marked with \u0001 for the scan below.
+const ITALIC = /(^|[^\w*])([*_])(?=[^\s*_])(.+?)(?<=[^\s*_])\2(?![\w*])/g;
+
+/**
+ * `**bold**` or `__bold__` toggles bold; a marker the model never closed ("**Timeline:") bolds the rest of the line and is not shown.
+ * `*italic*`, `_italic_` and `code` render too. A link or image keeps its label only, so none can ever be followed.
+ */
 export function parseInline(text: string): Inline[] {
-  const parts = text.split('**');
-  return parts.map((part, i) => ({ text: part, bold: i % 2 === 1 })).filter((s) => s.text !== '');
+  const out: Inline[] = [];
+  let bold = false;
+  text.split(/`([^`]+)`/).forEach((part, i) => {
+    if (i % 2 === 1) { out.push({ text: part, bold, code: true }); return; }
+    const plain = part.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(ITALIC, '$1\u0001$3\u0001');
+    let italic = false;
+    plain.split(/(\*\*|__|\u0001)/).forEach((tok) => {
+      if (tok === '**' || tok === '__') bold = !bold;
+      else if (tok === '\u0001') italic = !italic;
+      else if (tok) out.push(italic ? { text: tok, bold, italic: true } : { text: tok, bold });
+    });
+  });
+  return out;
 }
 
 const BULLET = /^\s*[-*•]\s+(.*)$/;
 const NUMBER = /^\s*\d+[.)]\s+(.*)$/;
+/** Two spaces or a tab of indent makes a nested item. */
+const depthOf = (raw: string) => (/^(\t|\s{2,})/.test(raw) ? 1 : 0);
 const HEADING = /^\s*#{1,6}\s+(.*)$/;
 
 const RULE = /^([-*_])(\s*\1){2,}$/;
@@ -51,8 +70,8 @@ export function parseAnswer(text: string): AnswerBlock[] {
     if (bullet || number) {
       const ordered = !!number;
       const item = parseInline((bullet ?? number)![1]!);
-      if (last?.type === 'list' && last.ordered === ordered) last.items.push(item);
-      else blocks.push({ type: 'list', ordered, items: [item] });
+      if (last?.type === 'list' && last.ordered === ordered) { last.items.push(item); last.depths.push(depthOf(lines[i]!)); }
+      else blocks.push({ type: 'list', ordered, items: [item], depths: [depthOf(lines[i]!)] });
     } else {
       // A heading is shown as a bold line.
       const heading = HEADING.exec(line);
