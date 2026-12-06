@@ -29,7 +29,9 @@ const bold = (parts: Inline[]) => parts.map((p, i) => (p.bold ? <strong key={i} 
 function AnswerText({ text }: { text: string }) {
   return (
     <div className="grid gap-2 text-sm leading-relaxed text-text/90">
-      {parseAnswer(text).map((block, i) => block.type === 'table'
+      {parseAnswer(text).map((block, i) => block.type === 'rule'
+        ? <hr key={i} className="my-1 h-px border-0 bg-text/15" />
+        : block.type === 'table'
         ? (
           <div key={i} className="-mx-1 overflow-x-auto">
             <table className="w-full border-separate border-spacing-0 text-left text-sm">

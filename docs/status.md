@@ -1116,3 +1116,5 @@ Decision 0055, "Owner follow-ups".
 - Hosted `mps-test` had an empty `help_chunks` table, so Arnold's Help search found nothing. Loaded `supabase/seed/help_chunks.sql` with `supabase db query --linked -f`: 184 passages across 14 pages. Not checked: a live Help question as a coach.
 
 - Shortened the capability list in Arnold's system prompt to one line that points to `search_help` for details. The prompt test now checks the new wording.
+
+- Arnold's reply parser now turns a line of `---` into a divider (`rule` block) instead of showing the dashes. Checked: unit test and typecheck. Not checked by eye in the browser (light and dark).

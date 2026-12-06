@@ -1,12 +1,13 @@
 /**
  * Arnold's replies as a few safe blocks (decision 0095). The model writes a small Markdown subset:
- * paragraphs, bullet and numbered lists, and **bold**. Everything else stays plain text, so a link,
+ * paragraphs, bullet and numbered lists, `---` dividers, and **bold**. Everything else stays plain text, so a link,
  * an image or HTML in a reply can never render. Widgets (tables, charts, changes) will be a new
  * block type here, sent by the function as data rather than parsed out of text.
  */
 export type Inline = { text: string; bold: boolean };
 export type AnswerBlock =
   | { type: 'paragraph'; lines: Inline[][] }
+  | { type: 'rule' }
   | { type: 'list'; ordered: boolean; items: Inline[][] }
   | { type: 'table'; header: Inline[][]; rows: Inline[][][] };
 
@@ -20,6 +21,7 @@ const BULLET = /^\s*[-*•]\s+(.*)$/;
 const NUMBER = /^\s*\d+[.)]\s+(.*)$/;
 const HEADING = /^\s*#{1,6}\s+(.*)$/;
 
+const RULE = /^([-*_])(\s*\1){2,}$/;
 const SEPARATOR = /^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?$/;
 const cells = (line: string) => line.replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => parseInline(c.trim()));
 
@@ -42,6 +44,7 @@ export function parseAnswer(text: string): AnswerBlock[] {
       gap = false;
       continue;
     }
+    if (RULE.test(line)) { blocks.push({ type: 'rule' }); gap = false; continue; }
     const bullet = BULLET.exec(line);
     const number = bullet ? null : NUMBER.exec(line);
     const last = blocks[blocks.length - 1];

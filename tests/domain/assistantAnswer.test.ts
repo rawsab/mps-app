@@ -61,4 +61,8 @@ describe('tables', () => {
   it('leaves a lone line with a pipe as text', () => {
     expect(parseAnswer('Use a | b to choose')[0]).toMatchObject({ type: 'paragraph' });
   });
+  it('turns a line of dashes into a divider and keeps a dash list as a list', () => {
+    expect(parseAnswer('Done.\n---\nHelp page: Clients').map((b) => b.type)).toEqual(['paragraph', 'rule', 'paragraph']);
+    expect(parseAnswer('- one\n- two').map((b) => b.type)).toEqual(['list']);
+  });
 });
