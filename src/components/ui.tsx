@@ -75,12 +75,12 @@ export function Card({ children, className = '', padding = 'md', fill = 'surface
 /**
  * A page section's box (decision 0073). Wrap a whole section, heading included, and space panels
  * with a grid gap instead of divider lines. Rows inside keep their dividers, with no boxes of their own.
- * `disclosure` is for an AnimatedDisclosure, whose trigger brings its own height.
+ * `row` is a slim card holding one list row. `disclosure` is for an AnimatedDisclosure, whose trigger brings its own height.
  */
 export function Panel({ children, padding = 'md', tone = 'default', className = '' }: {
-  children: ReactNode; padding?: 'sm' | 'md' | 'disclosure'; tone?: 'default' | 'feature'; className?: string;
+  children: ReactNode; padding?: 'row' | 'sm' | 'md' | 'disclosure'; tone?: 'default' | 'feature'; className?: string;
 }) {
-  const space = { sm: 'p-3 sm:p-4', md: 'p-4 sm:p-4.5', disclosure: 'px-4 py-1 sm:px-4.5' }[padding];
+  const space = { row: 'px-3 py-2 sm:px-4', sm: 'p-3 sm:p-4', md: 'p-4 sm:p-4.5', disclosure: 'px-4 py-1 sm:px-4.5' }[padding];
   // `feature` is the one spotlight card on a page: a dark-to-gold gradient with grain (decision 0086).
   const surface = tone === 'feature' ? 'panel-feature' : 'bg-surface';
   // No border (owner request, 2026-12-04): the full surface fill sets the section apart from the page.
@@ -208,7 +208,8 @@ function AlertBody({ tone = 'error', title, icon, children, onDismiss }: AlertPr
       ) : null}
       <div className="min-w-0 flex-1">
         {title ? <p className={`font-semibold ${icon ? 'flex items-center gap-1.5' : ''}`}>{icon}{title}</p> : null}
-        <div className="text-pretty">{children}</div>
+        {/* With a title, the text after it is a little fainter so the title leads. */}
+        <div className={`text-pretty ${title ? 'opacity-80' : ''}`}>{children}</div>
       </div>
       {onDismiss ? (
         <button type="button" onClick={onDismiss} aria-label="Dismiss"

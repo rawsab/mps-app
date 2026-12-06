@@ -80,17 +80,23 @@ Select the arrow button beside the day to **open Session in its own window**. Th
 
 ### Client preview
 
-Client preview shows the program the way your client will see it in their app, with the Workout and Spreadsheet tabs and the week and day pickers. It includes changes you haven't published yet, so you can check them before you publish. It's read-only, and logging is turned off.
+Client preview shows the program the way your client will see it in their app, with the Workout and Spreadsheet tabs and the week and day pickers. It includes changes you haven't published yet, so you can check them before you publish. Logging is turned off. Each day's **Coach's Notes** has a pencil here, so you can write or fix the day note while you look at it as the client will. The pencil never shows to clients.
 
 ### Day notes and exercise notes
 
-Each day has a **Day notes** section above its exercises. It is closed while empty. Use it for what applies to the whole day, such as what to focus on. The client sees it at the top of that day under **Notes from your coach**, and it appears below the day in the client copy you download. For personal training it can replace the email you send with the client's copy.
+Each day has a **Day notes** section above its exercises. It is closed while empty. Use it for what applies to the whole day, such as what to focus on. The client sees it at the top of that day under **Coach's Notes**, and it appears below the day in the client copy you download. On a day with no note the client sees a faded "Coach hasn't added notes yet." You can also edit it with the pencil in Client preview. For personal training it can replace the email you send with the client's copy.
 
 Notes for one exercise are under **Exercise details**, which is also closed until you open it.
 
 ### Repeating programs
 
-Tick **Repeats until stopped** in the program details when the weeks should run again and again. The client sees a Cycle picker above the weeks and can start the next cycle with **Start cycle 2**. Each cycle has its own log, and earlier cycles stay as history. To stop a repeating program, untick the box and publish, or archive or replace the program. It reaches the client when you publish.
+Tick **Repeats until stopped** in the program details (mesocycle and personal training) when the weeks should run again and again, then publish. The client sees a **Cycle** row above the weeks. After they log a workout, **Start cycle 2** opens the same weeks and days with a fresh log. Earlier cycles stay as history, and the client can switch back to read them. If there are more cycles than fit, the row scrolls, with arrow buttons.
+
+You see the same Cycle row on the client's log (**Client log**). Pick a cycle to read or correct it.
+
+**Deleting a cycle.** Select a cycle and choose **Delete cycle N**, then confirm. This removes every workout, set and note logged in that cycle. Later cycles move down a number, so cycle 3 becomes cycle 2. You can't undo it, and you can't delete the last cycle. Clients can't delete cycles.
+
+**Stopping.** Untick **Repeats until stopped** and publish, or archive or replace the program. Cycles already logged stay.
 
 ### Zoom and Compact load
 
@@ -175,6 +181,8 @@ In the # column, a gold bar joins the exercises of each superset, and each one g
 
 <SpreadsheetDemo name="per-set-targets" />
 
+A **`?`** in Reps / time or Load means the client finds the number on the day. They see "? reps" or "? weight" and type the real number when they train. A `?` is not blank and not 0, and it isn't a target to chart. In Load mode you can also pick **To find**. Later weeks stay your choice: copy week 1 and adjust, or add a note such as "RIR +1".
+
 A list like `10 / 8 / 6` needs one value for each set. Commas work too in Reps / time, Load, RPE and RIR. A load with no unit stays without one; the app never guesses kilograms or pounds. A blank cell means no value, which is different from 0.
 
 ## Rearranging
@@ -239,6 +247,17 @@ Open the program's **⋯** menu on the client's page:
 - **Download client copy**, **Download backup spreadsheet** and **Download program file** save a copy to your computer. See Downloading a program below.
 - **Delete program** shows for a program that was never published. It deletes it for good.
 - **Archive program** shows for a published one. It becomes read-only, and its content and the client's history are kept. The client can still open it, under **Archived programs**.
+
+### Templates
+
+A template is a program kept apart from any client, so you can start new programs from it. It holds the weeks, days, exercises, prescriptions and notes. It holds no logged sets and no dates.
+
+- **Save as template** in the editor makes a template from what is on screen. The program stays as it is.
+- **Templates** in the sidebar lists them. Filter by type, and use **⋯** to archive or restore one. Every coach sees every template.
+- Open a template to edit it. Changes save as you type. There is no Publish, because a template is never shown to a client.
+- On a client's page, **New** then **Start from a template…** makes a draft copy for that client and opens it. Changing the template later does not change programs already started from it.
+
+Nutritional programs have no templates yet.
 
 ### Downloading a program
 

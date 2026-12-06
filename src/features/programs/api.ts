@@ -175,7 +175,7 @@ export class NotReadyError extends Error {
   }
 }
 
-function rpcError(error: { code?: string; message: string; details?: string }): Error {
+export function rpcError(error: { code?: string; message: string; details?: string }): Error {
   if (error.code === 'PT409') return new StaleDraftError(parseDetails<{ currentVersion: number | null }>(error.details)?.currentVersion ?? null);
   if (error.code === 'PT422') return new NotReadyError(parseDetails<PublishProblem[]>(error.details) ?? []);
   return Object.assign(new Error(error.message), { code: error.code });

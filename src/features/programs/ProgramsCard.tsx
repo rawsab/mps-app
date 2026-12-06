@@ -8,6 +8,7 @@ import type { EnrollmentRow } from '@/features/clients/api';
 import { formatDate } from '@/lib/format';
 import { SERVICE_LABELS } from '@/lib/services';
 import { programErrorMessage, useClientPrograms, useCreateProgram, type ProgramRow, type TitledProgram } from './api';
+import { StartFromTemplateDialog } from '@/features/templates/StartFromTemplateDialog';
 import { ImportProgramDialog } from '@/features/imports/ImportProgramDialog';
 
 import { ActionItem, ActionsMenu } from '@/components/ActionsMenu';
@@ -38,6 +39,7 @@ export function ProgramsCard({ clientId, clientName, enrollments }: { clientId: 
   const createNutrition = useCreateNutritionProgram();
   const nutritionCreateIds = useRef<Record<string, string>>({});
   const [importing, setImporting] = useState(false);
+  const [fromTemplate, setFromTemplate] = useState(false);
   const navigate = useNavigate();
   const [filter, setFilter] = useState<ProgramFilter>('all');
   const active = enrollments.filter((e) => e.status !== 'ended' && !e.archived_at);
@@ -75,6 +77,7 @@ export function ProgramsCard({ clientId, clientName, enrollments }: { clientId: 
                   {e.service === 'mesocycle' ? 'Mesocycle program' : e.service === 'nutrition' ? 'Nutritional program' : 'Personal training program'}
                 </ActionItem>
               ))}
+              {active.some((e) => e.service !== 'nutrition') ? <ActionItem onClick={() => setFromTemplate(true)}>Start from a template…</ActionItem> : null}
               {active.some((e) => e.service !== 'nutrition') ? <ActionItem onClick={() => setImporting(true)}>Import from Excel or Word…</ActionItem> : null}
             </ActionsMenu>
           </div>
@@ -82,6 +85,7 @@ export function ProgramsCard({ clientId, clientName, enrollments }: { clientId: 
       </div>
       <Alert visible={!!create.error} className="mt-3" title="Program not created">{programErrorMessage(create.error)}</Alert>
       <Alert visible={!!createNutrition.error} className="mt-3" title="Program not created">{programErrorMessage(createNutrition.error)}</Alert>
+      {fromTemplate ? <StartFromTemplateDialog clientId={clientId} enrollments={enrollments} onClose={() => setFromTemplate(false)} /> : null}
       {importing ? <ImportProgramDialog clientId={clientId} clientName={clientName} enrollments={enrollments} onClose={() => setImporting(false)}
         hasCurrentProgram={(id) => { const e = enrollments.find((x) => x.id === id); return !!e && currentProgramId(e, programs.data ?? []) !== null; }} /> : null}
     </section>

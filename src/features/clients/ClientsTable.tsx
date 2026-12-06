@@ -35,8 +35,9 @@ import {
 export function statusBadge(status: ClientStatus, appearance: 'default' | 'quiet' = 'default') {
   const tone = appearance === 'quiet'
     ? (status === 'active' ? 'gold-tint' : 'quiet')
-    : (status === 'disabled' ? 'danger' : status === 'active' ? 'gold' : 'neutral');
-  return <Badge tone={tone}>{STATUS_LABELS[status]}</Badge>;
+    : (status === 'disabled' ? 'danger' : 'neutral');
+  // On a client's page the grey pill stays apart from the gold "Active" on their services.
+  return <Badge tone={tone}>{appearance === 'default' && status === 'active' ? 'Active account' : STATUS_LABELS[status]}</Badge>;
 }
 
 const QUICK_STATUSES = [

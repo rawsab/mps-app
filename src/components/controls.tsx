@@ -84,7 +84,7 @@ export function SegmentedControl<T extends string>({ label, options, value, onCh
 export function Chip({ pressed, size = 'sm', className = '', type = 'button', ...rest }: ComponentPropsWithRef<'button'> & { pressed: boolean; size?: 'sm' | 'md' }) {
   return (
     <button type={type} aria-pressed={pressed}
-      className={`${size === 'md' ? 'min-h-11 px-4' : 'min-h-9 px-3'} rounded-full text-sm transition-colors ${pressed ? 'bg-text/15 font-medium text-text' : 'bg-text/[0.06] text-muted hover:bg-text/10 hover:text-text'} ${className}`}
+      className={`${size === 'md' ? 'min-h-11 px-4' : 'min-h-9 px-3'} rounded-full py-2 text-left text-sm transition-colors ${pressed ? 'bg-text/15 font-medium text-text' : 'bg-text/[0.06] text-muted hover:bg-text/10 hover:text-text'} ${className}`}
       {...rest} />
   );
 }
@@ -116,13 +116,15 @@ export function Tabs<T extends string>({ label, options, value, onChange, idPref
       if (tab) setBar({ left: tab.offsetLeft, width: tab.offsetWidth });
     };
     measure();
+    // On a narrow screen the row scrolls sideways; keep the selected tab in view.
+    root.querySelector<HTMLElement>('[aria-selected="true"]')?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
     const observer = new ResizeObserver(measure);
     observer.observe(root);
     return () => observer.disconnect();
   }, [value, options]);
   return (
-    <div ref={list} role="tablist" aria-label={label} className={`relative flex gap-1 border-b border-line ${className}`}>
-      {bar ? <span aria-hidden className="tab-bar pointer-events-none absolute -bottom-px left-0 h-0.5 bg-gold" style={{ width: bar.width, transform: `translateX(${bar.left}px)` }} /> : null}
+    <div ref={list} role="tablist" aria-label={label} className={`relative flex min-w-0 max-w-full gap-1 overflow-x-auto border-b border-line [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${className}`}>
+      {bar ? <span aria-hidden className="tab-bar pointer-events-none absolute bottom-0 left-0 h-0.5 bg-gold" style={{ width: bar.width, transform: `translateX(${bar.left}px)` }} /> : null}
       {options.map((option, index) => (
         <button
           key={option.value}
@@ -147,7 +149,7 @@ export function Tabs<T extends string>({ label, options, value, onChange, idPref
             event.currentTarget.focus();
             onChange(option.value);
           }}
-          className={`inline-flex min-h-11 items-center gap-2 px-3 text-sm ${value === option.value ? 'font-medium text-text' : 'text-muted hover:text-text'}`}
+          className={`inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap px-3 text-sm ${value === option.value ? 'font-medium text-text' : 'text-muted hover:text-text'}`}
         >
           {option.icon}
           {option.label}

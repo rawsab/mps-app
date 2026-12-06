@@ -664,12 +664,12 @@ html:not([data-theme='light']) :is(.panel-feature, .help-example, .auth-backdrop
   --color-muted: rgb(163 163 163 / 0.5);
   color: var(--color-text);
   background: var(--color-ink);
-  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.7), 0 0 0 1px color-mix(in oklab, var(--color-gold) 30%, transparent);
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.7), 0 0 0 1px rgb(163 163 163 / 0.25);
 }
 html[data-theme='light'] .help-window {
   --color-text: rgb(23 23 23 / 0.66);
   --color-muted: rgb(92 90 85 / 0.58);
-  box-shadow: 0 18px 40px -14px rgba(60, 45, 15, 0.35), 0 0 0 1px color-mix(in oklab, var(--color-gold) 35%, transparent);
+  box-shadow: 0 18px 40px -14px rgba(60, 45, 15, 0.35), 0 0 0 1px rgb(92 90 85 / 0.25);
 }
 
 /*
@@ -1006,9 +1006,12 @@ input[type='date'][data-empty='true']::-webkit-datetime-edit {
   color: color-mix(in oklab, var(--color-muted) 60%, transparent);
 }
 
-:focus-visible {
-  outline: 2px solid var(--color-gold);
-  outline-offset: 2px;
+/* In the base layer so a control that draws its own focus style (a ring on its wrapper, a gold border) can switch this off with `focus-visible:outline-none`. Unlayered, it beat every utility. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 2px;
+  }
 }
 /* The page container takes focus only for the skip link and route changes; a ring around the whole page is noise. */
 #main-content:focus-visible {

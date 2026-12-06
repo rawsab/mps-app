@@ -1,8 +1,8 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Avatar } from '@/components/Avatar';
 import {
   ArrowUpRightIcon, BillingIcon, ImportIcon, CalendarIcon, ClientsIcon, HistoryIcon, MoveIcon, ReviewsIcon,
-  SearchIcon, StopIcon, TemplatesIcon,
+  SearchIcon, SendIcon, SparkleIcon, StopIcon, TemplatesIcon,
 } from '@/components/icons';
 import { Badge, Button, Card, Kbd } from '@/components/ui';
 import { statusBadge } from '@/features/clients/ClientsTable';
@@ -15,7 +15,7 @@ import { statusBadge } from '@/features/clients/ClientsTable';
 
 function BrowserWindow({ path, children }: { path: string; children: ReactNode }) {
   return (
-    <span inert className="help-window absolute left-[8%] top-[14%] block w-[36rem] origin-top-left scale-[0.78] overflow-hidden rounded-tl-[10px] text-left">
+    <span inert className="help-window absolute left-[8%] top-[14%] block w-[36rem] origin-top-left overflow-hidden rounded-tl-[10px] text-left" style={{ scale: 'var(--thumb-scale, 0.78)' }}>
       <span className="flex items-center gap-3 border-b border-line bg-surface px-3 py-2">
         <span className="flex gap-1.5">
           <span className="size-2.5 rounded-full bg-muted/40" />
@@ -293,11 +293,27 @@ function Availability() {
   );
 }
 
+function Arnold() {
+  return (
+    <span className="flex gap-4">
+      <span className="flex-1"><Title crumb={false}>Clients</Title><Row>Avery Chen</Row><Row>Sam Okafor</Row><Row>Riley Moreau</Row></span>
+      <span className="flex w-60 flex-col gap-3 rounded-card bg-sidebar p-3">
+        <span className="flex items-center gap-2 rounded-2xl bg-ink p-2 pl-3 text-base font-semibold"><span className="text-gold-fg"><SparkleIcon /></span>Ask Arnold</span>
+        <span className="block text-base font-semibold">Hi, I'm Arnold.</span>
+        <span className="ml-8 block rounded-card bg-text/[0.06] px-3 py-2 text-sm">Who is overdue on billing?</span>
+        <span className="mr-4 block text-sm">Avery Chen owes $300.00 and is overdue.</span>
+        <span className="mt-auto flex items-center gap-2 rounded-2xl border border-line/60 bg-ink p-1.5 pl-3 text-sm text-muted/60"><span className="flex-1">Ask Arnold…</span><SendIcon /></span>
+      </span>
+    </span>
+  );
+}
+
 const THUMBNAILS: Record<string, { path: string; page: () => ReactNode }> = {
   'getting-started': { path: '/coach/clients', page: Sidebar },
   'roles-and-permissions': { path: '/coach/clients', page: Roles },
   'what-clients-see': { path: '/home', page: ClientHome },
   'profile-settings': { path: '/coach/profile', page: Profile },
+  arnold: { path: '/coach/clients', page: Arnold },
   clients: { path: '/coach/clients', page: Clients },
   activity: { path: '/coach/reviews', page: Activity },
   mesocycle: { path: '/coach/clients/avery/programs', page: Mesocycle },
@@ -313,8 +329,18 @@ const THUMBNAILS: Record<string, { path: string; page: () => ReactNode }> = {
 export function HelpThumbnail({ slug }: { slug: string }) {
   const thumb = THUMBNAILS[slug];
   const Page = thumb?.page;
+  const frame = useRef<HTMLSpanElement>(null);
+  // The window mockup is a fixed-size page, so it scales with the card and keeps the same crop: 0.78 at a 427px card, still running off the right and bottom.
+  const [scale, setScale] = useState(0.78);
+  useEffect(() => {
+    const el = frame.current;
+    if (!el) return;
+    const observer = new ResizeObserver(() => setScale(el.clientWidth / 547));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
   return (
-    <span aria-hidden className="help-thumb relative block aspect-[16/9] overflow-hidden">
+    <span ref={frame} aria-hidden style={{ '--thumb-scale': scale } as CSSProperties} className="help-thumb relative block aspect-[16/9] overflow-hidden">
       {thumb && Page ? <BrowserWindow path={thumb.path}><Page /></BrowserWindow> : null}
     </span>
   );

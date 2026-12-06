@@ -15,10 +15,12 @@ import { ClientActivityPage, ReviewsPage } from '@/features/activity/ActivityVie
 import { ClientDetailPage } from '@/features/clients/ClientDetailPage';
 import { ClientsPage } from '@/features/clients/ClientsPage';
 import { ProgramEditorPage, SessionWindowPage } from '@/features/programs/ProgramEditorPage';
+import { TemplatesPage } from '@/features/templates/TemplatesPage';
+import { TemplateEditorPage } from '@/features/templates/TemplateEditorPage';
 import { ClientProgramsPage } from '@/features/programs/ClientProgramsPage';
 import { ImportReviewPage } from '@/features/imports/ImportReviewPage';
 import { MesocyclePage } from '@/features/training/MesocyclePage';
-import { ClientHomePage, CoachPlaceholderPage } from '@/features/home/ClientPages';
+import { ClientHomePage } from '@/features/home/ClientPages';
 import { ServicesPage } from '@/features/home/ServicesPage';
 import { CoachTrainingLogPage, LegacyTrainingRedirect, TrainingProgramPage } from '@/features/training/TrainingPages';
 import { UseNoticePage } from '@/components/LegalFooter';
@@ -96,7 +98,8 @@ export const router = createBrowserRouter([
               { path: '/coach/clients/:clientId/imports/:batchId', element: <ImportReviewPage />, handle: wideRoute },
               { path: '/coach/clients/:clientId/programs/:programId', element: <ProgramEditorPage />, handle: wideRoute },
               { path: '/coach/clients/:clientId/programs/:programId/log', element: <CoachTrainingLogPage /> },
-              { path: '/coach/templates', element: <CoachPlaceholderPage title="Templates" body="Reusable program templates arrive with the program model in M3." /> },
+              { path: '/coach/templates', element: <TemplatesPage /> },
+              { path: '/coach/templates/:templateId', element: <TemplateEditorPage />, handle: wideRoute },
               { path: '/coach/reviews', element: <ReviewsPage />, handle: wideRoute },
               { path: '/coach/meetings', element: <MeetingsPage />, handle: wideRoute },
               { path: '/coach/billing', element: <BillingPage />, handle: wideRoute },

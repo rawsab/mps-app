@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useBlocker, useLocation, useParams, useSearchParams } from 'react-router';
 import { DismissibleNotice } from '@/components/DismissibleNotice';
 import { DraftSaveIndicator as SaveIndicator } from '@/components/DraftSaveIndicator';
-import { ArrowUpRightIcon, CautionIcon, CopyIcon, DayIcon, LogIcon, ProgramIcon, SectionIcon, SpreadsheetIcon, UserIcon } from '@/components/icons';
+import { ArrowUpRightIcon, CautionIcon, CopyIcon, DayIcon, DownloadIcon, FileIcon, TemplatesIcon, LogIcon, ProgramIcon, SectionIcon, SpreadsheetIcon, UserIcon } from '@/components/icons';
 import { ClientProgramPreview } from '@/features/training/TrainingPages';
 import { scrollBehavior } from './useWeekMotion';
 import { Dialog, DialogBody } from '@/components/Dialog';
@@ -25,7 +25,8 @@ import { friendlyError } from '@/features/clients/api';
 import { useQueryClient } from '@tanstack/react-query';
 import { sameProgram } from '@/domain/programs/compare';
 import { usePublishedProgram } from '@/features/training/api';
-import { useProgram } from './api';
+import { programErrorMessage, useProgram } from './api';
+import { useCreateTemplate } from '@/features/templates/api';
 import { GridView } from './GridView';
 import { publishDestination, rejectedDestination } from './programNavigation';
 import { ProgramDetailsFields, ProgramView } from './ProgramView';
@@ -53,7 +54,7 @@ export function ProgramEditorPage() {
 }
 
 /** The editor's back link, header and spreadsheet while the program or its draft loads. */
-function EditorSkeleton({ label, back }: { label: string; back?: ReactNode }) {
+export function EditorSkeleton({ label, back }: { label: string; back?: ReactNode }) {
   return (
     <div className="grid gap-5">
       {back ? <div>{back}</div> : null}
@@ -84,6 +85,7 @@ function Editor({ program, clientName }: { program: NonNullable<ReturnType<typeo
   const { state } = editor;
   const [reviewing, setReviewing] = useState(false);
   const [duplicating, setDuplicating] = useState(false);
+  const saveTemplate = useCreateTemplate();
   const [downloadError, setDownloadError] = useState<string | null>(null);
   const [sessionWindow, setSessionWindow] = useState(false);
   const zoom = useProgramZoom();
@@ -190,32 +192,34 @@ function Editor({ program, clientName }: { program: NonNullable<ReturnType<typeo
             <ButtonLink to={`/coach/clients/${program.client_id}/programs/${program.id}/log`}><LogIcon /> Client log</ButtonLink>
           ) : undefined}
         />
-        <Panel padding="sm" className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-            <div className="flex flex-wrap items-center gap-3">
+        <Panel padding="sm" className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 max-sm:gap-y-1">
+            <div className="flex flex-wrap items-center gap-3 max-sm:gap-x-1">
               <div className="flex gap-1" role="group" aria-label="Edit history">
                 <Button variant="ghost" disabled={archived || state.publishing || !editor.canUndo} title="Undo (Ctrl/Cmd+Z)"
                   onMouseDown={(e) => e.preventDefault()} onClick={(e) => { e.currentTarget.focus(); editor.undo(); }}>
-                  <svg aria-hidden viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="m8 4-5 5 5 5M3 9h11a6 6 0 0 1 0 12" /></svg> Undo
+                  <svg aria-hidden viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="m8 4-5 5 5 5M3 9h11a6 6 0 0 1 0 12" /></svg><span className="max-sm:sr-only"> Undo</span>
                 </Button>
                 <Button variant="ghost" disabled={archived || state.publishing || !editor.canRedo} title="Redo (Ctrl/Cmd+Shift+Z)"
                   onMouseDown={(e) => e.preventDefault()} onClick={(e) => { e.currentTarget.focus(); editor.redo(); }}>
-                  <svg aria-hidden viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="m16 4 5 5-5 5M21 9H10a6 6 0 0 0 0 12" /></svg> Redo
+                  <svg aria-hidden viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="m16 4 5 5-5 5M21 9H10a6 6 0 0 0 0 12" /></svg><span className="max-sm:sr-only"> Redo</span>
                 </Button>
               </div>
               <SaveIndicator state={state.saveState} onRetry={() => void editor.save()} />
             </div>
-            <div className="flex flex-wrap items-center gap-2">
-              {/* The copy is made from what's saved, so unsaved edits must land first. */}
-              <Button variant="ghost" disabled={editor.hasUnsavedWork || state.publishing} title={editor.hasUnsavedWork ? 'Wait for your changes to save' : undefined}
-                onClick={() => setDuplicating(true)}><CopyIcon /> Duplicate</Button>
+            <div className="flex flex-wrap items-center gap-2 max-sm:contents">
               {/* Downloads what's on screen, unsaved edits included. */}
-              <ActionsMenu label="Download program">
-                <ActionItem onClick={() => { setDownloadError(null); downloadClientCopy(state.draft!, clientName).catch((error: unknown) => setDownloadError(error instanceof Error ? error.message : 'The file could not be made.')); }}>{state.draft!.service === 'mesocycle' ? 'Download client copy (.xlsx)' : 'Download client copy (.docx)'}</ActionItem>
-                <ActionItem onClick={() => downloadProgram(state.draft!, clientName, 'xlsx')}>Download backup spreadsheet (.xlsx)</ActionItem>
-                <ActionItem onClick={() => downloadProgram(state.draft!, clientName, 'json')}>Download program file (.json)</ActionItem>
-              </ActionsMenu>
-              <Button variant="ghost" onClick={() => setReviewing(true)}>{reviewProblems.length > 0 ? <CautionIcon /> : null}{reviewProblems.length > 0 ? `${reviewProblems.length} publish ${reviewProblems.length === 1 ? 'issue' : 'issues'}` : 'Ready to publish'}</Button>
-              <Button onClick={() => { if (reviewProblems.length > 0) setReviewing(true); else void publish(); }} busy={state.publishing}
+              <div className="max-sm:order-1 max-sm:ml-auto"><ActionsMenu label="More actions">
+                {/* The copy is made from what's saved, so unsaved edits must land first. */}
+                <ActionItem className="whitespace-nowrap" disabled={editor.hasUnsavedWork || state.publishing} onClick={() => setDuplicating(true)}><CopyIcon /> Duplicate…</ActionItem>
+                {/* Saves what's on screen as a client-free template (decision 0104). */}
+                <ActionItem className="whitespace-nowrap" disabled={saveTemplate.isPending || state.publishing} onClick={() => saveTemplate.mutate({ draft: state.draft!, title: state.draft!.title })}><TemplatesIcon /> Save as template</ActionItem>
+                <div role="separator" className="mx-2 my-1 h-px bg-line/60" />
+                <ActionItem className="whitespace-nowrap" onClick={() => { setDownloadError(null); downloadClientCopy(state.draft!, clientName).catch((error: unknown) => setDownloadError(error instanceof Error ? error.message : 'The file could not be made.')); }}><DownloadIcon /> {state.draft!.service === 'mesocycle' ? 'Download client copy (.xlsx)' : 'Download client copy (.docx)'}</ActionItem>
+                <ActionItem className="whitespace-nowrap" onClick={() => downloadProgram(state.draft!, clientName, 'xlsx')}><SpreadsheetIcon /> Download backup spreadsheet (.xlsx)</ActionItem>
+                <ActionItem className="whitespace-nowrap" onClick={() => downloadProgram(state.draft!, clientName, 'json')}><FileIcon /> Download program file (.json)</ActionItem>
+              </ActionsMenu></div>
+              <Button variant="ghost" className={reviewProblems.length > 0 ? 'max-sm:order-2' : 'max-sm:hidden'} onClick={() => setReviewing(true)}>{reviewProblems.length > 0 ? <CautionIcon /> : null}{reviewProblems.length > 0 ? `${reviewProblems.length} publish ${reviewProblems.length === 1 ? 'issue' : 'issues'}` : 'Ready to publish'}</Button>
+              <Button className="max-sm:order-3 max-sm:basis-full" onClick={() => { if (reviewProblems.length > 0) setReviewing(true); else void publish(); }} busy={state.publishing}
                 disabled={archived || state.saveState === 'conflict' || (unchanged && !state.publishing)}
                 title={unchanged && !archived ? (program.current_revision_id ? 'No changes since the last publish' : 'Make a change to publish') : undefined}>
                 Publish
@@ -224,8 +228,12 @@ function Editor({ program, clientName }: { program: NonNullable<ReturnType<typeo
         </Panel>
 
         <Banners programId={program.id} editor={editor} archived={archived} rejectedCount={rejectedCount} />
+        <Alert visible={saveTemplate.isSuccess} tone="success" title="Saved as a template">
+          This program is now in <Link to={`/coach/templates/${saveTemplate.data}`} className="link">Templates</Link>. Changes you make here from now on do not change it.
+        </Alert>
+        <Alert visible={!!saveTemplate.error} title="Template not saved">{programErrorMessage(saveTemplate.error)}</Alert>
 
-        <div className="flex flex-wrap items-end justify-between gap-2">
+        <div className="flex min-w-0 flex-wrap items-end justify-between gap-2">
         <Tabs label="Editor view" idPrefix="editor-tab" panelId="editor-panel" value={view}
           options={[{ value: 'grid', label: 'Spreadsheet', icon: <SpreadsheetIcon /> }, { value: 'program', label: 'List View', icon: <SectionIcon /> },
             { value: 'session', label: 'Session', icon: <DayIcon /> }, { value: 'preview', label: 'Client preview', icon: <UserIcon /> }]}
@@ -317,7 +325,7 @@ function Editor({ program, clientName }: { program: NonNullable<ReturnType<typeo
   );
 }
 
-function Banners({ programId, editor, archived, rejectedCount }: { programId: string; editor: DraftEditor; archived: boolean; rejectedCount: number }) {
+export function Banners({ programId, editor, archived, rejectedCount }: { programId: string; editor: DraftEditor; archived: boolean; rejectedCount: number }) {
   const { state } = editor;
   const pending = usePendingImportHistory(programId).data;
   const [showingPending, setShowingPending] = useState(false);

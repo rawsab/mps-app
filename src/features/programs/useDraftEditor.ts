@@ -9,7 +9,15 @@ import {
   saveProgramDraft,
   StaleDraftError,
   type DraftSnapshot,
+  type SaveResult,
 } from './api';
+
+/** Where the editor loads and saves its document: a client's program, or a template (decision 0104). */
+export type DraftStore = {
+  fetch: (id: string) => Promise<DraftSnapshot>;
+  save: (id: string, expectedVersion: number | null, draft: ProgramDraft) => Promise<SaveResult>;
+};
+const programStore: DraftStore = { fetch: fetchProgramDraft, save: saveProgramDraft };
 
 /**
  * One editor state shared by the Program and Grid views (FR-05, FR-06). Both views change the draft
@@ -186,7 +194,7 @@ function emptyDraft(service: ServiceKind): ProgramDraft {
 
 const sameDoc = (a: ProgramDraft | null, b: ProgramDraft | null) => a === b || JSON.stringify(a) === JSON.stringify(b);
 
-export function useDraftEditor(program: { id: string; service: ServiceKind }) {
+export function useDraftEditor(program: { id: string; service: ServiceKind }, store: DraftStore = programStore) {
   const [state, send] = useReducer(reducer, initial);
   const stateRef = useRef(state);
   stateRef.current = state;
@@ -194,7 +202,7 @@ export function useDraftEditor(program: { id: string; service: ServiceKind }) {
 
   const load = useCallback(async () => {
     try {
-      const snapshot = await fetchProgramDraft(program.id);
+      const snapshot = await store.fetch(program.id);
       const draft = snapshot.draft ?? emptyDraft(program.service);
       const stored = readRecovery(program.id);
       const recovery = stored && !sameDoc(stored.draft, draft) ? stored : null;
@@ -203,7 +211,7 @@ export function useDraftEditor(program: { id: string; service: ServiceKind }) {
     } catch (err) {
       send({ type: 'loadFailed', error: programErrorMessage(err) });
     }
-  }, [program.id, program.service]);
+  }, [program.id, program.service, store]);
 
   useEffect(() => {
     void load();
@@ -219,7 +227,7 @@ export function useDraftEditor(program: { id: string; service: ServiceKind }) {
     send({ type: 'saving' });
     const run = (async () => {
       try {
-        const result = await saveProgramDraft(program.id, expected, doc);
+        const result = await store.save(program.id, expected, doc);
         send({ type: 'saved', doc, count, lockVersion: result.lockVersion, revisionNumber: result.revisionNumber });
       } catch (err) {
         if (err instanceof StaleDraftError) send({ type: 'conflict', currentVersion: err.currentVersion });
@@ -229,7 +237,7 @@ export function useDraftEditor(program: { id: string; service: ServiceKind }) {
     saving.current = run;
     await run;
     saving.current = null;
-  }, [program.id]);
+  }, [program.id, store]);
 
   // Autosave shortly after the last change; a save in flight picks up later edits when it finishes.
   useEffect(() => {
@@ -291,7 +299,7 @@ export function useDraftEditor(program: { id: string; service: ServiceKind }) {
         return load();
       }
       try {
-        const latest = await fetchProgramDraft(program.id);
+        const latest = await store.fetch(program.id);
         const problem = rebaseOnto(latest, s.pending);
         // Leaves the conflict banner up with the reason; the coach can still overwrite or discard.
         if (problem) send({ type: 'conflict', currentVersion: latest.lockVersion, error: problem });
@@ -299,7 +307,7 @@ export function useDraftEditor(program: { id: string; service: ServiceKind }) {
         send({ type: 'saveFailed', error: programErrorMessage(err) });
       }
     },
-    [load, program.id, rebaseOnto, save],
+    [load, program.id, rebaseOnto, save, store],
   );
 
   const restoreRecovery = useCallback(async () => {
