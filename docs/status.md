@@ -1026,3 +1026,7 @@ Decision 0055, "Owner follow-ups".
 - Decision 0096. A time-off proposal is a card with **Add time off** and **Not now**. Confirming saves through a new database function (migration 72) that also records the change in `assistant_changes` (coach, times, note, date; RLS, pgTAP 055). The model still cannot write. The chat gets a note of what the coach chose.
 - Sidebar tray: the bottom buttons use 36px buttons when collapsed and a 16px corner with a 4px inset, so hover fills sit flush. The Arnold header is a dark rounded tray like it.
 - `pnpm verify` passed (602 unit tests) and `pnpm test:db` passed (55 files). Not run in a browser or deployed.
+
+## Matt's answers recorded (2026-12-05)
+
+- Decision 0097 records his answers to the 20 open questions. Nothing built. It reverses 0050 (clients no longer pick from open times), widens 0064 (he wants Google changes to sync back into the app) and narrows the nutrition document idea (client sees only the latest version). Copy and paste (Q6) is unanswered. Follow-ups are in `docs/todo.md` under "Matt's answers".

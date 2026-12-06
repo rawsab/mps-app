@@ -180,7 +180,7 @@ export function ArnoldPanel({ arnold, open, onClose, width, resizing, resizer }:
           <div className="arnold-rise flex min-h-full flex-col gap-4">
             <div className="grid gap-1.5">
               <p className="text-base font-semibold">Hi, I'm Arnold.</p>
-              <p className="text-sm text-muted">Ask me about your meetings, your clients' activity, or blocking off time. I only look things up and propose changes. You make them.</p>
+              <p className="text-sm text-muted/70">What can I help with? I can look things up, answer questions, and prepare changes for you to approve.</p>
             </div>
             <div className="flex flex-wrap gap-2" role="group" aria-label="Example questions">
               {STARTERS.map((q) => <Chip key={q} pressed={false} size="md" onClick={() => send(q)}>{q}</Chip>)}

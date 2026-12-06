@@ -17,6 +17,22 @@
 - [ ] Owner visual review of the Clients pilot before using the card and roster treatments elsewhere.
 - [x] (built 2026-12-04 and 2026-12-05, decisions 0091 and 0092) Roll out the Clients pilot design to the remaining coach and client pages. Reuse the header, card, filter, and table treatments where they fit each page (decision 0085, NFR-06).
 
+## Matt's answers, 2026-12-05 (decision 0097)
+
+Full record: `docs/decisions/0097-matt-answers-2026-12-05.md`. Work it unlocks, in his order:
+
+- [ ] "?" for reps or weight: the client sees "?" and enters the real number when training (Q1).
+- [ ] PT clients record what they did and can swap an exercise; coach sees it next to the prescription (Q2).
+- [ ] Repeating program that runs until the coach stops it; optional one-week override later (Q3).
+- [ ] Nutrition document: client sees only the latest version. Replaces the "open earlier versions" idea below (Q4).
+- [ ] Warm-ups: allow as part of the session, not only before it. Wording change (Q5).
+- [ ] Day notes and exercise notes, both collapsible; day note shows in the client copy (Q7).
+- [ ] Copy to another client starts as a draft (check 0080); template library to start new programs (Q8).
+- [ ] Reschedule: clients give a preferred time and range and never see the coach's open times. Reverses 0050; admin still sees trainers' hours (Q9, Q10).
+- [ ] Nutrition measures chosen per client when creating the program, with default cadences (Q11); calorie goal from any week (Q12).
+- [ ] Google Calendar (0064): Workspace account, client invitations, same video link, "No" only shows, app-only emails. Decide two-way sync (Q14 to Q20).
+- [ ] Ask Matt: where copy and paste failed (Q6), and whether a plain Gmail account is acceptable (Q14).
+
 ## Ideas to plan (2026-12-05)
 
 - [x] (built 2026-12-05, decision 0093; owner review and notice wording pending, nutrition not covered) Styled export: exporting a program as a document or spreadsheet downloads a finished, client-ready file. Black, grey and gold colouring, a formatted title and description section, the MPS logo, and additional details and a use notice at the bottom. Follow the layout of the files in `samples/` closely, but make them look nicer. Never copy or quote `samples/` content into committed files.
@@ -26,7 +42,7 @@
   - [x] Phase 3 (2026-12-05, decision 0096): confirm card saves time off, change record in `assistant_changes`. Owner review pending.
   - [ ] Deploy Ask Arnold to the hosted test server (checklist in decision 0096; needs explicit go-ahead).
   - [ ] Phase 4: last program update, program duplication, help-docs search (see the plan), widgets.
-  - [ ] Ask Matt which questions coaches would ask; the plan uses the owner's guesses.
+  - [ ] Ask Matt which questions coaches would ask; the plan uses the owner's guesses. (Not in his 2026-12-05 answers.)
 
 ## Owner requests, 2026-12-03 (Matt's list: app requests, bugs)
 
@@ -68,11 +84,11 @@ Triaged against the code on 2026-12-03. Matt is non-technical: questions back to
 - [x] (coach side built 2026-12-03, decision 0072: Compact load) Collapse or hide columns (Per side, Load mode, Unit). Hiding them from a client, per program: built 2026-12-04, decision 0079.
 - [x] (built 2026-12-04, decision 0078) Sections per day (was per week).
 - [x] (built 2026-12-04, decision 0077) Preview as client: a Client preview tab in the editor.
-- [ ] Hide open times from clients; admin sees trainers' hours.
+- [ ] Hide open times from clients; admin sees trainers' hours. (Confirmed by Matt 2026-12-05, decision 0097; reverses 0050.)
 - [x] (built 2026-12-03, decision 0072) Zoom (100% to 75%).
 - [x] (built 2026-12-04, decision 0081) Nutrition: dated notes that accumulate (shared with the client; Matt to confirm).
-- [ ] Nutrition: a calorie goal per week (waiting on Matt).
-- [ ] **Nutrition documents.** Matt writes a document for each client and sometimes updates it during the program (owner's assumption, 2026-12-03, Matt to confirm). Upload a file to the nutrition program; keep every version with its date; the client sees the latest first and can open earlier ones. Reuse the meeting resources pattern (private bucket, signed URLs). A sample is in `samples/` (MPS IP; never commit or quote it).
+- [ ] Nutrition: a calorie goal per week (Matt said yes, from any week; decision 0097).
+- [ ] **Nutrition documents.** Matt writes a document for each client and sometimes updates it during the program (owner's assumption, 2026-12-03, Matt to confirm). Upload a file to the nutrition program; keep every version with its date; the client sees **only the latest** (Matt, 2026-12-05, decision 0097). Reuse the meeting resources pattern (private bucket, signed URLs). A sample is in `samples/` (MPS IP; never commit or quote it).
 
 **Large**
 - [x] (built 2026-12-03, decision 0072: Session view and its own window) Vertical, Word-style view for live sessions (his "single biggest improvement"), with zoom and collapsed columns.
