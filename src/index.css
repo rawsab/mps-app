@@ -569,8 +569,24 @@ html[data-theme='light'] .calendar-unavailable {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1.6 -0.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1.6 -0.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   opacity: var(--help-grain);
+}
+
+/* Rows, tiles and hover fills on a gradient with grain (dark theme): a see-through tint instead of a solid grey,
+   so the gradient and grain show through the rectangle rather than a flat slab sitting on top of them. */
+html:not([data-theme='light']) :is(.panel-feature, .help-example, .auth-backdrop) {
+  & .bg-surface-raised,
+  & .hover\:bg-surface-raised:hover {
+    background-color: color-mix(in oklab, var(--color-text) 5%, transparent);
+  }
+  & .bg-surface-selected,
+  & .hover\:bg-surface-selected:hover {
+    background-color: color-mix(in oklab, var(--color-text) 9%, transparent);
+  }
+  & .bg-surface-raised\/40 {
+    background-color: color-mix(in oklab, var(--color-text) 3%, transparent);
+  }
 }
 
 /* Sign-in form side: darker than .help-example, with a faint gold glow that fades over several stops so no edge shows. */
@@ -602,7 +618,7 @@ html[data-theme='light'] .calendar-unavailable {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1.6 -0.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1.6 -0.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   opacity: 0.14;
 }
 

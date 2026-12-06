@@ -409,7 +409,7 @@ function SearchButton({ collapsed = false, onOpen }: { collapsed?: boolean; onOp
   }
   return (
     <button type="button" onClick={onOpen} aria-keyshortcuts={shortcut.aria}
-      className="btn-motion flex min-h-10 w-full items-center gap-3 overflow-hidden whitespace-nowrap rounded-card bg-ink px-3 text-sm text-muted hover:bg-surface-raised hover:text-text">
+      className="flex min-h-10 w-full items-center gap-3 overflow-hidden whitespace-nowrap rounded-card bg-ink px-3 text-sm text-muted transition-[color,background-color] duration-200 ease-out hover:bg-surface-raised hover:text-text motion-reduce:transition-none">
       <SearchIcon />
       <span className="flex-1 text-left">Search</span>
       <span className="pointer-coarse:hidden"><Kbd>{shortcut.label}</Kbd></span>
@@ -732,7 +732,7 @@ export function CoachLayout() {
           onToggleClients={toggleClients}
         />
       ) : null}
-      {searchOpen ? <CommandPalette onClose={() => setSearchOpen(false)} /> : null}
+      {searchOpen ? <CommandPalette onClose={() => setSearchOpen(false)} onAskArnold={(question) => { setArnoldOpen(true); if (question.trim()) arnold.send(question); }} /> : null}
     </div>
   );
 }
