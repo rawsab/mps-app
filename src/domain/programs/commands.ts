@@ -27,7 +27,7 @@ export type DraftNode = { [K in NodeKind]: { kind: K; value: NodeOf[K] } }[NodeK
 
 const ProgramPatch = ProgramDraft.pick({ title: true, programTheme: true, compactLoad: true, repeats: true, coachNotes: true }).partial().strict();
 const WeekPatch = ProgramWeek.pick({ label: true, startDate: true }).partial().strict();
-const DayPatch = WorkoutDay.pick({ label: true, scheduledDate: true, useSections: true }).partial().strict();
+const DayPatch = WorkoutDay.pick({ label: true, scheduledDate: true, useSections: true, notes: true }).partial().strict();
 const SectionPatch = Section.pick({ kind: true, title: true, instructions: true }).partial().strict();
 /** `logicalKey` is deliberately absent: renaming a movement keeps its history key. */
 // muscles is extended without its document default, so a patch that omits it leaves it alone.

@@ -95,6 +95,8 @@ export type DayView = {
   blocks: DayBlock[];
   after: DayBlock[];
   exerciseCount: number;
+  /** The coach's note for this day; empty when there is none. */
+  notes: string;
 };
 
 const block = (section: Section, titled: boolean): DayBlock => ({
@@ -122,6 +124,7 @@ export function dayView(program: ProgramDraft, week: ProgramWeek, day: WorkoutDa
     blocks,
     after: shared.filter((s) => s.kind === 'cooldown').map((s) => block(s, true)),
     exerciseCount: day.sections.reduce((n, s) => n + s.exercises.length, 0),
+    notes: (day.notes ?? '').trim(),
   };
 }
 

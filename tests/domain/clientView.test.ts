@@ -82,6 +82,8 @@ describe('client day structure', () => {
     expect(view.blocks[0]!.title).toBeNull();
     expect(view.blocks[0]!.groups.flatMap((g) => g.exercises.map((e) => e.id))).toEqual(['press', 'fly']);
     expect(dayView(p, p.weeks[0]!, p.weeks[0]!.days[1]!)).toMatchObject({ blocks: [], exerciseCount: 0 });
+    expect(dayView(p, p.weeks[0]!, p.weeks[0]!.days[1]!).notes).toBe('');
+    expect(dayView(p, p.weeks[0]!, { ...p.weeks[0]!.days[0]!, notes: '  Go slow.  ' }).notes).toBe('Go slow.');
   });
 
   it('falls back to the first week and day for unknown selections', () => {

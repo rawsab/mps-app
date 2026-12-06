@@ -16,6 +16,8 @@ export type ClientCopyTable = {
   rows: string[][];
   /** Row indexes where a new day starts, so the writers can draw a rule between days. */
   dayStarts: number[];
+  /** Row indexes of a day's note: one cell across the table, just below that day's exercises. */
+  noteRows: number[];
 };
 
 export type ClientCopy = {
@@ -52,11 +54,12 @@ export function clientCopy(draft: ProgramDraft, clientName: string): ClientCopy 
   const tables: ClientCopyTable[] = [];
   if (draft.sharedSections.length) {
     const shared = rows.filter((row) => row.weekId === null);
-    tables.push({ heading: 'Every workout', columns: headers, rows: shared.map((row) => exerciseRow(row, row.dayLabel)), dayStarts: shared.length ? [0] : [] });
+    tables.push({ heading: 'Every workout', columns: headers, rows: shared.map((row) => exerciseRow(row, row.dayLabel)), dayStarts: shared.length ? [0] : [], noteRows: [] });
   }
   draft.weeks.forEach((week, w) => {
     const body: string[][] = [];
     const dayStarts: number[] = [];
+    const noteRows: number[] = [];
     week.days.forEach((day, d) => {
       const focus = dayFocus(day);
       const label = `${dayName(d)}${focus ? ` · ${focus}` : ''}`;
@@ -64,8 +67,13 @@ export function clientCopy(draft: ProgramDraft, clientName: string): ClientCopy 
       dayStarts.push(body.length);
       if (dayRows.length) body.push(...dayRows.map((row) => exerciseRow(row, label)));
       else body.push([label]);
+      const note = (day.notes ?? '').trim();
+      if (note) {
+        noteRows.push(body.length);
+        body.push([`Notes: ${note}`]);
+      }
     });
-    tables.push({ heading: weekTitle(draft, week, w), columns: headers, rows: body, dayStarts });
+    tables.push({ heading: weekTitle(draft, week, w), columns: headers, rows: body, dayStarts, noteRows });
   });
 
   const mesocycle = draft.service === 'mesocycle';

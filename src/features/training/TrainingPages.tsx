@@ -5,8 +5,8 @@ import { DisclosureSummary } from '@/components/DisclosureSummary';
 import { ConfirmDialog } from '@/components/Dialog';
 import { ScrollStripButtons, useScrollStrip } from '@/components/ScrollStrip';
 import { UseNotice } from '@/components/LegalFooter';
-import { CheckCircleIcon, PlusIcon, ProgramIcon, SectionIcon, SpreadsheetIcon } from '@/components/icons';
-import { Chip, Tabs } from '@/components/controls';
+import { CheckCircleIcon, ChevronIcon, NotesIcon, PencilIcon, PlusIcon, ProgramIcon, SectionIcon, SpreadsheetIcon } from '@/components/icons';
+import { Chip, IconButton, Tabs } from '@/components/controls';
 import { clientCrumbs } from '@/features/clients/crumbs';
 import { Alert, Badge, Breadcrumb, Button, type Crumb, EmptyState, PageHeader, Panel, SectionHeading } from '@/components/ui';
 import { LoadingRegion, Skeleton, SkeletonHeader, SkeletonRows, SkeletonTable } from '@/components/Skeleton';
@@ -266,7 +266,11 @@ export function TrainingProgramView({ programId, backTo, backLabel, staff = fals
  * pickers and exercise cards, with no logging. Week, day and tab live in local state, so the editor's
  * own URL parameters stay untouched.
  */
-export function ClientProgramPreview({ program: doc, service, clientName }: { program: ProgramDraft; service: TrainingService; clientName: string }) {
+export function ClientProgramPreview({ program: doc, service, clientName, onSaveDayNotes }: {
+  program: ProgramDraft; service: TrainingService; clientName: string;
+  /** Gives each day's Coach's Notes a pencil. Returns a message when the note is refused. */
+  onSaveDayNotes?: (dayId: string, notes: string) => string | null;
+}) {
   const [place, setPlace] = useState<{ weekId: string | null; dayId: string | null; sheet: boolean }>({ weekId: null, dayId: null, sheet: false });
   const located = locateDay(doc, place.weekId, place.dayId);
   const select = (weekId: string, dayId: string | null, sheet = place.sheet) => setPlace({ weekId, dayId, sheet });
@@ -284,7 +288,7 @@ export function ClientProgramPreview({ program: doc, service, clientName }: { pr
         <WeekPicker program={doc} weekId={located.week.id} onSelect={(weekId) => select(weekId, null)} />
         {place.sheet ? <ProgramSpreadsheet program={doc} service={service} weekId={located.week.id} /> : <>
           <DayPicker program={doc} weekId={located.week.id} dayId={located.day?.id ?? null} completed={new Set()} onSelect={(dayId) => select(located.week.id, dayId)} />
-          {located.day ? <Day view={dayView(doc, located.week, located.day)} log={null} /> : <p className="mt-6 text-sm text-muted">This week has no workouts.</p>}
+          {located.day ? <Day view={dayView(doc, located.week, located.day)} log={null} onSaveNotes={onSaveDayNotes ? (notes) => onSaveDayNotes(located.day!.id, notes) : undefined} /> : <p className="mt-6 text-sm text-muted">This week has no workouts.</p>}
         </>}
       </div> : <EmptyState title="No workouts yet">This program doesn’t have any weeks yet.</EmptyState>}
       {doc.resources.length ? <Resources program={doc} /> : null}
@@ -400,13 +404,67 @@ function LogHeader({ programId, dayId, cycle, session, pending, error, archived,
   );
 }
 
-function Day({ view, log }: { view: DayView; log: DayLog }) {
+/**
+ * The coach's note for a day, above its exercises. A darker box than the workout sections, with no outline.
+ * Without a note it fades to "Coach hasn't added notes yet." `onSave` is given only on the coach's side
+ * (the client preview), where a pencil edits the note.
+ */
+function DayNotes({ notes, onSave }: { notes: string; onSave?: ((notes: string) => string | null) | undefined }) {
+  const [open, setOpen] = useState(true);
+  const [editing, setEditing] = useState(false);
+  const [text, setText] = useState('');
+  const [problem, setProblem] = useState<string | null>(null);
+  const pencil = onSave ? (
+    <IconButton label="Edit coach’s notes" size="sm" onClick={() => { setText(notes); setProblem(null); setEditing(true); setOpen(true); }}><PencilIcon /></IconButton>
+  ) : null;
+  if (editing && onSave) {
+    return (
+      <section aria-label="Coach’s Notes" className="mb-6 grid gap-3 rounded-card bg-ink px-3 pb-3">
+        <label className="grid gap-0.5 font-medium">
+          <span className="flex min-h-11 items-center gap-2 py-2"><span className="text-muted"><NotesIcon /></span>Coach’s Notes</span>
+          <textarea autoFocus rows={4} value={text} maxLength={5000} onChange={(e) => setText(e.target.value)}
+            placeholder="For the whole day, such as what to focus on. The client sees it with this day."
+            className="min-h-24 w-full rounded-card border border-line/60 bg-surface px-3 py-2 text-sm font-normal text-text focus:border-gold focus:outline-none" />
+        </label>
+        {problem ? <p role="alert" className="text-xs text-danger">{problem}</p> : null}
+        <div className="flex gap-2">
+          <Button className="min-h-10 px-4" onClick={() => { const error = onSave(text.trim()); if (error) setProblem(error); else setEditing(false); }}>Save</Button>
+          <Button variant="ghost" className="min-h-10 px-3" onClick={() => setEditing(false)}>Cancel</Button>
+        </div>
+      </section>
+    );
+  }
+  if (!notes) {
+    return (
+      <div className="mb-6 flex min-h-11 items-center gap-2 rounded-card bg-ink px-3 py-2 text-sm">
+        <span className="flex min-w-0 flex-1 items-center gap-2 opacity-50"><NotesIcon /><span className="min-w-0 break-words">Coach hasn’t added notes yet.</span></span>
+        {pencil}
+      </div>
+    );
+  }
+  const toggle = () => setOpen((v) => !v);
+  return (
+    <section aria-label="Coach’s Notes" className="mb-6 rounded-card bg-ink px-3">
+      <div className="flex min-h-11 items-center gap-1">
+        <button type="button" aria-expanded={open} onClick={toggle} className="flex min-h-11 min-w-0 flex-1 items-center gap-2 py-2 text-left font-medium">
+          <span className="text-muted"><NotesIcon /></span>Coach’s Notes
+        </button>
+        {pencil}
+        <button type="button" tabIndex={-1} aria-hidden onClick={toggle} className="inline-flex size-9 shrink-0 items-center justify-center text-muted"><ChevronIcon open={open} /></button>
+      </div>
+      {open ? <p className="whitespace-pre-line break-words pb-3 text-sm">{notes}</p> : null}
+    </section>
+  );
+}
+
+function Day({ view, log, onSaveNotes }: { view: DayView; log: DayLog; onSaveNotes?: ((notes: string) => string | null) | undefined }) {
   return (
     <article aria-labelledby={`day-${view.id}`}>
       <header className="mb-4 border-b border-line pb-3">
         <h2 id={`day-${view.id}`} className="text-xl font-semibold">{view.name}{view.focus ? <span className="text-muted"> · {view.focus}</span> : null}</h2>
         {view.scheduledDate ? <p className="mt-1 text-sm text-muted">{formatDate(view.scheduledDate)}</p> : null}
       </header>
+      <DayNotes key={view.id} notes={view.notes} onSave={onSaveNotes} />
       {view.before.map((b) => <Block key={b.id} block={b} shared log={null} />)}
       {/* Numbering runs on across a day's blocks so it reads as one workout order. */}
       {view.blocks.map((b, i) => <Block key={b.id} block={b} log={log} start={1 + view.blocks.slice(0, i).reduce((n, x) => n + x.groups.length, 0)} />)}

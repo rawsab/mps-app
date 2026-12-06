@@ -64,9 +64,12 @@ function bodyXml(copy: ClientCopy, logo: Uint8Array): string {
   for (const t of copy.tables) {
     const widths = columnWidths(t.columns, t.rows);
     const starts = new Set(t.dayStarts);
+    const notes = new Set(t.noteRows);
     out.push(`<w:p><w:pPr><w:pageBreakBefore/><w:spacing w:before="0" w:after="120"/></w:pPr></w:p>`, heading(t.heading), para('', { after: 60 }), table(widths, [
       t.columns.map((name, c) => cell(widths[c]!, para(run(name, { color: GOLD, bold: true })), { fill: INK })).join(''),
-      ...t.rows.map((row, r) => row.length === 1 && t.columns.length > 1
+      ...t.rows.map((row, r) => notes.has(r)
+        ? cell(WIDTH, para(run(row[0]!, { italic: true })), { fill: PALE, span: t.columns.length })
+        : row.length === 1 && t.columns.length > 1
         ? cell(WIDTH, para(run(row[0]!, { bold: true })), { fill: PALE, top: starts.has(r), span: t.columns.length })
         : row.map((text, c) => cell(widths[c]!, para(run(text)), { fill: PALE, top: starts.has(r) })).join('')),
     ], true));

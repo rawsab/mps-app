@@ -33,6 +33,19 @@ describe('client copy (decision 0093)', () => {
     expect(copy.details[0]).toEqual({ label: 'Prepared for', value: 'Maya Chen' });
   });
 
+  it('puts a day note in one cell below that day, and leaves days without notes alone', () => {
+    const withNote = ProgramDraft.parse({ ...draft('personal_training'), weeks: [{ ...draft('personal_training').weeks[0]!, days: [
+      { ...draft('personal_training').weeks[0]!.days[0]!, notes: ' Keep the dowel on your back. ' }, draft('personal_training').weeks[0]!.days[1]!] }] });
+    const table = clientCopy(withNote, 'Maya Chen').tables[0]!;
+    expect(table.noteRows).toEqual([1]);
+    expect(table.rows[1]).toEqual(['Notes: Keep the dowel on your back.']);
+    expect(table.dayStarts).toEqual([0, 2]);
+    expect(clientCopy(draft('personal_training'), 'Maya Chen').tables[0]!.noteRows).toEqual([]);
+    // Both writers accept a note row.
+    expect(() => writeStyledXlsx(clientCopy(withNote, 'Maya Chen'), logo)).not.toThrow();
+    expect(strFromU8(unzipSync(writeDocx(clientCopy(withNote, 'Maya Chen'), logo))['word/document.xml']!)).toContain('Keep the dowel on your back.');
+  });
+
   it('writes a styled workbook the importer can read, with the logo, and keeps ranges and "=" as text', () => {
     const bytes = writeStyledXlsx(clientCopy(draft('mesocycle'), 'Maya Chen'), logo);
     const files = unzipSync(bytes);

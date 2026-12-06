@@ -1061,3 +1061,8 @@ Decision 0055, "Owner follow-ups".
 ## Warm-ups wording (2026-12-06)
 
 - The every-workout preparation description in the editor and the Help page now say warm-ups can be done alone before the session or with the coach during it (decision 0097, Q5). Text only; the section still shows first in the workout.
+
+## Day notes (2026-12-06)
+
+- Decision 0103. A collapsible **Day notes** section per day in the Program view; the client sees it at the top of the day, and the client copy (spreadsheet and Word) shows it below the day. Migration 79, pgTAP 060, Help updated.
+- `pnpm test:db` and the domain tests pass. Not run in a browser.

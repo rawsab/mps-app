@@ -81,6 +81,8 @@ export const WorkoutDay = z.object({
   scheduledDate: z.iso.date().nullable(),
   /** Show this day's exercises in named sections (FR-05, decision 0078). Missing means off. */
   useSections: z.boolean().optional(),
+  /** A note for the client about this day; it shows in their view and in the client copy (decision 0103). Missing means none. */
+  notes: z.string().max(5000).optional(),
   sections: z.array(Section),
 });
 export type WorkoutDay = z.infer<typeof WorkoutDay>;

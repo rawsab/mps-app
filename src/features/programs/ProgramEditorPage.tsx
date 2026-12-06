@@ -239,7 +239,8 @@ function Editor({ program, clientName }: { program: NonNullable<ReturnType<typeo
         </div>
 
         <div id="editor-panel" role="tabpanel" aria-labelledby={`editor-tab-${view}`} className="min-w-0" tabIndex={0}>
-          {view === 'preview' ? <ClientProgramPreview program={state.draft} service={program.service} clientName={clientName} />
+          {view === 'preview' ? <ClientProgramPreview program={state.draft} service={program.service} clientName={clientName}
+            onSaveDayNotes={(dayId, notes) => editor.dispatch([{ type: 'updateDay', id: dayId, patch: { notes } }])?.message ?? null} />
             : view === 'program' ? <ProgramView readOnly={archived} /> : view === 'session' ? <div className="grid max-w-2xl gap-3" style={zoom.style}>
             <Alert visible={!!downloadError} title="Client copy not downloaded">{downloadError}</Alert>
             {sessionWindow ? <Alert tone="info" title="Session is open in its own window">Edit in one window at a time. Changes made there show here after you reload this page.</Alert> : null}

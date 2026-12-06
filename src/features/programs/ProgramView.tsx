@@ -1,4 +1,5 @@
 import { useState, type DragEvent, type FormEvent, type ReactNode } from 'react';
+import { AnimatedDisclosure } from '@/components/AnimatedDisclosure';
 import { z } from 'zod';
 import { useSearchParams } from 'react-router';
 import { DayIcon, PlusIcon, ProgramIcon, TrainingIcon } from '@/components/icons';
@@ -90,12 +91,12 @@ export function ProgramView({ readOnly = false }: { readOnly?: boolean }) {
   const required = (what: string) => (text: string) => (text.trim() === '' ? `${what} can't be blank` : null);
 
   return (
-    <div className="grid min-w-0 gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8">
+    <div className="grid min-w-0 gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-4">
       <nav aria-label="Program outline" onMouseDown={(event) => {
         if ((event.target as HTMLElement).closest('button')) event.preventDefault();
       }} onClickCapture={(event) => {
         (event.target as HTMLElement).closest<HTMLButtonElement>('button')?.focus();
-      }} className="min-w-0 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:self-start lg:overflow-y-auto lg:rounded-card lg:bg-surface lg:p-3">
+      }} className="min-w-0 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:self-start lg:overflow-y-auto lg:rounded-card lg:bg-surface lg:p-3">
         <div className="lg:hidden">
           <label htmlFor="program-destination" className="sr-only">Program navigation</label>
           <select id="program-destination" className="min-h-11 w-full cursor-pointer rounded-full bg-surface pl-4 text-sm text-text transition-colors hover:bg-surface-raised" value={selected} onChange={(event) => navigate(event.target.value)}>
@@ -309,7 +310,14 @@ function DayEditor({ day, weekId, index, count, rows, onRemove, useSections, can
         </div>
         <NodeActions id={day.id} index={index} count={count} parentId={weekId} what={dayHeading(day, index)} onRemove={onRemove} />
       </div>
-      {!useSections ? <ol className="exercise-section-rail relative mt-4 divide-y divide-line pl-8">
+      <AnimatedDisclosure label="Day notes" size="sm" defaultOpen={!!day.notes?.trim()}
+        meta={day.notes?.trim() ? <span className="text-xs font-normal text-muted">Shown to the client</span> : null}>
+        <div className="pt-1">
+          <CommitField label="Day notes" hideLabel multiline value={day.notes ?? ''} rejectKey={`${day.id}:notes`} placeholder="For the whole day, such as what to focus on. The client sees it with this day."
+            onCommit={(t) => t.length > 5000 ? 'Keep day notes under 5000 characters' : commit({ type: 'updateDay', id: day.id, patch: { notes: t } })} />
+        </div>
+      </AnimatedDisclosure>
+      {!useSections ? <ol className="exercise-section-rail relative mt-2 divide-y divide-line pl-8">
         {day.sections.flatMap((section) => { const marks = supersetMarks(section.exercises.map((exercise) => rows.get(exercise.id)!)); return section.exercises.map((exercise, exerciseIndex) => <ExerciseEditor key={exercise.id} exercise={exercise} row={rows.get(exercise.id)!} previous={section.exercises[exerciseIndex - 1] ?? null} groupLabel={marks[exerciseIndex]?.label} sectionId={section.id} index={exerciseIndex} count={section.exercises.length} onRemove={onRemove} canDrag={canDrag} draggedExercise={draggedExercise} onExerciseDragStart={onExerciseDragStart} onExerciseDrop={onExerciseDrop} onExerciseDragEnd={onExerciseDragEnd} />); })}
       </ol> : <div className="grid gap-3">
         {day.sections.map((section, i) => (

@@ -26,7 +26,7 @@ Full record: `docs/decisions/0097-matt-answers-2026-12-05.md`. Work it unlocks, 
 - [x] (built 2026-12-06, decision 0100; owner review pending) Repeating program that runs until the coach stops it. Optional one-week override later (Q3).
 - [x] (built 2026-12-06, decision 0102; owner review pending) Nutrition document: client sees only the latest version. Replaces the "open earlier versions" idea below (Q4).
 - [x] (built 2026-12-06) Warm-ups: allow as part of the session, not only before it. Wording change (Q5).
-- [ ] Day notes and exercise notes, both collapsible; day note shows in the client copy (Q7).
+- [x] (built 2026-12-06, decision 0103; owner review pending) Day notes and exercise notes, both collapsible; day note shows in the client copy (Q7).
 - [ ] Copy to another client starts as a draft (check 0080); template library to start new programs (Q8).
 - [ ] Reschedule: clients give a preferred time and range and never see the coach's open times. Reverses 0050; admin still sees trainers' hours (Q9, Q10).
 - [ ] Nutrition measures chosen per client when creating the program, with default cadences (Q11); calorie goal from any week (Q12).

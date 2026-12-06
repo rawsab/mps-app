@@ -79,11 +79,12 @@ function sheetsFor(copy: ClientCopy): Sheet[] {
     const width = table.columns.length;
     const widths = table.columns.map((_, c) => widthOf([table.columns, ...table.rows], c));
     const starts = new Set(table.dayStarts);
+    const notes = new Set(table.noteRows);
     const rows: Row[] = [
       ...header(width),
       { cells: [{ text: table.heading, style: S.heading, span: width }], height: 26 },
       { cells: table.columns.map((text) => ({ text, style: S.head })), height: 22 },
-      ...table.rows.map<Row>((cells, r) => ({ cells: cells.map((text) => ({ text, style: starts.has(r) ? S.dayStart : S.body })) })),
+      ...table.rows.map<Row>((cells, r) => notes.has(r) ? { cells: [{ text: cells[0]!, style: S.body, span: width }] } : ({ cells: cells.map((text) => ({ text, style: starts.has(r) ? S.dayStart : S.body })) })),
       ...footer(width),
     ];
     sheets.push({ name: table.heading, widths, rows, freezeRow: 7 });

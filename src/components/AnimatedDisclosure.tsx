@@ -5,15 +5,15 @@ import { ChevronIcon } from './icons';
  * Intrinsic-height expansion keeps async content responsive and supports reversing mid-transition.
  * `heading` wraps the trigger in a heading element; `meta` sits at the trailing edge (e.g. "3 of 5 rated").
  */
-export function AnimatedDisclosure({ label, meta, heading, size = 'lg', children, className = '' }: {
-  label: ReactNode; meta?: ReactNode; heading?: 'h2' | 'h3'; size?: 'md' | 'lg'; children: ReactNode; className?: string;
+export function AnimatedDisclosure({ label, meta, heading, size = 'lg', defaultOpen = false, children, className = '' }: {
+  label: ReactNode; meta?: ReactNode; heading?: 'h2' | 'h3'; size?: 'sm' | 'md' | 'lg'; defaultOpen?: boolean; children: ReactNode; className?: string;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   const id = useId();
   const trigger = (
     <button type="button" id={`${id}-trigger`} aria-expanded={open} aria-controls={`${id}-content`}
       onClick={() => setOpen((value) => !value)}
-      className={`flex min-h-11 w-full items-center gap-2 text-left font-semibold ${size === 'lg' ? 'py-2 text-lg' : 'py-3'}`}>
+      className={`flex w-full items-center gap-2 text-left font-semibold ${size === 'lg' ? 'min-h-11 py-2 text-lg' : size === 'sm' ? 'min-h-9 py-1 text-sm' : 'min-h-11 py-3'}`}>
       <span className="inline-flex text-muted"><ChevronIcon open={open} /></span>
       {meta ? <><span className="flex-1">{label}</span>{meta}</> : label}
     </button>
