@@ -1,5 +1,12 @@
 # To-do
 
+## Top priority (owner, 2026-12-06)
+
+Do these before anything else below.
+
+- [ ] Resend email: invitation emails, creating new accounts as admin, and password reset emails, all sent through Resend (replaces local Mailpit on the hosted server). Needs a sender domain and DNS records from the owner; see also "Resend SMTP for the test server" under Next up (2026-11-25).
+- [ ] Google Calendar integration (decision 0064; open questions Q14 to Q20 in decision 0097). Needs authorization for a Google Cloud project.
+
 ## Clients visual pilot (2026-12-04)
 
 - [x] Build the Clients pilot and increase shared page title sizes (FR-02, NFR-06, decision 0085).
@@ -49,7 +56,7 @@ Full record: `docs/decisions/0097-matt-answers-2026-12-05.md`. Work it unlocks, 
     - [x] (built 2026-12-06, decision 0106) B. Low-risk writes and action widgets (accept or decline requests, record attendance, reschedule), generic confirm card, undo.
     - [x] (built 2026-12-06, decision 0106) C. Programs: duplicate, assign template, draft edit with named edit kinds (sets, reps, swap exercise, notes, rename, add or remove day or week), validated against `ProgramDraft`, diff widget, new draft for live programs.
     - [ ] D. Daily brief widget (the starter question and a fixed tool set exist) and drafting (check-in messages, note summaries).
-    - [ ] E. Audit screen for `assistant_changes`, streaming, hosted deploy. (Golden-question evals: `pnpm spike:assistant`, 18 questions.)
+    - [ ] E. Audit screen for `assistant_changes`, streaming. (Hosted deploy done 2026-12-06; Golden-question evals: `pnpm spike:assistant`, 18 questions.)
     - [x] Owner answered the five questions (2026-12-06, recorded in the plan). Ask coaches what they ask most after phase A.
     - [x] (2026-12-06) Phase A/B: starter questions including "What does my day look like?"; system-prompt rule for out-of-scope questions (short answer, then a one-line limit); payment action widget with confirm.
   - [ ] Ask Matt which questions coaches would ask; the plan uses the owner's guesses. (Not in his 2026-12-05 answers.)

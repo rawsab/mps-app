@@ -1100,3 +1100,10 @@ Decision 0055, "Owner follow-ups".
 - Elsewhere: the Billing stat tiles use a container query (2 by 2 until the page is wide enough, so the sidebar and Arnold panel no longer squash four columns), and **Open meeting** on the Meetings page is a gold button.
 - A gallery of every widget and card state, light and dark, is in `~/Downloads/arnold-widgets` (made with a throwaway Playwright install outside the repo; nothing was added to `package.json`).
 
+
+## Hosted deploy of Arnold and recent work (2026-12-06)
+
+- Owner asked to deploy everything, including Ask Arnold, to the test server (decision 0067).
+- `supabase db push` applied migrations 73 to 82 to `mps-test`. `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` are now function secrets. `assistant` and `invite-client` are deployed. The Worker `mps-test` was redeployed from a build with the hosted `VITE_*` values.
+- Smoke checks: the site and a deep link return 200; the `assistant` preflight allows the Worker origin; a request with no token returns 401.
+- Not checked yet: an actual question as a coach, and a 403 for a client (the checklist in decision 0096).
