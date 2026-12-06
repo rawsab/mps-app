@@ -1112,3 +1112,5 @@ Decision 0055, "Owner follow-ups".
 
 - `get_activity_summary` returned raw codes such as `payment_notice`, and Arnold repeated them. It now returns `byType` with the Activity page's labels (a copy of `KIND_LABELS`, because Edge Functions cannot import from `src`). The system prompt also tells Arnold never to show codes with underscores.
 - Checked: assistant unit tests. Not checked: a live question against the hosted function.
+
+- Hosted `mps-test` had an empty `help_chunks` table, so Arnold's Help search found nothing. Loaded `supabase/seed/help_chunks.sql` with `supabase db query --linked -f`: 184 passages across 14 pages. Not checked: a live Help question as a coach.
