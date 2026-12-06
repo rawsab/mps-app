@@ -14,6 +14,8 @@ const ALLOWED_SPINNER_LABELS = new Set([
   // Importing (decision 0083): reading the chosen file, then starting its review.
   'Reading the file',
   'Opening the review',
+  // Ask Arnold (decision 0095): waiting for an answer to a question the coach just sent.
+  'Arnold is working on it',
 ]);
 
 function sources(dir: string): string[] {

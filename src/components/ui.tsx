@@ -4,8 +4,8 @@ import { Link } from 'react-router';
 import { CloseIcon, InfoIcon } from './icons';
 import { NoticePresence } from './NoticePresence';
 
-type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'ghost-danger' | 'ghost-gold' | 'danger';
-type ButtonProps = ComponentPropsWithRef<'button'> & { variant?: ButtonVariant; busy?: boolean; size?: 'default' | 'compact' };
+type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'ghost-danger' | 'ghost-gold' | 'on-alert' | 'danger';
+type ButtonProps = ComponentPropsWithRef<'button'> & { variant?: ButtonVariant; busy?: boolean; size?: 'default' | 'compact' | 'icon' };
 
 const BUTTON_STYLES: Record<ButtonVariant, string> = {
   primary: 'bg-gold text-on-gold font-semibold hover:bg-gold-hover',
@@ -15,9 +15,11 @@ const BUTTON_STYLES: Record<ButtonVariant, string> = {
   'ghost-danger': 'text-danger hover:bg-danger/10',
   // Text only, for an action inside a gold-tinted panel.
   'ghost-gold': 'text-gold-fg hover:bg-gold/10',
+  // White text on a translucent red fill, for an action inside a red Alert; it deepens on hover.
+  'on-alert': 'bg-danger/10 text-text hover:bg-danger/20',
   danger: 'bg-danger/10 text-danger hover:bg-danger/20',
 };
-const buttonBase = 'btn-motion inline-flex items-center justify-center gap-1.5 rounded-full text-sm font-medium';
+const buttonBase = 'btn-motion inline-flex items-center justify-center gap-1.5 text-sm font-medium';
 const defaultButtonSize = 'min-h-11 px-4';
 
 /**
@@ -36,12 +38,13 @@ export function TextLink({ className = '', children, ...rest }: ComponentPropsWi
 
 /** A link that goes somewhere in the app, drawn as a Button. */
 export function ButtonLink({ variant = 'secondary', className = '', ...rest }: ComponentPropsWithRef<typeof Link> & { variant?: ButtonVariant }) {
-  return <Link className={`${buttonBase} ${defaultButtonSize} ${BUTTON_STYLES[variant]} ${className}`} {...rest} />;
+  return <Link className={`${buttonBase} rounded-full ${defaultButtonSize} ${BUTTON_STYLES[variant]} ${className}`} {...rest} />;
 }
 
 export function Button({ variant = 'primary', size = 'default', busy, className = '', children, disabled, ...rest }: ButtonProps) {
   const styles = BUTTON_STYLES[variant];
-  const sizing = size === 'compact' ? 'min-h-[2.125rem] px-3 pointer-coarse:min-h-11' : defaultButtonSize;
+  // `icon` is a 36px square for inside a field bar (its radius is the bar's 16px minus the bar's 6px padding).
+  const sizing = size === 'icon' ? 'size-9 rounded-[0.625rem]' : `rounded-full ${size === 'compact' ? 'min-h-[2.125rem] px-3 pointer-coarse:min-h-11' : defaultButtonSize}`;
   return (
     <button
       className={`${buttonBase} ${sizing} disabled:cursor-not-allowed disabled:opacity-50 ${styles} ${className}`}

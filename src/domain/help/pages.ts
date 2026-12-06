@@ -19,6 +19,7 @@ export const HELP_PAGES: readonly HelpPage[] = [
   { slug: 'roles-and-permissions', title: 'Roles and permissions', summary: 'What coaches and administrators can each do.', group: 'start' },
   { slug: 'what-clients-see', title: 'What clients see', summary: 'The client app: their tabs, logging, requests and paying.', group: 'start' },
   { slug: 'profile-settings', title: 'Profile settings', summary: 'Your picture, time zone, meeting link and e-transfer email.', group: 'start' },
+  { slug: 'arnold', title: 'Ask Arnold', summary: 'The assistant in the sidebar: what to ask, what it can do and what it sees.', group: 'start' },
   { slug: 'clients', title: 'Clients', summary: 'Add clients, invite them, and manage their services.', group: 'clients' },
   { slug: 'activity', title: 'Activity', summary: 'Workouts, logs and requests from your clients.', group: 'clients' },
   { slug: 'mesocycle', title: 'Mesocycle', summary: 'Training blocks the client logs set by set, with muscle totals.', group: 'programs' },

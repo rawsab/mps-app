@@ -1,0 +1,45 @@
+import { describe, expect, it } from 'vitest';
+import { parseAnswer, parseInline } from '../../src/domain/assistant/answer';
+
+describe('parseInline', () => {
+  it('bolds text between double stars', () => {
+    expect(parseInline('Next **Wednesday** is free')).toEqual([
+      { text: 'Next ', bold: false }, { text: 'Wednesday', bold: true }, { text: ' is free', bold: false },
+    ]);
+  });
+  it('keeps an unmatched marker as typed', () => {
+    expect(parseInline('It is **not closed')).toEqual([{ text: 'It is **not closed', bold: false }]);
+  });
+});
+
+describe('parseAnswer', () => {
+  it('splits paragraphs on blank lines and keeps single line breaks', () => {
+    const blocks = parseAnswer('First line\nsecond line\n\nNew paragraph');
+    expect(blocks).toHaveLength(2);
+    expect(blocks[0]).toMatchObject({ type: 'paragraph' });
+    expect((blocks[0] as { lines: unknown[] }).lines).toHaveLength(2);
+  });
+  it('reads bullet lists', () => {
+    expect(parseAnswer('Meetings:\n- Grace at 11:00\n* Maya at 6:00')).toMatchObject([
+      { type: 'paragraph' }, { type: 'list', ordered: false, items: [[{ text: 'Grace at 11:00' }], [{ text: 'Maya at 6:00' }]] },
+    ]);
+  });
+  it('keeps one numbered list together across blank lines', () => {
+    const blocks = parseAnswer('1. One\n\n2. Two\n\n3) Three');
+    expect(blocks).toHaveLength(1);
+    expect(blocks[0]).toMatchObject({ type: 'list', ordered: true });
+    expect((blocks[0] as { items: unknown[] }).items).toHaveLength(3);
+  });
+  it('shows a heading as a bold line', () => {
+    expect(parseAnswer('## This week')).toEqual([{ type: 'paragraph', lines: [[{ text: 'This week', bold: true }]] }]);
+  });
+  it('leaves links, images and HTML as plain text', () => {
+    const [block] = parseAnswer('[click](http://x.test) <img src=x onerror=alert(1)> ![a](b)');
+    expect(JSON.stringify(block)).toContain('<img src=x onerror=alert(1)>');
+    expect(block).toMatchObject({ type: 'paragraph' });
+    expect((block as { lines: { text: string }[][] }).lines[0]!.every((s) => typeof s.text === 'string')).toBe(true);
+  });
+  it('returns nothing for empty text', () => {
+    expect(parseAnswer('  \n\n')).toEqual([]);
+  });
+});

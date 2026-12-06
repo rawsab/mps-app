@@ -20,6 +20,7 @@
     "db:reset": "supabase db reset",
     "spike:import": "tsx scripts/import-spike.ts",
     "seed:programs": "tsx scripts/seed-programs.ts",
+    "spike:assistant": "tsx --env-file=.env.local --env-file=.env.assistant scripts/assistant-spike.ts",
     "verify": "pnpm typecheck && pnpm test && pnpm build"
   },
   "dependencies": {

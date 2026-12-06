@@ -2,7 +2,7 @@ import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
 import { EditableText } from '@/components/EditableText';
 import { IconButton } from '@/components/controls';
-import { ArrowDownIcon, LinkIcon, PencilIcon, TrashIcon, UnlinkIcon } from '@/components/icons';
+import { ArrowDownIcon, ChevronLeftIcon, ChevronRightIcon, LinkIcon, PencilIcon, TrashIcon, UnlinkIcon } from '@/components/icons';
 import { PopupMenu } from '@/components/PopupMenu';
 import { Button, Panel } from '@/components/ui';
 import { newExercise, newSection, type DraftCommand } from '@/domain/programs/commands';
@@ -50,19 +50,19 @@ export function SessionView({ readOnly = false, header }: { readOnly?: boolean; 
       if (event.key === ']') { event.preventDefault(); goTo(index + 1); }
     }}>
       <Panel padding="sm" className="flex items-center gap-1">
-        <IconButton label="Previous day" title="Previous day ([)" disabled={index === 0} onClick={() => goTo(index - 1)}><span aria-hidden>‹</span></IconButton>
-        <div className="min-w-0 flex-1">
+        <div className="relative top-1 min-w-0 flex-1">
           <label className="sr-only" htmlFor="session-day">Day</label>
           <select id="session-day" value={day.dayId} onChange={(event) => goTo(days.findIndex((d) => d.dayId === event.target.value))}
             className="min-h-9 max-w-full cursor-pointer truncate rounded-full bg-text/[0.06] pl-3 text-base font-semibold text-text transition-colors hover:bg-text/10 focus:outline-2 focus:outline-gold">
             {days.map((d) => <option key={d.dayId} value={d.dayId} className="bg-surface text-base font-normal">{d.label}{d.focus ? ` · ${d.focus}` : ''}</option>)}
           </select>
-          <div className="text-sm text-muted">
+          <div className="pl-2.5 text-sm text-muted">
             <EditableText value={day.focus || 'Add focus'} initial={day.focus} label="day focus" disabled={readOnly}
               onSave={(label) => editor.dispatch([{ type: 'updateDay', id: day.dayId, patch: { label: label.trim() } }])} />
           </div>
         </div>
-        <IconButton label="Next day" title="Next day (])" disabled={index === days.length - 1} onClick={() => goTo(index + 1)}><span aria-hidden>›</span></IconButton>
+        <IconButton label="Previous day" title="Previous day ([)" disabled={index === 0} onClick={() => goTo(index - 1)}><ChevronLeftIcon /></IconButton>
+        <IconButton label="Next day" title="Next day (])" disabled={index === days.length - 1} onClick={() => goTo(index + 1)}><ChevronRightIcon /></IconButton>
         {header}
       </Panel>
 

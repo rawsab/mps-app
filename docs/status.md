@@ -1002,3 +1002,21 @@ Decision 0055, "Owner follow-ups".
 ## Polish batch (2026-12-05)
 
 - Calendar: solid cells for open and unavailable time (reversed in light mode), service-coloured meeting blocks, grey header row; stripes removed. Floating panels and form fields use 60% borders. Chip, ToggleButton and the mobile and Session pickers are filled pills. Nutrition program page: Trends and Spreadsheet headings, boxed trend figures, pill selectors, every date on the 7-day chart, rename in place. Resource tables in greyscale. Scroll to top on a new page. Help: calendar wording, client nav and Home order, new thumbnail, breadcrumb note. Code checks only (typecheck, 568 unit tests, build); light mode and phone review still open.
+
+## Styled client copy and housekeeping (2026-12-05)
+
+- Built **Download client copy** (decision 0093, `src/domain/programs/clientCopy.ts`, `src/lib/styledXlsx.ts`, `src/lib/docx.ts`): a styled .xlsx for mesocycle, a styled .docx for personal training. Backups (decision 0062) are unchanged. Notice wording is a placeholder. Not built: nutrition.
+- A failed client-copy download now shows an error in the editor. Help's "Downloading a program" covers the client copy.
+- Deployed to the hosted test server: migrations 58 to 70, the site and `invite-client` (2026-12-05). The bottom-bar shadow was deployed too.
+- Added `docs/ai-assistant-plan.md`: the plan for the coach assistant (MCP tools, widgets, hosting, model cost). Nothing built.
+- Reviewed and left alone: hiding open times from clients reverses decision 0050 and waits on Matt's answer.
+
+## Coach assistant, phase 1 (2026-12-05)
+
+- Decision 0094. Edge Function `assistant` with read tools (clients, meetings, activity summary) and a propose-only time-off tool, running as the signed-in coach on the Workers AI free allowance (`glm-4.7-flash`). Daily limit of 100 questions per coach (migration 71, pgTAP 054). 22 new unit tests. Tried against the local stack as coach, client and signed-out. Not deployed; no screen yet.
+- The shared core is `supabase/functions/_shared/assistant.ts`. `pnpm spike:assistant` compares models on seed data.
+- Session tab day navigator: previous and next chevrons sit together on the right and are larger, and the day label moved left. Code checks only (`pnpm typecheck`, unit tests); please look at it in the Session tab of a PT and a mesocycle program.
+
+## Ask Arnold side panel, phase 2 (2026-12-05)
+
+- Decision 0095. **Ask Arnold** in the coach sidebar (above Help, and in the drawer) opens a chat panel on the right (over the page on phones). Chat state lives in the coach layout, answers are whole (no streaming) and drawn from a safe Markdown subset, each shows what Arnold looked at, and time-off proposals show as cards that cannot be saved yet. Help page "Ask Arnold" added. `pnpm verify` passed (602 unit tests). Not run in a browser; see the manual checks in the decision.

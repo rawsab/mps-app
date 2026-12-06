@@ -185,6 +185,9 @@ export const ChevronIcon = ({ open }: { open: boolean }) => <Icon className={`si
 export const StepIcon = ({ direction }: { direction: 'previous' | 'next' }) => <Icon className="size-5 shrink-0"><path d={direction === 'previous' ? 'm15 5-7 7 7 7' : 'm9 5 7 7-7 7'} /></Icon>;
 export const StimulusIcon = () => <Icon className="size-4 shrink-0"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" /></Icon>;
 export const ProgressionIcon = () => <Icon className="size-4 shrink-0"><path d="m3 17 6-6 4 4 8-8M15 7h6v6" /></Icon>;
+export const SparkleIcon = () => <Icon><path d="M12 3.5 13.9 9l5.6 1.9-5.6 1.9L12 18.5l-1.9-5.7L4.5 10.9 10.1 9z" /><path d="M19 16.5v3.5M17.25 18.25h3.5" /></Icon>;
+export const ChevronLeftIcon = () => <Icon className="size-5 shrink-0"><path d="m15 5-7 7 7 7" /></Icon>;
+export const ChevronRightIcon = () => <Icon className="size-5 shrink-0"><path d="m9 5 7 7-7 7" /></Icon>;
 export const ArrowUpRightIcon = () => <Icon className="size-4 shrink-0"><path d="M7 17 17 7M9 7h8v8" /></Icon>;
 export const CalendarIcon = () => <Icon><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M8.5 3v4M15.5 3v4" /></Icon>;
 /** Billing: a card with a stripe. */

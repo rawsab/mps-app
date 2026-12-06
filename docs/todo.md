@@ -17,6 +17,16 @@
 - [ ] Owner visual review of the Clients pilot before using the card and roster treatments elsewhere.
 - [x] (built 2026-12-04 and 2026-12-05, decisions 0091 and 0092) Roll out the Clients pilot design to the remaining coach and client pages. Reuse the header, card, filter, and table treatments where they fit each page (decision 0085, NFR-06).
 
+## Ideas to plan (2026-12-05)
+
+- [x] (built 2026-12-05, decision 0093; owner review and notice wording pending, nutrition not covered) Styled export: exporting a program as a document or spreadsheet downloads a finished, client-ready file. Black, grey and gold colouring, a formatted title and description section, the MPS logo, and additional details and a use notice at the bottom. Follow the layout of the files in `samples/` closely, but make them look nicer. Never copy or quote `samples/` content into committed files.
+- [ ] AI assistant for coaches (plan: `docs/ai-assistant-plan.md`, decision 0094). Side panel in the coach app.
+  - [x] Phase 1 (2026-12-05): Edge Function `assistant`, read tools, propose-only time off, daily limit, tests. No screen yet.
+  - [x] Phase 2 (2026-12-05, decision 0095): Ask Arnold side panel from the sidebar, whole answers, safe Markdown, Help page, privacy note. Owner review pending. Streaming skipped for now.
+  - [ ] Phase 3: confirm card that saves time off in the app, tool-call and change log, check for hosted deploy (secrets, migration 71, function).
+  - [ ] Phase 4: last program update, program duplication, help-docs search (see the plan), widgets.
+  - [ ] Ask Matt which questions coaches would ask; the plan uses the owner's guesses.
+
 ## Owner requests, 2026-12-03 (Matt's list: app requests, bugs)
 
 Triaged against the code on 2026-12-03. Matt is non-technical: questions back to him go in plain words. Order agreed: quick fixes, then the live-session view, then PT client recording and preview, then the import (0068) and the rest.

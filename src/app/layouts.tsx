@@ -5,6 +5,7 @@ import {
   ChevronIcon,
   ClientsIcon,
   HelpIcon,
+  SparkleIcon,
   HomeIcon,
   MesocycleIcon,
   MenuIcon,
@@ -26,8 +27,11 @@ import { Avatar } from '@/components/Avatar';
 import { Kbd } from '@/components/ui';
 import { LoadingRegion, SkeletonText } from '@/components/Skeleton';
 import { LegalFooter } from '@/components/LegalFooter';
+import { ResizeHandle } from '@/components/ResizeHandle';
 import { READ_FADE_MS, useUnreadCount } from '@/features/activity/api';
 import { usePaymentNotices } from '@/features/billing/api';
+import { ArnoldPanel } from '@/features/assistant/ArnoldPanel';
+import { useArnold } from '@/features/assistant/useArnold';
 import { useClients } from '@/features/clients/api';
 import { useMeetingsLeftToday } from '@/features/scheduling/api';
 import { CommandPalette } from '@/features/search/CommandPalette';
@@ -219,7 +223,7 @@ export function ClientLayout() {
       <LegalFooter className="mx-auto mt-8 w-full max-w-[70rem] px-4 pb-8" />
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-10 rounded-t-card bg-surface pb-[env(safe-area-inset-bottom)] sm:hidden"
+        className="fixed inset-x-0 bottom-0 z-10 rounded-t-card bg-surface shadow-[0_-8px_24px_-8px_rgba(0,0,0,0.35)] pb-[env(safe-area-inset-bottom)] sm:hidden"
       >
         <ul className="mx-auto flex max-w-md justify-around">
           {tabLink(home)}
@@ -333,40 +337,15 @@ function readSidebarWidth() {
   } catch { return SIDEBAR_WIDTH.default; }
 }
 
-/** Drag (pointer), arrow keys (keyboard) or double-click (reset) to size the expanded sidebar. */
-function SidebarResizeHandle({ width, onResize, onDragging }: { width: number; onResize: (width: number) => void; onDragging: (dragging: boolean) => void }) {
-  const start = useRef<{ x: number; width: number } | null>(null);
-  const end = () => { start.current = null; onDragging(false); };
-  return (
-    <div
-      role="separator"
-      aria-orientation="vertical"
-      aria-label="Resize sidebar"
-      aria-valuenow={width}
-      aria-valuemin={SIDEBAR_WIDTH.min}
-      aria-valuemax={SIDEBAR_WIDTH.max}
-      tabIndex={0}
-      title="Drag to resize · double-click to reset"
-      onDoubleClick={() => onResize(SIDEBAR_WIDTH.default)}
-      onPointerDown={(e) => {
-        e.preventDefault();
-        e.currentTarget.setPointerCapture(e.pointerId);
-        start.current = { x: e.clientX, width };
-        onDragging(true);
-      }}
-      onPointerMove={(e) => { if (start.current) onResize(start.current.width + e.clientX - start.current.x); }}
-      onPointerUp={end}
-      onPointerCancel={end}
-      onKeyDown={(e) => {
-        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-        e.preventDefault();
-        onResize(width + (e.key === 'ArrowRight' ? 16 : -16));
-      }}
-      className="group/resize absolute -right-1.5 top-0 z-[1] flex h-full w-3 cursor-col-resize touch-none justify-center focus:outline-none"
-    >
-      <span aria-hidden className="h-full w-0.5 bg-transparent transition-colors group-hover/resize:bg-gold group-focus-visible/resize:bg-gold" />
-    </div>
-  );
+const ARNOLD_WIDTH_STORAGE_KEY = 'mps.arnoldPanel.width';
+const ARNOLD_WIDTH = { min: 320, default: 384, max: 640 };
+const clampArnoldWidth = (width: number) => Math.round(Math.min(ARNOLD_WIDTH.max, Math.max(ARNOLD_WIDTH.min, width)));
+
+function readArnoldWidth() {
+  try {
+    const stored = Number(localStorage.getItem(ARNOLD_WIDTH_STORAGE_KEY));
+    return stored ? clampArnoldWidth(stored) : ARNOLD_WIDTH.default;
+  } catch { return ARNOLD_WIDTH.default; }
 }
 
 const REVIEWS_PATH = '/coach/reviews';
@@ -430,7 +409,7 @@ function SearchButton({ collapsed = false, onOpen }: { collapsed?: boolean; onOp
   }
   return (
     <button type="button" onClick={onOpen} aria-keyshortcuts={shortcut.aria}
-      className="btn-motion flex min-h-10 w-full items-center gap-3 overflow-hidden whitespace-nowrap rounded-card border border-line px-3 text-sm text-muted hover:border-muted/70 hover:text-text">
+      className="btn-motion flex min-h-10 w-full items-center gap-3 overflow-hidden whitespace-nowrap rounded-card bg-ink px-3 text-sm text-muted hover:bg-surface-raised hover:text-text">
       <SearchIcon />
       <span className="flex-1 text-left">Search</span>
       <span className="pointer-coarse:hidden"><Kbd>{shortcut.label}</Kbd></span>
@@ -477,7 +456,18 @@ function NavClientList({ open, onNavigate }: { open: boolean; onNavigate?: () =>
 
 /** Sidebar and drawer links. Collapsed, the label stays as the accessible name and a hover title. */
 const navRowClass = (collapsed: boolean, isActive: boolean) =>
-  `flex min-h-11 items-center gap-3 rounded-card text-sm transition-colors ${collapsed ? 'justify-center' : 'px-3'} ${isActive ? 'bg-surface-raised font-medium text-text' : 'text-muted hover:bg-surface-raised hover:text-text'}`;
+  `flex min-h-11 items-center gap-3 rounded-card text-sm transition-[color,background-color,font-weight] duration-200 motion-reduce:transition-none ${collapsed ? 'justify-center' : 'px-3'} ${isActive ? 'bg-surface-raised font-medium text-text' : 'text-muted hover:bg-surface-raised hover:text-text'}`;
+
+/** Opens the Ask Arnold panel (decision 0095). A button, not a page: the panel sits beside whatever page is open. */
+function AskArnoldButton({ collapsed = false, open, onToggle }: { collapsed?: boolean; open: boolean; onToggle: () => void }) {
+  return (
+    <button type="button" onClick={onToggle} aria-expanded={open} aria-controls="arnold-panel" title={collapsed ? 'Ask Arnold' : undefined}
+      className={`${navRowClass(collapsed, open)} w-full`}>
+      <span className={`transition-colors duration-200 motion-reduce:transition-none ${open ? 'text-gold-fg' : ''}`}><SparkleIcon /></span>
+      <span className={collapsed ? 'sr-only' : 'flex-1 text-left'}>Ask Arnold</span>
+    </button>
+  );
+}
 
 /** Help sits apart from the main items, just above Profile settings (decision 0057). */
 function HelpLink({ collapsed = false, onNavigate }: { collapsed?: boolean; onNavigate?: () => void }) {
@@ -485,7 +475,7 @@ function HelpLink({ collapsed = false, onNavigate }: { collapsed?: boolean; onNa
     <NavLink to={HELP_PATH} onClick={onNavigate} title={collapsed ? 'Help' : undefined} className={({ isActive }) => navRowClass(collapsed, isActive)}>
       {({ isActive }) => (
         <>
-          <span className={isActive ? 'text-gold-fg' : ''}><HelpIcon /></span>
+          <span className={`transition-colors duration-200 motion-reduce:transition-none ${isActive ? 'text-gold-fg' : ''}`}><HelpIcon /></span>
           <span className={collapsed ? 'sr-only' : 'flex-1'}>Help</span>
         </>
       )}
@@ -522,7 +512,7 @@ function CoachNavLinks({ collapsed = false, onNavigate, clientsOpen = false, onT
           >
             {({ isActive }) => (
               <>
-                <span className={`relative ${isActive ? 'text-gold-fg' : ''}`}>
+                <span className={`relative transition-colors duration-200 motion-reduce:transition-none ${isActive ? 'text-gold-fg' : ''}`}>
                   {i.icon}
                   {collapsed && badges[i.to] ? <UnreadBadge count={badges[i.to]!.count} label={badges[i.to]!.label} collapsed /> : null}
                 </span>
@@ -554,7 +544,7 @@ function CoachNavLinks({ collapsed = false, onNavigate, clientsOpen = false, onT
 }
 
 /** Below lg the sidebar becomes a modal drawer on the native <dialog>: Escape, focus trap and focus return come with it. */
-function CoachDrawer({ onClose, onSearch, clientsOpen, onToggleClients }: { onClose: () => void; onSearch: () => void; clientsOpen: boolean; onToggleClients: () => void }) {
+function CoachDrawer({ onClose, onSearch, onArnold, arnoldOpen, clientsOpen, onToggleClients }: { onClose: () => void; onSearch: () => void; onArnold: () => void; arnoldOpen: boolean; clientsOpen: boolean; onToggleClients: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -590,7 +580,7 @@ function CoachDrawer({ onClose, onSearch, clientsOpen, onToggleClients }: { onCl
       onClick={(e) => {
         if (e.target === e.currentTarget) dismiss();
       }}
-      className="drawer m-0 h-dvh max-h-none w-72 max-w-[85vw] border-r border-line bg-sidebar p-0 text-text backdrop:bg-ink/75"
+      className="drawer m-0 h-dvh max-h-none w-72 max-w-[85vw] border-r border-line/60 bg-sidebar p-0 text-text backdrop:bg-ink/75"
     >
       <div className="flex h-full flex-col gap-4 p-3">
         <div className="flex items-center justify-between gap-2 pl-2">
@@ -603,8 +593,9 @@ function CoachDrawer({ onClose, onSearch, clientsOpen, onToggleClients }: { onCl
         <nav aria-label="Coach" className="min-h-0 flex-1 overflow-y-auto">
           <CoachNavLinks onNavigate={dismiss} clientsOpen={clientsOpen} onToggleClients={onToggleClients} />
         </nav>
+        <AskArnoldButton open={arnoldOpen} onToggle={() => { onArnold(); dismiss(); }} />
         <HelpLink onNavigate={dismiss} />
-        <div className="border-t border-line pt-3"><ProfileLink coach onNavigate={dismiss} /></div>
+        <ProfileLink coach onNavigate={dismiss} />
       </div>
     </dialog>
   );
@@ -617,6 +608,16 @@ export function CoachLayout() {
   const [resizing, setResizing] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  // The Ask Arnold panel and its chat live here, so the conversation survives page changes.
+  const [arnoldOpen, setArnoldOpen] = useState(false);
+  const arnold = useArnold();
+  const [arnoldWidth, setArnoldWidth] = useState(readArnoldWidth);
+  const [arnoldResizing, setArnoldResizing] = useState(false);
+  const resizeArnold = (next: number) => {
+    const clamped = clampArnoldWidth(next);
+    setArnoldWidth(clamped);
+    try { localStorage.setItem(ARNOLD_WIDTH_STORAGE_KEY, String(clamped)); } catch { /* Storage unavailable: the width lasts for this visit. */ }
+  };
   // Search chosen in the drawer opens once the drawer has slid away.
   const searchAfterDrawer = useRef(false);
   // Shared by the sidebar and the drawer; collapsed on every visit.
@@ -656,9 +657,9 @@ export function CoachLayout() {
         data-stagger={staggering || undefined}
         style={collapsed ? undefined : { width }}
         // The width eases when collapsing, but follows the pointer directly while dragging.
-        className={`sticky top-0 hidden h-dvh shrink-0 flex-col gap-4 border-r border-line bg-sidebar py-3 lg:flex ${resizing ? 'select-none' : 'transition-[width] duration-200'} ${collapsed ? 'w-[4.5rem] px-3.5' : 'px-3'}`}
+        className={`sticky top-0 hidden h-dvh shrink-0 flex-col gap-4 border-r border-line/60 bg-sidebar py-3 lg:flex ${resizing ? 'select-none' : 'transition-[width] duration-200'} ${collapsed ? 'w-[4.5rem] px-3.5' : 'px-3'}`}
       >
-        {collapsed ? null : <SidebarResizeHandle width={width} onResize={resize} onDragging={setResizing} />}
+        {collapsed ? null : <ResizeHandle label="Resize sidebar" edge="right" width={width} min={SIDEBAR_WIDTH.min} max={SIDEBAR_WIDTH.max} reset={SIDEBAR_WIDTH.default} onResize={resize} onDragging={setResizing} />}
         <div className={`flex min-h-11 items-center ${collapsed ? 'justify-center' : 'pl-2'}`}>
           {collapsed ? (
             <BrandLink src="/logo/mps-logo-gold.png" className="w-10" />
@@ -671,10 +672,11 @@ export function CoachLayout() {
           <CoachNavLinks collapsed={collapsed} clientsOpen={clientsOpen} onToggleClients={toggleClients} />
         </nav>
         <div className="flex flex-col gap-1">
+          <AskArnoldButton collapsed={collapsed} open={arnoldOpen} onToggle={() => setArnoldOpen((v) => !v)} />
           <HelpLink collapsed={collapsed} />
           <ProfileLink coach collapsed={collapsed} />
         </div>
-        <div className={`flex gap-1 border-t border-line pt-3 ${collapsed ? 'flex-col items-center' : 'items-center'}`}>
+        <div className={`flex gap-1 rounded-card bg-ink ${collapsed ? 'flex-col items-center py-1' : 'items-center p-1'}`}>
           <ThemeToggle />
           <IconButton label="Sign out" title="Sign out" lift onClick={() => void signOut()}>
             <SignOutIcon />
@@ -711,6 +713,9 @@ export function CoachLayout() {
         </main>
         <LegalFooter className={`mx-auto mt-8 w-full ${contentWidth} px-4 pb-8 lg:px-8`} />
       </div>
+      <ArnoldPanel arnold={arnold} open={arnoldOpen} onClose={() => setArnoldOpen(false)} width={arnoldWidth} resizing={arnoldResizing}
+        resizer={<ResizeHandle label="Resize Ask Arnold" edge="left" width={arnoldWidth} min={ARNOLD_WIDTH.min} max={ARNOLD_WIDTH.max} reset={ARNOLD_WIDTH.default}
+          onResize={resizeArnold} onDragging={setArnoldResizing} className="max-lg:hidden" />} />
       {drawerOpen ? (
         <CoachDrawer
           onClose={() => {
@@ -719,6 +724,8 @@ export function CoachLayout() {
             searchAfterDrawer.current = false;
           }}
           onSearch={() => { searchAfterDrawer.current = true; }}
+          onArnold={() => setArnoldOpen((v) => !v)}
+          arnoldOpen={arnoldOpen}
           clientsOpen={clientsOpen}
           onToggleClients={toggleClients}
         />
