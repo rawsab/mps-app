@@ -25,8 +25,8 @@ const set = (exerciseId: string, muscles: string[], reps: number | null): Logged
   id: `set-${n++}`, exerciseId, setNumber: 1, loadMode: 'external', loadValue: 100, loadUnit: 'lb', reps, muscles, updatedAt: '', updatedByStaff: false,
 });
 const session = (dayId: string, sets: LoggedSet[]): TrainingSession => ({
-  id: `session-${dayId}`, dayId, revisionId: 'r1', status: 'in_progress', performedOn: null, startedAt: '', completedAt: null, notes: '', updatedAt: '',
-  updatedByStaff: false, day: program.weeks.flatMap((w) => w.days).find((d) => d.id === dayId)!, sets, feedback: [],
+  id: `session-${dayId}`, cycle: 1, dayId, revisionId: 'r1', status: 'in_progress', performedOn: null, startedAt: '', completedAt: null, notes: '', updatedAt: '',
+  updatedByStaff: false, day: program.weeks.flatMap((w) => w.days).find((d) => d.id === dayId)!, sets, feedback: [], swaps: [],
 });
 
 describe('mesocycle set totals', () => {

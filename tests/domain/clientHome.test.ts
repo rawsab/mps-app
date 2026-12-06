@@ -22,8 +22,8 @@ const set = (exerciseId: string, setNumber: number, reps: number | null = 8): Lo
   id: `${exerciseId}-${setNumber}`, exerciseId, setNumber, loadMode: 'external', loadValue: 100, loadUnit: 'lb', reps, muscles: [], updatedAt: '', updatedByStaff: false,
 });
 const session = (dayId: string, status: SessionStatus, sets: LoggedSet[] = [], performedOn: string | null = null): TrainingSession => ({
-  id: `s-${dayId}`, dayId, revisionId: 'r1', status, performedOn, startedAt: '', completedAt: null, notes: '', updatedAt: '', updatedByStaff: false,
-  day: program.weeks.flatMap((w) => w.days).find((d) => d.id === dayId)!, sets, feedback: [],
+  id: `s-${dayId}`, cycle: 1, dayId, revisionId: 'r1', status, performedOn, startedAt: '', completedAt: null, notes: '', updatedAt: '', updatedByStaff: false,
+  day: program.weeks.flatMap((w) => w.days).find((d) => d.id === dayId)!, sets, feedback: [], swaps: [],
 });
 const today = '2026-11-17';
 

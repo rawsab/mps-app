@@ -129,7 +129,7 @@ export function ProgramView({ readOnly = false }: { readOnly?: boolean }) {
 
       {selected === 'shared' ? <Panel
         title="Every-workout preparation"
-        description="Warm-ups or mobility the client does before every workout."
+        description="Warm-ups or mobility that are part of every workout. The client can do them alone before the session or with you during it."
         footer={<AddSection parentId={null} />}
       >
         {draft.sharedSections.length === 0 ? <p className="text-sm text-muted">None yet.</p> : null}
@@ -638,9 +638,17 @@ export function ProgramDetailsFields() {
         placeholder="Instructions that apply to the whole program"
         onCommit={(t) => commit({ type: 'updateProgram', patch: { coachNotes: t } })}
       />
-      <div className="flex items-center gap-2 sm:col-span-2">
-        <Checkbox label="Show the client Compact load" checked={!!draft.compactLoad} onChange={(event) => commit({ type: 'updateProgram', patch: { compactLoad: event.target.checked } })} />
+      <div className="grid pb-1 sm:col-span-2">
+      <div className="flex items-center gap-2">
+        <Checkbox dense label="Show the client Compact load" checked={!!draft.compactLoad} onChange={(event) => commit({ type: 'updateProgram', patch: { compactLoad: event.target.checked } })} />
         <InfoTip label="About Compact load for the client">The client's Spreadsheet hides Per side, Load mode and Unit and shows them in Reps / time and Load, such as "12 per side" and "135 lb". Their workout cards don't change. It reaches the client when you publish.</InfoTip>
+      </div>
+      {draft.service !== 'nutrition' ? (
+        <div className="flex items-center gap-2">
+          <Checkbox dense label="Repeats until stopped" checked={!!draft.repeats} onChange={(event) => commit({ type: 'updateProgram', patch: { repeats: event.target.checked } })} />
+          <InfoTip label="About repeating programs">After the last week, the client can start a new cycle of the same weeks with a fresh log. Earlier cycles stay as history. Stop it by turning this off and publishing, or by archiving or replacing the program. It reaches the client when you publish.</InfoTip>
+        </div>
+      ) : null}
       </div>
       <RequiredNote className="sm:col-span-2" />
     </div>

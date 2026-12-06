@@ -89,10 +89,11 @@ const FeedbackSchema = z.object({
   comparedSessionId: z.string().nullable(), updatedAt: z.string(), updatedByStaff: z.boolean(),
 });
 const SessionSchema = z.object({
-  id: z.string(), dayId: z.string(), revisionId: z.string(), status: z.enum(['in_progress', 'completed', 'skipped']),
+  id: z.string(), cycle: z.number().int().default(1), dayId: z.string(), revisionId: z.string(), status: z.enum(['in_progress', 'completed', 'skipped']),
   performedOn: z.string().nullable(), startedAt: z.string(), completedAt: z.string().nullable(), notes: z.string(),
   updatedAt: z.string(), updatedByStaff: z.boolean(), day: WorkoutDay, sets: z.array(LoggedSetSchema),
   feedback: z.array(FeedbackSchema),
+  swaps: z.array(z.object({ exerciseId: z.string(), name: z.string() })).default([]),
 });
 
 const logKey = (programId: string) => ['training', 'log', programId];
@@ -112,8 +113,8 @@ export function useTrainingLog(programId: string | undefined, enabled = true) {
 export function useStartSession(programId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (dayId: string) => {
-      const { error } = await requireSupabase().rpc('start_session', { p_program_id: programId, p_day_id: dayId });
+    mutationFn: async ({ dayId, cycle }: { dayId: string; cycle: number }) => {
+      const { error } = await requireSupabase().rpc('start_session', { p_program_id: programId, p_day_id: dayId, p_cycle: cycle });
       if (error) throw error;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: logKey(programId) }),
@@ -158,6 +159,35 @@ export function useDeleteSet(programId: string) {
       queryClient.setQueryData<TrainingSession[]>(logKey(programId), (sessions) => sessions?.map((session) =>
         session.id === sessionId ? { ...session, sets: session.sets.filter((set) => set.id !== id) } : session));
     },
+  });
+}
+
+/** Saves what the client did instead of one prescribed exercise; a blank name removes it (migration 00075). */
+export function useSaveSwap(programId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { sessionId: string; exerciseId: string; name: string }) => {
+      const { error } = await requireSupabase().rpc('save_exercise_swap', { p_session_id: input.sessionId, p_exercise_id: input.exerciseId, p_name: input.name });
+      if (error) throw error;
+    },
+    onSuccess: (_, { sessionId, exerciseId, name }) => {
+      const trimmed = name.trim();
+      queryClient.setQueryData<TrainingSession[]>(logKey(programId), (sessions) => sessions?.map((session) => session.id !== sessionId ? session : {
+        ...session, swaps: [...session.swaps.filter((s) => s.exerciseId !== exerciseId), ...(trimmed ? [{ exerciseId, name: trimmed }] : [])],
+      }));
+    },
+  });
+}
+
+/** Coaches only (migration 00077): removes one cycle's workouts and renumbers the later cycles. */
+export function useDeleteCycle(programId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (cycle: number) => {
+      const { error } = await requireSupabase().rpc('delete_training_cycle', { p_program_id: programId, p_cycle: cycle });
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: logKey(programId) }),
   });
 }
 

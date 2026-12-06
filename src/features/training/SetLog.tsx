@@ -1,11 +1,11 @@
 import { useEffect, useId, useState } from 'react';
 import { SaveStatus } from '@/components/SaveStatus';
 import { IconButton } from '@/components/controls';
-import { CloseIcon } from '@/components/icons';
+import { CloseIcon, PlusIcon } from '@/components/icons';
 import { Button } from '@/components/ui';
 import type { Exercise, ProgramDraft } from '@/domain/programs/contract';
 import { dayMuscleChanges, formatChange, type LoggedSet, type TrainingSession } from '@/domain/training/volume';
-import { logErrorMessage, useDeleteSet, useSaveSet, useUpdateSession, type SetInput } from './api';
+import { logErrorMessage, useDeleteSet, useSaveSet, useSaveSwap, useUpdateSession, type SetInput } from './api';
 
 /**
  * Mesocycle set logging (FR-07, decision 0021): weight and reps per set, up to the coach's maximum
@@ -53,13 +53,15 @@ function toInput(row: Row, session: TrainingSession, exercise: Exercise): SetInp
   return { ...base, loadMode: 'external', loadValue: Number(weight), loadUnit: row.unit as 'lb' | 'kg' };
 }
 
-export function ExerciseSetLog({ programId, session, exercise, readOnly }: { programId: string; session: TrainingSession; exercise: Exercise; readOnly: boolean }) {
+export function ExerciseSetLog({ programId, session, exercise, readOnly, swap = false }: { programId: string; session: TrainingSession; exercise: Exercise; readOnly: boolean; swap?: boolean }) {
   const saveSet = useSaveSet(programId);
   const deleteSet = useDeleteSet(programId);
   const max = Math.ceil(exercise.prescription.setCount?.max ?? 0);
   const serverSets = session.sets.filter((set) => set.exerciseId === exercise.id).sort((a, b) => a.setNumber - b.setNumber);
   const [rows, setRows] = useState<Row[]>(() => serverSets.map(toRow));
   const [removeError, setRemoveError] = useState<string | null>(null);
+  const swapSaved = session.swaps.some((x) => x.exerciseId === exercise.id);
+  const [swapOpen, setSwapOpen] = useState(swapSaved);
 
   // Take in rows saved elsewhere (another device, a coach correction) unless they're being edited here.
   const signature = serverSets.map((set) => `${set.id}:${set.updatedAt}`).join('|');
@@ -111,6 +113,7 @@ export function ExerciseSetLog({ programId, session, exercise, readOnly }: { pro
 
   return (
     <div className="mt-3 border-t border-line pt-3">
+      {swap && (swapOpen || swapSaved) ? <ExerciseSwap programId={programId} session={session} exercise={exercise} readOnly={readOnly} /> : null}
       {rows.length ? (
         <ol className="grid gap-2">
           {rows.map((row, index) => (
@@ -123,10 +126,38 @@ export function ExerciseSetLog({ programId, session, exercise, readOnly }: { pro
       {removeError ? <p role="alert" className="mt-2 text-xs text-danger">{removeError}</p> : null}
       {!readOnly ? (
         <div className="mt-2 flex items-center justify-between gap-2">
-          <Button variant="secondary" className="min-h-10 px-3" disabled={rows.length >= max} onClick={add}>+ Add set</Button>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="primary" className="min-h-10 px-3" disabled={rows.length >= max} onClick={add}><PlusIcon />Add set</Button>
+            {swap && !swapOpen && !swapSaved ? <Button variant="on-raised" className="min-h-10 px-3" onClick={() => setSwapOpen(true)}>I did a different exercise</Button> : null}
+          </div>
           <span className="text-xs text-muted">{rows.length} of {max} {max === 1 ? 'set' : 'sets'}</span>
         </div>
       ) : null}
+    </div>
+  );
+}
+
+/** "I did a different exercise": a name for this session only. The program is never changed (decision 0099). */
+function ExerciseSwap({ programId, session, exercise, readOnly }: { programId: string; session: TrainingSession; exercise: Exercise; readOnly: boolean }) {
+  const saved = session.swaps.find((s) => s.exerciseId === exercise.id)?.name ?? '';
+  const save = useSaveSwap(programId);
+  const [name, setName] = useState(saved);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => setName(saved), [saved]);
+  const commit = () => {
+    if (name.trim() === saved) return;
+    setError(null);
+    save.mutate({ sessionId: session.id, exerciseId: exercise.id, name }, { onError: (err) => setError(logErrorMessage(err)) });
+  };
+  return (
+    <div className="mb-3 grid gap-1">
+      <label className="grid gap-1 text-sm">
+        <span className="font-medium">What you did instead</span>
+        <input value={name} maxLength={120} disabled={readOnly} placeholder={exercise.name} onChange={(e) => setName(e.target.value)} onBlur={commit}
+          className="min-h-11 w-full rounded-card border border-line/60 bg-ink px-2 text-base text-text focus:border-gold focus:outline-none sm:text-sm" />
+      </label>
+      <p className="text-xs text-muted">Your coach sees this next to the planned exercise. The plan stays as written. Clear the box to go back to the planned exercise.</p>
+      {error ? <p role="alert" className="text-xs text-danger">{error}</p> : null}
     </div>
   );
 }

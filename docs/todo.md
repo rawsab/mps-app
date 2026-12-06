@@ -21,17 +21,18 @@
 
 Full record: `docs/decisions/0097-matt-answers-2026-12-05.md`. Work it unlocks, in his order:
 
-- [ ] "?" for reps or weight: the client sees "?" and enters the real number when training (Q1).
-- [ ] PT clients record what they did and can swap an exercise; coach sees it next to the prescription (Q2).
-- [ ] Repeating program that runs until the coach stops it; optional one-week override later (Q3).
-- [ ] Nutrition document: client sees only the latest version. Replaces the "open earlier versions" idea below (Q4).
-- [ ] Warm-ups: allow as part of the session, not only before it. Wording change (Q5).
+- [x] (built 2026-12-06, decision 0098; owner review pending) "?" for reps or weight: the client sees "?" and enters the real number when training (Q1).
+- [x] (built 2026-12-06, decision 0099; owner review pending) PT clients record what they did and can swap an exercise; coach sees it next to the prescription (Q2).
+- [x] (built 2026-12-06, decision 0100; owner review pending) Repeating program that runs until the coach stops it. Optional one-week override later (Q3).
+- [x] (built 2026-12-06, decision 0102; owner review pending) Nutrition document: client sees only the latest version. Replaces the "open earlier versions" idea below (Q4).
+- [x] (built 2026-12-06) Warm-ups: allow as part of the session, not only before it. Wording change (Q5).
 - [ ] Day notes and exercise notes, both collapsible; day note shows in the client copy (Q7).
 - [ ] Copy to another client starts as a draft (check 0080); template library to start new programs (Q8).
 - [ ] Reschedule: clients give a preferred time and range and never see the coach's open times. Reverses 0050; admin still sees trainers' hours (Q9, Q10).
 - [ ] Nutrition measures chosen per client when creating the program, with default cadences (Q11); calorie goal from any week (Q12).
 - [ ] Google Calendar (0064): Workspace account, client invitations, same video link, "No" only shows, app-only emails. Decide two-way sync (Q14 to Q20).
 - [ ] Ask Matt: where copy and paste failed (Q6), and whether a plain Gmail account is acceptable (Q14).
+- [ ] Ask Matt: should mesocycle clients be able to swap an exercise too, like PT clients (decision 0099)? Their set totals follow the planned exercise's muscles, so a swap would need a way to say which muscles it trains.
 
 ## Ideas to plan (2026-12-05)
 
@@ -80,7 +81,7 @@ Triaged against the code on 2026-12-03. Matt is non-technical: questions back to
 - [x] (built 2026-12-03, decision 0070) Highlight the week's average weight in the nutrition spreadsheet.
 
 **Medium**
-- [ ] "?" for reps or weight (to be found on the day); a distinct value, not null.
+- [x] (built 2026-12-06, decision 0098) "?" for reps or weight (to be found on the day); a distinct value, not null.
 - [x] (coach side built 2026-12-03, decision 0072: Compact load) Collapse or hide columns (Per side, Load mode, Unit). Hiding them from a client, per program: built 2026-12-04, decision 0079.
 - [x] (built 2026-12-04, decision 0078) Sections per day (was per week).
 - [x] (built 2026-12-04, decision 0077) Preview as client: a Client preview tab in the editor.
@@ -88,12 +89,12 @@ Triaged against the code on 2026-12-03. Matt is non-technical: questions back to
 - [x] (built 2026-12-03, decision 0072) Zoom (100% to 75%).
 - [x] (built 2026-12-04, decision 0081) Nutrition: dated notes that accumulate (shared with the client; Matt to confirm).
 - [ ] Nutrition: a calorie goal per week (Matt said yes, from any week; decision 0097).
-- [ ] **Nutrition documents.** Matt writes a document for each client and sometimes updates it during the program (owner's assumption, 2026-12-03, Matt to confirm). Upload a file to the nutrition program; keep every version with its date; the client sees **only the latest** (Matt, 2026-12-05, decision 0097). Reuse the meeting resources pattern (private bucket, signed URLs). A sample is in `samples/` (MPS IP; never commit or quote it).
+- [x] (built 2026-12-06, decision 0102) **Nutrition documents.** Matt writes a document for each client and sometimes updates it during the program (owner's assumption, 2026-12-03, Matt to confirm). Upload a file to the nutrition program; keep every version with its date; the client sees **only the latest** (Matt, 2026-12-05, decision 0097). Reuse the meeting resources pattern (private bucket, signed URLs). A sample is in `samples/` (MPS IP; never commit or quote it).
 
 **Large**
 - [x] (built 2026-12-03, decision 0072: Session view and its own window) Vertical, Word-style view for live sessions (his "single biggest improvement"), with zoom and collapsed columns.
-- [ ] PT clients record what they did; clients can swap an exercise. The coach's prescription stays unchanged.
-- [ ] Repeating program as an alternative to adding weeks.
+- [x] (built 2026-12-06, decision 0099) PT clients record what they did; clients can swap an exercise. The coach's prescription stays unchanged.
+- [x] (built 2026-12-06, decision 0100) Repeating program as an alternative to adding weeks.
 - [ ] Nutrition measures: meals, protein, carbs, fat, body fat, waist, steps, progress photos; optional for publishing. Overlaps the top of his nutrition document.
 
 **Questions for Matt** (plain words): what should change about warm-ups; where copy and paste didn't work for him; what the client sees and does with "?"; whether clients recording results and swapping exercises (his program unchanged) is what he means; what a repeating program is; whether clients should never pick times; daily or weekly nutrition measures, and chosen per client; a calorie goal for each week from any week; confirm the nutrition document assumption above; and whether dated nutrition notes should all be shared with the client (decision 0081).

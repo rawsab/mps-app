@@ -1030,3 +1030,34 @@ Decision 0055, "Owner follow-ups".
 ## Matt's answers recorded (2026-12-05)
 
 - Decision 0097 records his answers to the 20 open questions. Nothing built. It reverses 0050 (clients no longer pick from open times), widens 0064 (he wants Google changes to sync back into the app) and narrows the nutrition document idea (client sees only the latest version). Copy and paste (Q6) is unanswered. Follow-ups are in `docs/todo.md` under "Matt's answers".
+
+## "?" for reps or weight (2026-12-06)
+
+- Decision 0098. Type `?` in Reps / time or Load (or pick the load mode **To find**). It is saved as its own value, shown to the client as `? reps` / `? weight`. Migrations 73 and 74; Help page updated.
+- `tsc`, unit tests (domain) and `pnpm test:db` (56 files) pass. Not run in a browser. Check by hand: see the decision record.
+
+## PT logging and swaps; finer grain (2026-12-06)
+
+- Decision 0099. PT clients log sets like mesocycle clients and can write a different exercise for a session; the coach sees it beside the plan. Migration 75, pgTAP 057.
+- The Help and sign-in grain is finer (`baseFrequency` 0.85 to 1.7 in `src/index.css`, both spots). Not looked at in a browser.
+- `pnpm verify` and `pnpm test:db` pass.
+
+## Repeating programs (2026-12-06)
+
+- Decision 0100. **Repeats until stopped** in the program details; the client gets a Cycle picker and **+ Start cycle N** with a separate log per cycle. Migration 76, pgTAP 058. The demo seed's conflict target now includes the cycle (`pnpm seed:programs` regenerated).
+- `pnpm verify` and `pnpm test:db` pass. Not run in a browser. Home and Activity counts do not look at cycles yet.
+
+## Delete cycles, Ask Arnold in search (2026-12-06)
+
+- Decision 0100 (delete a cycle, migration 77) and decision 0101 (Ask Arnold in the search palette). The Cycle row has scroll buttons and a fade, and the sidebar Search button has a smooth hover.
+- `pnpm verify` and `pnpm test:db` pass. Not run in a browser.
+
+## Nutrition documents (2026-12-06)
+
+- Decision 0102. Coaches upload PDF or Word versions to a nutrition program; clients see only the latest. Migration 78, pgTAP 059, Help updated. Applied locally with `supabase migration up`, so local data was kept.
+- The search modal has a little more letter spacing and room around the breadcrumb arrow.
+- `pnpm verify` and `pnpm test:db` pass. Not run in a browser.
+
+## Warm-ups wording (2026-12-06)
+
+- The every-workout preparation description in the editor and the Help page now say warm-ups can be done alone before the session or with the coach during it (decision 0097, Q5). Text only; the section still shows first in the workout.

@@ -158,11 +158,13 @@ export function Tabs<T extends string>({ label, options, value, onChange, idPref
 }
 
 /** A muted, inline checkbox for view options ("Hide cancelled"). */
-export function Checkbox({ label, checked, onChange, className = '' }: {
+export function Checkbox({ label, checked, onChange, className = '', dense = false }: {
   label: ReactNode; checked: boolean; onChange: (event: ChangeEvent<HTMLInputElement>) => void; className?: string;
+  /** A shorter row, for checkboxes stacked in a list. */
+  dense?: boolean;
 }) {
   return (
-    <label className={`flex min-h-11 cursor-pointer items-center gap-2 text-sm text-muted ${className}`}>
+    <label className={`flex ${dense ? 'min-h-8' : 'min-h-11'} cursor-pointer items-center gap-2 text-sm text-muted ${className}`}>
       <input type="checkbox" className="size-4 accent-gold" checked={checked} onChange={onChange} />
       {label}
     </label>

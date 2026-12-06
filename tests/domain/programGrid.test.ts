@@ -183,6 +183,13 @@ describe('planEdits', () => {
     expect(cellText(row(stack, 'squat'), 'unit')).toBe('');
     expect(planEdits(draft(), [edit('squat', 'loadMode', 'stack'), edit('squat', 'load', '7'), edit('squat', 'unit', 'lb')]).errors[0])
       .toMatchObject({ column: 'unit', message: 'A stack is a pin number, with no unit' });
+    // "?" is its own value, not an empty cell (decision 0098).
+    const find = applied(draft(), [edit('squat', 'load', '?'), edit('squat', 'effort', '?')]).draft;
+    expect(exerciseIn(find, 'squat').prescription.targets[0]!.load).toEqual({ mode: 'to_find' });
+    expect(exerciseIn(find, 'squat').prescription.targets[0]!.effort).toEqual({ kind: 'to_find', perSide: false });
+    expect(cellText(row(find, 'squat'), 'load')).toBe('?');
+    expect(cellText(row(find, 'squat'), 'effort')).toBe('?');
+    expect(planEdits(draft(), [edit('squat', 'loadMode', 'To find'), edit('squat', 'load', '5')]).errors[0]).toMatchObject({ column: 'load' });
     // Assisted keeps the weight it replaces; it's the same shape.
     const assisted = applied(draft(), [edit('squat', 'loadMode', 'assisted')]).draft;
     expect(exerciseIn(assisted, 'squat').prescription.targets[0]!.load).toEqual({ mode: 'assisted', value: { min: 100, max: 100 }, unit: 'lb' });

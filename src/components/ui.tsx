@@ -4,12 +4,14 @@ import { Link } from 'react-router';
 import { CloseIcon, InfoIcon } from './icons';
 import { NoticePresence } from './NoticePresence';
 
-type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'ghost-danger' | 'ghost-gold' | 'on-alert' | 'danger';
+type ButtonVariant = 'primary' | 'secondary' | 'on-raised' | 'ghost' | 'ghost-danger' | 'ghost-gold' | 'on-alert' | 'danger';
 type ButtonProps = ComponentPropsWithRef<'button'> & { variant?: ButtonVariant; busy?: boolean; size?: 'default' | 'compact' | 'icon' };
 
 const BUTTON_STYLES: Record<ButtonVariant, string> = {
   primary: 'bg-gold text-on-gold font-semibold hover:bg-gold-hover',
   secondary: 'bg-surface-raised text-text hover:bg-surface-selected',
+  // For a button inside a raised card, where `secondary` would match the card's own fill.
+  'on-raised': 'bg-surface-selected text-text hover:bg-[color-mix(in_oklab,var(--color-text)_8%,var(--color-surface-selected))]',
   ghost: 'text-muted hover:bg-surface-raised hover:text-text',
   // Text only, for a destructive action beside ghost buttons.
   'ghost-danger': 'text-danger hover:bg-danger/10',

@@ -20,6 +20,8 @@ export const Load = z.discriminatedUnion('mode', [
   /** A machine's weight stack, by pin number ("7" or "7-8"). Never a weight and never has a unit (decision 0071). */
   z.object({ mode: z.literal('stack'), value: LoadRange }),
   z.object({ mode: z.literal('not_applicable') }),
+  /** "?": the coach leaves the weight for the client to find on the day (decision 0098). Not null, not zero. */
+  z.object({ mode: z.literal('to_find') }),
 ]);
 export type Load = z.infer<typeof Load>;
 
@@ -27,6 +29,8 @@ export type Load = z.infer<typeof Load>;
 export const Effort = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('reps'), reps: NumericRange, perSide: z.boolean() }),
   z.object({ kind: z.literal('duration'), seconds: NumericRange, perSide: z.boolean() }),
+  /** "?": the client finds the reps on the day (decision 0098). Not null, not zero. */
+  z.object({ kind: z.literal('to_find'), perSide: z.boolean() }),
 ]);
 export type Effort = z.infer<typeof Effort>;
 

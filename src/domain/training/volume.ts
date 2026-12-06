@@ -27,6 +27,8 @@ export type SessionStatus = 'in_progress' | 'completed' | 'skipped';
 
 export type TrainingSession = {
   id: string;
+  /** 1 for a program that doesn't repeat; each repeat of a repeating program is the next cycle (decision 0100). */
+  cycle: number;
   dayId: string;
   revisionId: string;
   status: SessionStatus;
@@ -40,6 +42,8 @@ export type TrainingSession = {
   day: WorkoutDay;
   sets: LoggedSet[];
   feedback: MuscleFeedback[];
+  /** What the client did instead of a prescribed exercise, for this session only (decision 0099). */
+  swaps: { exerciseId: string; name: string }[];
 };
 
 /** Stimulus & Fatigue answers for one muscle of a session (FR-08). Null = unanswered. */

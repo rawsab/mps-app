@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { Link, Navigate, useLocation, useParams, useSearchParams } from 'react-router';
 import { useViewer } from '@/app/auth';
 import { DisclosureSummary } from '@/components/DisclosureSummary';
+import { ConfirmDialog } from '@/components/Dialog';
+import { ScrollStripButtons, useScrollStrip } from '@/components/ScrollStrip';
 import { UseNotice } from '@/components/LegalFooter';
-import { CheckCircleIcon, ProgramIcon, SectionIcon, SpreadsheetIcon } from '@/components/icons';
+import { CheckCircleIcon, PlusIcon, ProgramIcon, SectionIcon, SpreadsheetIcon } from '@/components/icons';
 import { Chip, Tabs } from '@/components/controls';
 import { clientCrumbs } from '@/features/clients/crumbs';
 import { Alert, Badge, Breadcrumb, Button, type Crumb, EmptyState, PageHeader, Panel, SectionHeading } from '@/components/ui';
@@ -15,7 +17,7 @@ import { todayIn } from '@/features/scheduling/time';
 import { formatDate } from '@/lib/format';
 import { clientProgramPath, clientSections, SERVICE_LABELS, SERVICE_SHORT_LABELS } from '@/lib/services';
 import { isExerciseLogged, type TrainingSession } from '@/domain/training/volume';
-import { logErrorMessage, trainingErrorMessage, usePublishedProgram, usePublishedPrograms, useStartSession, useTrainingLog, useArchivedPrograms, type PublishedProgramSummary } from './api';
+import { logErrorMessage, trainingErrorMessage, usePublishedProgram, usePublishedPrograms, useDeleteCycle, useStartSession, useTrainingLog, useArchivedPrograms, type PublishedProgramSummary } from './api';
 import { useClient } from '@/features/clients/api';
 import { ProgramSpreadsheet } from './ProgramSpreadsheet';
 import { TrainingProgressBar } from './TrainingProgress';
@@ -176,7 +178,7 @@ export function TrainingProgramView({ programId, backTo, backLabel, staff = fals
 }) {
   const viewer = useViewer();
   const program = usePublishedProgram(programId);
-  const logging = program.data?.service === 'mesocycle';
+  const logging = program.data?.service === 'mesocycle' || program.data?.service === 'personal_training';
   const log = useTrainingLog(programId, logging);
   const [params, setParams] = useSearchParams();
 
@@ -195,9 +197,16 @@ export function TrainingProgramView({ programId, backTo, backLabel, staff = fals
   // Staff land on the first week rather than today's day, but still see the client's progress.
   const progressToday = staff ? (service === 'mesocycle' && clientTimeZone ? todayIn(clientTimeZone) : undefined) : today;
   const located = locateDay(doc, params.get('week'), params.get('day'), today);
+  // A repeating program has one log per cycle; the newest cycle is shown unless another is picked (decision 0100).
+  const newestCycle = Math.max(1, ...(log.data?.map((x) => x.cycle) ?? []));
+  const pickedCycle = Number(params.get('cycle'));
+  const cycle = Number.isInteger(pickedCycle) && pickedCycle >= 1 && pickedCycle <= newestCycle + 1 && (pickedCycle <= newestCycle || doc.repeats) ? pickedCycle : newestCycle;
+  const sessions = log.data?.filter((x) => x.cycle === cycle);
+  // Always written once there is more than one cycle, or picking Cycle 1 would fall back to the newest.
+  const cycleParam: Record<string, string> = doc.repeats || newestCycle > 1 ? { cycle: String(cycle) } : {};
   const sheet = params.get('view') === 'sheet';
   const select = (weekId: string, dayId: string | null, nextSheet = sheet) =>
-    setParams({ week: weekId, ...(dayId ? { day: dayId } : {}), ...(nextSheet ? { view: 'sheet' } : {}) }, { replace: true, preventScrollReset: true });
+    setParams({ week: weekId, ...(dayId ? { day: dayId } : {}), ...(nextSheet ? { view: 'sheet' } : {}), ...cycleParam }, { replace: true, preventScrollReset: true });
 
   return (
     <div>
@@ -212,7 +221,9 @@ export function TrainingProgramView({ programId, backTo, backLabel, staff = fals
       <Alert visible={!!staff} className="mb-4" tone="note" title="Client log">You’re viewing the published program as the client sees it. Changes you make are saved to the client’s record and marked as coach edits.</Alert>
       <Alert visible={!!archivedAt} className="mb-4" tone="info" title="Archived program">Your coach archived this program on {archivedAt ? formatDate(archivedAt) : ''}. It’s kept here for reference.</Alert>
       {doc.coachNotes.trim() ? <Notes title="Program notes" body={doc.coachNotes} /> : null}
-      {progressToday && log.data ? <TrainingProgressBar program={doc} sessions={log.data} today={progressToday} title="Progress" className="mb-6" /> : null}
+      {progressToday && sessions ? <TrainingProgressBar program={doc} sessions={sessions} today={progressToday} title="Progress" className="mb-6" /> : null}
+
+      {logging && (doc.repeats || newestCycle > 1) ? <CyclePicker programId={programId} cycle={cycle} newest={newestCycle} canDelete={staff && !!sessions?.length && new Set(log.data?.map((x) => x.cycle)).size > 1} onDeleted={() => setParams({ ...(params.get('week') ? { week: params.get('week')! } : {}), cycle: String(Math.max(1, cycle - 1)) }, { replace: true, preventScrollReset: true })} canStartNext={!!doc.repeats && !archivedAt && !!log.data?.some((x) => x.cycle === newestCycle)} onSelect={(next) => setParams({ ...(params.get('week') ? { week: params.get('week')! } : {}), cycle: String(next) }, { replace: true, preventScrollReset: true })} /> : null}
 
       {located ? <ViewTabs sheet={sheet} onSelect={(next) => select(located.week.id, located.day?.id ?? null, next)} /> : null}
       {located ? <div id="training-view-panel" role="tabpanel" aria-labelledby={`training-view-${sheet ? 'sheet' : 'workout'}`} tabIndex={0}>{sheet ? (
@@ -224,17 +235,17 @@ export function TrainingProgramView({ programId, backTo, backLabel, staff = fals
       ) : (
         <>
           <WeekPicker program={doc} weekId={located.week.id} onSelect={(weekId) => select(weekId, null)} />
-          <DayPicker program={doc} weekId={located.week.id} dayId={located.day?.id ?? null} completed={new Set(log.data?.filter((s) => s.status === 'completed').map((s) => s.dayId))} onSelect={(dayId) => select(located.week.id, dayId)} />
+          <DayPicker program={doc} weekId={located.week.id} dayId={located.day?.id ?? null} completed={new Set(sessions?.filter((s) => s.status === 'completed').map((s) => s.dayId))} onSelect={(dayId) => select(located.week.id, dayId)} />
           {located.day ? (() => {
-            const session = log.data?.find((s) => s.dayId === located.day!.id) ?? null;
+            const session = sessions?.find((s) => s.dayId === located.day!.id) ?? null;
             // A started session keeps the day as prescribed when it began (its revision's snapshot).
             const day = session ? session.day : located.day;
             return <>
-              {logging ? <LogHeader programId={programId} dayId={located.day.id} session={session} pending={log.isPending} error={log.error} archived={!!archivedAt} staff={staff} /> : null}
+              {logging ? <LogHeader programId={programId} dayId={located.day.id} cycle={cycle} session={session} pending={log.isPending} error={log.error} archived={!!archivedAt} staff={staff} /> : null}
               {logging && session ? <SessionDate programId={programId} session={session} readOnly={false} /> : null}
-              <Day view={dayView(doc, located.week, day)} log={logging && session ? { programId, session } : null} />
-              {logging && log.data ? <SetTotals program={doc} sessions={log.data} dayId={located.day.id} /> : null}
-              {logging && session && log.data ? <StimulusFatigue programId={programId} program={doc} sessions={log.data} session={session} staff={staff} /> : null}
+              <Day view={dayView(doc, located.week, day)} log={logging && session ? { programId, session, swap: service === 'personal_training' } : null} />
+              {service === 'mesocycle' && sessions ? <SetTotals program={doc} sessions={sessions} dayId={located.day.id} /> : null}
+              {service === 'mesocycle' && session && sessions ? <StimulusFatigue programId={programId} program={doc} sessions={sessions} session={session} staff={staff} /> : null}
               {logging && session ? <SessionWrapUp programId={programId} session={session} readOnly={false} /> : null}
             </>;
           })() : <p className="mt-6 text-sm text-muted">This week has no workouts.</p>}
@@ -277,6 +288,41 @@ export function ClientProgramPreview({ program: doc, service, clientName }: { pr
         </>}
       </div> : <EmptyState title="No workouts yet">This program doesn’t have any weeks yet.</EmptyState>}
       {doc.resources.length ? <Resources program={doc} /> : null}
+    </div>
+  );
+}
+
+/** Cycles of a repeating program: pick an earlier one to read it, or start the next (decision 0100). */
+function CyclePicker({ programId, cycle, newest, canDelete, onDeleted, canStartNext, onSelect }: {
+  programId: string; cycle: number; newest: number; canStartNext: boolean; onSelect: (cycle: number) => void;
+  /** Staff only, and never the last cycle. */
+  canDelete: boolean; onDeleted: () => void;
+}) {
+  const deleteCycle = useDeleteCycle(programId);
+  const [confirming, setConfirming] = useState(false);
+  const shown = Math.max(newest, cycle);
+  const strip = useScrollStrip(shown + 1);
+  // Fade whichever side has more cycles to scroll to, with a mask so it suits any background (as in DaySegments).
+  const fade = `linear-gradient(to right, ${strip.back ? 'transparent, #000 2.5rem' : '#000'}, ${strip.forward ? '#000 calc(100% - 2.5rem), transparent' : '#000'})`;
+  return (
+    <div className="-mt-1.5 mb-2.5 flex items-center gap-2">
+      <ul ref={strip.ref} aria-label="Cycle" className="-ml-4 flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-1.5 pl-4 pr-1"
+        style={strip.back || strip.forward ? { maskImage: fade, WebkitMaskImage: fade } : undefined}>
+        {Array.from({ length: shown }, (_, i) => i + 1).map((n) => (
+          <li key={n} className="shrink-0"><Chip size="md" pressed={n === cycle} onClick={() => onSelect(n)}>Cycle {n}</Chip></li>
+        ))}
+        {canStartNext && cycle <= newest ? <li className="shrink-0"><Button variant="ghost" className="min-h-10 px-3" onClick={() => onSelect(newest + 1)}><PlusIcon />Start cycle {newest + 1}</Button></li> : null}
+      </ul>
+      <ScrollStripButtons strip={strip} backLabel="Earlier cycles" forwardLabel="Later cycles" />
+      {canDelete ? <Button variant="ghost-danger" className="min-h-10 shrink-0 px-3" onClick={() => setConfirming(true)}>Delete cycle {cycle}</Button> : null}
+      {confirming ? (
+        <ConfirmDialog title={`Delete cycle ${cycle}?`} confirmLabel="Delete cycle" tone="danger" pending={deleteCycle.isPending}
+          description={`This removes every workout, set and note logged in cycle ${cycle}. Later cycles move down a number. It can't be undone.`}
+          onClose={() => { setConfirming(false); deleteCycle.reset(); }}
+          onConfirm={() => deleteCycle.mutate(cycle, { onSuccess: () => { setConfirming(false); onDeleted(); } })}>
+          {deleteCycle.error ? <p role="alert" className="text-sm text-danger">{logErrorMessage(deleteCycle.error)}</p> : null}
+        </ConfirmDialog>
+      ) : null}
     </div>
   );
 }
@@ -336,10 +382,11 @@ function DayPicker({ program, weekId, dayId, completed, onSelect }: { program: P
   );
 }
 
-type DayLog = { programId: string; session: TrainingSession } | null;
+/** `swap`: personal training clients can write down a different exercise (decision 0099). */
+type DayLog = { programId: string; session: TrainingSession; swap: boolean } | null;
 
 /** Start (or explain) the log for the selected day. */
-function LogHeader({ programId, dayId, session, pending, error, archived, staff }: { programId: string; dayId: string; session: TrainingSession | null; pending: boolean; error: unknown; archived: boolean; staff: boolean }) {
+function LogHeader({ programId, dayId, cycle, session, pending, error, archived, staff }: { programId: string; dayId: string; cycle: number; session: TrainingSession | null; pending: boolean; error: unknown; archived: boolean; staff: boolean }) {
   const start = useStartSession(programId);
   if (error) return <div className="mb-4"><Alert title="Could not load the workout log">{logErrorMessage(error)}</Alert></div>;
   if (pending || session) return null;
@@ -347,7 +394,7 @@ function LogHeader({ programId, dayId, session, pending, error, archived, staff 
   return (
     <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-card bg-surface-raised p-3">
       <p className="text-sm">{staff ? 'The client hasn’t logged this day yet.' : 'Ready to train? Log your weight and reps for each set.'}</p>
-      <Button busy={start.isPending} onClick={() => start.mutate(dayId)}>{staff ? 'Start log for client' : 'Log this workout'}</Button>
+      <Button busy={start.isPending} onClick={() => start.mutate({ dayId, cycle })}>{staff ? 'Start log for client' : 'Log this workout'}</Button>
       {start.error ? <p role="alert" className="w-full text-xs text-danger">{logErrorMessage(start.error)}</p> : null}
     </div>
   );
@@ -424,6 +471,7 @@ const boxFill = (exercises: readonly Exercise[], log: DayLog) =>
 function ExerciseItem({ exercise, log }: { exercise: Exercise; log: DayLog }) {
   const p = prescriptionView(exercise.prescription);
   const logged = exerciseLogged(exercise, log);
+  const swapped = log?.session.swaps.find((x) => x.exerciseId === exercise.id)?.name;
   return (
     <div className="min-w-0">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
@@ -436,6 +484,7 @@ function ExerciseItem({ exercise, log }: { exercise: Exercise; log: DayLog }) {
           {p.sets ? <p className="text-sm text-muted">{p.sets}</p> : null}
         </div>
       </div>
+      {swapped ? <p className="mt-0.5 break-words text-sm text-gold-fg">Did instead: {swapped}</p> : null}
       {exercise.alternatives.length ? <p className="mt-0.5 break-words text-sm text-muted">Or: {exercise.alternatives.map((a) => a.name).join(', ')}</p> : null}
       {p.lines.length ? (
         <dl className="mt-1.5 grid gap-0.5 text-sm">
@@ -453,7 +502,7 @@ function ExerciseItem({ exercise, log }: { exercise: Exercise; log: DayLog }) {
           Watch demo<span aria-hidden> ↗</span><span className="sr-only"> (opens in a new tab)</span>
         </a>
       ) : null}
-      {log ? <ExerciseSetLog programId={log.programId} session={log.session} exercise={exercise} readOnly={false} /> : null}
+      {log ? <ExerciseSetLog programId={log.programId} session={log.session} exercise={exercise} readOnly={false} swap={log.swap} /> : null}
     </div>
   );
 }

@@ -18,8 +18,8 @@ const program = ProgramDraft.parse({
 });
 
 const session = (dayId: string, feedback: MuscleFeedback[] = []): TrainingSession => ({
-  id: `session-${dayId}`, dayId, revisionId: 'r1', status: 'in_progress', performedOn: null, startedAt: '', completedAt: null, notes: '', updatedAt: '',
-  updatedByStaff: false, day: program.weeks.flatMap((w) => w.days).find((d) => d.id === dayId)!, sets: [], feedback,
+  id: `session-${dayId}`, cycle: 1, dayId, revisionId: 'r1', status: 'in_progress', performedOn: null, startedAt: '', completedAt: null, notes: '', updatedAt: '',
+  updatedByStaff: false, day: program.weeks.flatMap((w) => w.days).find((d) => d.id === dayId)!, sets: [], feedback, swaps: [],
 });
 
 describe('stimulus and progression grading', () => {

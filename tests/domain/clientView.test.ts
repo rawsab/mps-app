@@ -19,6 +19,11 @@ describe('client prescription formatting', () => {
     expect(formatSetTarget(target())).toBe('');
   });
 
+  it('prints "?" for reps and weight the client finds on the day', () => {
+    expect(formatSetTarget(target({ effort: { kind: 'to_find', perSide: false }, load: { mode: 'to_find' } }))).toBe('? reps · ? weight');
+    expect(formatSetTarget(target({ effort: { kind: 'to_find', perSide: true } }))).toBe('? reps per side');
+  });
+
   it('formats timed, per-side, decimal and annotated targets', () => {
     expect(formatSetTarget(target({ effort: { kind: 'duration', seconds: { min: 45, max: 45 }, perSide: true } }))).toBe('45 s per side');
     expect(formatSetTarget(target({ effort: { kind: 'reps', reps: { min: 8.5, max: 8.5 }, perSide: false }, annotations: ['drop set'] }))).toBe('8.5 reps · drop set');

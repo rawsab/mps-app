@@ -114,7 +114,7 @@ with scheduled as (
     started_at, case when status = 'completed' then started_at + interval '55 minutes' end, notes, actor, actor,
     started_at, started_at + case status when 'completed' then interval '55 minutes' when 'in_progress' then interval '25 minutes' else interval '0' end
   from scheduled
-  on conflict (program_id, day_id) do nothing
+  on conflict (program_id, day_id, cycle) do nothing
   returning id
 )
 insert into demo_seeded_sessions select id from inserted;

@@ -41,6 +41,7 @@ export function compactLoadText(row: GridRow): string {
     case 'Bodyweight': return join('BW', load, unit);
     case 'Band': return `Band: ${load}`;
     case 'Stack': return `Pin ${load}`;
+    case 'To find': return '?';
     case 'None': return '—';
     default: return [mode, join(load, unit)].filter(Boolean).join(' · ');
   }
@@ -72,6 +73,7 @@ export function compactLoadEdits(row: GridRow, text: string): CellEdit[] {
   const edit = (column: GridColumnKey, value: string): CellEdit => ({ exerciseId, column, text: value });
   const t = text.trim();
   if (t === '') return [edit('loadMode', ''), edit('load', ''), edit('unit', '')];
+  if (t === '?') return [edit('loadMode', 'To find'), edit('load', ''), edit('unit', '')];
   if (NONE.test(t)) return [edit('loadMode', 'None'), edit('load', ''), edit('unit', '')];
   const withUnit = (value: string) => {
     const unit = UNIT_AT_END.exec(value);

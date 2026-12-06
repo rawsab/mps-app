@@ -14,7 +14,7 @@ const range = (r: NumericRange) => (r.min === r.max ? String(r.min) : `${r.min}â
 const plural = (r: NumericRange, one: string, many: string) => `${range(r)} ${r.min === 1 && r.max === 1 ? one : many}`;
 
 export function formatEffort(effort: Effort): string {
-  const text = effort.kind === 'reps' ? plural(effort.reps, 'rep', 'reps') : `${range(effort.seconds)} s`;
+  const text = effort.kind === 'reps' ? plural(effort.reps, 'rep', 'reps') : effort.kind === 'to_find' ? '? reps' : `${range(effort.seconds)} s`;
   return effort.perSide ? `${text} per side` : text;
 }
 
@@ -32,6 +32,8 @@ export function formatLoad(load: Load): string | null {
       return `Band: ${load.label}`;
     case 'stack':
       return `Stack: pin ${range(load.value)}`;
+    case 'to_find':
+      return '? weight';
     case 'not_applicable':
       return null;
   }

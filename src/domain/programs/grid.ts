@@ -226,6 +226,7 @@ const LOAD_MODE_LABELS: Record<Load['mode'], string> = {
   band: 'Band',
   stack: 'Stack',
   not_applicable: 'None',
+  to_find: 'To find',
 };
 
 /** Accepted spellings for the load mode column, lower-cased. */
@@ -235,12 +236,13 @@ const LOAD_MODE_ALIASES: Record<string, Load['mode']> = {
   assisted: 'assisted', assist: 'assisted', assistance: 'assisted',
   band: 'band',
   stack: 'stack', pin: 'stack', machine: 'stack',
+  '?': 'to_find', 'to find': 'to_find',
   none: 'not_applicable', 'n/a': 'not_applicable', na: 'not_applicable',
 };
 
 export const LOAD_MODE_OPTIONS = Object.entries(LOAD_MODE_LABELS).map(([mode, label]) => ({ mode: mode as Load['mode'], label }));
 
-const formatEffort = (e: Effort | null) => (!e ? '' : e.kind === 'reps' ? formatRange(e.reps) : `${formatRange(e.seconds)}s`);
+const formatEffort = (e: Effort | null) => (!e ? '' : e.kind === 'reps' ? formatRange(e.reps) : e.kind === 'to_find' ? '?' : `${formatRange(e.seconds)}s`);
 const formatOptionalRange = (r: NumericRange | null) => (r ? formatRange(r) : '');
 
 function loadValueText(load: Load | null): string {
@@ -254,6 +256,8 @@ function loadValueText(load: Load | null): string {
       return load.added ? `+${load.added.value}` : '';
     case 'band':
       return load.label;
+    case 'to_find':
+      return '?';
     case 'not_applicable':
       return '';
   }
@@ -637,6 +641,7 @@ function parseYesNo(text: string): boolean | null {
 function parseEffort(text: string, perSide: boolean): Effort | null | string {
   const t = text.trim();
   if (t === '') return null;
+  if (t === '?') return { kind: 'to_find', perSide };
   const timed = /^(.+?)\s*(s|sec|secs|seconds|m|min|mins|minutes)$/i.exec(t);
   if (timed) {
     const parsed = parseRangeText(timed[1]!);
@@ -677,17 +682,18 @@ function buildLoad(
     if (t === '') mode = null;
     else if (LOAD_MODE_ALIASES[t]) mode = LOAD_MODE_ALIASES[t]!;
     else {
-      fail('loadMode', 'Choose Weight, Bodyweight, Assisted, Band, Stack or None');
+      fail('loadMode', 'Choose Weight, Bodyweight, Assisted, Band, Stack, To find or None');
       return undefined;
     }
   }
+  if (valueText?.trim() === '?') mode = 'to_find';
   if (modeText === undefined && mode === null && valueText !== undefined && valueText.trim() !== '') mode = 'external';
 
   // Unedited value and unit carry over only where both modes read them the same way.
   const sameShape = (a: Load['mode'] | null, b: Load['mode'] | null) =>
     a === b || ((a === 'external' || a === 'assisted') && (b === 'external' || b === 'assisted'));
   const value = (valueText ?? (sameShape(current?.mode ?? null, mode) ? loadValueText(current) : '')).trim();
-  const unitSource = unitText ?? (current && mode && mode !== 'band' && mode !== 'stack' && mode !== 'not_applicable' ? loadUnitText(current) : '');
+  const unitSource = unitText ?? (current && mode && mode !== 'band' && mode !== 'stack' && mode !== 'not_applicable' && mode !== 'to_find' ? loadUnitText(current) : '');
   const unit = parseUnit(unitSource);
   if (unit === undefined) {
     fail('unit', 'Enter lb or kg');
@@ -703,6 +709,10 @@ function buildLoad(
       if (value !== '') fail('load', 'Choose a load mode');
       strayUnit('Choose a load mode first');
       return null;
+    case 'to_find':
+      if (value !== '' && value !== '?') fail(valueColumn, 'To find has no value; leave it blank or enter ?');
+      strayUnit('To find has no unit');
+      return { mode };
     case 'not_applicable':
       if (value !== '') fail(valueColumn, 'A load mode of None has no value');
       strayUnit('A load mode of None has no unit');
