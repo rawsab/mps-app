@@ -122,7 +122,7 @@ function Steps({ steps }: { steps: ArnoldStep[] }) {
 }
 
 /** The waiting line: a spinner and a gym-flavoured phrase that changes every few seconds. Screen readers hear one steady message. */
-function Working() {
+export function Working() {
   const [phrase, setPhrase] = useState<string>(WORKING_PHRASES[0]);
   useEffect(() => {
     const timer = window.setInterval(() => setPhrase((current) => nextPhrase(current)), PHRASE_MS);

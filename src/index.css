@@ -373,6 +373,25 @@ html[data-theme='light'] .arnold-art {
   }
 }
 
+/* The daily briefing's words arrive one after another: up, unblurred, visible. --i is the word's position. */
+@keyframes digest-word {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(6px);
+  }
+}
+.digest-word {
+  display: inline-block;
+  animation: digest-word 500ms var(--ease-enter) both;
+  animation-delay: calc(200ms + var(--i) * 30ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .digest-word {
+    animation: none;
+  }
+}
+
 /*
  * Inline reveal (e.g. the New client form): the height opens via grid rows so the content below
  * slides down instead of jumping, and the panel fades and drops in. The one layout animation here;

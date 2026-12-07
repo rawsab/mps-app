@@ -209,7 +209,7 @@ export function workersAi(opts: { accountId: string; token: string; model: strin
     const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${opts.accountId}/ai/v1/chat/completions`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${opts.token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: opts.model, messages, tools, max_tokens: 700 }),
+      body: JSON.stringify({ model: opts.model, messages, ...(tools.length ? { tools } : {}), max_tokens: 2000 }),
     });
     if (!res.ok) throw new Error(`Workers AI answered ${res.status}`);
     const body = (await res.json()) as { choices?: { message: ModelReply['message'] }[]; usage?: ModelReply['usage'] };

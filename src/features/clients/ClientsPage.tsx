@@ -7,6 +7,7 @@ import type { ServiceKind } from '@/domain/programs/contract';
 import { SERVICE_LABELS, SERVICES } from '@/lib/services';
 import { deviceTimeZone, timeZoneOptions } from '@/lib/timeZones';
 import { friendlyError, NewClientInput, useClients, useCreateClient } from './api';
+import { DailyDigest } from './DailyDigest';
 import { ClientsOverview, ClientsOverviewSkeleton } from './ClientsOverview';
 import { ClientsTable, useClientTableState } from './ClientsTable';
 import { clientOverview, clientSummary } from './clientTable';
@@ -97,6 +98,7 @@ export function ClientsPage() {
       ) : null}
       {clients.data && clients.data.length > 0 ? (
         <>
+          <DailyDigest />
           <ClientsOverview rows={clients.data} canInvite={isAdmin} onService={showService} />
           <ClientsTable rows={clients.data} isAdmin={isAdmin} table={table} />
         </>

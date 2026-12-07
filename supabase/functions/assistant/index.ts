@@ -3,6 +3,8 @@
 // no tool that saves anything. The model's reply may carry proposals; the app saves them after a confirm.
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { parseMessages, parsePage, runAssistant, workersAi, workersAiEmbed } from '../_shared/assistant.ts';
+import { DIGEST_HOUR, localHour, runDigest } from '../_shared/assistant-digest.ts';
+import { fmtDay, todayIn } from '../_shared/assistant-kit.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY')!;
@@ -41,36 +43,68 @@ Deno.serve(async (req) => {
   const { data: role } = await sb.from('staff_roles').select('role').eq('auth_user_id', userData.user.id).maybeSingle();
   if (!role) return reply(403, { error: 'The assistant is for coaches' });
 
-  let messages, page;
+  let messages, page, digest = false;
   try {
     const body = await req.json();
-    messages = parseMessages(body.messages);
-    page = parsePage(body.context);
+    digest = body.digest === true;
+    if (!digest) {
+      messages = parseMessages(body.messages);
+      page = parsePage(body.context);
+    }
   } catch (e) {
     return reply(400, { error: e instanceof Error ? e.message : 'Invalid request body' });
+  }
+
+  const { data: profile } = await sb.from('profiles').select('timezone').eq('auth_user_id', userData.user.id).maybeSingle();
+  const tz = profile?.timezone ?? 'UTC';
+
+  const db = {
+    rpc: async (name: string, args: Record<string, unknown>) => await sb.rpc(name, args),
+    clients: async () => await sb.from('clients').select('id, full_name, status').order('full_name'),
+    table: async (name: string, select: string, filter?: { eq?: Record<string, string>; isNull?: string[]; limit?: number }) => {
+      let q = sb.from(name).select(select);
+      for (const [k, v] of Object.entries(filter?.eq ?? {})) q = q.eq(k, v);
+      for (const k of filter?.isNull ?? []) q = q.is(k, null);
+      return await q.limit(filter?.limit ?? 200);
+    },
+  };
+  const callModel = workersAi({ accountId: CF_ACCOUNT_ID, token: CF_API_TOKEN, model: MODEL });
+
+  // The Clients page digest (decision 0109): one saved paragraph per coach per local day. It does not
+  // count toward the question limit, because the table holds one row a day.
+  if (digest) {
+    const now = new Date();
+    const today = fmtDay(todayIn(tz, now));
+    const { data: last } = await sb.from('coach_digests').select('day, body').eq('coach_id', userData.user.id).order('day', { ascending: false }).limit(1).maybeSingle();
+    if (last?.day === today) return reply(200, { body: last.body, day: today, current: true });
+    // Before 9am the coach sees the last digest, labelled with its date.
+    if (localHour(tz, now) < DIGEST_HOUR) return reply(200, { body: last?.body ?? null, day: last?.day ?? null, current: false });
+    try {
+      const out = await runDigest({ callModel, ctx: { db, embed: () => Promise.reject(new Error('not used')), tz, now, proposals: [], widgets: [], page: null } });
+      let body = out.text;
+      if (out.cacheable) {
+        const { data: saved, error } = await sb.rpc('save_coach_digest', { p_day: today, p_body: out.text });
+        if (!error && typeof saved === 'string') body = saved;
+      }
+      // Operational log without names or text (NFR-08).
+      console.log(JSON.stringify({ action: 'assistant_digest', actor: userData.user.id, model: MODEL, cached: out.cacheable }));
+      return reply(200, { body, day: today, current: true });
+    } catch (e) {
+      console.log(JSON.stringify({ action: 'assistant_digest_failed', actor: userData.user.id, error: e instanceof Error ? e.message : 'unknown' }));
+      return reply(502, { error: 'The digest is unavailable right now.' });
+    }
   }
 
   const { data: quota, error: quotaError } = await sb.rpc('take_assistant_question');
   if (quotaError) return reply(500, { error: 'Could not check the daily limit' });
   if (!quota.allowed) return reply(429, { error: `You have used today's ${quota.limit} assistant questions. The limit resets at midnight UTC.` });
 
-  const { data: profile } = await sb.from('profiles').select('timezone').eq('auth_user_id', userData.user.id).maybeSingle();
-  const tz = profile?.timezone ?? 'UTC';
 
   try {
     const result = await runAssistant({
-      callModel: workersAi({ accountId: CF_ACCOUNT_ID, token: CF_API_TOKEN, model: MODEL }),
+      callModel,
       embed: workersAiEmbed({ accountId: CF_ACCOUNT_ID, token: CF_API_TOKEN }),
-      db: {
-        rpc: async (name, args) => await sb.rpc(name, args),
-        clients: async () => await sb.from('clients').select('id, full_name, status').order('full_name'),
-        table: async (name, select, filter) => {
-          let q = sb.from(name).select(select);
-          for (const [k, v] of Object.entries(filter?.eq ?? {})) q = q.eq(k, v);
-          for (const k of filter?.isNull ?? []) q = q.is(k, null);
-          return await q.limit(filter?.limit ?? 200);
-        },
-      },
+      db,
       tz,
       messages,
       page,

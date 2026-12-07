@@ -56,7 +56,8 @@ Full record: `docs/decisions/0097-matt-answers-2026-12-05.md`. Work it unlocks, 
     - [x] (built 2026-12-06, decision 0106) A. Reads and read widgets: client summary, `get_program_day`, `get_exercise_history`, open times, pending items, trends, last update, billing; tool router, page context, stat and list widgets.
     - [x] (built 2026-12-06, decision 0106) B. Low-risk writes and action widgets (accept or decline requests, record attendance, reschedule), generic confirm card, undo.
     - [x] (built 2026-12-06, decision 0106) C. Programs: duplicate, assign template, draft edit with named edit kinds (sets, reps, swap exercise, notes, rename, add or remove day or week), validated against `ProgramDraft`, diff widget, new draft for live programs.
-    - [ ] D. Daily brief widget (the starter question and a fixed tool set exist) and drafting (check-in messages, note summaries).
+    - [x] D (part 1, built 2026-12-07, decision 0109; owner review pending). Daily digest on the Clients page.
+    - [ ] D (part 2). Drafting (check-in messages, note summaries).
     - [ ] E. Audit screen for `assistant_changes`, streaming. (Hosted deploy done 2026-12-06; Golden-question evals: `pnpm spike:assistant`, 18 questions.)
     - [x] Owner answered the five questions (2026-12-06, recorded in the plan). Ask coaches what they ask most after phase A.
     - [x] (2026-12-06) Phase A/B: starter questions including "What does my day look like?"; system-prompt rule for out-of-scope questions (short answer, then a one-line limit); payment action widget with confirm.

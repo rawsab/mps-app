@@ -1141,3 +1141,7 @@ Decision 0055, "Owner follow-ups".
 
 - Owner asked to commit, push and deploy. Commit `42e810e` on `main`. Deployed the `assistant` function to `mps-test`, loaded the rebuilt Help passages (184) into the hosted `help_chunks`, and redeployed the Worker `mps-test` (version `c12f007f`) from a build with the hosted `VITE_*` values (no local URL in the bundle; `wrangler@4.168.0` run once with `pnpm dlx`, not added to the repo). No migrations.
 - Smoke check: `/` and `/sign-in` return 200. Not tried by asking Arnold on the hosted site.
+
+## Daily digest on the Clients page (2026-12-07, decision 0109)
+
+- Added a once-a-day Arnold paragraph above the Overview. New table `coach_digests` and `save_coach_digest`, a `digest` request on the `assistant` function, `assistant-digest.ts`, and the `DailyDigest` card. Checked: `pnpm verify` (typecheck, unit tests, build). Not run: `pnpm test:db` (new pgTAP file 064), a live model call. Not deployed; needs the migration and the function.
