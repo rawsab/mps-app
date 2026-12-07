@@ -1136,3 +1136,8 @@ Decision 0055, "Owner follow-ups".
 
 - Arnold can link to coach pages: gold underlined links in replies, plus `links` cards (decision 0108). `search_help` sends Help page cards. `list_programs` sends program cards, hides archived programs unless the coach asks for them, and tells Arnold how many it hid.
 - `pnpm verify` passes. No browser check, per the project rule. Edge Function not deployed to the hosted server.
+
+## Hosted deploy of Arnold links (2026-12-07)
+
+- Owner asked to commit, push and deploy. Commit `42e810e` on `main`. Deployed the `assistant` function to `mps-test`, loaded the rebuilt Help passages (184) into the hosted `help_chunks`, and redeployed the Worker `mps-test` (version `c12f007f`) from a build with the hosted `VITE_*` values (no local URL in the bundle; `wrangler@4.168.0` run once with `pnpm dlx`, not added to the repo). No migrations.
+- Smoke check: `/` and `/sign-in` return 200. Not tried by asking Arnold on the hosted site.
