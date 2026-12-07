@@ -313,16 +313,6 @@ html[data-theme='light'] .arnold-art {
     animation: none;
   }
 }
-@keyframes photo-enter {
-  from {
-    opacity: 0;
-    transform: scale(1.03);
-  }
-}
-.photo-enter {
-  animation: photo-enter 1100ms var(--ease-enter) both;
-}
-
 /*
  * Theme toggle: the outgoing icon blurs, shrinks slightly and fades; the incoming one starts
  * blurred and resolves to sharp. Transitions only, so nothing animates on first render.
@@ -554,7 +544,7 @@ html[data-theme='light'] .calendar-unavailable {
 .help-example {
   position: relative;
   isolation: isolate;
-  overflow: hidden;
+  overflow: clip;
   background-color: var(--color-ink);
   background-image:
     radial-gradient(110% 90% at 0% 100%, color-mix(in oklab, var(--color-gold) 34%, transparent), transparent 62%),
@@ -563,6 +553,7 @@ html[data-theme='light'] .calendar-unavailable {
 }
 .help-example::before,
 .auth-backdrop::before,
+.auth-art::before,
 .panel-feature::before {
   content: '';
   position: absolute;
@@ -593,12 +584,49 @@ html:not([data-theme='light']) :is(.panel-feature, .help-example, .auth-backdrop
 .auth-backdrop {
   position: relative;
   isolation: isolate;
-  overflow: hidden;
-  background-color: var(--color-ink);
-  background-image:
-    radial-gradient(140% 110% at 0% 100%, color-mix(in oklab, var(--color-gold) 10%, transparent), color-mix(in oklab, var(--color-gold) 6%, transparent) 25%, color-mix(in oklab, var(--color-gold) 2.5%, transparent) 50%, transparent 85%),
-    radial-gradient(120% 100% at 100% 0%, color-mix(in oklab, var(--color-help-gold) 6%, transparent), color-mix(in oklab, var(--color-help-gold) 2.5%, transparent) 45%, transparent 85%),
-    linear-gradient(140deg, color-mix(in oklab, var(--color-ink) 85%, var(--color-surface-raised)), var(--color-ink));
+  overflow: clip;
+  background-color: color-mix(in oklab, var(--color-ink) 93%, var(--color-surface-raised));
+}
+
+.auth-art {
+  isolation: isolate;
+  background-color: #0a0a0a;
+  /* Always dark: re-apply the dark tokens so the light theme does not wash the art panel out. */
+  --color-gold: #c8a55d;
+  --color-on-gold: #0a0a0a;
+  --color-ink: #0a0a0a;
+  --color-line: #2e2e2e;
+  --color-chart-bar: #c8a55d;
+  --color-gold-fg: #c8a55d;
+  --color-success: #8fd19e;
+  --color-danger: #f08a7e;
+  --color-surface: #171717;
+  --color-surface-raised: #202020;
+  --color-surface-selected: #2b2b2b;
+  --color-muted: #a3a3a3;
+  --color-text: #f2f2f2;
+  --color-help-gold: #8a5a14;
+  --help-grain: 0.14;
+}
+
+/* The grain is light-grey noise, so on black it reads as grey. Keep it faint behind the form (dark theme). */
+html:not([data-theme='light']) .auth-backdrop {
+  --help-grain: 0.04;
+}
+
+/* Sign-in mockup window: its cards, rows and badges are see-through tints, so the glow behind the glass shows evenly
+   through them instead of solid grey slabs sitting on a gradient. */
+.art-window {
+  & .bg-surface {
+    background-color: color-mix(in oklab, var(--color-text) 6%, transparent);
+  }
+  & .bg-surface-raised,
+  & .bg-surface-selected {
+    background-color: color-mix(in oklab, var(--color-text) 8%, transparent);
+  }
+  & .bg-surface-raised\/40 {
+    background-color: color-mix(in oklab, var(--color-text) 5%, transparent);
+  }
 }
 
 /* Help topic thumbnails and animated demos: black (or cream) rising into gold, with the same grain. */

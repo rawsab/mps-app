@@ -1,77 +1,47 @@
-import { lazy, Suspense, useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { lazy, Suspense, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router';
 import { z } from 'zod';
 import { useAuth } from '@/app/auth';
+import { AuthArt } from './AuthArt';
 import { LegalFooter } from '@/components/LegalFooter';
-import { ThemeToggle } from '@/components/ThemeToggle';
+import { SegmentedControl } from '@/components/controls';
+import { MoonIcon, SunIcon } from '@/components/ThemeToggle';
 import { Alert, Button, PageTitle, Spinner, TextField, TextLink } from '@/components/ui';
 import { envResult } from '@/lib/env';
+import { setTheme, useTheme } from '@/lib/theme';
 import { requireSupabase } from '@/lib/supabase';
 
 // One-click seed accounts: dev builds against a local Supabase only. Production builds drop the import.
 const isLocalSupabase = envResult.ok && /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/|$)/.test(envResult.env.supabaseUrl);
 const DevSignIn = import.meta.env.DEV && isLocalSupabase ? lazy(() => import('./DevSignIn')) : null;
 
-/*
- * STAND-IN photograph (Wikimedia Commons, CC BY 2.0, cropped to remove a third-party logo).
- * Replace with an MPS photograph from Matt; update the credit line below or remove it.
- */
-const PHOTO = {
-  src: '/images/signin-standin.jpg',
-  credit: 'Nenad Stojkovic',
-  source: 'https://commons.wikimedia.org/wiki/File:Close-up_Hand_holding_dumbbell_in_gym.jpg',
-  license: 'https://creativecommons.org/licenses/by/2.0/',
-};
-
-// Each auth route mounts its own frame; play the photo entrance once per page load, not on every switch.
-let photoEntered = false;
+// Icons as the labels (the screen-reader text names each one), the same sun and moon as the app's theme button.
+const THEME_OPTIONS = [
+  { value: 'light', label: <span className="flex [&_svg]:size-4"><SunIcon /><span className="sr-only">Light</span></span> },
+  { value: 'dark', label: <span className="flex [&_svg]:size-4"><MoonIcon /><span className="sr-only">Dark</span></span> },
+] as const;
 
 function AuthFrame({ title, lead, children }: { title: string; lead?: string; children: ReactNode }) {
-  const [animatePhoto] = useState(() => !photoEntered);
-  useEffect(() => {
-    photoEntered = true;
-  }, []);
+  const [theme] = useTheme();
   return (
-    <div className="grid min-h-dvh grid-rows-[auto_1fr] lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1fr)] lg:grid-rows-none">
-      <div className="relative h-44 overflow-hidden bg-surface sm:h-56 lg:sticky lg:top-0 lg:h-dvh">
-        <img
-          src={PHOTO.src}
-          alt="A hand gripping a dumbbell in a gym"
-          className={`${animatePhoto ? 'photo-enter ' : ''}size-full object-cover object-[100%_45%] grayscale`}
-          width={1100}
-          height={1333}
-          fetchPriority="high"
-        />
-        {/* Brand tint: a gold wash warms the grey frame, then a near-black fade grounds it. */}
-        <div aria-hidden className="absolute inset-0 bg-gold opacity-30 mix-blend-multiply" />
-        <div aria-hidden className="absolute inset-0 bg-gold opacity-8 mix-blend-screen" />
-        <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-transparent" />
+    <div className="auth-backdrop flex min-h-dvh flex-col lg:grid lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1fr)]">
+      {/* Phones and tablets: the band takes most of the screen the form leaves, between 8rem and 20% of its height, so the page fits one screen. */}
+      <div className="relative min-h-32 max-h-[20dvh] flex-[3_1_8rem] lg:sticky lg:top-0 lg:h-dvh lg:max-h-none lg:flex-none lg:p-3 lg:pr-0">
+        <AuthArt />
       </div>
 
-      <main className="auth-backdrop relative flex flex-col px-4 py-6 sm:px-10 lg:px-16 lg:py-10">
+      <main className="relative flex grow flex-col px-4 py-6 sm:px-10 lg:px-16 lg:py-10">
         <div className="flex items-center justify-between">
-          <img src="/logo/mps-full-logo.png" alt="Modern Physique Systems" className="brand-logo h-9 w-auto" />
-          <ThemeToggle />
+          <img src="/logo/mps-full-logo.png" alt="Modern Physique Systems" className="brand-logo h-7 w-auto lg:h-9" />
+          <SegmentedControl label="Colour theme" options={THEME_OPTIONS} value={theme} onChange={setTheme} optionClassName="flex items-center justify-center" />
         </div>
 
-        <div className="page-enter my-auto w-full max-w-sm py-10 lg:py-16">
+        <div className="page-enter my-auto w-full max-w-sm py-6 lg:py-16">
           <PageTitle>{title}</PageTitle>
           {lead ? <p className="mt-2 text-base text-muted">{lead}</p> : null}
           <div className="mt-8">{children}</div>
         </div>
 
-        {/* Licence credit (CC BY 2.0 requires it): kept small and quiet, still readable on hover/focus. */}
-        <p className="text-[10px] leading-relaxed text-muted opacity-40 transition-opacity duration-150 focus-within:opacity-90 hover:opacity-90">
-          Photograph:{' '}
-          <a className="link link--bare" href={PHOTO.source} target="_blank" rel="noreferrer">
-            {PHOTO.credit}, Wikimedia Commons
-          </a>{' '}
-          (
-          <a className="link link--bare" href={PHOTO.license} target="_blank" rel="noreferrer">
-            CC BY 2.0
-          </a>
-          , cropped)
-        </p>
         <LegalFooter className="mt-6" />
       </main>
     </div>
@@ -118,7 +88,7 @@ export function SignInPage() {
         <Link to="/forgot-password" className="inline-flex min-h-11 items-center justify-self-start text-sm text-muted hover:text-text">
           <span className="link">Forgot your password?</span>
         </Link>
-        <p className="text-xs text-muted">Accounts are created by invitation from your coach.</p>
+        <p className="text-xs text-muted/60">Accounts are created by invitation from your coach.</p>
       </form>
       {DevSignIn ? (
         <Suspense fallback={null}>

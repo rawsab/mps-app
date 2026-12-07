@@ -1122,3 +1122,7 @@ Decision 0055, "Owner follow-ups".
 - Arnold's reply parser now renders `*italic*`, `_italic_`, `` `code` ``, `__bold__` and one level of nested bullets. A link or image shows its label only (decision 0095 still holds: nothing is clickable). The system prompt asks for short paragraphs, lists, bold and tables only. Checked: unit tests and typecheck. Not checked by eye in the browser, and the function and Worker are not redeployed.
 
 - Arnold's prompt now asks for a short overview when a card shows the details, and bans numbers, headings or questions the tools did not give. Reason: a "what does my day look like" reply repeated every meeting and request, and got a time and a total wrong. Not done yet: a "card shows these rows" note on each tool result, if the prompt alone is not enough. Not checked: a live reply.
+
+## Sign-in art panel and one-screen layout (2026-12-06, decision 0107)
+
+- The photograph on the auth screens is replaced by a black and gold panel with a GSAP mock of the client Home (desktop: a floating window and swapping corner pop-ups; phones and tablets: one scrolling row of widget cards). The page now fits one screen on phones and tablets, and the theme switch is the app's sliding control with sun and moon icons. `Sparkline` gained an optional `labelClassName`. Checked: typecheck, unit tests and build. Not checked by eye in the browser (light and dark, phone, tablet, desktop, short windows, reduced motion).

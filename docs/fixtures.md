@@ -8,7 +8,6 @@ Rule: no real client data in fixtures, screenshots, logs or previews (NFR-07).
 | Nutrition Template Sample (Google Drive).xlsx | `samples/` | Same | same |
 | Personal Training Document Sample.docx | `samples/` | Same ("Name: Sample") | same |
 | Synthetic xlsx/docx variations | built in memory by `tests/imports/fixtures/build.ts` | Generated | `tests/imports/*.test.ts` |
-| `public/images/signin-standin.jpg` | sign-in screens | **Stand-in** photograph: Nenad Stojkovic, Wikimedia Commons, CC BY 2.0, cropped to remove a third-party logo. The credit line is on the sign-in screens. Replace it with an MPS photograph from Matt. | `src/features/auth/AuthPages.tsx` |
 | Synthetic users and clients | `supabase/seed.sql` | Generated (`@example.test`) | local dev, pgTAP, API tests |
 
 The sample files are MPS intellectual property and carry a notice that restricts redistribution. They are gitignored and were removed from the Git history; keep copies only on your machine. New committed fixtures must be synthetic (`tests/imports/fixtures/build.ts`).

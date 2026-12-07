@@ -8,8 +8,10 @@ export type SparkPoint = { key: string; label: string; value: number };
  * values label the right edge; hovering shows the nearest point, and a hidden table carries the
  * numbers for screen readers. `format` writes a value with its unit.
  */
-export function Sparkline({ points, format, caption, pointHeading, valueHeading }: {
+export function Sparkline({ points, format, caption, pointHeading, valueHeading, labelClassName = 'w-16 text-xs' }: {
   points: SparkPoint[]; format: (value: number) => string;
+  /** Width and size of the value labels beside the line; narrow them when the labels are short. */
+  labelClassName?: string;
   caption: string; pointHeading: string; valueHeading: string;
 }) {
   const [hover, setHover] = useState<number | null>(null);
@@ -52,7 +54,7 @@ export function Sparkline({ points, format, caption, pointHeading, valueHeading 
           ) : null}
         </div>
         {/* Beside the dashed lines that mark the highest and lowest values. */}
-        <div aria-hidden className="relative h-20 w-16 shrink-0 whitespace-nowrap text-right text-xs tabular-nums text-muted">
+        <div aria-hidden className={`relative h-20 ${labelClassName} shrink-0 whitespace-nowrap text-right tabular-nums text-muted`}>
           <span className="absolute right-0 top-[15%] -translate-y-1/2">{format(max)}</span>
           <span className="absolute bottom-[15%] right-0 translate-y-1/2">{format(min)}</span>
         </div>

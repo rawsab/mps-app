@@ -75,7 +75,7 @@ export default function DevSignIn({ onSignIn }: { onSignIn: (credentials: { emai
   return createPortal(
     <div
       ref={root}
-      className="fixed left-4 top-4 z-40"
+      className="fixed bottom-4 right-4 z-40"
       onKeyDown={(event) => {
         if (event.key === 'Escape' && open) {
           event.preventDefault();
@@ -102,7 +102,7 @@ export default function DevSignIn({ onSignIn }: { onSignIn: (credentials: { emai
         aria-labelledby={`${id}-title`}
         data-open={open || undefined}
         inert={!open}
-        className="menu-fade absolute left-0 top-full mt-2 w-72 max-w-[calc(100vw-2rem)] overflow-hidden rounded-card border border-line bg-surface shadow-lg"
+        className="menu-fade absolute bottom-full right-0 mb-2 w-72 max-w-[calc(100vw-2rem)] overflow-hidden rounded-card border border-line bg-surface shadow-lg"
       >
         <div ref={scroller} onScroll={measure} className="max-h-[min(26rem,calc(100dvh-5rem))] overflow-y-auto overscroll-contain p-2">
           <div className="px-1 pb-1 pt-1">
