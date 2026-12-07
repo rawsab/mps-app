@@ -1126,3 +1126,8 @@ Decision 0055, "Owner follow-ups".
 ## Sign-in art panel and one-screen layout (2026-12-06, decision 0107)
 
 - The photograph on the auth screens is replaced by a black and gold panel with a GSAP mock of the client Home (desktop: a floating window and swapping corner pop-ups; phones and tablets: one scrolling row of widget cards). The page now fits one screen on phones and tablets, and the theme switch is the app's sliding control with sun and moon icons. `Sparkline` gained an optional `labelClassName`. Checked: typecheck, unit tests and build. Not checked by eye in the browser (light and dark, phone, tablet, desktop, short windows, reduced motion).
+
+## Hosted deploy of the sign-in art panel (2026-12-06)
+
+- Owner asked to deploy to the Cloudflare Worker. Built with the `mps-test` `VITE_*` values (the publishable key came from `supabase projects api-keys`; no local URL in the bundle) and ran `wrangler deploy`. Worker `mps-test` is at `https://mps-test.mps-app.workers.dev`, version `9b3c3e37`. No migrations or functions changed.
+- Smoke check: `/` and `/sign-in` return 200. Not checked by eye on the hosted site.
