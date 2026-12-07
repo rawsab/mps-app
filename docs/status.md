@@ -1145,3 +1145,8 @@ Decision 0055, "Owner follow-ups".
 ## Daily digest on the Clients page (2026-12-07, decision 0109)
 
 - Added a once-a-day Arnold paragraph above the Overview. New table `coach_digests` and `save_coach_digest`, a `digest` request on the `assistant` function, `assistant-digest.ts`, and the `DailyDigest` card. Checked: `pnpm verify` (typecheck, unit tests, build). Not run: `pnpm test:db` (new pgTAP file 064), a live model call. Not deployed; needs the migration and the function.
+
+## Hosted deploy of the Daily Briefing (2026-12-07)
+
+- Owner asked to commit, push and deploy. Commit `f2c32af` on `main`. Pushed migration `20261207000083_coach_digests.sql` to `mps-test`, deployed the `assistant` function, reloaded the rebuilt Help passages (184), and redeployed the Worker `mps-test` (version `3657f25d`) from a build with the hosted `VITE_*` values (no local URL in `dist/`).
+- Smoke check: `/` and `/sign-in` return 200. Not tried: opening Clients as a coach on the hosted site, so no live briefing was generated there.
