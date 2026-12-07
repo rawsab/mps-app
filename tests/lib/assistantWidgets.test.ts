@@ -41,6 +41,17 @@ describe('Arnold widgets', () => {
     expect(html({ kind: 'trend', title: 'Weight', unit: 'lb', points })).toContain('<svg');
     expect(html({ kind: 'trend', title: 'x', unit: 'lb', points: points.slice(0, 1) })).toBe('');
   });
+  it('draws link cards that cut long labels, and drops a link outside the workspace', () => {
+    const out = html({ kind: 'links', title: 'Maya: programs', items: [
+      { label: 'Hypertrophy block', sub: 'Mesocycle', badge: 'current', tone: 'good', href: '/coach/clients/c1/programs/p1' },
+      { label: 'Elsewhere', href: 'https://evil.test/' },
+    ] });
+    expect(out).toContain('href="/coach/clients/c1/programs/p1"');
+    expect(out).toContain('truncate');
+    expect(out).toContain('current');
+    expect(out).not.toContain('evil.test');
+    expect(html({ kind: 'links', items: [{ label: 'x', href: 'javascript:alert(1)' }] })).toBe('');
+  });
   it('draws nothing for a kind it does not know', () => {
     expect(html({ kind: 'hologram', title: 'x' } as unknown as Widget)).toBe('');
   });

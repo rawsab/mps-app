@@ -73,8 +73,19 @@ describe('tables', () => {
     expect(parseInline('payment_notice and 2 * 3 * 4')).toEqual([{ text: 'payment_notice and 2 * 3 * 4', bold: false }]);
     expect(parseInline('__big__')).toEqual([{ text: 'big', bold: true }]);
   });
-  it('keeps a link or image label and drops the address', () => {
-    expect(parseInline('see [Help](https://x.test/a) now')).toEqual([{ text: 'see Help now', bold: false }]);
+  it('keeps a link or image label and drops the address unless it is inside the coach workspace', () => {
+    expect(parseInline('see [Help](https://x.test/a) now').map((p) => p.text).join('')).toBe('see Help now');
+    expect(parseInline('see [Help](https://x.test/a) now').some((p) => p.href)).toBe(false);
+    expect(parseInline('![pic](/coach/clients)').some((p) => p.href)).toBe(false);
+    expect(parseInline('[x](//evil.test/coach/a)').some((p) => p.href)).toBe(false);
+  });
+  it('never shows a coach path written as plain text', () => {
+    expect(parseInline('Base Block /coach/programs/f1c6-ea1f is archived').map((p) => p.text).join('')).toBe('Base Block is archived');
+  });
+  it('follows a link to a coach page and keeps bold inside it', () => {
+    expect(parseInline('See [**Billing** help](/coach/help/billing) now')).toEqual([
+      { text: 'See ', bold: false }, { text: 'Billing', bold: true, href: '/coach/help/billing' }, { text: ' help', bold: false, href: '/coach/help/billing' }, { text: ' now', bold: false },
+    ]);
   });
   it('marks a nested bullet', () => {
     expect(parseAnswer('- a\n  - b\n- c')[0]).toMatchObject({ type: 'list', depths: [0, 1, 0] });

@@ -25,7 +25,9 @@ export type Tone = 'good' | 'warn' | 'bad';
 export type Widget =
   | { kind: 'stats'; title?: string; items: { label: string; value: string; hint?: string; tone?: Tone; meter?: number; /** Draw the value as a pill in this tone. */ pill?: Tone | 'neutral' }[] }
   | { kind: 'list'; title: string; empty?: string; rows: { title: string; sub?: string; badge?: string; tone?: Tone; pills?: { text: string; tone?: Tone | 'info' }[]; /** A gold bar down the side, for a meeting. */ accent?: boolean; href?: string; group?: string }[] }
-  | { kind: 'trend'; title: string; unit: string; points: { label: string; value: number }[] };
+  | { kind: 'trend'; title: string; unit: string; points: { label: string; value: number }[] }
+  /** Short, wide link cards to pages in the coach workspace. `href` must start with /coach/; the panel drops any other. */
+  | { kind: 'links'; title?: string; items: { label: string; sub?: string; badge?: string; tone?: Tone; href: string }[] };
 
 export type TimeOffProposal = {
   kind: 'time_off';

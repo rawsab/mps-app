@@ -8,6 +8,9 @@ import {
 } from './assistant-kit.ts';
 
 const clip = (v: unknown, n = 200) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
+/** shortcut: titles come from the slug, with two exceptions; upgrade if more pages differ from their slug (src/domain/help/pages.ts has the real titles, but the function cannot import from src). */
+const HELP_TITLES: Record<string, string> = { arnold: 'Ask Arnold', availability: 'Availability and open times' };
+const helpTitle = (slug: string) => HELP_TITLES[slug] ?? slug.charAt(0).toUpperCase() + slug.slice(1).replace(/-/g, ' ');
 const WEEKDAY_NAMES = ['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 // ---------------------------------------------------------------------------
@@ -159,7 +162,9 @@ export const READ_TOOLS: Tool[] = [
       const question = text(a, 'question', 500);
       const vector = await ctx.embed(question);
       const rows = (await ok(ctx.db.rpc('match_help_chunks', { query_embedding: `[${vector.join(',')}]`, match_count: 4 }))) as { slug: string; heading: string; body: string }[];
-      return { passages: rows.map((r) => ({ page: r.slug, section: r.heading, text: r.body })), note: 'Answer from these passages and name the Help page, for example "Help > Billing". If they do not answer the question, say so.' };
+      const pages = [...new Set(rows.map((r) => r.slug))].slice(0, 2);
+      if (pages.length) addWidget(ctx, { kind: 'links', items: pages.map((slug) => ({ label: helpTitle(slug), href: `/coach/help/${slug}` })) });
+      return { passages: rows.map((r) => ({ page: r.slug, helpPath: `/coach/help/${r.slug}`, section: r.heading, text: r.body })), note: 'Answer from these passages. Link the Help page in your reply as [Billing](/coach/help/billing) using its helpPath; a link card to it also shows under your reply. If they do not answer the question, say so.' };
     },
   },
 
@@ -404,8 +409,11 @@ export const READ_TOOLS: Tool[] = [
   },
   {
     name: 'list_programs', group: 'programs', label: 'Listed programs', detail: (a) => String(a.client ?? ''),
-    description: "A client's training programs with ids, which is current, and whether a draft is waiting. Programs of the nutrition service are read with get_nutrition_program.",
-    params: { client: s('Client name', true) },
+    description: "A client's training programs with ids, which is current, and whether a draft is waiting. Archived programs are left out unless which is archived or all. Programs of the nutrition service are read with get_nutrition_program. Link cards to the programs show under your reply. To link one in a sentence, write [its title](its path) using the path given here.",
+    params: {
+      client: s('Client name', true),
+      which: oneOf('live (the default) for current and other live programs; archived when the coach asks for archived, old, past, previous or finished ones; all for both, or when the program they describe is not among the live ones', ['live', 'archived', 'all'], true),
+    },
     run: async (ctx, a) => {
       const c = await resolveClient(ctx, a.client);
       const [programs, services] = await Promise.all([clientPrograms(ctx, c.id), ok(ctx.db.rpc('get_client_meetings', { p_client_id: c.id })) as Promise<{ services: { service: string; currentProgramId: string | null }[] }>]);
@@ -416,11 +424,18 @@ export const READ_TOOLS: Tool[] = [
         const title = (draft ?? published ?? p.program_revisions[0])?.title ?? 'Untitled';
         return { programId: p.id, title, service: serviceName(p.service), current: currentIds.has(p.id), archived: p.archived_at !== null, published: published !== undefined, draftWaiting: draft !== undefined, updated: dateOf(ctx.tz, (draft ?? published ?? p.program_revisions[0])?.updated_at ?? ctx.now.toISOString()) };
       }).sort((x, y) => Number(y.current) - Number(x.current) || Number(x.archived) - Number(y.archived));
-      addWidget(ctx, {
-        kind: 'list', title: `${c.full_name}: programs`, empty: 'No programs yet.',
-        rows: rows.map((r) => ({ title: r.title, sub: `${r.service} · updated ${shortDay(r.updated)}${r.draftWaiting ? ' · draft waiting' : ''}`, badge: r.current ? 'current' : r.archived ? 'archived' : undefined, tone: r.current ? ('good' as const) : undefined, href: clientHref(c.id, `/programs/${programs.find((p) => p.id === r.programId)?.id ?? ''}`)})),
-      });
-      return { client: c.full_name, programs: rows.slice(0, 20) };
+      // Coaches mean the live programs unless they ask for old ones, so archived ones are left out by default.
+      const which = a.which === undefined || a.which === null || a.which === '' ? 'live' : oneOfValue(a, 'which', ['live', 'archived', 'all'] as const);
+      const shown = which === 'all' ? rows : rows.filter((r) => r.archived === (which === 'archived'));
+      const hidden = which === 'live' ? rows.length - shown.length : 0;
+      if (shown.length) {
+        addWidget(ctx, {
+          kind: 'links', title: `${c.full_name}: ${which === 'archived' ? 'archived programs' : which === 'all' ? 'all programs' : 'programs'}`,
+          items: shown.slice(0, 25).map((r) => ({ label: r.title, sub: `${r.service} · updated ${shortDay(r.updated)}${r.draftWaiting ? ' · draft waiting' : ''}`, badge: r.current ? 'current' : r.archived ? 'archived' : undefined, tone: r.current ? ('good' as const) : undefined, href: clientHref(c.id, `/programs/${r.programId}`) })),
+        });
+      }
+      // Fields only appear when they matter: a zero or an empty note gets read back to the coach by a weak model.
+      return { client: c.full_name, programs: shown.slice(0, 20).map((r) => ({ ...r, path: clientHref(c.id, `/programs/${r.programId}`) })), ...(hidden ? { archivedNotShown: hidden, note: `${hidden} archived program${hidden === 1 ? ' is' : 's are'} not shown. Call again with which set to archived or all if the coach asked for archived, old or past programs, or nothing above fits what they described.` } : {}) };
     },
   },
   {

@@ -38,7 +38,7 @@ Above each answer, a short list shows the steps Arnold took, such as "Checked yo
 
 ## Cards under an answer
 
-When Arnold looks something up, the app draws the result as a card under the reply. The reply stays short and the card carries the detail. Cards are lists, figures and charts. Select a row in a list to open that page.
+When Arnold looks something up, the app draws the result as a card under the reply. The reply stays short and the card carries the detail. Cards are lists, figures, charts and links. Select a row in a list, or a link card, to open that page.
 
 <Example caption="Cards for a client summary and for unpaid balances." width="sm">
   <WidgetView widget={{ kind: 'stats', title: 'Maya Example', items: [
@@ -50,6 +50,15 @@ When Arnold looks something up, the app draws the result as a card under the rep
   <WidgetView widget={{ kind: 'list', title: 'Unpaid balances', rows: [
     { title: 'Maya Example', sub: 'Last payment never', badge: '$300', tone: 'bad' },
     { title: 'Sam Sample', sub: 'Last payment Dec 3', badge: '$200', tone: 'bad' },
+  ] }} />
+</Example>
+
+Arnold also links inside a sentence. A link is gold with a thin underline, and it only opens pages inside your workspace, such as a client's program or a Help page. When you ask for a client's programs, Arnold shows the current and other live ones. Archived programs stay out unless you ask for archived, old or past programs, or the program you describe is not among the live ones.
+
+<Example caption="Link cards for a client's programs." width="sm">
+  <WidgetView widget={{ kind: 'links', title: 'Maya Example: programs', items: [
+    { label: 'Hypertrophy block 2', sub: 'Mesocycle · updated Dec 3', badge: 'current', tone: 'good', href: '/coach/clients' },
+    { label: 'Strength base', sub: 'Mesocycle · updated Oct 12', href: '/coach/clients' },
   ] }} />
 </Example>
 

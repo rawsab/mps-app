@@ -1131,3 +1131,8 @@ Decision 0055, "Owner follow-ups".
 
 - Owner asked to deploy to the Cloudflare Worker. Built with the `mps-test` `VITE_*` values (the publishable key came from `supabase projects api-keys`; no local URL in the bundle) and ran `wrangler deploy`. Worker `mps-test` is at `https://mps-test.mps-app.workers.dev`, version `9b3c3e37`. No migrations or functions changed.
 - Smoke check: `/` and `/sign-in` return 200. Not checked by eye on the hosted site.
+
+## Arnold links and live programs (2026-12-07)
+
+- Arnold can link to coach pages: gold underlined links in replies, plus `links` cards (decision 0108). `search_help` sends Help page cards. `list_programs` sends program cards, hides archived programs unless the coach asks for them, and tells Arnold how many it hid.
+- `pnpm verify` passes. No browser check, per the project rule. Edge Function not deployed to the hosted server.

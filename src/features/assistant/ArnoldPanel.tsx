@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { Alert, Button, Card, Spinner } from '@/components/ui';
 import { Chip, IconButton } from '@/components/controls';
@@ -25,7 +26,10 @@ const STARTERS = [
 
 const bold = (parts: Inline[]) => parts.map((p, i) => {
   const text = p.code ? <code className="rounded bg-text/[0.08] px-1 py-0.5 font-mono text-[0.85em]">{p.text}</code> : p.italic ? <em>{p.text}</em> : p.text;
-  return p.bold ? <strong key={i} className="font-semibold text-text">{text}</strong> : <span key={i}>{text}</span>;
+  const styled = p.bold ? <strong className="font-semibold text-text">{text}</strong> : text;
+  return p.href
+    ? <Link key={i} to={p.href} className="text-gold-fg underline decoration-1 underline-offset-2 hover:decoration-2">{styled}</Link>
+    : <span key={i}>{styled}</span>;
 });
 
 /** A reply drawn from parsed blocks only, never as HTML (decision 0095). */

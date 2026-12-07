@@ -421,3 +421,39 @@ describe('the prompt', () => {
     expect(p).toContain('never delete, publish, send invitations, void payments');
   });
 });
+
+describe('list_programs', () => {
+  it('is offered when the coach names a block without saying program', () => {
+    expect(names("Link me to Maya's Hypertrophy Base Block")).toContain('list_programs');
+    expect(names("Show Maya's archived ones")).toContain('list_programs');
+  });
+  const rev = (title: string) => [{ id: `r-${title}`, revision_number: 1, status: 'published', title, updated_at: '2026-12-01T00:00:00Z', published_at: '2026-12-01T00:00:00Z' }];
+  const program = (id: string, title: string, archived_at: string | null) => ({ id, service: 'mesocycle', client_id: MAYA, enrollment_id: 'enr-meso', current_revision_id: `r-${title}`, archived_at, clients: { full_name: 'Maya Chen' }, program_revisions: rev(title) });
+  const ctxWithPrograms = () => {
+    const { db } = fakeDb();
+    return ctxFor({ ...db, table: async (name, ...rest) => (name === 'programs' ? { data: [program(PROG, 'Hypertrophy', null), program('p-old', 'Old block', '2026-10-01T00:00:00Z')], error: null } : db.table(name, ...rest)) });
+  };
+  it('leaves archived programs out unless asked, and says how many it hid', async () => {
+    const ctx = ctxWithPrograms();
+    const out = await run('list_programs', { client: 'Maya Chen' }, ctx);
+    expect(out.programs.map((p: { title: string }) => p.title)).toEqual(['Hypertrophy']);
+    expect(out.archivedNotShown).toBe(1);
+    expect(out.note).toMatch(/which/);
+    expect(ctx.widgets).toMatchObject([{ kind: 'links', items: [{ label: 'Hypertrophy', href: `/coach/clients/${MAYA}/programs/${PROG}` }] }]);
+  });
+  it('includes archived programs, marked, when asked', async () => {
+    const ctx = ctxWithPrograms();
+    const out = await run('list_programs', { client: 'Maya Chen', which: 'all' }, ctx);
+    expect(out.programs).toHaveLength(2);
+    expect(out).not.toHaveProperty('archivedNotShown');
+    expect(out).not.toHaveProperty('note');
+    expect(ctx.widgets[0]).toMatchObject({ kind: 'links', items: [{ badge: 'current' }, { label: 'Old block', badge: 'archived' }] });
+  });
+  it('shows only archived programs when asked for those', async () => {
+    const ctx = ctxWithPrograms();
+    const out = await run('list_programs', { client: 'Maya Chen', which: 'archived' }, ctx);
+    expect(out.programs.map((p: { title: string }) => p.title)).toEqual(['Old block']);
+    expect(out).not.toHaveProperty('note');
+    expect(ctx.widgets[0]).toMatchObject({ kind: 'links', title: 'Maya Chen: archived programs', items: [{ label: 'Old block' }] });
+  });
+});

@@ -101,8 +101,9 @@ describe('search_help', () => {
     const result = await runAssistant({ callModel, embed, db, tz: TORONTO, messages, now: NOW });
     expect(embed).toHaveBeenCalledWith('how do I charge a client?');
     expect(rpc).toHaveBeenCalledWith('match_help_chunks', { query_embedding: '[0.1,0.2]', match_count: 4 });
-    expect(lastToolResult(seen).passages).toEqual([{ page: 'billing', section: 'Charges', text: 'Add a charge from the client page.' }]);
+    expect(lastToolResult(seen).passages).toEqual([{ page: 'billing', helpPath: '/coach/help/billing', section: 'Charges', text: 'Add a charge from the client page.' }]);
     expect(result.toolsUsed[0]).toMatchObject({ ok: true, label: 'Searched Help', detail: 'how do I charge a client?' });
+    expect(result.widgets).toEqual([{ kind: 'links', items: [{ label: 'Billing', href: '/coach/help/billing' }] }]);
   });
   it('reports a failed step when search is not configured', async () => {
     const { db } = fakeDb();

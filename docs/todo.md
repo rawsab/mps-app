@@ -49,6 +49,7 @@ Full record: `docs/decisions/0097-matt-answers-2026-12-05.md`. Work it unlocks, 
   - [x] Phase 1 (2026-12-05): Edge Function `assistant`, read tools, propose-only time off, daily limit, tests. No screen yet.
   - [x] Phase 2 (2026-12-05, decision 0095): Ask Arnold side panel from the sidebar, whole answers, safe Markdown, Help page, privacy note. Owner review pending. Streaming skipped for now.
   - [x] Phase 3 (2026-12-05, decision 0096): confirm card saves time off, change record in `assistant_changes`. Owner review pending.
+  - [x] Links and link cards, live programs by default (2026-12-07, decision 0108). Owner review pending; redeploy the function with the rest.
   - [ ] Deploy Ask Arnold to the hosted test server (checklist in decision 0096; needs explicit go-ahead).
   - [x] Help-docs search (2026-12-06, decision 0105). Index built 2026-12-06.
   - [ ] Phase 4 onward (plan: `docs/ai-assistant-plan.md`, "Phase 4 onward"):

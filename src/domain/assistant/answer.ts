@@ -1,10 +1,10 @@
 /**
  * Arnold's replies as a few safe blocks (decision 0095). The model writes a small Markdown subset:
- * paragraphs, bullet and numbered lists (one nested level), `---` dividers, **bold**, *italic* and `code`. Everything else stays plain text, so a link,
- * an image or HTML in a reply can never render. Widgets (tables, charts, changes) will be a new
+ * paragraphs, bullet and numbered lists (one nested level), `---` dividers, **bold**, *italic* and `code`. Everything else stays plain text, so
+ * an image or HTML in a reply can never render. A link renders only when it points inside the coach workspace. Widgets (tables, charts, changes) will be a new
  * block type here, sent by the function as data rather than parsed out of text.
  */
-export type Inline = { text: string; bold: boolean; italic?: true; code?: true };
+export type Inline = { text: string; bold: boolean; italic?: true; code?: true; href?: string };
 export type AnswerBlock =
   | { type: 'paragraph'; lines: Inline[][] }
   | { type: 'rule' }
@@ -14,21 +14,43 @@ export type AnswerBlock =
 // A paired *x* or _x_ with no space inside the markers; snake_case and "2 * 3" are left alone. Marked with \u0001 for the scan below.
 const ITALIC = /(^|[^\w*])([*_])(?=[^\s*_])(.+?)(?<=[^\s*_])\2(?![\w*])/g;
 
+/** The only links a reply can follow: pages inside the coach workspace. */
+export const SAFE_HREF = /^\/coach\/[A-Za-z0-9/_-]*$/;
+const BARE_PATH = /\s?\/coach\/[A-Za-z0-9/_-]*/g;
+const LINK = /(!?)\[([^\]]*)\]\(([^)\s]*)\)/g;
+
 /**
  * `**bold**` or `__bold__` toggles bold; a marker the model never closed ("**Timeline:") bolds the rest of the line and is not shown.
- * `*italic*`, `_italic_` and `code` render too. A link or image keeps its label only, so none can ever be followed.
+ * `*italic*`, `_italic_` and `code` render too. A `[label](/coach/...)` link is followed; any other link, and any image, keeps its label only.
  */
 export function parseInline(text: string): Inline[] {
   const out: Inline[] = [];
   let bold = false;
   text.split(/`([^`]+)`/).forEach((part, i) => {
     if (i % 2 === 1) { out.push({ text: part, bold, code: true }); return; }
-    const plain = part.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(ITALIC, '$1\u0001$3\u0001');
-    let italic = false;
-    plain.split(/(\*\*|__|\u0001)/).forEach((tok) => {
-      if (tok === '**' || tok === '__') bold = !bold;
-      else if (tok === '\u0001') italic = !italic;
-      else if (tok) out.push(italic ? { text: tok, bold, italic: true } : { text: tok, bold });
+    // Each link is cut out first, so its label can hold **bold** but the address never reaches the text scan.
+    let last = 0;
+    const links: { label: string; href?: string }[] = [];
+    const pieces: string[] = [];
+    for (const m of part.matchAll(LINK)) {
+      pieces.push(part.slice(last, m.index));
+      links.push({ label: m[2]!, href: !m[1] && SAFE_HREF.test(m[3]!) ? m[3] : undefined });
+      last = m.index + m[0].length;
+    }
+    pieces.push(part.slice(last));
+    const scan = (chunk: string, href?: string) => {
+      let italic = false;
+      // A path written as plain text is never shown: only a proper link carries one.
+      (href ? chunk : chunk.replace(BARE_PATH, '')).replace(ITALIC, '$1\u0001$3\u0001').split(/(\*\*|__|\u0001)/).forEach((tok) => {
+        if (tok === '**' || tok === '__') bold = !bold;
+        else if (tok === '\u0001') italic = !italic;
+        else if (tok) out.push({ text: tok, bold, ...(italic ? { italic: true as const } : {}), ...(href ? { href } : {}) });
+      });
+    };
+    pieces.forEach((chunk, i) => {
+      scan(chunk);
+      const link = links[i];
+      if (link) scan(link.label, link.href);
     });
   });
   return out;
