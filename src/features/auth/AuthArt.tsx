@@ -222,18 +222,9 @@ export function AuthArt() {
       gsap.to('.art-blob', { x: 'random(-40, 40)', y: 'random(-40, 40)', duration: 9, ease: 'sine.inOut', repeat: -1, yoyo: true, repeatRefresh: true, stagger: 2 });
 
       // Everything floats on one beat. The pop-ups sit closer to the viewer, so they travel further (parallax).
-      // The float rises for HALF seconds, then falls for HALF. Pop-ups enter and leave only while it falls, so it never lifts them.
-      const HALF = 3.4;
-      const PERIOD = HALF * 2;
-      const float = { duration: HALF, ease: 'sine.inOut', repeat: -1, yoyo: true };
+      const float = { duration: 3.4, ease: 'sine.inOut', repeat: -1, yoyo: true };
       gsap.to('.art-float', { y: -6, ...float });
       gsap.to('.art-slot', { y: -2, ...float });
-      // The first time at or after `t` that a move lasting `d` seconds fits inside a falling half.
-      const inFall = (t: number, d: number) => {
-        const k = Math.floor(t / PERIOD);
-        const start = Math.max(t, k * PERIOD + HALF);
-        return start + d > (k + 1) * PERIOD ? (k + 1) * PERIOD + HALF : start;
-      };
 
       // The window enters once and stays. Every part builds in: cards, icons, the ring's arc, counting numbers, day segments, rows.
       const counts = gsap.utils.toArray<HTMLElement>('[data-count]');
@@ -260,20 +251,19 @@ export function AuthArt() {
       tl.fromTo('.art-lift-head > *', { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.5, stagger: 0.1 }, 'fill+=0.5')
         .fromTo('.art-row', { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.45, stagger: 0.12 }, '<0.3');
 
-      // Each corner slot shows one widget at a time, with an empty pause (2 to 4 s) between them.
-      // shortcut: gaps are random per build, not per loop; the slots still drift apart because their periods differ.
+      // Each corner slot shows one widget at a time, with a short empty pause (0.8 to 1.6 s) between them.
+      // shortcut: gaps are random per build, not per loop; the slots still drift apart because their cycle lengths differ.
       gsap.utils.toArray<HTMLElement>('.art-slot').forEach((slot, n) => {
-        const tl = gsap.timeline({ repeat: -1 });
-        let t = 1.2 + n * 2.1;
+        // `delay` applies to the first pass only, and staggers the slots so they don't enter together.
+        const tl = gsap.timeline({ repeat: -1, delay: 1.1 + n * 0.9 });
+        let t = 0;
         gsap.utils.toArray<HTMLElement>('.art-card', slot).forEach((card) => {
-          t = inFall(t + gsap.utils.random(2, 4), 0.7);
           tl.fromTo(card, { autoAlpha: 0, scale: 0.94 }, { autoAlpha: 1, scale: 1, duration: 0.7, ease: 'back.out(1.5)' }, t);
-          t = inFall(t + 0.7 + gsap.utils.random(2.5, 3.5), 0.4);
+          t += 0.7 + gsap.utils.random(2, 2.8);
           tl.to(card, { autoAlpha: 0, scale: 0.97, duration: 0.4, ease: 'power2.in' }, t);
-          t += 0.4;
+          t += 0.4 + gsap.utils.random(0.8, 1.6);
         });
-        // End on a whole float period, so each loop restarts in step with the float.
-        tl.set({}, {}, Math.ceil(t / PERIOD) * PERIOD);
+        tl.set({}, {}, t); // the last gap, so each loop restarts with a normal pause
       });
     }, root);
     return () => ctx.revert();
