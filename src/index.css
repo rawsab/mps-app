@@ -590,8 +590,11 @@ html:not([data-theme='light']) :is(.panel-feature, .help-example, .auth-backdrop
 
 .auth-art {
   isolation: isolate;
+}
+
+/* Dark theme: black with the app's dark tokens. */
+html:not([data-theme='light']) .auth-art {
   background-color: #0a0a0a;
-  /* Always dark: re-apply the dark tokens so the light theme does not wash the art panel out. */
   --color-gold: #c8a55d;
   --color-on-gold: #0a0a0a;
   --color-ink: #0a0a0a;
@@ -607,6 +610,21 @@ html:not([data-theme='light']) :is(.panel-feature, .help-example, .auth-backdrop
   --color-text: #f2f2f2;
   --color-help-gold: #8a5a14;
   --help-grain: 0.14;
+}
+
+/* Light theme: warm cream with a gold glow. The app's light tokens apply as they are; only the panel's own
+   surfaces change: a gold-tinted base, softer glows, frosted white pop-ups and cards, and warm shadows. */
+html[data-theme='light'] .auth-art {
+  background-color: color-mix(in oklab, var(--color-gold) 24%, var(--color-ink));
+  & .bg-help-gold {
+    opacity: 0.2;
+  }
+  & :is(.art-window, .art-card, .art-m-card) {
+    --tw-shadow-color: rgb(120 90 30 / 0.2);
+  }
+  & :is(.art-card, .art-m-card) {
+    background-color: color-mix(in oklab, var(--color-surface) 62%, transparent);
+  }
 }
 
 /* The grain is light-grey noise, so on black it reads as grey. Keep it faint behind the form (dark theme). */
