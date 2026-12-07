@@ -1150,3 +1150,8 @@ Decision 0055, "Owner follow-ups".
 
 - Owner asked to commit, push and deploy. Commit `f2c32af` on `main`. Pushed migration `20261207000083_coach_digests.sql` to `mps-test`, deployed the `assistant` function, reloaded the rebuilt Help passages (184), and redeployed the Worker `mps-test` (version `3657f25d`) from a build with the hosted `VITE_*` values (no local URL in `dist/`).
 - Smoke check: `/` and `/sign-in` return 200. Not tried: opening Clients as a coach on the hosted site, so no live briefing was generated there.
+
+## Hosted deploy of the faster sign-in popups (2026-12-07)
+
+- Owner asked to commit, push and deploy. Commit `2ebdd1d`. Front end only: rebuilt with the hosted `VITE_*` values (no local URL in `dist/`) and redeployed the Worker `mps-test` (version `f15c0e82`). No migrations or functions changed. The token in `.env.assistant` can't deploy Workers, so `wrangler` ran with its own login.
+- Smoke check: the site and a deep link return 200. Not checked by eye: the popup timing.
