@@ -1155,3 +1155,8 @@ Decision 0055, "Owner follow-ups".
 
 - Owner asked to commit, push and deploy. Commit `2ebdd1d`. Front end only: rebuilt with the hosted `VITE_*` values (no local URL in `dist/`) and redeployed the Worker `mps-test` (version `f15c0e82`). No migrations or functions changed. The token in `.env.assistant` can't deploy Workers, so `wrangler` ran with its own login.
 - Smoke check: the site and a deep link return 200. Not checked by eye: the popup timing.
+
+## Hosted deploy of the Daily Briefing fade-in (2026-12-07)
+
+- Owner asked to commit, push and deploy. Commit `7f8afe0`. The briefing paragraph now fades in and rises as one block instead of word by word, at 80% opacity. Front end only: rebuilt with the hosted `VITE_*` values (no local URL in `dist/`) and redeployed the Worker `mps-test` (version `ac8d43d9`). No migrations or functions changed.
+- Smoke check: the site and a deep link return 200. Not checked by eye: the animation.
