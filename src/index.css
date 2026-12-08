@@ -373,21 +373,18 @@ html[data-theme='light'] .arnold-art {
   }
 }
 
-/* The daily briefing's words arrive one after another: up, unblurred, visible. --i is the word's position. */
-@keyframes digest-word {
+/* The daily briefing's paragraph fades in and moves up slightly, all at once. */
+@keyframes digest-in {
   from {
     opacity: 0;
-    filter: blur(6px);
     transform: translateY(6px);
   }
 }
-.digest-word {
-  display: inline-block;
-  animation: digest-word 500ms var(--ease-enter) both;
-  animation-delay: calc(200ms + var(--i) * 30ms);
+.digest-enter {
+  animation: digest-in 500ms var(--ease-enter) 200ms both;
 }
 @media (prefers-reduced-motion: reduce) {
-  .digest-word {
+  .digest-enter {
     animation: none;
   }
 }

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { CloseIcon, SparkleIcon } from '@/components/icons';
@@ -30,32 +30,28 @@ const KEY = 'daily-digest-closed';
 const closedDay = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
 
 const SEEN_KEY = 'daily-digest-seen';
-// The words animate in once per briefing in this browser, so a reload or a return to the page shows it plain.
+// The paragraph animates in once per briefing in this browser, so a reload or a return to the page shows it plain.
 const seenDay = () => { try { return localStorage.getItem(SEEN_KEY); } catch { return null; } };
 
 const shortDate = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 
-/** The briefing is one paragraph. With `animate`, each word enters a beat after the one before it (`.digest-word`). A client's name links to their page. */
+/** The briefing is one paragraph. With `animate`, it fades in and rises as one (`.digest-enter`). A client's name links to their page. */
 function DigestText({ text, animate }: { text: string; animate: boolean }) {
   const clients = useClients().data;
   // Longest names first, so "Maya Chen-Lee" wins over "Maya Chen". The text is matched, not the model's own links.
   const byName = new Map((clients ?? []).map((c) => [c.full_name, c.id]));
   const names = [...byName.keys()].sort((a, b) => b.length - a.length).map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
   const split = names.length ? new RegExp(`\\b(${names.join('|')})\\b`) : null;
-  let n = 0;
-  const words = (chunk: string) => chunk.split(/(\s+)/).map((token, j) => !animate || !token.trim()
-    ? token
-    : <span key={j} className="digest-word" style={{ '--i': n++ } as CSSProperties}>{token}</span>);
   return (
-    <p className="text-sm leading-relaxed text-text/60">
+    <p className={`text-sm leading-relaxed text-text/80${animate ? ' digest-enter' : ''}`}>
       {parseInline(text).map((part, i) => {
         const pieces = (split ? part.text.split(split) : [part.text]).map((chunk, k) => {
           const id = k % 2 ? byName.get(chunk) : undefined;
           return id
-            ? <Link key={k} to={`/coach/clients/${id}`} className="transition-colors duration-150 hover:text-gold-fg">{words(chunk)}</Link>
-            : <span key={k}>{words(chunk)}</span>;
+            ? <Link key={k} to={`/coach/clients/${id}`} className="transition-colors duration-150 hover:text-gold-fg">{chunk}</Link>
+            : <span key={k}>{chunk}</span>;
         });
-        const styled = part.bold ? <strong className="font-normal text-text">{pieces}</strong> : pieces;
+        const styled = part.bold ? <strong className="font-normal">{pieces}</strong> : pieces;
         return part.href
           ? <Link key={i} to={part.href} className="text-gold-fg underline decoration-1 underline-offset-2 hover:decoration-2">{styled}</Link>
           : <span key={i}>{styled}</span>;
@@ -77,7 +73,7 @@ export function DailyDigest() {
     if (day) try { localStorage.setItem(SEEN_KEY, day); } catch { /* it just animates again next time */ }
   }, [day]);
 
-  // When the waiting line gives way to the text, the box grows from its old height to its new one, once per briefing like the words.
+  // When the waiting line gives way to the text, the box grows from its old height to its new one, once per briefing like the paragraph.
   const box = useRef<HTMLDivElement>(null);
   const height = useRef<number | null>(null);
   useLayoutEffect(() => {
