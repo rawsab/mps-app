@@ -63,6 +63,12 @@ export async function staffCaller(req: Request): Promise<Caller | null> {
   return { id: userData.user.id, role: role.role as Caller['role'] };
 }
 
+/** The app origin a link may point to: the caller's own origin if allowed, else the first allowed one. */
+export function appOrigin(req: Request): string {
+  const origin = req.headers.get('Origin');
+  return origin && ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0]!;
+}
+
 /** Only the app's own callback URL may receive a link. */
 export function allowedRedirect(redirectTo: unknown): string | null {
   if (typeof redirectTo !== 'string') return null;

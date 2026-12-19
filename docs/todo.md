@@ -40,7 +40,7 @@ Do these before anything else below.
 
 - [ ] (2026-12-07, decision 0110) Emails, step 1 built: templates and `pnpm emails:build` preview; owner review pending. Next: wire Resend SMTP, admin-created accounts (clients and staff), invite vs reset wording on `/auth/callback`, expired-invite path for clients, email-change flow.
 - [x] (built 2026-12-08, decision 0111; owner review pending) Add people and send invites: coaches create and invite their own clients, admins manage staff, password resets, expired-link recovery. Resend SMTP and hosted settings done 2026-12-18 (decision 0112); first test email pending. Staff in the command palette built 2026-12-19.
-- [ ] Manual meeting reminders: Matt sends a reminder email by hand from a meeting (never automatic; FR-11). Needs its own template.
+- [x] (built 2026-12-19, decision 0113; owner review pending) Manual meeting reminders. Not on hosted yet: db push, `RESEND_API_KEY` function secret, function deploy, frontend deploy.
 
 ## Matt's answers, 2026-12-05 (decision 0097)
 

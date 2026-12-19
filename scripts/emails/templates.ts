@@ -5,7 +5,7 @@
  */
 export interface EmailSpec {
   /** File name in supabase/templates/ and the config.toml key. */
-  key: 'invite' | 'recovery' | 'password_changed' | 'email_change' | 'email_changed';
+  key: 'invite' | 'recovery' | 'password_changed' | 'email_change' | 'email_changed' | 'meeting_reminder';
   subject: string;
   preheader: string;
   heading: string;
@@ -13,8 +13,30 @@ export interface EmailSpec {
   /** A tinted box under the text for the one fact the reader should check. */
   detail?: { label: string; value: string };
   button?: string;
+  /** Where the button points; defaults to the Supabase Auth link. */
+  buttonUrl?: string;
   note?: string;
 }
+
+/**
+ * Sent by the send-meeting-reminder Edge Function, not by Supabase Auth, so it is not in EMAILS (those
+ * map to config.toml). `pnpm emails:build` writes it to supabase/functions/_shared/meeting-reminder-email.ts,
+ * and the function fills the placeholders with escaped values.
+ */
+export const MEETING_REMINDER: EmailSpec = {
+  key: 'meeting_reminder',
+  subject: 'Reminder: {{ .Title }} on {{ .When }}',
+  preheader: 'Your session with {{ .Coach }} is coming up.',
+  heading: 'Session reminder',
+  paragraphs: [
+    'Hi {{ .Name }},',
+    'This is a reminder from {{ .Coach }} about your upcoming session.',
+  ],
+  detail: { label: '{{ .Title }}', value: '{{ .When }}' },
+  button: 'Open the app',
+  buttonUrl: '{{ .AppURL }}',
+  note: '{{ .VideoLine }}',
+};
 
 const WHO = '{{ if .Data.invited_by }}{{ .Data.invited_by }}{{ else }}Modern Physique Systems{{ end }}';
 
@@ -92,12 +114,12 @@ export function renderHtml(e: EmailSpec): string {
     ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0 0"><tr><td class="bg-raised" bgcolor="${RAISED}" style="background:${RAISED};border-radius:10px;padding:14px 18px"><div class="t-muted" style="font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:${MUTED}">${e.detail.label}</div><div class="t-text" style="margin-top:4px;font-size:16px;font-weight:500;color:${TEXT};word-break:break-all">${e.detail.value}</div></td></tr></table>`
     : '';
   const button = e.button
-    ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:28px 0 0"><tr><td bgcolor="${GOLD}" style="background:${GOLD};border-radius:10px"><a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:14px 28px;font-size:16px;font-weight:500;color:${ON_GOLD};text-decoration:none">${e.button}</a></td></tr></table>`
+    ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:28px 0 0"><tr><td bgcolor="${GOLD}" style="background:${GOLD};border-radius:10px"><a href="${e.buttonUrl ?? '{{ .ConfirmationURL }}'}" style="display:inline-block;padding:14px 28px;font-size:16px;font-weight:500;color:${ON_GOLD};text-decoration:none">${e.button}</a></td></tr></table>`
     : '';
   const note = e.note
     ? `<p class="t-muted" style="margin:24px 0 0;font-size:14px;line-height:1.55;color:${MUTED}">${e.note}</p>`
     : '';
-  const fallback = e.button
+  const fallback = e.button && !e.buttonUrl
     ? `<p class="t-muted" style="margin:14px 0 0;font-size:12px;line-height:1.55;color:${MUTED}">Button not working? Paste this link into your browser:<br><a href="{{ .ConfirmationURL }}" style="color:${MUTED};word-break:break-all">{{ .ConfirmationURL }}</a></p>`
     : '';
   return `<!doctype html>

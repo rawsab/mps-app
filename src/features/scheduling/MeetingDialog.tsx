@@ -1,9 +1,12 @@
+import { useMutation } from '@tanstack/react-query';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
+import { useViewer } from '@/app/auth';
 import { Dialog } from '@/components/Dialog';
 import { CheckIcon } from '@/components/icons';
 import { Alert, Badge, Button, TextAreaField, TextField } from '@/components/ui';
 import { addDays, zonedDateTime, zonedToInstant } from '@/domain/scheduling/pattern';
+import { callAccountFunction, friendlyError } from '@/features/clients/api';
 import type { ProgramRow } from '@/features/programs/api';
 import {
   schedulingError, useAddMeeting, useCancelMeeting, useMeeting, useReinstateMeeting, useRespondToRequest, useSaveMeetingNotes, useUpdateMeeting,
@@ -162,6 +165,8 @@ function MeetingDetails({ meeting, context, programs, onClose, onSaved, onChange
   const reinstate = useReinstateMeeting();
   const respond = useRespondToRequest();
   const saveNotes = useSaveMeetingNotes();
+  const viewer = useViewer();
+  const remind = useMutation({ mutationFn: () => callAccountFunction('send-meeting-reminder', { meetingId: meeting.id }) });
   const busy = update.isPending || cancel.isPending || reinstate.isPending || respond.isPending || saveNotes.isPending;
   const request = meeting.request;
   const pending = request?.status === 'pending' ? request : null;
@@ -177,6 +182,7 @@ function MeetingDetails({ meeting, context, programs, onClose, onSaved, onChange
   const started = new Date(meeting.startsAt).getTime() <= Date.now();
   const schedule = context.schedules.find((s) => s.id === meeting.scheduleId);
   const error = update.error ?? cancel.error ?? reinstate.error ?? respond.error ?? saveNotes.error;
+  const canRemind = !started && (viewer.data?.staffRole === 'admin' || (!!meeting.coachId && meeting.coachId === viewer.data?.userId));
   // A started meeting still marked scheduled has no attendance yet.
   const status = started && meeting.status === 'scheduled' ? { label: 'Attendance not recorded', tone: 'neutral' as const } : STATUS[meeting.status];
 
@@ -278,8 +284,11 @@ function MeetingDetails({ meeting, context, programs, onClose, onSaved, onChange
             <MeetingTopicFields context={context} programs={programs} value={topic} onChange={setTopic} />
             <div className="flex flex-wrap gap-2">
               <Button busy={update.isPending} disabled={busy} onClick={saveChanges}>Save meeting</Button>
+              {canRemind ? <Button variant="secondary" busy={remind.isPending} disabled={busy || remind.isPending} onClick={() => remind.mutate()}>Send reminder</Button> : null}
               {!cancelling ? <Button variant="danger" disabled={busy} onClick={() => setCancelling(true)}>Cancel meeting</Button> : null}
             </div>
+            {remind.isSuccess ? <p role="status" className="text-sm text-muted">Reminder emailed to {meeting.clientName}.</p> : null}
+            {remind.error ? <p role="alert" className="text-sm text-danger">{friendlyError(remind.error)}</p> : null}
             {cancelling ? (
               <div className="grid gap-3 rounded-card bg-danger/10 p-4">
                 <TextAreaField label="Reason (optional)" rows={2} maxLength={1000} value={reason} onChange={(event) => setReason(event.target.value)}
