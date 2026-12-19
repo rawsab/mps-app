@@ -435,6 +435,24 @@ project_id = "yqdharnznodkhiqafddk"
 site_url = "https://mps-test.mps-app.workers.dev"
 additional_redirect_urls = ["https://mps-test.mps-app.workers.dev/auth/callback"]
 
+# Hosted only: real email through Resend (decision 0112). The local stack keeps Mailpit.
+# Links last 24 hours; INVITE_LIFETIME_SECONDS (a function secret) must match otp_expiry.
+[remotes.test.auth.rate_limit]
+# Local Mailpit needs no limit; hosted invitations and resets go through Resend, so allow a normal day of use.
+email_sent = 60
+
+[remotes.test.auth.email]
+otp_expiry = 86400
+
+[remotes.test.auth.email.smtp]
+enabled = true
+host = "smtp.resend.com"
+port = 465
+user = "resend"
+pass = "env(RESEND_API_KEY)"
+admin_email = "app@modernphysiquesystems.com"
+sender_name = "Modern Physique Systems"
+
 # Reached from the expired-link page before anyone is signed in (decision 0111).
 [functions.request-new-link]
 verify_jwt = false

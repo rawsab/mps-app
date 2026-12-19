@@ -1171,3 +1171,9 @@ Decision 0055, "Owner follow-ups".
 - Coaches create and invite their own clients; admins add staff on a new Staff page (invite, resend, change role, deactivate, reactivate). Password resets, expired-link recovery and an "Invite expired" status are included.
 - Migration `20261208000084`, pgTAP `065_people_and_invites.test.sql`, HTTP tests `tests/policies/people.test.ts`, new Edge Functions `manage-staff`, `send-reset`, `request-new-link` and shared `_shared/http.ts`. `pnpm test:db` and `pnpm test:api` pass on a fresh seed; the HTTP tests leave extra accounts, so reset before `test:db`.
 - Open: Resend SMTP wiring, hosted `otp_expiry` and `INVITE_LIFETIME_SECONDS`, Help search index rebuild, owner review.
+
+## 2026-12-18: Resend SMTP on the hosted test server (decision 0112)
+
+- Pushed to `mps-test`: migration `20261208000084`, functions `invite-client`, `manage-staff`, `send-reset`, `request-new-link`, secret `INVITE_LIFETIME_SECONDS=86400`, and the auth config (Resend SMTP, 24-hour links, email templates, 60 emails an hour).
+- The hosted frontend is not redeployed. The first test email to the owner has not arrived; see "Resume here" in `docs/todo.md`.
+
