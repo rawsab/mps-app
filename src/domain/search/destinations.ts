@@ -13,6 +13,7 @@ export const COACH_DESTINATIONS: readonly SearchEntry[] = [
   { id: 'billing', title: 'Billing', group: 'pages', icon: 'billing', to: '/coach/billing', concepts: ['billing'], suggested: true },
   { id: 'templates', title: 'Templates', group: 'pages', icon: 'templates', to: '/coach/templates', concepts: ['templates'], suggested: true },
   { id: 'activity', title: 'Activity', group: 'pages', icon: 'activity', to: '/coach/reviews', concepts: ['activity'], suggested: true },
+  { id: 'staff', title: 'Staff', group: 'pages', icon: 'user', to: '/coach/staff', concepts: ['staff'], requires: ['admin'] },
 
   // Meetings sections
   { id: 'calendar', title: 'Calendar', group: 'meetings', icon: 'calendar', to: '/coach/meetings#meeting-calendar', trail: 'Meetings', concepts: ['calendar'], suggested: true },

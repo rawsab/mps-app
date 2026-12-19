@@ -8,8 +8,8 @@ Resend is set up on the hosted `mps-test` project but the first test email has n
 2. If that email arrives: check the sender (`app@modernphysiquesystems.com`), the logo and that the link opens `https://mps-test.mps-app.workers.dev/auth/callback`.
 3. ~~Deploy the new frontend~~ Done 2026-12-19 (Worker version `486df02a`; templates pushed too). Test an invite from the hosted Staff page.
 4. **Rotate the Resend API key.** It appeared in a chat transcript. Create a new key, update `supabase/.env`, run `supabase config push` for auth only (answer `n` to storage), then delete the old key.
-5. Reload the Help search index seed (`supabase/seed/help_chunks.sql`) on the hosted database. It was rebuilt locally.
-6. Check hosted storage: a config push answered Yes to the vector storage change, which needs the Pro plan. No error was shown. Confirm nothing is broken.
+5. ~~Reload the Help search seed on hosted.~~ Done 2026-12-19 (186 chunks).
+6. ~~Check hosted storage.~~ Done 2026-12-19: the vector change was never applied (remote `false`), buckets intact.
 7. ~~Push the local commits to GitHub.~~ Done 2026-12-19.
 
 Then the owner's list below: Google Calendar (needs a Google Cloud project), manual meeting reminders, Staff in the command palette.
@@ -39,7 +39,7 @@ Do these before anything else below.
 - [x] (built 2026-12-04 and 2026-12-05, decisions 0091 and 0092) Roll out the Clients pilot design to the remaining coach and client pages. Reuse the header, card, filter, and table treatments where they fit each page (decision 0085, NFR-06).
 
 - [ ] (2026-12-07, decision 0110) Emails, step 1 built: templates and `pnpm emails:build` preview; owner review pending. Next: wire Resend SMTP, admin-created accounts (clients and staff), invite vs reset wording on `/auth/callback`, expired-invite path for clients, email-change flow.
-- [x] (built 2026-12-08, decision 0111; owner review pending) Add people and send invites: coaches create and invite their own clients, admins manage staff, password resets, expired-link recovery. Resend SMTP and hosted settings done 2026-12-18 (decision 0112); first test email pending. Still open: Staff in the command palette.
+- [x] (built 2026-12-08, decision 0111; owner review pending) Add people and send invites: coaches create and invite their own clients, admins manage staff, password resets, expired-link recovery. Resend SMTP and hosted settings done 2026-12-18 (decision 0112); first test email pending. Staff in the command palette built 2026-12-19.
 - [ ] Manual meeting reminders: Matt sends a reminder email by hand from a meeting (never automatic; FR-11). Needs its own template.
 
 ## Matt's answers, 2026-12-05 (decision 0097)

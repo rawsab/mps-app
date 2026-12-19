@@ -19,7 +19,7 @@ const programs = programEntries([
 const entries = [...COACH_DESTINATIONS, ...clients, ...programs];
 
 const titles = (query: string, access = coach) => search(entries, query, access).flatMap((g) => g.results.map((r) => r.title));
-const top = (query: string) => titles(query)[0];
+const top = (query: string) => titles(query, { admin: true, scheduling: true })[0];
 
 describe('matching', () => {
   it('folds case and accents without moving characters', () => {
@@ -126,6 +126,11 @@ describe('search', () => {
     expect(titles('vacation', noScheduling)).not.toContain('Time off');
     expect(titles('availability', noScheduling)).not.toContain('Availability');
     expect(titles('time zone', noScheduling)).toContain('Time zone');
+  });
+
+  it('shows Staff to admins only', () => {
+    expect(titles('staff', coach)).not.toContain('Staff');
+    expect(titles('staff', { admin: true, scheduling: true })).toContain('Staff');
   });
 
   it('caps each group', () => {

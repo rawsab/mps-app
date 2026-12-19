@@ -16,6 +16,7 @@ export const SYNONYMS = {
   serviceRequests: ['service request', 'add a service', 'new service', 'change service', 'upgrade', 'enrol', 'enroll'],
   templates: ['template', 'program templates', 'reusable programs', 'presets'],
   billing: ['payments', 'invoices', 'charges', 'fees', 'balance', 'owed', 'money', 'paid', 'unpaid'],
+  staff: ['coaches', 'coach', 'trainers', 'admins', 'team', 'add a coach', 'invite a coach', 'deactivate', 'reactivate', 'change role', 'accounts'],
   profile: ['account', 'my profile', 'personal details', 'name', 'photo', 'picture', 'avatar', 'phone number', 'date of birth', 'preferences', 'settings'],
   timeZone: ['timezone', 'tz', 'region', 'local time', 'clock', 'change my time zone'],
   availability: ['working hours', 'business hours', 'open hours', 'weekly hours', 'bookable times', 'when clients can book', 'booking notice', 'buffer', 'schedule'],
