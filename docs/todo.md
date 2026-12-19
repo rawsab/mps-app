@@ -6,11 +6,11 @@ Resend is set up on the hosted `mps-test` project but the first test email has n
 
 1. **Find out why `rawsab04@gmail.com` got no email.** The SMTP password reached Supabase (the CLI reports it unchanged), so look at the trigger first. The hosted frontend is still the old build with no Staff page, and Forgot password stays silent for an address without an account. Test with Supabase dashboard, Authentication, Users, **Invite user**, and read Resend, **Logs**, for the reason (rejected, bounced or never received). Check spam too.
 2. If that email arrives: check the sender (`app@modernphysiquesystems.com`), the logo and that the link opens `https://mps-test.mps-app.workers.dev/auth/callback`.
-3. **Deploy the new frontend** to Cloudflare (the Worker `mps-test`, see decision 0067) so the hosted site has the Staff page. Needs explicit go-ahead. Then test an invite from the Staff page.
+3. ~~Deploy the new frontend~~ Done 2026-12-19 (Worker version `486df02a`; templates pushed too). Test an invite from the hosted Staff page.
 4. **Rotate the Resend API key.** It appeared in a chat transcript. Create a new key, update `supabase/.env`, run `supabase config push` for auth only (answer `n` to storage), then delete the old key.
 5. Reload the Help search index seed (`supabase/seed/help_chunks.sql`) on the hosted database. It was rebuilt locally.
 6. Check hosted storage: a config push answered Yes to the vector storage change, which needs the Pro plan. No error was shown. Confirm nothing is broken.
-7. Push the local commits to GitHub when asked.
+7. ~~Push the local commits to GitHub.~~ Done 2026-12-19.
 
 Then the owner's list below: Google Calendar (needs a Google Cloud project), manual meeting reminders, Staff in the command palette.
 

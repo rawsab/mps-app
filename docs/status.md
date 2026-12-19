@@ -1177,3 +1177,9 @@ Decision 0055, "Owner follow-ups".
 - Pushed to `mps-test`: migration `20261208000084`, functions `invite-client`, `manage-staff`, `send-reset`, `request-new-link`, secret `INVITE_LIFETIME_SECONDS=86400`, and the auth config (Resend SMTP, 24-hour links, email templates, 60 emails an hour).
 - The hosted frontend is not redeployed. The first test email to the owner has not arrived; see "Resume here" in `docs/todo.md`.
 
+
+## 2026-12-19: Local invite test, small UI and email polish, hosted redeploy
+
+- Local test passed: staff and client invites both reached Mailpit. Commits `30a4998` (show/hide toggle on password fields, in `TextField`), `4cbfc2e` (deactivated staff in their own section on the Staff page, decision 0111), `f6cb756` (lighter email type: 28px weight-300 headings, weight-500 buttons and labels, decision 0110), `c8998a7` (whitespace stripped from auth email inputs).
+- Hosted `mps-test`: pushed the five email templates with `supabase config push` (auth only, storage declined) and redeployed the Worker `mps-test` (version `486df02a`), built with the hosted `VITE_*` values (no local URL in `dist/`). The hosted site now has the Staff page.
+- Not checked: Resend delivery on hosted (still the first item in "Resume here"), the look of the new email type, and the hosted Staff page by eye.
