@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from 'react';
 import { useViewer } from '@/app/auth';
 import { ActionItem, ActionsMenu } from '@/components/ActionsMenu';
+import { ArchiveIcon } from '@/components/icons';
 import { ConfirmDialog, DialogBody } from '@/components/Dialog';
 import { LoadingRegion, SkeletonRows } from '@/components/Skeleton';
-import { Alert, Badge, Breadcrumb, Button, EmptyState, PageHeader, Panel, SelectField, TextField, type BadgeTone } from '@/components/ui';
+import { Alert, Badge, Breadcrumb, Button, EmptyState, PageHeader, Panel, SectionHeading, SelectField, TextField, type BadgeTone } from '@/components/ui';
 import { friendlyError } from '@/features/clients/api';
 import { formatDate } from '@/lib/format';
 import { staffState, useManageStaff, useSendStaffReset, useStaff, type StaffMember, type StaffRole, type StaffState } from './api';
@@ -18,6 +19,48 @@ export function StaffPage() {
   const viewer = useViewer();
   const staff = useStaff();
   const [dialog, setDialog] = useState<Dialog>(null);
+  const deactivated = staff.data?.filter((m) => staffState(m) === 'deactivated') ?? [];
+  const current = staff.data?.filter((m) => staffState(m) !== 'deactivated') ?? [];
+
+  function renderList(members: StaffMember[]) {
+    return (
+      <Panel>
+        <ul className="divide-y divide-line">
+          {members.map((member) => {
+            const state = staffState(member);
+            const self = member.id === viewer.data?.userId;
+            return (
+              <li key={member.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
+                <div className="min-w-0">
+                  <p className="flex flex-wrap items-center gap-2 font-medium">
+                    <span className="truncate">{member.name}</span>
+                    {self ? <span className="text-sm font-normal text-muted">(you)</span> : null}
+                  </p>
+                  <p className="truncate text-sm text-muted">{member.email}</p>
+                  <p className="text-xs text-muted">
+                    {member.signed_in && member.last_sign_in_at ? `Last signed in ${formatDate(member.last_sign_in_at)}` : 'Has not signed in'}
+                    {' · '}
+                    {member.client_count === 1 ? '1 client' : `${member.client_count} clients`}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Badge tone="neutral">{ROLE_LABEL[member.role]}</Badge>
+                  <Badge tone={STATE_TONE[state]}>{STATE_LABEL[state]}</Badge>
+                  <ActionsMenu label={`Options for ${member.name}`}>
+                    {state === 'invited' || state === 'expired' ? <ActionItem onClick={() => setDialog({ kind: 'resend', member })}>Resend invitation</ActionItem> : null}
+                    {state === 'active' ? <ActionItem onClick={() => setDialog({ kind: 'reset', member })}>Send password reset</ActionItem> : null}
+                    {state !== 'deactivated' ? <ActionItem onClick={() => setDialog({ kind: 'role', member })}>Change role</ActionItem> : null}
+                    {state === 'deactivated' ? <ActionItem onClick={() => setDialog({ kind: 'reactivate', member })}>Reactivate</ActionItem> : null}
+                    {state !== 'deactivated' && !self ? <ActionItem danger onClick={() => setDialog({ kind: 'deactivate', member })}>Deactivate</ActionItem> : null}
+                  </ActionsMenu>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </Panel>
+    );
+  }
 
   return (
     <div className="@container">
@@ -29,42 +72,12 @@ export function StaffPage() {
         <LoadingRegion label="Loading staff"><SkeletonRows count={3} divided /></LoadingRegion>
       ) : null}
       {staff.data?.length === 0 ? <EmptyState title="No staff yet">Add a coach above.</EmptyState> : null}
-      {staff.data?.length ? (
-        <Panel>
-          <ul className="divide-y divide-line">
-            {staff.data.map((member) => {
-              const state = staffState(member);
-              const self = member.id === viewer.data?.userId;
-              return (
-                <li key={member.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
-                  <div className="min-w-0">
-                    <p className="flex flex-wrap items-center gap-2 font-medium">
-                      <span className="truncate">{member.name}</span>
-                      {self ? <span className="text-sm font-normal text-muted">(you)</span> : null}
-                    </p>
-                    <p className="truncate text-sm text-muted">{member.email}</p>
-                    <p className="text-xs text-muted">
-                      {member.signed_in && member.last_sign_in_at ? `Last signed in ${formatDate(member.last_sign_in_at)}` : 'Has not signed in'}
-                      {' · '}
-                      {member.client_count === 1 ? '1 client' : `${member.client_count} clients`}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Badge tone="neutral">{ROLE_LABEL[member.role]}</Badge>
-                    <Badge tone={STATE_TONE[state]}>{STATE_LABEL[state]}</Badge>
-                    <ActionsMenu label={`Options for ${member.name}`}>
-                      {state === 'invited' || state === 'expired' ? <ActionItem onClick={() => setDialog({ kind: 'resend', member })}>Resend invitation</ActionItem> : null}
-                      {state === 'active' ? <ActionItem onClick={() => setDialog({ kind: 'reset', member })}>Send password reset</ActionItem> : null}
-                      {state !== 'deactivated' ? <ActionItem onClick={() => setDialog({ kind: 'role', member })}>Change role</ActionItem> : null}
-                      {state === 'deactivated' ? <ActionItem onClick={() => setDialog({ kind: 'reactivate', member })}>Reactivate</ActionItem> : null}
-                      {state !== 'deactivated' && !self ? <ActionItem danger onClick={() => setDialog({ kind: 'deactivate', member })}>Deactivate</ActionItem> : null}
-                    </ActionsMenu>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </Panel>
+      {current.length ? renderList(current) : null}
+      {deactivated.length ? (
+        <>
+          <SectionHeading icon={<ArchiveIcon />} className="mb-3 mt-8">Deactivated</SectionHeading>
+          {renderList(deactivated)}
+        </>
       ) : null}
       {dialog ? <StaffDialog dialog={dialog} onClose={() => setDialog(null)} /> : null}
     </div>
