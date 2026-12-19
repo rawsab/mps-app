@@ -1,7 +1,8 @@
 import type { ComponentPropsWithRef, InputHTMLAttributes, ReactNode, Ref, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react';
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { Link } from 'react-router';
-import { CloseIcon, InfoIcon } from './icons';
+import { IconButton } from './controls';
+import { CloseIcon, EyeIcon, EyeOffIcon, InfoIcon } from './icons';
 import { NoticePresence } from './NoticePresence';
 
 type ButtonVariant = 'primary' | 'secondary' | 'on-raised' | 'ghost' | 'ghost-danger' | 'ghost-gold' | 'on-alert' | 'danger';
@@ -132,18 +133,31 @@ export function FieldShell({ id, label, required, hint, error, className = '', r
   );
 }
 
-export function TextField({ label, error, hint, className = '', required, ...rest }: FieldProps) {
+export function TextField({ label, error, hint, className = '', required, type, ...rest }: FieldProps) {
   const id = useId();
+  const [shown, setShown] = useState(false);
+  const isPassword = type === 'password';
+  const input = (
+    <input
+      id={id}
+      type={isPassword && shown ? 'text' : type}
+      aria-required={required || undefined}
+      aria-invalid={error ? true : undefined}
+      aria-describedby={fieldDescription(id, error, hint)}
+      className={`min-h-11 w-full border-line/60 px-3 ${isPassword ? 'pr-12 ' : ''}${controlClass}`}
+      {...rest}
+    />
+  );
   return (
     <FieldShell id={id} label={label} required={required} hint={hint} error={error} className={className}>
-      <input
-        id={id}
-        aria-required={required || undefined}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={fieldDescription(id, error, hint)}
-        className={`min-h-11 border-line/60 px-3 ${controlClass}`}
-        {...rest}
-      />
+      {isPassword ? (
+        <div className="relative">
+          {input}
+          <IconButton label={shown ? 'Hide password' : 'Show password'} size="sm" aria-pressed={shown} onClick={() => setShown(!shown)} className="absolute right-1 top-1/2 -translate-y-1/2">
+            {shown ? <EyeOffIcon /> : <EyeIcon />}
+          </IconButton>
+        </div>
+      ) : input}
     </FieldShell>
   );
 }
