@@ -84,10 +84,10 @@ export function renderHtml(e: EmailSpec): string {
     .map((p) => `<p style="margin:0 0 14px;font-size:16px;line-height:1.6;color:${BODY}">${p}</p>`)
     .join('');
   const detail = e.detail
-    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0 0"><tr><td bgcolor="${RAISED}" style="background:${RAISED};border-radius:10px;padding:14px 18px"><div style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:${MUTED}">${e.detail.label}</div><div style="margin-top:4px;font-size:16px;font-weight:600;color:${TEXT};word-break:break-all">${e.detail.value}</div></td></tr></table>`
+    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0 0"><tr><td bgcolor="${RAISED}" style="background:${RAISED};border-radius:10px;padding:14px 18px"><div style="font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:${MUTED}">${e.detail.label}</div><div style="margin-top:4px;font-size:16px;font-weight:500;color:${TEXT};word-break:break-all">${e.detail.value}</div></td></tr></table>`
     : '';
   const button = e.button
-    ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:28px 0 0"><tr><td bgcolor="${GOLD}" style="background:${GOLD};border-radius:10px"><a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:14px 28px;font-size:16px;font-weight:600;color:${INK};text-decoration:none">${e.button}</a></td></tr></table>`
+    ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:28px 0 0"><tr><td bgcolor="${GOLD}" style="background:${GOLD};border-radius:10px"><a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:14px 28px;font-size:16px;font-weight:500;color:${INK};text-decoration:none">${e.button}</a></td></tr></table>`
     : '';
   const note = e.note
     ? `<p style="margin:24px 0 0;font-size:14px;line-height:1.55;color:${MUTED}">${e.note}</p>`
@@ -103,7 +103,7 @@ export function renderHtml(e: EmailSpec): string {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px">
 <tr><td style="padding:0 4px 24px"><img src="{{ .SiteURL }}/logo/mps-logo-gold.png" alt="Modern Physique Systems" height="34" style="display:block;height:34px;width:auto;border:0"></td></tr>
 <tr><td bgcolor="${CARD}" style="background:${CARD};border-radius:12px;padding:36px 32px">
-<h1 style="margin:0 0 18px;font-size:26px;line-height:1.2;font-weight:600;color:${TEXT}">${e.heading}</h1>
+<h1 style="margin:0 0 18px;font-size:28px;line-height:1.2;font-weight:300;letter-spacing:-.01em;color:${TEXT}">${e.heading}</h1>
 ${ps}${detail}${button}${note}${fallback}
 </td></tr>
 <tr><td style="padding:22px 4px 0;font-size:12px;line-height:1.5;color:${MUTED}">Modern Physique Systems<br>You got this email because of activity on your account.</td></tr>
