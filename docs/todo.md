@@ -62,6 +62,7 @@ Full record: `docs/decisions/0097-matt-answers-2026-12-05.md`. Work it unlocks, 
 
 ## Ideas to plan (2026-12-05)
 
+- [ ] (owner idea, 2026-12-19) "Connect Google account" for coaches and clients. It lets them sign in with Google and gives access to Google Calendar. Link Google to the signed-in invited account with Supabase `linkIdentity`. Never match by email, so `clients.auth_user_id` stays bound only by `invite-client`. Shares one Google Cloud OAuth client and consent screen with Google Calendar sync (decision 0064). Open: Google verification for calendar scopes, and disconnecting Google when it is someone's only way in. Write a decision record first. Needs authorization for hosted setup.
 - [x] (built 2026-12-05, decision 0093; owner review and notice wording pending, nutrition not covered) Styled export: exporting a program as a document or spreadsheet downloads a finished, client-ready file. Black, grey and gold colouring, a formatted title and description section, the MPS logo, and additional details and a use notice at the bottom. Follow the layout of the files in `samples/` closely, but make them look nicer. Never copy or quote `samples/` content into committed files.
 - [ ] AI assistant for coaches (plan: `docs/ai-assistant-plan.md`, decision 0094). Side panel in the coach app.
   - [x] Phase 1 (2026-12-05): Edge Function `assistant`, read tools, propose-only time off, daily limit, tests. No screen yet.

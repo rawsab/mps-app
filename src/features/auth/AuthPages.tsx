@@ -48,7 +48,10 @@ function AuthFrame({ title, lead, children }: { title: string; lead?: string; ch
   );
 }
 
-const SignInInput = z.object({ email: z.email('Enter your email address'), password: z.string().min(1, 'Enter your password') });
+// Strips whitespace and zero-width characters that paste and autofill can add.
+const emailText = z.string().transform((v) => v.replace(/[\s\u200B-\u200D\u2060\uFEFF]/g, ''));
+
+const SignInInput = z.object({ email: emailText.pipe(z.email('Enter your email address')), password: z.string().min(1, 'Enter your password') });
 
 export function SignInPage() {
   const auth = useAuth();
@@ -106,7 +109,7 @@ export function ForgotPasswordPage() {
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const email = z.email().safeParse(new FormData(e.currentTarget).get('email'));
+    const email = emailText.pipe(z.email()).safeParse(new FormData(e.currentTarget).get('email'));
     if (!email.success) return setError('Enter your email address.');
     setBusy(true);
     setError(null);
@@ -206,7 +209,7 @@ function NewLinkForm({ reason }: { reason: string }) {
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const email = z.email().safeParse(new FormData(e.currentTarget).get('email'));
+    const email = emailText.pipe(z.email()).safeParse(new FormData(e.currentTarget).get('email'));
     if (!email.success) return setError('Enter your email address.');
     setBusy(true);
     setError(null);
