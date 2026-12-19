@@ -41,7 +41,7 @@ export function TemplatesPage() {
       <div className="flex flex-wrap items-center gap-3">
         <SegmentedControl label="Filter templates by type" options={filters} value={type} onChange={(value) => set('type', value === 'all' ? null : value)} />
         <SegmentedControl label="Archived templates" value={showArchived ? 'archived' : 'current'} onChange={(value) => set('archived', value === 'archived' ? '1' : null)}
-          options={[{ value: 'current', label: 'Current' }, { value: 'archived', label: `Archived (${archivedCount})` }]} />
+          options={[{ value: 'current', label: 'Current' }, { value: 'archived', label: <span className="inline-flex items-center gap-2">Archived<Badge tone="neutral" size="sm">{archivedCount}</Badge></span> }]} />
       </div>
       <Alert visible={!!archive.error} title="Template not changed">{programErrorMessage(archive.error)}</Alert>
       {shown.length === 0 ? (

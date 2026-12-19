@@ -22,7 +22,7 @@ const BUTTON_STYLES: Record<ButtonVariant, string> = {
   danger: 'bg-danger/10 text-danger hover:bg-danger/20',
 };
 const buttonBase = 'btn-motion inline-flex items-center justify-center gap-1.5 text-sm font-medium';
-const defaultButtonSize = 'min-h-11 px-4';
+const defaultButtonSize = 'min-h-11 px-5';
 
 /**
  * A quiet text link to another page in the app: muted, with a → that nudges on hover and no
@@ -46,7 +46,7 @@ export function ButtonLink({ variant = 'secondary', className = '', ...rest }: C
 export function Button({ variant = 'primary', size = 'default', busy, className = '', children, disabled, ...rest }: ButtonProps) {
   const styles = BUTTON_STYLES[variant];
   // `icon` is a 36px square for inside a field bar (its radius is the bar's 16px minus the bar's 6px padding).
-  const sizing = size === 'icon' ? 'size-9 rounded-[0.625rem]' : `rounded-full ${size === 'compact' ? 'min-h-[2.125rem] px-3 pointer-coarse:min-h-11' : defaultButtonSize}`;
+  const sizing = size === 'icon' ? 'size-9 rounded-[0.625rem]' : `rounded-full ${size === 'compact' ? 'min-h-[2.375rem] px-4 pointer-coarse:min-h-12' : defaultButtonSize}`;
   return (
     <button
       className={`${buttonBase} ${sizing} disabled:cursor-not-allowed disabled:opacity-50 ${styles} ${className}`}

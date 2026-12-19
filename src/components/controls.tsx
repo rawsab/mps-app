@@ -34,7 +34,7 @@ type ThumbBox = { left: number; top: number; width: number; height: number };
 export function SegmentedControl<T extends string>({ label, options, value, onChange, size = 'sm', optionClassName = '' }: {
   label: string; options: readonly Option<T>[]; value: T | null; onChange: (value: T) => void; size?: 'sm' | 'md'; optionClassName?: string;
 }) {
-  const height = size === 'md' ? 'min-h-10' : 'min-h-[1.875rem]';
+  const height = size === 'md' ? 'min-h-11' : 'min-h-[2.125rem]';
   const track = useRef<HTMLDivElement>(null);
   const [thumb, setThumb] = useState<ThumbBox | null>(null);
   // The thumb only animates once it has been placed, so it doesn't slide in from the left on mount.
@@ -72,7 +72,7 @@ export function SegmentedControl<T extends string>({ label, options, value, onCh
       ) : null}
       {options.map((option) => (
         <button key={option.value} type="button" aria-pressed={value === option.value} onClick={() => onChange(option.value)}
-          className={`relative ${height} rounded-full px-3 text-sm transition-colors pointer-coarse:min-h-11 ${optionClassName} ${value === option.value ? 'font-medium text-text' : 'text-muted hover:text-text'}`}>
+          className={`relative ${height} rounded-full px-4 text-sm transition-colors pointer-coarse:min-h-12 ${optionClassName} ${value === option.value ? 'font-medium text-text' : 'text-muted hover:text-text'}`}>
           {option.label}
         </button>
       ))}
@@ -84,7 +84,7 @@ export function SegmentedControl<T extends string>({ label, options, value, onCh
 export function Chip({ pressed, size = 'sm', className = '', type = 'button', ...rest }: ComponentPropsWithRef<'button'> & { pressed: boolean; size?: 'sm' | 'md' }) {
   return (
     <button type={type} aria-pressed={pressed}
-      className={`${size === 'md' ? 'min-h-11 px-4' : 'min-h-9 px-3'} rounded-full py-2 text-left text-sm transition-colors ${pressed ? 'bg-text/15 font-medium text-text' : 'bg-text/[0.06] text-muted hover:bg-text/10 hover:text-text'} ${className}`}
+      className={`${size === 'md' ? 'min-h-12 px-5' : 'min-h-10 px-4'} rounded-full py-2 text-left text-sm transition-colors ${pressed ? 'bg-text/15 font-medium text-text' : 'bg-text/[0.06] text-muted hover:bg-text/10 hover:text-text'} ${className}`}
       {...rest} />
   );
 }
@@ -149,7 +149,7 @@ export function Tabs<T extends string>({ label, options, value, onChange, idPref
             event.currentTarget.focus();
             onChange(option.value);
           }}
-          className={`inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap px-3 text-sm ${value === option.value ? 'font-medium text-text' : 'text-muted hover:text-text'}`}
+          className={`inline-flex min-h-12 shrink-0 items-center gap-2 whitespace-nowrap px-4 text-sm ${value === option.value ? 'font-medium text-text' : 'text-muted hover:text-text'}`}
         >
           {option.icon}
           {option.label}

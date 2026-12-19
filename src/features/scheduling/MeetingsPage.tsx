@@ -94,16 +94,32 @@ export function MeetingsPage() {
   return <MeetingsPageBody timeZone={timeZone} />;
 }
 
+/** The next 5-minute mark from now; any time can be chosen in the dialog. */
+function nextMeetingStart(): MeetingStart {
+  const step = SNAP_MINUTES * 60_000;
+  return { startsAt: new Date(Math.ceil(Date.now() / step) * step), durationMinutes: DEFAULT_MINUTES };
+}
+
 function MeetingsPageBody({ timeZone }: { timeZone: string }) {
   const [params, setParams] = useSearchParams();
   const openMeeting = params.get('meeting');
   const [notice, setNotice] = useState<ReactNode>('');
   const toast = useMeetingToast();
   const closeMeeting = () => setParams((p) => { p.delete('meeting'); return p; }, { replace: true });
+  const [creating, setCreating] = useState<MeetingStart | null>(null);
   return (
     <div className="grid gap-8">
       {/* The page's 32px gap plus the header's own margin is too much; pulled back to 32px. */}
-      <div className="-mb-6"><Breadcrumb current="Meetings" /><PageHeader title="Meetings" subtitle={`All your clients’ meetings. Times in ${zoneLabel(timeZone)}.`} /></div>
+      <div className="-mb-6">
+        <Breadcrumb current="Meetings" />
+        <PageHeader
+          title="Meetings"
+          subtitle={`All your clients’ meetings. Times in ${zoneLabel(timeZone)}.`}
+          actions={<Button size="compact" onClick={() => setCreating(nextMeetingStart())}><PlusIcon /> New meeting</Button>}
+        />
+      </div>
+      {creating ? <CalendarMeetingDialog start={creating} timeZone={timeZone} onClose={() => setCreating(null)}
+        onSaved={(message, options) => { setCreating(null); toast.show(message, options); }} /> : null}
       <Alert visible={!!notice} tone="success" onDismiss={() => setNotice('')} className="-mb-4">{notice}</Alert>
       {toast.element}
       {/* One grid cell, so Needs attention's spacing folds away with it. */}
@@ -524,11 +540,7 @@ function MeetingCalendar({ timeZone, onSaved }: { timeZone: string; onSaved: (me
     <div className="min-w-0">
       <div className="mt-2 mb-3 flex flex-wrap items-center gap-3">
         <Button variant="secondary" onClick={() => go({ date: today })}>Today</Button>
-        <Button variant="secondary" onClick={() => {
-          // The next 5-minute mark from now; any time can be chosen in the dialog.
-          const step = SNAP_MINUTES * 60_000;
-          setCreating({ startsAt: new Date(Math.ceil(Date.now() / step) * step), durationMinutes: DEFAULT_MINUTES });
-        }}><PlusIcon /> New meeting</Button>
+        <Button variant="secondary" onClick={() => setCreating(nextMeetingStart())}><PlusIcon /> New meeting</Button>
         <div className="flex">
           <Button variant="ghost" aria-label={`Previous ${view}`} className="px-1.5!" onClick={() => go({ date: stepDate(view, date, -1) })}><StepIcon direction="previous" /></Button>
           <Button variant="ghost" aria-label={`Next ${view}`} className="px-1.5!" onClick={() => go({ date: stepDate(view, date, 1) })}><StepIcon direction="next" /></Button>

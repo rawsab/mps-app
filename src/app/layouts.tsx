@@ -21,6 +21,7 @@ import {
   SignOutIcon,
   TemplatesIcon,
   TrainingIcon,
+  UserIcon,
 } from '@/components/icons';
 import { IconButton } from '@/components/controls';
 import { Avatar } from '@/components/Avatar';
@@ -315,10 +316,13 @@ function ServicesMenu({ items }: { items: ClientNavItem[] }) {
 const COACH_ITEMS: NavItem[] = [
   { to: '/coach/clients', label: 'Clients', icon: <ClientsIcon /> },
   { to: '/coach/meetings', label: 'Meetings', icon: <CalendarIcon /> },
-  { to: '/coach/billing', label: 'Billing', icon: <BillingIcon /> },
-  { to: '/coach/templates', label: 'Templates', icon: <TemplatesIcon /> },
   { to: '/coach/reviews', label: 'Activity', icon: <ReviewsIcon /> },
+  { to: '/coach/templates', label: 'Templates', icon: <TemplatesIcon /> },
+  { to: '/coach/billing', label: 'Billing', icon: <BillingIcon /> },
 ];
+
+/** Staff management, for admins only (decision 0111). */
+const STAFF_ITEM: NavItem = { to: '/coach/staff', label: 'Staff', icon: <UserIcon /> };
 
 const SIDEBAR_STORAGE_KEY = 'mps.coachSidebar.collapsed';
 const SIDEBAR_WIDTH_STORAGE_KEY = 'mps.coachSidebar.width';
@@ -383,7 +387,7 @@ function ActivityBell({ unread }: { unread: number }) {
   const shown = useShownCount(unread);
   return (
     <Link to={REVIEWS_PATH} aria-label={unread ? `Activity, ${unread} unread` : 'Activity'} title="Activity"
-      className="btn-motion absolute right-4 top-3.5 z-10 inline-flex size-11 items-center justify-center rounded-full bg-surface text-text/85 hover:bg-surface-raised hover:text-text lg:right-8 lg:top-7.5">
+      className="btn-motion absolute right-4 top-3.5 z-[9] hidden size-11 lg:inline-flex items-center justify-center rounded-full bg-surface text-text/85 hover:bg-surface-raised hover:text-text lg:right-8 lg:top-7.5">
       <BellIcon />
       {shown ? (
         <span aria-hidden style={{ transitionDuration: `${READ_FADE_MS}ms` }}
@@ -498,6 +502,7 @@ function CoachNavLinks({ collapsed = false, onNavigate, clientsOpen = false, onT
   const unread = useUnreadCount().data ?? 0;
   const meetingsLeft = useMeetingsLeftToday();
   const paymentsToReview = usePaymentNotices().data?.length ?? 0;
+  const items = useViewer().data?.staffRole === 'admin' ? [...COACH_ITEMS, STAFF_ITEM] : COACH_ITEMS;
   const badges: Record<string, { count: number; label: string } | undefined> = {
     [REVIEWS_PATH]: { count: unread, label: 'unread' },
     [MEETINGS_PATH]: { count: meetingsLeft, label: 'left today' },
@@ -506,7 +511,7 @@ function CoachNavLinks({ collapsed = false, onNavigate, clientsOpen = false, onT
   };
   return (
     <ul className="flex flex-col gap-1">
-      {COACH_ITEMS.map((i, index) => (
+      {items.map((i, index) => (
         <li key={i.to} className={`nav-stagger ${i.to === CLIENTS_PATH && expandable ? 'relative' : ''}`} style={{ '--stagger-index': index } as CSSProperties}>
           <NavLink
             to={i.to}
@@ -718,7 +723,7 @@ export function CoachLayout() {
             <SearchIcon />
           </IconButton>
         </TopBar>
-        <main id="main-content" tabIndex={-1} className={`relative mx-auto w-full ${contentWidth} flex-1 scroll-mt-20 px-4 py-8 lg:scroll-mt-4 lg:px-8 lg:pt-12`}>
+        <main id="main-content" tabIndex={-1} className={`relative mx-auto w-full ${contentWidth} flex-1 scroll-mt-20 px-4 pb-8 pt-2 lg:scroll-mt-4 lg:px-8 lg:pt-12`}>
           <ActivityBell unread={unread} />
           <RouteContent />
         </main>
