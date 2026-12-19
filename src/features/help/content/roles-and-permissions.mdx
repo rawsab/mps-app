@@ -1,13 +1,13 @@
 import { Callout } from '../blocks';
 
-Every staff member is either a **coach** or an **administrator**. Both use the same workspace. Administrators can also change client records and a few workspace settings.
+Every staff member is either a **coach** or an **administrator**. Both use the same workspace. Administrators can also manage staff, change client services and set a few workspace settings.
 
 ## The two roles
 
 - **Coach**: works with the clients assigned to them. Builds programs, runs meetings, records attendance and payments.
-- **Administrator**: does everything a coach does, for every client. Also adds clients, sends invitations, manages services and sets default prices.
+- **Administrator**: does everything a coach does, for every client. Also adds and manages staff, manages services and sets default prices.
 
-Roles are set outside the app, by the person who runs your workspace. You can't change your own role. Ask them if yours needs to change.
+An administrator adds staff and sets roles on the **Staff** page. You can't change your own role. Ask an administrator if yours needs to change.
 
 ## Which clients you see
 
@@ -31,8 +31,8 @@ The new coach takes over as primary coach, with the client's upcoming sessions a
 | Task | Coach | Administrator |
 | --- | --- | --- |
 | See clients | Assigned clients | Every client |
-| Add a client | No | Yes |
-| Send or resend an invitation | No | Yes |
+| Add a client | Yes, assigned to you | Yes |
+| Send or resend an invitation, or a password reset | Your clients | Yes |
 | Disable or reactivate a client's access | No | Yes |
 | Transfer a client to another coach | No | Yes |
 | Add, pause, resume, end or archive a service | No | Yes |
@@ -48,6 +48,7 @@ The new coach takes over as primary coach, with the client's upcoming sessions a
 | Record payments, charges and credits | Yes | Yes |
 | Set a client's own prices | Yes | Yes |
 | Set the default prices | No | Yes |
+| Add staff, change roles, deactivate staff | No | Yes |
 
 For a coach, Yes means for the clients assigned to them. For an administrator, it means for every client.
 
@@ -58,3 +59,13 @@ A coach can publish a client's programs only if they have been allowed to for th
 ## What clients can do
 
 Clients see only their own records. They never see staff notes, other clients, or staff-only notes on meetings, payments and time off. See [What clients see](/coach/help/what-clients-see).
+
+## Adding staff
+
+Administrators add staff on the **Staff** page in the sidebar.
+
+1. Enter the person's **Full name** and **Email**, and choose a **Role**.
+2. Select **Send invitation**. They get an email with a link to choose a password.
+3. A new coach sees no clients until they add one or an administrator transfers one to them.
+
+On the same page you can resend an invitation, send a password reset, change a role, and deactivate or reactivate someone. A deactivated person is signed out and sees no data. There is always at least one active administrator.

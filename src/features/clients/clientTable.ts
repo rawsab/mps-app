@@ -32,6 +32,11 @@ export const STATUS_LABELS: Record<ClientStatus, string> = {
 
 const STATUS_ORDER = ALL_STATUSES;
 
+/** An invitation was sent and its link has stopped working (decision 0111). */
+export function inviteExpired(row: Pick<ClientRow, 'status' | 'invite_expires_at'>, now = Date.now()): boolean {
+  return row.status === 'invited' && !!row.invite_expires_at && Date.parse(row.invite_expires_at) < now;
+}
+
 /** Enrollments that are live (active or paused); ended services are history. */
 export function liveServices(row: ClientRow) {
   return row.service_enrollments.filter((e) => e.status !== 'ended');

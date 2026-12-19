@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ClientRow } from '@/features/clients/api';
 import {
-  clampColumnWidth, clientOverview, clientSummary, DEFAULT_COLUMN_WIDTHS, DEFAULT_TABLE_STATE, filterAndSortClients, lastEditedAt, MIN_COLUMN_WIDTHS, paramsFromState, parseColumnWidths, signInLabel, stateFromParams,
+  clampColumnWidth, clientOverview, clientSummary, DEFAULT_COLUMN_WIDTHS, DEFAULT_TABLE_STATE, filterAndSortClients, inviteExpired, lastEditedAt, MIN_COLUMN_WIDTHS, paramsFromState, parseColumnWidths, signInLabel, stateFromParams,
 } from '@/features/clients/clientTable';
 
 const row = (name: string, status: ClientRow['status'], services: [ClientRow['service_enrollments'][number]['service'], 'active' | 'paused' | 'ended'][], created: string): ClientRow => ({
@@ -12,6 +12,7 @@ const row = (name: string, status: ClientRow['status'], services: [ClientRow['se
   timezone: 'UTC',
   auth_user_id: status === 'pending' ? null : 'u',
   primary_coach_id: null,
+  invite_expires_at: null,
   created_at: created,
   updated_at: created,
   service_enrollments: services.map(([service, s], i) => ({ id: `${name}${i}`, service, status: s, starts_on: '2026-01-01', ends_on: s === 'ended' ? '2026-02-01' : null, archived_at: null, created_at: created, current_program_id: null, current_nutrition_program_id: null })),
@@ -131,5 +132,15 @@ describe('client table column widths', () => {
     expect(parseColumnWidths('not json')).toEqual(DEFAULT_COLUMN_WIDTHS);
     expect(parseColumnWidths('{"name": 300, "email": "wide", "status": 1, "x": 9}'))
       .toEqual({ ...DEFAULT_COLUMN_WIDTHS, name: 300, status: MIN_COLUMN_WIDTHS.status });
+  });
+});
+
+describe('invite expiry', () => {
+  const now = Date.parse('2026-12-08T12:00:00Z');
+  it('is expired only for an invited client past the stamped time', () => {
+    expect(inviteExpired({ status: 'invited', invite_expires_at: '2026-12-08T11:00:00Z' }, now)).toBe(true);
+    expect(inviteExpired({ status: 'invited', invite_expires_at: '2026-12-08T13:00:00Z' }, now)).toBe(false);
+    expect(inviteExpired({ status: 'invited', invite_expires_at: null }, now)).toBe(false);
+    expect(inviteExpired({ status: 'active', invite_expires_at: '2026-12-08T11:00:00Z' }, now)).toBe(false);
   });
 });

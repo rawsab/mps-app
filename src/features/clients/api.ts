@@ -16,6 +16,8 @@ export type ClientRow = {
   timezone: string;
   auth_user_id: string | null;
   primary_coach_id: string | null;
+  /** When the latest invitation link stops working (decision 0111); null if none was sent. */
+  invite_expires_at: string | null;
   created_at: string;
   updated_at: string;
   service_enrollments: EnrollmentRow[];
@@ -37,7 +39,7 @@ export type EnrollmentRow = {
   current_nutrition_program_id: string | null;
 };
 
-const CLIENT_COLUMNS = 'id, email, full_name, status, timezone, auth_user_id, primary_coach_id, created_at, updated_at, service_enrollments(id, service, status, starts_on, ends_on, archived_at, created_at, updated_at, current_program_id, current_nutrition_program_id)';
+const CLIENT_COLUMNS = 'id, email, full_name, status, timezone, auth_user_id, primary_coach_id, invite_expires_at, created_at, updated_at, service_enrollments(id, service, status, starts_on, ends_on, archived_at, created_at, updated_at, current_program_id, current_nutrition_program_id)';
 
 export function useClients() {
   return useQuery({
@@ -100,30 +102,42 @@ export const NewClientInput = z.object({
 });
 export type NewClientInput = z.infer<typeof NewClientInput>;
 
-/** Creates the client record and its enrollments. RLS allows this only for admins. */
+/** Creates the client, enrollments and note in one database call (migration 00084). Any staff member may; a coach is assigned the client. */
 export function useCreateClient() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (input: NewClientInput) => {
-      const supabase = requireSupabase();
-      const { data, error } = await supabase
-        .from('clients')
-        .insert({ full_name: input.full_name, email: input.email, timezone: input.timezone })
-        .select('id')
-        .single();
+    mutationFn: async (input: NewClientInput & { invite?: boolean }) => {
+      const { data, error } = await requireSupabase().rpc('create_client', {
+        p_full_name: input.full_name,
+        p_email: input.email,
+        p_timezone: input.timezone,
+        p_services: input.services,
+        p_notes: input.notes,
+      });
       if (error) throw error;
-      const { error: enrollError } = await supabase
-        .from('service_enrollments')
-        .insert(input.services.map((service) => ({ client_id: data.id, service })));
-      if (enrollError) throw enrollError;
-      if (input.notes) {
-        const { error: noteError } = await supabase.from('private_coach_notes').insert({ client_id: data.id, body: input.notes });
-        if (noteError) throw noteError;
+      const id = data as string;
+      // The client exists even if the email fails, so say so and let staff resend from the client page.
+      if (input.invite) {
+        await callAccountFunction('invite-client', { clientId: id }).catch((e: Error) => {
+          throw new Error(`The client was created, but the invitation was not sent: ${e.message}`);
+        });
       }
-      return data.id as string;
+      return id;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['clients'] }),
   });
+}
+
+/** Calls one of the account Edge Functions and turns their JSON error into an `Error`. */
+export async function callAccountFunction<T = { status: string }>(name: string, body: Record<string, unknown>): Promise<T> {
+  const { data, error } = await requireSupabase().functions.invoke<T>(name, {
+    body: { ...body, redirectTo: `${window.location.origin}/auth/callback` },
+  });
+  if (error) {
+    const detail = await (error as { context?: Response }).context?.json?.().catch(() => null);
+    throw new Error((detail as { error?: string } | null)?.error ?? error.message);
+  }
+  return data as T;
 }
 
 /** Private coaching notes: staff only, enforced by RLS (clients never read them). */
@@ -266,22 +280,18 @@ export function useDeleteArchivedService() {
   });
 }
 
-/** Calls the server-side invite function. It verifies the caller's admin role itself. */
+/** Calls the server-side invite function. It checks that the caller is an admin or the client's coach. */
 export function useInviteClient() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (clientId: string) => {
-      const { data, error } = await requireSupabase().functions.invoke<{ status: string }>('invite-client', {
-        body: { clientId, redirectTo: `${window.location.origin}/auth/callback` },
-      });
-      if (error) {
-        const detail = await (error as { context?: Response }).context?.json?.().catch(() => null);
-        throw new Error((detail as { error?: string } | null)?.error ?? error.message);
-      }
-      return data;
-    },
+    mutationFn: (clientId: string) => callAccountFunction('invite-client', { clientId }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['clients'] }),
   });
+}
+
+/** Emails the client a password reset link. Only for clients who have signed in before. */
+export function useSendClientReset() {
+  return useMutation({ mutationFn: (clientId: string) => callAccountFunction('send-reset', { clientId }) });
 }
 
 export function friendlyError(err: unknown): string {

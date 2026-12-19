@@ -21,7 +21,7 @@ import { formatDate } from '@/lib/format';
 import { SERVICE_SHORT_LABELS, SERVICES } from '@/lib/services';
 import { friendlyError, useInviteClient, usePendingServiceRequests, type ClientRow } from './api';
 import { ServiceRequestRows } from './ServiceRequests';
-import { clientOverview, STATUS_LABELS, type ClientOverview } from './clientTable';
+import { clientOverview, inviteExpired, STATUS_LABELS, type ClientOverview } from './clientTable';
 import type { ServiceKind } from '@/domain/programs/contract';
 
 type FollowUp = 'notInvited' | 'inviteUnaccepted';
@@ -419,7 +419,7 @@ function FollowUpDialog({
   return (
     <Dialog
       title={`${copy.title} (${clients.length})`}
-      description={canInvite ? copy.description : `${copy.description} Only admins can send invitations.`}
+      description={copy.description}
       onClose={onClose}
       footer={
         <Button variant={copied ? 'primary' : 'secondary'} onClick={copyEmails} aria-live="polite">
@@ -438,7 +438,10 @@ function FollowUpDialog({
               <a href={`mailto:${client.email}`} className="block truncate text-sm text-muted hover:text-text">
                 {client.email}
               </a>
-              <p className="text-xs text-muted">Added {formatDate(client.created_at)}</p>
+              <p className="text-xs text-muted">
+                Added {formatDate(client.created_at)}
+                {inviteExpired(client) ? <span className="text-danger"> · Invite link expired</span> : null}
+              </p>
             </div>
             {canInvite ? <InviteButton client={client} /> : null}
           </li>

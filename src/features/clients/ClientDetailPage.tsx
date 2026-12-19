@@ -31,6 +31,7 @@ import {
   useDeleteArchivedService,
   useDeleteClientNote,
   useInviteClient,
+  useSendClientReset,
   useSetEnrollmentStatus,
   usePendingServiceRequests,
   useUpdateClientStatus,
@@ -38,7 +39,7 @@ import {
   type ClientRow,
   type EnrollmentRow,
 } from './api';
-import { signInLabel } from './clientTable';
+import { inviteExpired, signInLabel } from './clientTable';
 import { useNow } from '@/features/home/api';
 import { statusBadge } from './ClientsTable';
 import { ServiceRequestRows } from './ServiceRequests';
@@ -67,7 +68,7 @@ export function ClientDetailPage() {
   return (
     <div className="grid gap-5">
       <Breadcrumb trail={CLIENTS_CRUMB} current={c.full_name} className="" />
-      <PageHeader leading={<Avatar url={photo.data} name={c.full_name} className="size-14 sm:size-16" />} title={c.full_name} subtitle={<span className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5"><span className="break-all">{c.email}</span><SignedIn clientId={c.id} /></span>} actions={statusBadge(c.status)} />
+      <PageHeader leading={<Avatar url={photo.data} name={c.full_name} className="size-14 sm:size-16" />} title={c.full_name} subtitle={<span className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5"><span className="break-all">{c.email}</span><SignedIn clientId={c.id} /></span>} actions={statusBadge(c.status, 'default', inviteExpired(c))} />
       <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_23rem]">
         <div className="grid min-w-0 gap-5">
           <Panel><ProgramsCard clientId={c.id} clientName={c.full_name} enrollments={c.service_enrollments} /></Panel>
@@ -77,7 +78,7 @@ export function ClientDetailPage() {
               focusMeetingId={focusSession} onFocusClosed={() => setParams((p) => { p.delete('session'); return p; }, { replace: true })} /></Panel>
           ) : null}
           <Panel><ClientBillingPanel clientId={c.id} clientName={c.full_name} heading={<span className="flex items-center gap-2"><SectionTitle icon={<BillingIcon />}>Billing</SectionTitle></span>} /></Panel>
-          {isAdmin ? <ClientSettings client={c} /> : null}
+          {viewer.data?.staffRole ? <ClientSettings client={c} isAdmin={isAdmin} /> : null}
         </div>
         <div className="grid min-w-0 gap-5">
           {/* A sidebar, so not boxed (decision 0073). */}
@@ -130,8 +131,9 @@ function ClientDetailSkeleton({ back }: { back: ReactNode }) {
   );
 }
 
-function ClientSettings({ client }: { client: ClientRow }) {
+function ClientSettings({ client, isAdmin }: { client: ClientRow; isAdmin: boolean }) {
   const invite = useInviteClient();
+  const reset = useSendClientReset();
   const setStatus = useUpdateClientStatus();
   const disabled = client.status === 'disabled';
 
@@ -153,7 +155,9 @@ function ClientSettings({ client }: { client: ClientRow }) {
               <p className="font-medium">Account access</p>
               <p className="text-sm text-muted">
                 {client.status === 'pending' && 'No account yet. You can prepare programs before inviting the client.'}
-                {client.status === 'invited' && 'Invitation sent. The client becomes active after first sign-in.'}
+                {client.status === 'invited' && (inviteExpired(client)
+                  ? 'The invitation link has expired. Send a new one.'
+                  : 'Invitation sent. The client becomes active after first sign-in.')}
                 {client.status === 'active' && 'The client has signed in.'}
                 {disabled && 'Access disabled. The client cannot read any data, even with an existing session.'}
               </p>
@@ -163,8 +167,14 @@ function ClientSettings({ client }: { client: ClientRow }) {
                 {client.status === 'invited' ? 'Resend invitation' : 'Send invitation'}
               </Button>
             ) : null}
+            {client.status === 'active' ? (
+              <Button variant="secondary" onClick={() => reset.mutate(client.id)} busy={reset.isPending}>
+                Send password reset
+              </Button>
+            ) : null}
           </div>
 
+          {isAdmin ? (
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line py-4">
             <div className="min-w-0">
               <p className={`font-medium ${disabled ? '' : 'text-danger'}`}>{disabled ? 'Reactivate access' : 'Disable access'}</p>
@@ -183,9 +193,12 @@ function ClientSettings({ client }: { client: ClientRow }) {
               {disabled ? 'Reactivate' : 'Disable'}
             </Button>
           </div>
+          ) : null}
         </div>
         <Alert visible={!!invite.isSuccess} tone="success">Invitation request accepted by the server ({invite.data?.status}).</Alert>
         <Alert visible={!!invite.error} title="Invitation not sent">{friendlyError(invite.error)}</Alert>
+        <Alert visible={reset.isSuccess} tone="success">Password reset email sent.</Alert>
+        <Alert visible={!!reset.error} title="Reset email not sent">{friendlyError(reset.error)}</Alert>
         <Alert visible={!!setStatus.error} title="Status not changed">{friendlyError(setStatus.error)}</Alert>
       </AnimatedDisclosure>
     </Panel>

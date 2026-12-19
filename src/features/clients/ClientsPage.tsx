@@ -2,6 +2,7 @@ import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent } from '
 import { useViewer } from '@/app/auth';
 import { ComboboxField } from '@/components/ComboboxField';
 import { PlusIcon } from '@/components/icons';
+import { Checkbox } from '@/components/controls';
 import { Alert, Breadcrumb, Button, EmptyState, PageHeader, Panel, TextAreaField, TextField } from '@/components/ui';
 import type { ServiceKind } from '@/domain/programs/contract';
 import { SERVICE_LABELS, SERVICES } from '@/lib/services';
@@ -22,12 +23,14 @@ export function ClientsPage() {
   const newButton = useRef<HTMLButtonElement>(null);
   const wasCreating = useRef(false);
   const isAdmin = viewer.data?.staffRole === 'admin';
+  // Coaches add and invite their own clients too (decision 0111).
+  const isStaff = !!viewer.data?.staffRole;
   const table = useClientTableState();
   const summary = useMemo(() => clients.data?.length ? clientSummary(clientOverview(clients.data)) : null, [clients.data]);
 
   useEffect(() => {
     // Build the time zone list while idle so opening the form doesn't drop animation frames.
-    if (!isAdmin) return;
+    if (!isStaff) return;
     // Safari has no requestIdleCallback.
     if (!('requestIdleCallback' in window)) {
       const timer = setTimeout(timeZoneOptions, 200);
@@ -35,7 +38,7 @@ export function ClientsPage() {
     }
     const handle = requestIdleCallback(() => timeZoneOptions());
     return () => cancelIdleCallback(handle);
-  }, [isAdmin]);
+  }, [isStaff]);
 
   useEffect(() => {
     // Return focus to the button that opened the form.
@@ -65,7 +68,7 @@ export function ClientsPage() {
         )) : 'Manage client access, services, and invitations.'}
         spacing="roomy"
         actions={
-          isAdmin && !creating ? (
+          isStaff && !creating ? (
             <Button ref={newButton} size="compact" onClick={openForm}>
               <PlusIcon /> New client
             </Button>
@@ -91,15 +94,13 @@ export function ClientsPage() {
       <Alert visible={!!clients.error} title="Could not load clients">{friendlyError(clients.error)}</Alert>
       {clients.data && clients.data.length === 0 ? (
         <EmptyState title="No clients yet">
-          {isAdmin
-            ? 'Create a client record to start building or importing their program. Invitations can come later.'
-            : 'No clients have been assigned to you.'}
+          Create a client record to start building or importing their program. Invitations can come later.
         </EmptyState>
       ) : null}
       {clients.data && clients.data.length > 0 ? (
         <>
           <DailyDigest />
-          <ClientsOverview rows={clients.data} canInvite={isAdmin} onService={showService} />
+          <ClientsOverview rows={clients.data} canInvite={isStaff} onService={showService} />
           <ClientsTable rows={clients.data} isAdmin={isAdmin} table={table} />
         </>
       ) : null}
@@ -132,6 +133,7 @@ function NewClientForm({ onDone }: { onDone: () => void }) {
   const create = useCreateClient();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [services, setServices] = useState<ServiceKind[]>([]);
+  const [invite, setInvite] = useState(true);
   const defaultTz = deviceTimeZone();
   const timeZones = timeZoneOptions();
   const formRef = useRef<HTMLFormElement>(null);
@@ -156,7 +158,7 @@ function NewClientForm({ onDone }: { onDone: () => void }) {
       return;
     }
     setErrors({});
-    create.mutate(parsed.data, { onSuccess: onDone });
+    create.mutate({ ...parsed.data, invite }, { onSuccess: onDone });
   }
 
   return (
@@ -165,7 +167,7 @@ function NewClientForm({ onDone }: { onDone: () => void }) {
         <h2 className="text-lg font-semibold">New client</h2>
         <div className="grid gap-4 sm:grid-cols-2 sm:gap-y-2">
           <TextField label="Full name" name="full_name" autoComplete="off" error={errors.full_name} />
-          <TextField label="Email" name="email" type="email" autoComplete="off" error={errors.email} hint="Used for the invitation. No email is sent yet." />
+          <TextField label="Email" name="email" type="email" autoComplete="off" error={errors.email} hint="Used for the invitation and sign-in." />
           <ComboboxField
             label="Time zone"
             name="timezone"
@@ -201,6 +203,7 @@ function NewClientForm({ onDone }: { onDone: () => void }) {
           error={errors.notes}
           hint="Private to staff. The client never sees these."
         />
+        <Checkbox label="Send the invitation email now" checked={invite} onChange={(e) => setInvite(e.target.checked)} />
         <Alert visible={!!create.error} title="Client not created">{friendlyError(create.error)}</Alert>
         <div className="flex gap-2">
           <Button type="submit" busy={create.isPending}>

@@ -244,16 +244,28 @@ otp_expiry = 3600
 # admin_email = "admin@email.com"
 # sender_name = "Admin"
 
-# Uncomment to customize email template
-# [auth.email.template.invite]
-# subject = "You have been invited"
-# content_path = "./supabase/templates/invite.html"
+# Email templates are generated from scripts/emails/templates.ts (pnpm emails:build; decision 0110).
+[auth.email.template.invite]
+subject = "Set up your Modern Physique Systems account"
+content_path = "./supabase/templates/invite.html"
 
-# Uncomment to customize notification email template
-# [auth.email.notification.password_changed]
-# enabled = true
-# subject = "Your password has been changed"
-# content_path = "./supabase/templates/password_changed_notification.html"
+[auth.email.template.recovery]
+subject = "Reset your Modern Physique Systems password"
+content_path = "./supabase/templates/recovery.html"
+
+[auth.email.template.email_change]
+subject = "Confirm your new email address"
+content_path = "./supabase/templates/email_change.html"
+
+[auth.email.notification.password_changed]
+enabled = true
+subject = "Your Modern Physique Systems password was changed"
+content_path = "./supabase/templates/password_changed.html"
+
+[auth.email.notification.email_changed]
+enabled = true
+subject = "Your Modern Physique Systems email was changed"
+content_path = "./supabase/templates/email_changed.html"
 
 [auth.sms]
 # Allow/disallow new user signups via SMS to your project.
@@ -422,3 +434,7 @@ project_id = "yqdharnznodkhiqafddk"
 [remotes.test.auth]
 site_url = "https://mps-test.mps-app.workers.dev"
 additional_redirect_urls = ["https://mps-test.mps-app.workers.dev/auth/callback"]
+
+# Reached from the expired-link page before anyone is signed in (decision 0111).
+[functions.request-new-link]
+verify_jwt = false

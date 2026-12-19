@@ -1,4 +1,5 @@
 import { createBrowserRouter, Navigate } from 'react-router';
+import { StaffPage } from '@/features/staff/StaffPage';
 import { BillingHistoryPage } from '@/features/billing/BillingHistoryPage';
 import { BillingPage } from '@/features/billing/BillingPage';
 import { ClientBillingPage } from '@/features/billing/ClientBillingScreens';
@@ -25,7 +26,7 @@ import { ServicesPage } from '@/features/home/ServicesPage';
 import { CoachTrainingLogPage, LegacyTrainingRedirect, TrainingProgramPage } from '@/features/training/TrainingPages';
 import { UseNoticePage } from '@/components/LegalFooter';
 import { USE_NOTICE_PATH } from '@/lib/legal';
-import { HomeRedirect, RequireClient, RequireSignedIn, RequireStaff } from './guards';
+import { HomeRedirect, RequireAdmin, RequireClient, RequireSignedIn, RequireStaff } from './guards';
 import { ClientLayout, CoachLayout, sectionRoute, wideRoute } from './layouts';
 
 export const router = createBrowserRouter([
@@ -103,6 +104,7 @@ export const router = createBrowserRouter([
               { path: '/coach/reviews', element: <ReviewsPage />, handle: wideRoute },
               { path: '/coach/meetings', element: <MeetingsPage />, handle: wideRoute },
               { path: '/coach/billing', element: <BillingPage />, handle: wideRoute },
+              { element: <RequireAdmin />, children: [{ path: '/coach/staff', element: <StaffPage /> }] },
               // Help loads on first visit, with its pages split further (decision 0057). One section, so
               // the topic list stays in place while pages change.
               {

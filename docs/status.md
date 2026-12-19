@@ -1160,3 +1160,14 @@ Decision 0055, "Owner follow-ups".
 
 - Owner asked to commit, push and deploy. Commit `7f8afe0`. The briefing paragraph now fades in and rises as one block instead of word by word, at 80% opacity. Front end only: rebuilt with the hosted `VITE_*` values (no local URL in `dist/`) and redeployed the Worker `mps-test` (version `ac8d43d9`). No migrations or functions changed.
 - Smoke check: the site and a deep link return 200. Not checked by eye: the animation.
+
+## Auth email templates, step 1 (2026-12-07)
+
+- Decision 0110 (FR-01). Five emails: invitation (client and coach wording), password reset, password changed, email change confirmation, email changed notice. Source `scripts/emails/templates.ts`; `pnpm emails:build` writes `supabase/templates/*.html` and a fictional-data preview at `reports/emails/index.html`. Wired in `supabase/config.toml`. `invite-client` now passes `invited_by`.
+- Checked: `tests/lib/emailTemplates.test.ts` (6 tests) and typecheck pass. Not checked: the look of the emails (owner review), `supabase start` accepting the new config keys, real Resend delivery. `invite-client` is not redeployed.
+
+## 2026-12-08: Adding people and sending invitations (decision 0111)
+
+- Coaches create and invite their own clients; admins add staff on a new Staff page (invite, resend, change role, deactivate, reactivate). Password resets, expired-link recovery and an "Invite expired" status are included.
+- Migration `20261208000084`, pgTAP `065_people_and_invites.test.sql`, HTTP tests `tests/policies/people.test.ts`, new Edge Functions `manage-staff`, `send-reset`, `request-new-link` and shared `_shared/http.ts`. `pnpm test:db` and `pnpm test:api` pass on a fresh seed; the HTTP tests leave extra accounts, so reset before `test:db`.
+- Open: Resend SMTP wiring, hosted `otp_expiry` and `INVITE_LIFETIME_SECONDS`, Help search index rebuild, owner review.

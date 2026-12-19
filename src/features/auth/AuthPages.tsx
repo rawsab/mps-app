@@ -6,7 +6,7 @@ import { AuthArt } from './AuthArt';
 import { LegalFooter } from '@/components/LegalFooter';
 import { SegmentedControl } from '@/components/controls';
 import { MoonIcon, SunIcon } from '@/components/ThemeToggle';
-import { Alert, Button, PageTitle, Spinner, TextField, TextLink } from '@/components/ui';
+import { Alert, Button, PageTitle, Spinner, TextField } from '@/components/ui';
 import { envResult } from '@/lib/env';
 import { setTheme, useTheme } from '@/lib/theme';
 import { requireSupabase } from '@/lib/supabase';
@@ -144,7 +144,11 @@ export function AuthCallbackPage() {
   const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const linkError = new URLSearchParams(window.location.hash.slice(1)).get('error_description');
+  // Read once: the Auth client clears the hash after it has used the link.
+  const [link] = useState(() => {
+    const hash = new URLSearchParams(window.location.hash.slice(1));
+    return { error: hash.get('error_description'), type: hash.get('type') };
+  });
 
   if (auth.status === 'loading') {
     return (
@@ -155,9 +159,11 @@ export function AuthCallbackPage() {
   }
   if (auth.status === 'signed_out') {
     return (
-      <AuthFrame title="Link expired">
-        <Alert>{linkError ?? 'This invitation or reset link is invalid or has expired.'}</Alert>
-        <TextLink to="/forgot-password" className="mt-3">Request a new link</TextLink>
+      <AuthFrame title="Link expired" lead="Enter your email and we will send a new link.">
+        <NewLinkForm reason={link.error ?? 'This invitation or reset link is invalid or has expired.'} />
+        <Link to="/sign-in" className="mt-4 inline-flex min-h-11 items-center text-sm text-muted hover:text-text">
+          <span className="link">Back to sign in</span>
+        </Link>
       </AuthFrame>
     );
   }
@@ -176,7 +182,10 @@ export function AuthCallbackPage() {
   }
 
   return (
-    <AuthFrame title="Set your password" lead="Choose a password to finish setting up your account.">
+    <AuthFrame
+      title={link.type === 'recovery' ? 'Reset your password' : 'Set your password'}
+      lead={link.type === 'recovery' ? 'Choose a new password for your account.' : 'Choose a password to finish setting up your account.'}
+    >
       <form onSubmit={submit} noValidate className="grid gap-4">
         <TextField label="New password" name="password" type="password" autoComplete="new-password" hint="At least 10 characters." />
         <TextField label="Confirm password" name="confirm" type="password" autoComplete="new-password" />
@@ -186,5 +195,36 @@ export function AuthCallbackPage() {
         </Button>
       </form>
     </AuthFrame>
+  );
+}
+
+/** Asks the server for a fresh link. The answer is the same whether or not the address has an account. */
+function NewLinkForm({ reason }: { reason: string }) {
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const email = z.email().safeParse(new FormData(e.currentTarget).get('email'));
+    if (!email.success) return setError('Enter your email address.');
+    setBusy(true);
+    setError(null);
+    const { error: requestError } = await requireSupabase().functions.invoke('request-new-link', {
+      body: { email: email.data, redirectTo: `${window.location.origin}/auth/callback` },
+    });
+    setBusy(false);
+    if (requestError) return setError('We could not send the email right now. Try again shortly.');
+    setSent(true);
+  }
+
+  if (sent) return <Alert tone="success">If that address has an account, a new link is on its way. Links work once and expire, so use the newest email.</Alert>;
+  return (
+    <form onSubmit={submit} noValidate className="grid gap-4">
+      <Alert>{reason}</Alert>
+      <TextField label="Email" name="email" type="email" autoComplete="email" />
+      <Alert visible={!!error}>{error}</Alert>
+      <Button type="submit" busy={busy}>Send a new link</Button>
+    </form>
   );
 }

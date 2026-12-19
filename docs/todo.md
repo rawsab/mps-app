@@ -24,6 +24,10 @@ Do these before anything else below.
 - [x] (approved by the owner and Matt, 2026-12-06) Owner visual review of the Clients pilot before using the card and roster treatments elsewhere.
 - [x] (built 2026-12-04 and 2026-12-05, decisions 0091 and 0092) Roll out the Clients pilot design to the remaining coach and client pages. Reuse the header, card, filter, and table treatments where they fit each page (decision 0085, NFR-06).
 
+- [ ] (2026-12-07, decision 0110) Emails, step 1 built: templates and `pnpm emails:build` preview; owner review pending. Next: wire Resend SMTP, admin-created accounts (clients and staff), invite vs reset wording on `/auth/callback`, expired-invite path for clients, email-change flow.
+- [x] (built 2026-12-08, decision 0111; owner review pending) Add people and send invites: coaches create and invite their own clients, admins manage staff, password resets, expired-link recovery. Still open: Resend SMTP, hosted `otp_expiry` and `INVITE_LIFETIME_SECONDS`, `pnpm help:index`, Staff in the command palette.
+- [ ] Manual meeting reminders: Matt sends a reminder email by hand from a meeting (never automatic; FR-11). Needs its own template.
+
 ## Matt's answers, 2026-12-05 (decision 0097)
 
 Full record: `docs/decisions/0097-matt-answers-2026-12-05.md`. Work it unlocks, in his order:

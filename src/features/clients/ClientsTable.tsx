@@ -22,6 +22,7 @@ import {
   clientOverview,
   DEFAULT_TABLE_STATE,
   filterAndSortClients,
+  inviteExpired,
   lastEditedAt,
   LISTED_STATUSES,
   liveServices,
@@ -32,7 +33,8 @@ import {
   type SortKey,
 } from './clientTable';
 
-export function statusBadge(status: ClientStatus, appearance: 'default' | 'quiet' = 'default') {
+export function statusBadge(status: ClientStatus, appearance: 'default' | 'quiet' = 'default', expired = false) {
+  if (expired) return <Badge tone="danger">Invite expired</Badge>;
   const tone = appearance === 'quiet'
     ? (status === 'active' ? 'gold-tint' : 'quiet')
     : (status === 'disabled' ? 'danger' : 'neutral');
@@ -139,13 +141,16 @@ function ClientsToolbar({ rows, table }: { rows: ClientRow[]; table: ClientTable
 
   return (
     <div className="relative flex min-w-0 flex-wrap items-center gap-2" role="search" aria-label="Filter clients">
-      <SegmentedControl
-        label="Quick status filters"
-        options={QUICK_STATUSES}
-        value={quickStatus}
-        onChange={(value) => update({ statuses: value === 'all' ? [] : [value] })}
-      />
-      <label className="flex min-h-[2.125rem] min-w-0 flex-1 basis-48 items-center gap-2 rounded-full bg-surface px-3 text-sm text-muted focus-within:ring-2 focus-within:ring-gold pointer-coarse:min-h-11">
+      {/* On a phone the Status filter does this job, so the slider is hidden. */}
+      <div className="max-sm:hidden">
+        <SegmentedControl
+          label="Quick status filters"
+          options={QUICK_STATUSES}
+          value={quickStatus}
+          onChange={(value) => update({ statuses: value === 'all' ? [] : [value] })}
+        />
+      </div>
+      <label className="flex min-h-[2.375rem] min-w-0 flex-1 basis-48 max-sm:order-1 max-sm:basis-full items-center gap-2 rounded-full bg-surface px-4 text-sm text-muted focus-within:ring-2 focus-within:ring-gold pointer-coarse:min-h-12">
         <SearchIcon className="size-4 shrink-0" />
         <span className="sr-only">Search</span>
         <input
@@ -156,22 +161,26 @@ function ClientsToolbar({ rows, table }: { rows: ClientRow[]; table: ClientTable
           className="min-w-0 flex-1 self-stretch text-base text-text placeholder:text-muted/85 focus-visible:outline-none sm:text-sm"
         />
       </label>
-      <MultiSelectFilter
-        label="Status"
-        options={LISTED_STATUSES.map((st) => ({ value: st, label: STATUS_LABELS[st], count: overview.statuses[st] }))}
-        selected={state.statuses}
-        onChange={(statuses) => update({ statuses })}
-        hint="Shows any of these"
-      />
-      <MultiSelectFilter
-        label="Services"
-        options={SERVICES.map((sv) => ({ value: sv, label: SERVICE_SHORT_LABELS[sv], count: overview.services[sv] }))}
-        selected={state.services}
-        onChange={(services) => update({ services })}
-        hint="Clients with all of these"
-      />
+      <div className="max-sm:min-w-0 max-sm:flex-1 max-sm:[&>div>button]:w-full sm:contents">
+        <MultiSelectFilter
+          label="Status"
+          options={LISTED_STATUSES.map((st) => ({ value: st, label: STATUS_LABELS[st], count: overview.statuses[st] }))}
+          selected={state.statuses}
+          onChange={(statuses) => update({ statuses })}
+          hint="Shows any of these"
+        />
+      </div>
+      <div className="max-sm:min-w-0 max-sm:flex-1 max-sm:[&>div>button]:w-full sm:contents">
+        <MultiSelectFilter
+          label="Services"
+          options={SERVICES.map((sv) => ({ value: sv, label: SERVICE_SHORT_LABELS[sv], count: overview.services[sv] }))}
+          selected={state.services}
+          onChange={(services) => update({ services })}
+          hint="Clients with all of these"
+        />
+      </div>
       {filtersActive ? (
-        <Button variant="ghost" size="compact" onClick={() => update({ query: DEFAULT_TABLE_STATE.query, statuses: [], services: [] })}>
+        <Button variant="ghost" size="compact" className="max-sm:order-2" onClick={() => update({ query: DEFAULT_TABLE_STATE.query, statuses: [], services: [] })}>
           Clear filters
         </Button>
       ) : null}
@@ -314,7 +323,7 @@ function ClientGrid({ rows, caption, empty, widths, state, sortBy, onMenu }: {
                     ))}
                   </div>
                 </td>
-                <td className="truncate px-3 py-2.5">{statusBadge(row.status, 'quiet')}</td>
+                <td className="truncate px-3 py-2.5">{statusBadge(row.status, 'quiet', inviteExpired(row))}</td>
                 <td className="truncate px-3 py-2.5 text-muted"><LastSignIn at={signIns?.get(row.id)} loaded={!!signIns} /></td>
                 <td className="truncate px-3 py-2.5 text-muted" title={formatDate(row.created_at)}>{formatDate(row.created_at)}</td>
                 <td className="truncate py-2.5 pl-3 pr-5 text-muted">

@@ -60,7 +60,8 @@ async function loadViewer(session: Session): Promise<Viewer> {
   const supabase = requireSupabase();
   const userId = session.user.id;
   const [role, client, profile] = await Promise.all([
-    supabase.from('staff_roles').select('role').eq('auth_user_id', userId).maybeSingle(),
+    // A deactivated staff member has no role here; the database already refuses them data (decision 0111).
+    supabase.from('staff_roles').select('role').eq('auth_user_id', userId).is('disabled_at', null).maybeSingle(),
     supabase.from('clients').select('id, full_name, status, timezone').eq('auth_user_id', userId).maybeSingle(),
     supabase.from('profiles').select('display_name, date_of_birth, phone_number, avatar_path, timezone, meeting_url, late_cancel_hours, etransfer_email').eq('auth_user_id', userId).maybeSingle(),
   ]);

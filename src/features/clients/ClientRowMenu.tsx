@@ -1,19 +1,19 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { ConfirmDialog, DialogBody } from '@/components/Dialog';
-import { ArrowUpRightIcon, HistoryIcon, MoveIcon, PlayIcon, StopIcon } from '@/components/icons';
+import { ArrowUpRightIcon, HistoryIcon, MoveIcon, PlayIcon, SendIcon, StopIcon } from '@/components/icons';
 import { Alert, SelectField } from '@/components/ui';
 import { PopupMenu } from '@/components/PopupMenu';
-import { friendlyError, useTransferClient, useTransferCoachOptions, useUpdateClientStatus, type ClientRow, type CoachOption } from './api';
+import { friendlyError, useInviteClient, useSendClientReset, useTransferClient, useTransferCoachOptions, useUpdateClientStatus, type ClientRow, type CoachOption } from './api';
 
-type RowAction = 'view' | 'activity' | 'transfer' | 'status';
+type RowAction = 'view' | 'activity' | 'invite' | 'reset' | 'transfer' | 'status';
 export type ClientRowMenuState = { row: ClientRow; x: number; y: number; returnFocus: HTMLElement | null };
 
 /** Right-click menu for a clients table row. Transfer and disable are admin only, like the detail page. */
 export function ClientRowMenu({ menu, isAdmin, onClose }: { menu: ClientRowMenuState; isAdmin: boolean; onClose: () => void }) {
   const navigate = useNavigate();
   const coaches = useTransferCoachOptions(isAdmin);
-  const [dialog, setDialog] = useState<'transfer' | 'status' | null>(null);
+  const [dialog, setDialog] = useState<'transfer' | 'status' | 'invite' | 'reset' | null>(null);
   const { row } = menu;
   const disabled = row.status === 'disabled';
   const targets = transferTargets(coaches.data, row);
@@ -24,6 +24,7 @@ export function ClientRowMenu({ menu, isAdmin, onClose }: { menu: ClientRowMenuS
 
   if (dialog === 'transfer') return <TransferClientDialog row={row} coaches={coaches.data ?? []} onClose={() => close(true)} />;
   if (dialog === 'status') return <ClientAccessDialog row={row} onClose={() => close(true)} />;
+  if (dialog === 'invite' || dialog === 'reset') return <SendEmailDialog kind={dialog} row={row} onClose={() => close(true)} />;
 
   return (
     <PopupMenu<RowAction>
@@ -39,6 +40,10 @@ export function ClientRowMenu({ menu, isAdmin, onClose }: { menu: ClientRowMenuS
       items={[
         { action: 'view', label: 'View client', icon: <ArrowUpRightIcon /> },
         { action: 'activity', label: 'See recent updates', icon: <HistoryIcon /> },
+        ...(!disabled && row.status !== 'active'
+          ? [{ action: 'invite' as const, label: row.status === 'invited' ? 'Resend invitation' : 'Send invitation', icon: <SendIcon />, separator: true }]
+          : []),
+        ...(row.status === 'active' ? [{ action: 'reset' as const, label: 'Send password reset', icon: <SendIcon />, separator: true }] : []),
         ...(isAdmin
           ? [
               // Greyed out until there is another coach to move the client to.
@@ -48,6 +53,26 @@ export function ClientRowMenu({ menu, isAdmin, onClose }: { menu: ClientRowMenuS
           : []),
       ]}
     />
+  );
+}
+
+function SendEmailDialog({ kind, row, onClose }: { kind: 'invite' | 'reset'; row: ClientRow; onClose: () => void }) {
+  const invite = useInviteClient();
+  const reset = useSendClientReset();
+  const send = kind === 'invite' ? invite : reset;
+  return (
+    <ConfirmDialog
+      title={kind === 'invite' ? `${row.status === 'invited' ? 'Resend' : 'Send'} invitation to ${row.full_name}?` : `Send ${row.full_name} a password reset?`}
+      description={`An email goes to ${row.email}.`}
+      confirmLabel={kind === 'invite' ? 'Send invitation' : 'Send reset email'}
+      pending={send.isPending}
+      onConfirm={() => send.mutate(row.id, { onSuccess: onClose })}
+      onClose={onClose}
+    >
+      <DialogBody>
+        <Alert visible={!!send.error} title="Email not sent">{friendlyError(send.error)}</Alert>
+      </DialogBody>
+    </ConfirmDialog>
   );
 }
 

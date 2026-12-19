@@ -91,6 +91,11 @@ export function RequireStaff() {
   return viewer.data?.staffRole ? <Outlet /> : <Navigate to="/" replace />;
 }
 
+export function RequireAdmin() {
+  const viewer = useViewer();
+  return viewer.data?.staffRole === 'admin' ? <Outlet /> : <Navigate to="/" replace />;
+}
+
 export function RequireClient({ section }: { section?: ClientSection }) {
   const viewer = useViewer();
   if (!viewer.data?.client) return <Navigate to="/" replace />;
